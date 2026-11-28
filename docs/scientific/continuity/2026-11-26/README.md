@@ -117,3 +117,5 @@ Las restauraciones, suite, comparación y auditoría de candidatos ya se ejecuta
 **28/11 — campaña de cierre revisada:** 100/100 ajustes nuevos y 240 reutilizados, 13/13 hashes íntegros. Mantener los 33 predictores de referencia; no hay nuevos tratamientos admitidos. Sensibilidad bibliográfica completada con limitación de independencia. Siguiente: validación integral del software y revisión de compatibilidad de 4B; no repetir campañas de datos.
 
 **28/11 — validación posterior al cierre:** 1324/1327 aprobados, 0 fallos/errores, 3 omisiones conocidas, 8/8 comprobaciones. Fuente: consola local. Cierre de datos mantenido; siguiente acción: revisar compatibilidad 4B, sin reabrir tratamientos.
+
+**28/11 — transición al entrenamiento 4B:** [protocolo de recuperación espacial actualizado](M1_RECUPERACION_ESPACIAL.md). Preflight de contrato y cierre exactos, RF reciente como control adicional, diagnóstico bibliográfico sin nuevos predictores. Diez ajustes previstos; ejecución local pendiente. Sin reabrir datos.

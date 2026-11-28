@@ -217,3 +217,7 @@ Ejecución local `20261128T134658Z_0a32faa25b9846d48e6a50237ae8b5d6`, commit `94
 - Respecto a la ejecución anterior, +12 casos y aprobaciones netas, +1 módulo, mismas omisiones por motivo y -0.07 puntos porcentuales de cobertura. La identidad de cada caso no se contrastó sin JUnit.
 
 Cierre experimental de datos confirmado; validación de software ejecutada sin fallos detectados, con reserva de las tres omisiones. No repetir las campañas de datos. Siguiente acción: revisar compatibilidad de la recuperación espacial 4B con el contrato canónico y las evidencias históricas antes de autorizar su ejecución. No implica certificación integral de software, promoción ni cambio productivo.
+
+## Transición a 4B
+
+La revisión del código de recuperación espacial concluye que la representación de 33 predictores se conserva. Se implementó un preflight de compatibilidad de snapshot/folds y la guarda adicional frente a RF reciente, sin reabrir tratamientos. Ver [protocolo actualizado](M1_RECUPERACION_ESPACIAL.md). Comprobación local y diez ajustes diagnósticos pendientes.

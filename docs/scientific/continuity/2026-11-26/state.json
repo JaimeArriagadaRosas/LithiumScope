@@ -340,7 +340,7 @@
       }
     },
     "integral_optimization": {
-      "state": "spatial_recovery_implemented_pending_validation",
+      "state": "spatial_recovery_compatible_implementation_pending_local_preflight_and_execution",
       "plan": "M1_PLAN_OPTIMIZACION_INTEGRAL.md",
       "approval": {
         "date": "2026-11-26",
@@ -352,12 +352,12 @@
         "1_pretraining": "operationally_closed",
         "2_training": "operationally_closed_hgb_squared_retained",
         "3_posttraining": "operationally_closed_ridge_candidate_for_integration",
-        "4_integration": "recovery_implemented_pending_execution",
+        "4_integration": "recovery_revalidated_against_data_closure_pending_execution",
         "5_reference_candidate": "blocked_by_spatial_eligibility",
         "6_fine_tuning": "not_started_reference_blocked",
         "7_final_validation": "pending"
       },
-      "current_phase": "4B_spatial_recovery_pending_execution",
+      "current_phase": "4B_spatial_recovery_pending_local_execution",
       "next_document": "M1_RECUPERACION_ESPACIAL.md",
       "baseline": {
         "academic_control": "A_historical",
@@ -389,7 +389,7 @@
         "main_merge_authorized": false
       },
       "documentation_commit": "39948bf4ff7e9c5756089b2bbfb685e1a61ade58",
-      "local_command_pending": false,
+      "local_command_pending": true,
       "new_fits": 505,
       "training_audit": {
         "document": "M1_AUDITORIA_ENTRENAMIENTO.md",
@@ -665,9 +665,9 @@
         "results_commit": "8bf9761fd0b04113fc4e6a9a9c2fc1aa819d158e"
       },
       "spatial_recovery": {
-        "state": "implemented_execution_paused_for_code_health",
+        "state": "compatibility_guards_implemented_pending_local_execution",
         "document": "M1_RECUPERACION_ESPACIAL.md",
-        "module": "lithiumscope.experiments.model_1.integral.spatial_recovery",
+        "module": "lithiumscope.experiments.model_1.studies.integration.spatial_recovery",
         "support_commit": "a62d81730020708988ae6197be687b3450b0bcc2",
         "runner_commit": "affd31b474624091cdb643bfd6589dece4346480",
         "tests_commit": "7374739a142866344a6c57ae5872d6f1697a48b7",
@@ -677,12 +677,21 @@
           "ridge_supported"
         ],
         "new_fits": 10,
-        "expected_focused_tests": 130,
-        "expected_oof_rows": 46938,
+        "expected_focused_tests": null,
+        "expected_oof_rows": 50358,
         "expected_support_rows": 6683,
         "executed": false,
         "independent_holdout": false,
-        "models_saved": false
+        "models_saved": false,
+        "compatibility_commit": "52e2920f851f755342cbb56577956ad1d76f6dfb",
+        "updated_runner_commit": "6c3f631a2b9c14d22bef357df7350cdb6e5a5f71",
+        "closure_manifest_sha256": "31ebe1d061e702f8c7b1d97409c00e4f6c9cb267981f44d24944109759f69bc9",
+        "recent_rf_rmse_global": 141.51002877027616,
+        "recent_rf_additional_guard": true,
+        "expected_summary_rows": 15,
+        "expected_focused_recovery_tests": 8,
+        "publication_diagnostics_only": true,
+        "local_preflight_pending": true
       }
     },
     "final_eda_data_refinement": {
@@ -707,7 +716,7 @@
       },
       "new_rows_approved": 0,
       "implementation_authorized_now": true,
-      "training_authorized_now": false,
+      "training_authorized_now": true,
       "dataset_lifecycle": {
         "state": "three_approved_retirements_executed_locally",
         "execution": "sequential_deterministic_active_sources",
@@ -725,7 +734,10 @@
         "meixner_2020",
         "fernandez_turiel_2020"
       ],
-      "next_local": [],
+      "next_local": [
+        "python -m pytest tests/scientific/experiments/test_integral_spatial_recovery.py -q",
+        "python -m lithiumscope.experiments.model_1.studies.integration.spatial_recovery"
+      ],
       "latest_local_run": {
         "run_id": "eda_20261128T113124_016337Z_5451af22",
         "commit": "2cde42c698e2e3477c693bc9bb5c200a1ebb4674",
@@ -740,7 +752,8 @@
         "model_fits": 0
       },
       "pending_decisions": [
-        "review_4b_compatibility_with_frozen_canonical_contract_before_execution"
+        "execute_4b_local_preflight_and_fixed_recovery",
+        "review_4b_results"
       ],
       "preparation": {
         "document": "M1_PREPARACION_FINAL_20261128.md",
@@ -853,7 +866,7 @@
         "publication_identity_certified": false,
         "legacy_lineage_certified": false,
         "integration_authorized": false,
-        "training_4b_authorized": false,
+        "training_4b_authorized": true,
         "promotion": false,
         "run_id": "closure_20261128T134024_875554Z_1299b8ff",
         "manifest_sha256": "31ebe1d061e702f8c7b1d97409c00e4f6c9cb267981f44d24944109759f69bc9",
@@ -918,7 +931,8 @@
             ]
           }
         }
-      }
+      },
+      "training_authorization_scope": "4B_diagnostic_only_10_fits_no_promotion"
     }
   },
   "m2": {

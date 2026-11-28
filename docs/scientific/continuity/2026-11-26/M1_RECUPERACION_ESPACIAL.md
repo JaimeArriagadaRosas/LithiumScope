@@ -79,12 +79,75 @@ Salida esperada: 46.938 predicciones (8 políticas espaciales, 6 académicas),
 no se ha ajustado ni guardado modelo en esta intervención.
 No incorporar muestras o modificar código productivo.
 
-CMD desde raíz:
+CMD desde raíz (ruta canónica actualizada; revisar también la sección posterior):
 ```cmd
-git pull --ff-only && set "PYTHONPATH=%CD%\src" && python -m pytest tests/scientific/m1_expansion -q && python -m lithiumscope.experiments.model_1.integral.spatial_recovery
+git pull --ff-only && set "PYTHONPATH=%CD%\src" && python -m pytest tests/scientific/experiments/test_integral_spatial_recovery.py -q && python -m lithiumscope.experiments.model_1.studies.integration.spatial_recovery
 ```
 
 Salida results/generalization/model_1_integral_spatial_recovery/<run>.
 Enviar consola y archivo completo. Verificar activaciones, identidad,
 exclusiones, métricas y guardas. Examinar soporte de los grupos problemáticos
 con el diagnóstico exportado; no declarar su causa a priori.
+
+
+## Actualización tras el cierre de datos — 28/11/2026
+
+Se conserva el protocolo primario ridge_high_support, los tres umbrales
+de desacuerdo, la definición de soporte químico, el perfil RF fijo de 500
+árboles y los diez ajustes (cinco espaciales, cinco académicos). Los
+tratamientos de datos nuevos fueron rechazados; mantener las 33 variables
+canónicas y 3420 filas/244 grupos espaciales. La cohorte académica de
+3263 filas y sus folds aleatorios sigue siendo un diagnóstico separado,
+no una evaluación espacial ni una comparación independiente.
+
+Preflight obligatorio antes del primer fit: comprobar el SHA del combinado,
+la preparación aprobada (120 contratos verificados sin ajuste predictivo),
+la igualdad de los valores, identidades, grupos y esquema del snapshot
+frente a la preparación canónica actual, y la igualdad exacta de membresía
+TRAIN/TEST por fold frente al manifiesto histórico. Verificar paridad
+de inferencia sin Li. Comprobar el manifiesto de integración de origen y
+sus artefactos; alinear todos los OOF requeridos por fila/fold/grupo/verdad
+antes de entrenar. No sustituir evidencia faltante ni reconstruir folds.
+Si falla una comprobación, bloquear sin iniciar los diez ajustes.
+
+Se exige también el cierre local
+closure_20261128T134024_875554Z_1299b8ff, SHA256
+31ebe1d061e702f8c7b1d97409c00e4f6c9cb267981f44d24944109759f69bc9,
+con sus 13 hashes. ZIP revisado nuevamente: 13/13 coincidencias.
+El RF canónico reciente (350 árboles, RMSE global 141.51002877027616)
+supera al RF histórico conservado (152.302214). Incorporar sus 3420
+predicciones OOF archivadas, sin nuevo ajuste, como control adicional
+rf_recent_reference. Las guardas originales contra HGB, SVM y RF histórico
+no se relajan. Exigir además better(...,spatial=True) frente al RF reciente
+para permitir revisión del candidato. No cambiar la política primaria
+por una alternativa diagnóstica; no modificar umbrales tras ver TEST.
+
+Utilizar el catálogo de referencias del cierre únicamente para estratificar
+las predicciones espaciales por coincidencia bibliográfica conocida con
+TRAIN, ausencia de coincidencia conocida o referencia desconocida.
+No incorporar publicaciones a las variables de entrada o la regla de
+respaldo; no volver a purgar TRAIN ni reentrenar por publicación.
+No afirmar independencia bibliográfica certificada.
+
+Nuevos tamaños esperados: 50.358 predicciones (9 políticas espaciales,
+6 académicas), 6.683 filas de soporte, 15 resúmenes y 10 trazas.
+Añadir publication_membership.csv y publication_diagnostics.csv a las
+evidencias. Las ocho pruebas focalizadas incluyen dos nuevas de paridad
+del contrato/folds y guarda frente al RF reciente. La suite integral
+previa 1324/1327 pasó sin fallos ni errores y tres omisiones conocidas;
+no se han ejecutado todavía las dos nuevas pruebas ni 4B localmente.
+
+Implementación compatible por inspección estática. La comprobación real
+de los archivos históricos/snapshot y la ejecución quedan en el entorno
+local. No se autoriza fase 5, promoción, merge ni cambios productivos.
+No repetir EDA, recuperación, tratamientos ni los 340 ajustes previos.
+
+Comando vigente (CMD desde la raíz, entorno Python del proyecto):
+```cmd
+git pull --ff-only && set "PYTHONPATH=%CD%\src" && python -m pytest tests/scientific/experiments/test_integral_spatial_recovery.py -q && python -m lithiumscope.experiments.model_1.studies.integration.spatial_recovery
+```
+
+Salida: results/generalization/model_1_integral_spatial_recovery/<run>.
+Enviar consola y carpeta completa comprimida. Revisar guardas de la
+primaria, activaciones por grupo, métricas de cola y extremos, y
+diagnóstico bibliográfico antes de tomar la decisión de fase 5.
