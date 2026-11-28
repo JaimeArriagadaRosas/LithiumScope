@@ -116,7 +116,7 @@ def _treatment_experiments(*, groups=("model_1", "model_2")) -> bool:
         try:
             with run_log("simulations",group+"_treatments"):
                 if group=="model_1":
-                    from lithiumscope.experiments.data_lab.evaluation.runner import run
+                    from lithiumscope.experiments.data_lab.closure.runner import run
                     path=run(_eda_source(group))
                 elif group=="model_2":
                     from lithiumscope.experiments.generalization.screen import run_screen

@@ -160,7 +160,7 @@ def test_software_menu_executes_full_preflight_runner(monkeypatch, tmp_path):
 
 def test_integral_treatment_dispatch_uses_final_m1_and_full_existing_m2(monkeypatch,tmp_path):
     from contextlib import nullcontext
-    from lithiumscope.experiments.data_lab.evaluation import runner
+    from lithiumscope.experiments.data_lab.closure import runner
     from lithiumscope.experiments.generalization import screen
     from lithiumscope.core.logging import session
     from lithiumscope.core import paths
