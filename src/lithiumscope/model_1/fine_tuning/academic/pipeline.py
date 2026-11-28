@@ -27,6 +27,9 @@ def execute_verified_academic(verified, device):
     from lithiumscope.model_1.fine_tuning.reference import Reader
     from lithiumscope.model_1.fine_tuning.academic.evaluation import evaluate_academic_family
     from lithiumscope.model_1.fine_tuning.academic.evidence import OUTPUTS, compare_academic, publish_academic
+    from lithiumscope.model_1.fine_tuning.execution_support import refinement_stage
+    from lithiumscope.model_1.fine_tuning.academic.protocol import FOLDS, TRIALS
+    from lithiumscope.core.paths import project_relative_path
 
     if not academic_contract()["execution_authorized"]:
         raise RuntimeError("Academic refinement execution is not authorized")
@@ -61,11 +64,15 @@ def execute_verified_academic(verified, device):
         tracker.set_state(RunState.RUNNING)
         try:
             results = {}
-            with run_log("training", "model_1_academic_refinement"):
+            with run_log("training", "model_1_academic_refinement") as log_path:
+                tracker.attach_summary(operation_log=project_relative_path(log_path),
+                                       resources_log=project_relative_path(log_path.parent / "resources.jsonl"))
                 for family in FAMILIES:
                     _verify_inputs(verified.report, root)
                     tracker.event("family_started", algorithm=family)
-                    results[family] = evaluate_academic_family(data, family, device, directory / "checkpoints")
+                    with refinement_stage(data.x, data.schema, family, stage="academic_refinement",
+                                          inner_fits=FOLDS * FOLDS * TRIALS, outer_fits=FOLDS):
+                        results[family] = evaluate_academic_family(data, family, device, directory / "checkpoints")
                     tracker.event("family_completed", algorithm=family)
                 sheets, reports = compare_academic(data, results)
                 _verify_inputs(verified.report, root)

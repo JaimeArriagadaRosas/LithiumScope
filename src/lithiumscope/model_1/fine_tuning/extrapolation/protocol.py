@@ -11,6 +11,7 @@ from lithiumscope.core.execution.checkpoints import FoldCheckpointStore
 from lithiumscope.core.scientific.checkpoint_identity import evaluation_identity
 from lithiumscope.model_1.fine_tuning.optimization import exclusive_study
 from lithiumscope.results.atomic_exports import write_json
+from lithiumscope.model_1.fine_tuning.execution_support import progress
 from lithiumscope.core.scientific.regression_metrics import regression_metrics
 from lithiumscope.core.scientific.candidate_evidence import verify_candidate
 from lithiumscope.model_1.fine_tuning.contracts import POLICY
@@ -40,7 +41,8 @@ def select_profile(view, policy=POLICY):
     if strategy != "group_kfold_spatial" or len(splits) != policy.inner_folds:
         raise ValueError("Unexpected extrapolation inner protocol")
     records, summaries = [], []
-    for target, alpha in PROFILES:
+    for index, (target, alpha) in enumerate(PROFILES, 1):
+        progress(f"[RIDGE] fold {view.fold} | perfil {index}/{len(PROFILES)} | {target}, alpha={alpha}")
         scores = []
         for step, (tr, va) in enumerate(splits, 1):
             model = fit_chemical_ridge(view.x.iloc[tr], view.y.iloc[tr], target, alpha)
@@ -131,6 +133,7 @@ def evaluate_extrapolation(prepared, reference, directory, *, policy=POLICY):
             oof[test] = pred
             trials.extend(records)
             support.append(evidence)
+            progress(f"[{'RECUPERADO' if cached is not None else 'OK'}] {VARIANT} | fold {fold}")
             folds.append({"fold": fold, **regression_metrics(prepared.y.iloc[test], pred).to_dict(),
                           **selected, "n_train": len(view.y), "n_test": len(test),
                           "above_train_target_max": int(evidence.above_train_target_max.sum()),

@@ -17,6 +17,7 @@ from lithiumscope.model_1.fine_tuning.contracts import FAMILIES, POLICY
 from lithiumscope.model_1.fine_tuning.optimization import exclusive_study, optimize_outer_train
 from lithiumscope.model_1.fine_tuning.spatial_protocol import outer_train_views
 from lithiumscope.results.atomic_exports import write_json
+from lithiumscope.model_1.fine_tuning.execution_support import progress, trial_progress
 
 
 def _evaluate_fold(prepared, view, test, family, device, report, policy):
@@ -83,6 +84,11 @@ def evaluate_family(prepared, reference, family, centers, device, directory, *,
         for view, (_, test) in zip(views, splits, strict=True):
             fold = view.fold
             with scientific_log_context(algorithm=family, fold=fold, stage="refinement_outer"):
+                progress(f"[ESPACIAL] {family} | fold {fold}/{policy.outer_folds}")
+                def notify(done, total):
+                    trial_progress(family, fold, done, total, protocol="ESPACIAL")
+                    if progress_callback:
+                        progress_callback(done, total)
                 database = store.root / f"refinement_{family}_fold_{fold:02d}.db"
                 intent = store.root / f"outer_fit_{fold:02d}.intent.json"
                 cached = store.load_fold(fold, test)
@@ -92,7 +98,7 @@ def evaluate_family(prepared, reference, family, centers, device, directory, *,
                     raise ValueError("Missing optimization database for completed outer fold")
                 report = optimize_outer_train(
                     family, view.x, view.y, view.groups, prepared.schema, device, centers[str(fold)],
-                    fold=fold, storage_path=database, policy=policy, progress_callback=progress_callback,
+                    fold=fold, storage_path=database, policy=policy, progress_callback=notify,
                     completed_only=cached is not None)
                 _verify_report(report, family, fold, policy)
                 selection = {"study_identity": report["contract"]["identity"],
@@ -117,6 +123,7 @@ def evaluate_family(prepared, reference, family, centers, device, directory, *,
                              "n_test": len(test), "treatment_policy": report["best_params"]["treatment_policy"],
                              "best_inner_score": report["best_value"], "resumed": cached is not None})
                 reports.append(report)
+                progress(f"[{'RECUPERADO' if cached is not None else 'OK'}] {variant} | fold {fold} | RMSE={metrics['rmse']:.4f}")
         result = CVRunResult(family, f"{family} · refinamiento espacial", oof, pd.DataFrame(rows),
                              regression_metrics(prepared.y, oof).to_dict(), perf_counter() - started,
                              {}, variant_id=variant, outer_splits=splits)

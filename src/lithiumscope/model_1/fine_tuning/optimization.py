@@ -4,6 +4,9 @@ from __future__ import annotations
 from contextlib import contextmanager
 from dataclasses import asdict
 import os
+import json
+import platform
+from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
@@ -29,7 +32,11 @@ def exclusive_study(path):
     except FileExistsError as exc:
         raise RuntimeError("Refinement study is locked; verify previous owner before recovery") from exc
     try:
-        os.close(fd)
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            json.dump({"pid": os.getpid(), "hostname": platform.node(),
+                       "started_at_utc": datetime.now(timezone.utc).isoformat()}, handle)
+            handle.flush()
+            os.fsync(handle.fileno())
         yield
     finally:
         lock.unlink()
@@ -54,7 +61,8 @@ def optimize_outer_train(family, x, y, groups, schema, device, center, *,
     """No outer TEST argument; one new study, independent of the phase-5 database."""
     if family not in FAMILIES or fold not in range(1, policy.outer_folds + 1):
         raise ValueError("Unsupported refinement family or outer fold")
-    if groups is None or not x.index.is_unique:
+    if (groups is None or not x.index.is_unique or not x.index.equals(y.index)
+            or not x.index.equals(groups.index)):
         raise ValueError("Refinement requires unique rows and spatial groups")
     if list(x.columns) != list(schema.numeric) + list(schema.categorical):
         # The canonical schema may interleave numeric and categorical columns.
@@ -121,10 +129,10 @@ def optimize_outer_train(family, x, y, groups, schema, device, center, *,
             report = completed_study_report(study, contract)
         else:
             study = optuna.create_study(
-            direction="minimize", storage="sqlite:///" + storage_path.as_posix(),
-            study_name=f"refinement_{family}_fold_{fold:02d}", load_if_exists=True,
-            sampler=optuna.samplers.TPESampler(seed=seed, n_startup_trials=policy.startup_trials),
-            pruner=optuna.pruners.MedianPruner(n_startup_trials=policy.startup_trials,
+                direction="minimize", storage="sqlite:///" + storage_path.as_posix(),
+                study_name=f"refinement_{family}_fold_{fold:02d}", load_if_exists=True,
+                sampler=optuna.samplers.TPESampler(seed=seed, n_startup_trials=policy.startup_trials),
+                pruner=optuna.pruners.MedianPruner(n_startup_trials=policy.startup_trials,
                                                n_warmup_steps=policy.warmup_folds - 1))
             report = run_bounded_study(study, objective, contract, storage_path=storage_path,
                                        progress_callback=progress_callback)

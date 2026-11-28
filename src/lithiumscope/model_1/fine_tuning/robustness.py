@@ -16,6 +16,7 @@ from lithiumscope.model_1.fine_tuning.extrapolation.protocol import VARIANT
 from lithiumscope.model_1.fine_tuning.optimization import exclusive_study
 from lithiumscope.model_1.fine_tuning.spatial_protocol import outer_train_views
 from lithiumscope.results.atomic_exports import write_json
+from lithiumscope.model_1.fine_tuning.execution_support import refinement_stage, progress
 
 SEEDS = (42, 43, 44)
 REPRO_TOL = 1e-8
@@ -122,6 +123,7 @@ def _repeat(prepared, views, splits, name, result, params, device, root, seed):
             oof[test] = pred
             folds.append({"fold": fold, **regression_metrics(prepared.y.iloc[test], pred).to_dict()})
             stresses.extend({**r, "variant_id": name, "model_seed": seed} for r in rows)
+            progress(f"[{'RECUPERADO' if cached is not None else 'OK'}] robustez | {name} | semilla {seed} | fold {fold}")
     repeated = replace(result, predictions=oof, fold_table=pd.DataFrame(folds),
                        overall_metrics=regression_metrics(prepared.y, oof).to_dict())
     return repeated, stresses, repeat_rows
@@ -147,7 +149,10 @@ def evaluate_robustness(prepared, reference, results, reports, device, root):
         if set(params) != {str(v.fold) for v in views}:
             raise ValueError("Incomplete fixed fold parameters")
         for seed in ((POLICY.seed,) if name == VARIANT else SEEDS):
-            item, rows, movement = _repeat(prepared, views, splits, name, result, params, device, root, seed)
+            family = "chemical_ridge" if name == VARIANT else name.removesuffix("__refinement_v1")
+            with refinement_stage(prepared.x, prepared.schema, family, stage=f"robustness_seed_{seed}",
+                                  inner_fits=0, outer_fits=len(splits)):
+                item, rows, movement = _repeat(prepared, views, splits, name, result, params, device, root, seed)
             repeated[seed][name] = item
             stresses.extend(rows)
             shifts.extend(movement)

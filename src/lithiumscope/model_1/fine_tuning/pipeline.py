@@ -66,6 +66,8 @@ def _execute_verified(verified, device):
     from lithiumscope.model_1.fine_tuning.extrapolation.protocol import evaluate_extrapolation, VARIANT
     from lithiumscope.model_1.fine_tuning.robustness import evaluate_robustness
     from lithiumscope.model_1.fine_tuning.decision import decide_development
+    from lithiumscope.model_1.fine_tuning.execution_support import refinement_stage, progress
+    from lithiumscope.core.paths import project_relative_path
 
     root = PROJECT_ROOT.resolve()
     # Normalize tuple-valued device fields before hashing and comparing persisted JSON.
@@ -89,6 +91,7 @@ def _execute_verified(verified, device):
                 if Path(name).name != name:
                     raise ValueError("Invalid output reference")
                 reader.checked(manifest_path.parent / name, digest)
+            reader.verify()
             _verify_inputs(verified.report, root)
             return directory
         _verify_inputs(verified.report, root)
@@ -100,26 +103,37 @@ def _execute_verified(verified, device):
         tracker.set_state(RunState.RUNNING)
         try:
             results, reports = {}, {}
-            with run_log("training", "model_1_spatial_refinement"):
+            with run_log("training", "model_1_spatial_refinement") as log_path:
+                tracker.attach_summary(operation_log=project_relative_path(log_path),
+                                       resources_log=project_relative_path(log_path.parent / "resources.jsonl"))
                 for family in FAMILIES:
                     _verify_inputs(verified.report, root)
                     tracker.event("family_started", algorithm=family)
-                    result, report = evaluate_family(
-                        verified.prepared, verified.reference, family, verified.report["centers"][family],
-                        device, directory / "checkpoints")
+                    with refinement_stage(verified.prepared.x, verified.prepared.schema, family,
+                                          stage="spatial_refinement",
+                                          inner_fits=POLICY.outer_folds * POLICY.inner_folds * POLICY.trials_per_outer_fold,
+                                          outer_fits=POLICY.outer_folds):
+                        result, report = evaluate_family(
+                            verified.prepared, verified.reference, family, verified.report["centers"][family],
+                            device, directory / "checkpoints")
                     results[result.variant_id] = result
                     reports[result.variant_id] = report
                     tracker.event("family_completed", algorithm=family)
                 _verify_inputs(verified.report, root)
                 tracker.event("family_started", algorithm=VARIANT)
-                ridge, ridge_trials, ridge_support = evaluate_extrapolation(
-                    verified.prepared, verified.reference, directory / "checkpoints")
+                with refinement_stage(verified.prepared.x, verified.prepared.schema, "chemical_ridge",
+                                      stage="chemical_extrapolation",
+                                      inner_fits=verified.report["extrapolation"]["max_inner_fits"],
+                                      outer_fits=POLICY.outer_folds):
+                    ridge, ridge_trials, ridge_support = evaluate_extrapolation(
+                        verified.prepared, verified.reference, directory / "checkpoints")
                 results[VARIANT] = ridge
                 tracker.event("family_completed", algorithm=VARIANT)
                 sheets, gate = compare_refinements(verified.prepared, verified.reference,
                                                    verified.previous_tables, results, verified.config)
                 sheets.update(ridge_trials=ridge_trials, ridge_support=ridge_support)
                 _verify_inputs(verified.report, root)
+                progress("[INICIO] Robustez espacial: máximo 50 ajustes adicionales")
                 repeated, stress, shifts = evaluate_robustness(
                     verified.prepared, verified.reference, results, reports, device,
                     directory / "checkpoints")

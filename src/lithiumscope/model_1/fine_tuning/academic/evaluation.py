@@ -18,6 +18,7 @@ from lithiumscope.model_1.fine_tuning.academic.search import optimize_academic_t
 from lithiumscope.model_1.fine_tuning.contracts import FAMILIES
 from lithiumscope.model_1.fine_tuning.optimization import exclusive_study
 from lithiumscope.results.atomic_exports import write_json
+from lithiumscope.model_1.fine_tuning.execution_support import progress
 
 
 def _check_report(report, family, fold):
@@ -62,6 +63,7 @@ def evaluate_academic_family(data, family, device, directory):
         store = FoldCheckpointStore(directory, variant, identity=identity)
         for fold, (tr, te) in enumerate(splits, 1):
             with scientific_log_context(algorithm=family, fold=fold, stage="academic_outer"):
+                progress(f"[ACADEMICO] {family} | fold {fold}/{FOLDS}")
                 database = store.root / f"academic_{family}_fold_{fold:02d}.db"
                 intent = store.root / f"outer_fit_{fold:02d}.intent.json"
                 cached = store.load_fold(fold, te)
@@ -100,6 +102,7 @@ def evaluate_academic_family(data, family, device, directory):
                                           "group": data.groups.iloc[te].to_numpy(),
                                           "truth": data.y.iloc[te].to_numpy(), "prediction": prediction}))
                 reports.append(report)
+                progress(f"[{'RECUPERADO' if cached is not None else 'OK'}] {variant} | fold {fold} | RMSE={scores['rmse']:.4f}")
         table = align_academic(pd.concat(rows, ignore_index=True), data.x, data.y, data.groups, splits)
         write_json(store.root / "optimization_reports.json", reports)
     return table, pd.DataFrame(metrics), reports

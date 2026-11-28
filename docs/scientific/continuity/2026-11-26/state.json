@@ -1247,7 +1247,7 @@
       "model_1": {
         "milestone": "B",
         "scientific_phase": "6.7_implementation_audit",
-        "status": "first_audit_block_completed_pending_local_validation"
+        "status": "resource_progress_and_cancellation_audit_block_implemented_pending_validation"
       }
     },
     "milestones": {
@@ -1469,7 +1469,8 @@
         "state": "in_progress",
         "block_1": "completed_study_no_replenishment_and_bound_inputs_environment",
         "local_tests": "pending",
-        "execution_authorized": false
+        "execution_authorized": false,
+        "block_2": "resource_scopes_progress_relative_logs_lock_owner_and_cancellation"
       }
     }
   }

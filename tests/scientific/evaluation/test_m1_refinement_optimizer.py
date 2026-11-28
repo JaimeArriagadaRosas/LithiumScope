@@ -63,6 +63,9 @@ def test_sqlite_refinement_resumes_and_rejects_changed_center(tmp_path, monkeypa
 def test_concurrent_study_lock(tmp_path):
     path = tmp_path / "study.db"
     with exclusive_study(path):
+        import json
+        import os
+        assert json.loads(path.with_name("study.db.lock").read_text())["pid"] == os.getpid()
         with pytest.raises(RuntimeError, match="locked"):
             with exclusive_study(path):
                 pytest.fail("Concurrent writer")

@@ -10,6 +10,8 @@ from lithiumscope.core.scientific.optuna_contract import study_contract, record_
 from lithiumscope.core.scientific.regression_metrics import regression_metrics
 from lithiumscope.model_1.fine_tuning.contracts import FAMILIES
 from lithiumscope.model_1.fine_tuning.optimization import exclusive_study, completed_study_report
+from lithiumscope.model_1.fine_tuning.execution_support import trial_progress
+from lithiumscope.core.logging.context import scientific_log_context
 from lithiumscope.model_1.fine_tuning.academic.protocol import (
     SEED, FOLDS, TRIALS, academic_contract, random_splits,
 )
@@ -51,18 +53,20 @@ def optimize_academic_train(family, x, y, groups, schema, device, *, fold, stora
     def objective(trial):
         params = space(trial)
         scores = []
-        for step, (tr, va) in enumerate(splits):
-            estimator = factory(params)
-            fit_regression_estimator(estimator, x.iloc[tr], y.iloc[tr], groups.iloc[tr])
-            prediction = np.asarray(estimator.predict(x.iloc[va]), float)
-            if not np.isfinite(prediction).all() or (prediction < 0).any():
-                raise ValueError("Invalid academic prediction")
-            rmse = regression_metrics(y.iloc[va], prediction).rmse
-            record_fold(trial, rmse, step)
-            scores.append(rmse)
-            trial.report(float(np.mean(scores)), step)
-            if step + 1 < len(splits) and trial.should_prune():
-                raise TrialPruned()
+        with scientific_log_context(algorithm=family, fold=fold, trial=trial.number,
+                                    stage="academic_inner_cv"):
+            for step, (tr, va) in enumerate(splits):
+                estimator = factory(params)
+                fit_regression_estimator(estimator, x.iloc[tr], y.iloc[tr], groups.iloc[tr])
+                prediction = np.asarray(estimator.predict(x.iloc[va]), float)
+                if not np.isfinite(prediction).all() or (prediction < 0).any():
+                    raise ValueError("Invalid academic prediction")
+                rmse = regression_metrics(y.iloc[va], prediction).rmse
+                record_fold(trial, rmse, step)
+                scores.append(rmse)
+                trial.report(float(np.mean(scores)), step)
+                if step + 1 < len(splits) and trial.should_prune():
+                    raise TrialPruned()
         return float(np.mean(scores))
 
     with exclusive_study(storage):
@@ -77,6 +81,8 @@ def optimize_academic_train(family, x, y, groups, schema, device, *, fold, stora
                              study_name=f"academic_{family}_fold_{fold:02d}",
                              load_if_exists=True, sampler=TPESampler(seed=seed, n_startup_trials=4),
                              pruner=MedianPruner(n_startup_trials=4, n_warmup_steps=1))
-            report = run_bounded_study(study, objective, contract, storage_path=storage)
+            report = run_bounded_study(study, objective, contract, storage_path=storage,
+                                       progress_callback=lambda done, total: trial_progress(
+                                           family, fold, done, total, protocol="ACADEMICO"))
     return {**report, "family": family, "outer_fold": fold, "scope": "academic_outer_train_only",
             "spatial_centers_reused": False, "promotion": False}
