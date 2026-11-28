@@ -1,10 +1,16 @@
 """Finite grid of chemical extrapolation hypotheses on the frozen spatial protocol."""
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
 from lithiumscope.core.scientific.optuna_contract import validate_splits
+from lithiumscope.core.execution.checkpoints import FoldCheckpointStore
+from lithiumscope.core.scientific.checkpoint_identity import evaluation_identity
+from lithiumscope.model_1.fine_tuning.optimization import exclusive_study
+from lithiumscope.results.atomic_exports import write_json
 from lithiumscope.core.scientific.regression_metrics import regression_metrics
 from lithiumscope.core.scientific.candidate_evidence import verify_candidate
 from lithiumscope.model_1.fine_tuning.contracts import POLICY
@@ -60,7 +66,7 @@ def select_profile(view, policy=POLICY):
             "attempted_profiles": len(PROFILES), "valid_profiles": len(summaries)}, records
 
 
-def evaluate_extrapolation(prepared, reference, *, policy=POLICY):
+def evaluate_extrapolation(prepared, reference, directory, *, policy=POLICY):
     """Research primitive only. The public pipeline remains execution-gated."""
     from lithiumscope.model_1.training.execution.cv_runner import CVRunResult
     from time import perf_counter
@@ -75,19 +81,60 @@ def evaluate_extrapolation(prepared, reference, *, policy=POLICY):
             or any(not (np.array_equal(a, c) and np.array_equal(b, d))
                    for (a, b), (c, d) in zip(splits, prepared.outer_splits, strict=True))):
         raise ValueError("Extrapolation requires the exact frozen outer folds")
+    directory = Path(directory)
+    if directory.name != "checkpoints":
+        raise ValueError("Expected dedicated refinement checkpoint root")
+    identity = evaluation_identity(
+        directory, x=prepared.x, y=prepared.y, groups=prepared.groups, splits=splits,
+        model_group="model_1", policy={"extrapolation": extrapolation_contract(),
+                                      "effective_policy": policy.contract()})
     oof = np.full(len(prepared.y), np.nan)
     folds, support, trials = [], [], []
-    for view, (_, test) in zip(views, splits, strict=True):
-        selected, records = select_profile(view, policy)
-        trials.extend(records)
-        model = fit_chemical_ridge(view.x, view.y, selected["target"], selected["alpha"])
-        pred, evidence = model.predict_with_evidence(prepared.x.iloc[test])
-        oof[test] = pred
-        support.append(evidence.assign(row_position=test, outer_fold=view.fold,
-                                       row_index=prepared.x.index[test].astype(str)))
-        folds.append({"fold": view.fold, **regression_metrics(prepared.y.iloc[test], pred).to_dict(),
-                      **selected, "n_train": len(view.y), "n_test": len(test),
-                      "above_train_target_max": int(evidence.above_train_target_max.sum())})
+    with exclusive_study(directory / VARIANT):
+        store = FoldCheckpointStore(directory, VARIANT, identity=identity)
+        for view, (_, test) in zip(views, splits, strict=True):
+            fold = view.fold
+            cached = store.load_fold(fold, test)
+            intent = store.root / f"fold_{fold:02d}.intent.json"
+            if cached is None:
+                if intent.exists() or store.fold_path(fold).exists():
+                    raise ValueError("Unresolved extrapolation fold; manual reconciliation required")
+                # No silent repeat of a partially evaluated grid after interruption.
+                write_json(intent, {"fold": fold, "identity": identity, "state": "started",
+                                    "inner_fit_upper_bound": len(PROFILES) * policy.inner_folds})
+                selected, records = select_profile(view, policy)
+                model = fit_chemical_ridge(view.x, view.y, selected["target"], selected["alpha"])
+                pred, evidence = model.predict_with_evidence(prepared.x.iloc[test])
+                evidence = evidence.assign(row_position=test, outer_fold=fold,
+                                           row_index=prepared.x.index[test].astype(str))
+                metrics = regression_metrics(prepared.y.iloc[test], pred).to_dict()
+                store.save_fold(fold, test, pred, metrics, selected=selected,
+                                trials=records, support=evidence.to_dict("records"))
+            else:
+                selected, records = cached["selected"], cached["trials"]
+                pred = np.asarray(cached["predictions"], dtype=float)
+                evidence = pd.DataFrame(cached["support"])
+            if ((selected["target"], selected["alpha"]) not in PROFILES
+                    or len(records) > len(PROFILES) * policy.inner_folds
+                    or not np.array_equal(evidence.row_position, test)
+                    or not np.array_equal(evidence.row_index, prepared.x.index[test].astype(str))
+                    or not evidence.outer_fold.eq(fold).all()
+                    or not np.isfinite(pred).all() or (pred < 0).any()):
+                raise ValueError("Invalid extrapolation checkpoint evidence")
+            # Every valid selected profile must contain all inner-fold scores.
+            chosen = [r for r in records if r["target"] == selected["target"]
+                      and r["alpha"] == selected["alpha"] and r["state"] == "complete"]
+            if ({r["inner_fold"] for r in chosen} != set(range(1, policy.inner_folds + 1))
+                    or len(chosen) != policy.inner_folds
+                    or not np.isclose(np.mean([r["score"] for r in chosen]), selected["best_inner_score"])):
+                raise ValueError("Incomplete selected extrapolation profile")
+            oof[test] = pred
+            trials.extend(records)
+            support.append(evidence)
+            folds.append({"fold": fold, **regression_metrics(prepared.y.iloc[test], pred).to_dict(),
+                          **selected, "n_train": len(view.y), "n_test": len(test),
+                          "above_train_target_max": int(evidence.above_train_target_max.sum()),
+                          "inner_fits": len(records), "resumed": cached is not None})
     result = CVRunResult("chemical_ridge", "Ridge químico · extrapolación", oof,
                          pd.DataFrame(folds), regression_metrics(prepared.y, oof).to_dict(),
                          perf_counter() - started, {}, variant_id=VARIANT, outer_splits=splits)

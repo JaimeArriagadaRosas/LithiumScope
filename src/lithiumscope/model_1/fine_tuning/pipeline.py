@@ -5,7 +5,6 @@ from dataclasses import asdict
 import json
 from pathlib import Path
 
-from lithiumscope.core.hashing import file_sha256
 from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.core.reproducibility import canonical_json_hash
 from lithiumscope.model_1.fine_tuning.contracts import FAMILIES, POLICY
@@ -59,6 +58,7 @@ def _execute_verified(verified, device):
     from lithiumscope.model_1.fine_tuning.outer_evaluation import evaluate_family
     from lithiumscope.model_1.fine_tuning.comparison import compare_refinements
     from lithiumscope.model_1.fine_tuning.evidence import publish_comparison
+    from lithiumscope.model_1.fine_tuning.extrapolation.protocol import evaluate_extrapolation, VARIANT
 
     root = PROJECT_ROOT.resolve()
     # Normalize tuple-valued device fields before hashing and comparing persisted JSON.
@@ -103,8 +103,15 @@ def _execute_verified(verified, device):
                     results[result.variant_id] = result
                     reports[result.variant_id] = report
                     tracker.event("family_completed", algorithm=family)
+                _verify_inputs(verified.report, root)
+                tracker.event("family_started", algorithm=VARIANT)
+                ridge, ridge_trials, ridge_support = evaluate_extrapolation(
+                    verified.prepared, verified.reference, directory / "checkpoints")
+                results[VARIANT] = ridge
+                tracker.event("family_completed", algorithm=VARIANT)
                 sheets, gate = compare_refinements(verified.prepared, verified.reference,
                                                    verified.previous_tables, results, verified.config)
+                sheets.update(ridge_trials=ridge_trials, ridge_support=ridge_support)
                 _verify_inputs(verified.report, root)
                 publish_comparison(directory / "evidence", sheets, gate, reports, contract)
                 tracker.set_state(RunState.COMPLETED, release_eligible=False, models_saved=False)

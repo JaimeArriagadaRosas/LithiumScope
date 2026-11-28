@@ -8,18 +8,20 @@ from lithiumscope.core.scientific.candidate_evidence import verify_candidate
 from lithiumscope.model_1.evaluation.baseline import evaluate_baselines
 from lithiumscope.model_1.evaluation.development_gate import apply_development_gate
 from lithiumscope.model_1.evaluation.oof_evidence import regression_oof_table
-from lithiumscope.model_1.evaluation.reference_gate import apply_reference_gate
+from lithiumscope.model_1.evaluation.reference_gate import apply_reference_gate, spatial_metrics, reference_checks
 from lithiumscope.model_1.evaluation.selection import baseline_eligibility, rank_candidates, ranking_row
 from lithiumscope.model_1.validation.reference_checkpoint import REFERENCES
 from lithiumscope.model_1.fine_tuning.contracts import FAMILIES
 from lithiumscope.model_1.fine_tuning.reference import align_oof
+from lithiumscope.model_1.fine_tuning.extrapolation.protocol import VARIANT
+from lithiumscope.model_1.fine_tuning.fold_diagnostics import error_tables
 
 
 def compare_refinements(prepared, reference, previous_tables, results, config):
     """Require all planned families, both baselines and the four reviewed references."""
-    expected = {family + "__refinement_v1" for family in FAMILIES}
+    expected = {family + "__refinement_v1" for family in FAMILIES} | {VARIANT}
     if set(results) != expected:
-        raise ValueError("All three planned families must have complete outer evidence")
+        raise ValueError("All three planned families and chemical Ridge must have complete outer evidence")
     references = {}
     for name in REFERENCES:
         part = align_oof(previous_tables[name], reference)
@@ -35,7 +37,7 @@ def compare_refinements(prepared, reference, previous_tables, results, config):
     rows, predictions, folds, paired = list(base_rows), [], [], []
     bound = {}
     for name, result in results.items():
-        if (result.variant_id != name or name != result.algorithm + "__refinement_v1"
+        if (result.variant_id != name or name != (VARIANT if result.algorithm == "chemical_ridge" else result.algorithm + "__refinement_v1")
                 or result.final_params or result.outer_splits is None
                 or len(result.outer_splits) != len(prepared.outer_splits)
                 or any(not (np.array_equal(a, c) and np.array_equal(b, d))
@@ -48,12 +50,14 @@ def compare_refinements(prepared, reference, previous_tables, results, config):
         rows.append(row)
         current = regression_oof_table(prepared, result.predictions, result.outer_splits)
         aligned = align_oof(current, reference)
-        old = align_oof(previous_tables[result.algorithm + "__identity"], reference)
+        # Ridge has no same-family phase-5 predecessor; compare to the fixed RF control.
+        old_name = "random_forest__identity" if name == VARIANT else result.algorithm + "__identity"
+        old = align_oof(previous_tables[old_name], reference)
         delta = (aligned.Li_icpms_predicted - aligned.Li_icpms_real)**2 - (
             old.Li_icpms_predicted - old.Li_icpms_real)**2
         for fold in sorted(aligned.outer_fold.unique()):
             mask = aligned.outer_fold.eq(fold)
-            paired.append({"variant_id": name, "reference": result.algorithm + "__identity",
+            paired.append({"variant_id": name, "reference": old_name,
                            "fold": fold, "n": int(mask.sum()),
                            "delta_sse": float(delta[mask].sum())})
         predictions.append(current.assign(variant_id=name))
@@ -66,7 +70,19 @@ def compare_refinements(prepared, reference, previous_tables, results, config):
     ranking, gate = apply_reference_gate(ranking, prepared, bound, references)
     if ranking.release_eligible.any() or gate["release_eligible"] or gate["independent_holdout"]:
         raise ValueError("Unexpected release claim")
+    # Diagnostic reference checks are also reported for rejected candidates; eligibility remains unchanged.
+    controls = {name: spatial_metrics(prepared.y, pred, prepared.outer_splits)
+                for name, pred in references.items()}
+    diagnostic = []
+    for name, result in results.items():
+        metrics = spatial_metrics(prepared.y, result.predictions, prepared.outer_splits)
+        for control, values in controls.items():
+            diagnostic.append({"variant_id": name, "reference": control, **metrics,
+                               **{f"check_{k}": v for k, v in reference_checks(metrics, values).items()}})
+    robustness = error_tables({name: align_oof(frame, reference)
+                               for name, frame in zip(results, predictions, strict=True)})
     return {"ranking": ranking, "folds": pd.concat(folds, ignore_index=True),
             "predictions": pd.concat(predictions, ignore_index=True),
             "baseline_folds": base_folds, "baseline_oof": base_oof,
-            "paired_phase5": pd.DataFrame(paired)}, gate
+            "paired_phase5": pd.DataFrame(paired), "reference_checks": pd.DataFrame(diagnostic),
+            **{f"robustness_{k}": v for k, v in robustness.items()}}, gate

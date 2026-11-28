@@ -11,7 +11,10 @@ from lithiumscope.results.excel_exporter import export_workbook
 
 
 TABLES = {"ranking", "folds", "predictions", "baseline_folds", "baseline_oof",
-          "paired_phase5", "optimization", "fold_parameters"}
+          "paired_phase5", "optimization", "fold_parameters", "reference_checks",
+          "ridge_trials", "ridge_support", "robustness_fold_metrics", "robustness_group_errors",
+          "robustness_source_errors", "robustness_tail_errors", "robustness_worst_rows",
+          "robustness_summary"}
 OUTPUTS = {f"{name}.csv" for name in TABLES} | {
     "fine_tuning_report.xlsx", "reference_gate.json", "optimization_reports.json"}
 
