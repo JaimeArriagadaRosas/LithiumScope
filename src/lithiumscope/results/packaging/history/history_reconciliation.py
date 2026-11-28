@@ -64,12 +64,15 @@ def _path(value, owner, selected, root, *, explicit=False):
 
 
 def _load_stage(root, stage, source_rows, map_digest):
-    stage = Path(stage).resolve(strict=True)
+    stage = Path(stage)
+    stage = stage if stage.is_absolute() else root / stage
     relative = stage.relative_to(root).as_posix()
     if (PurePosixPath(relative).parent.as_posix() != "results/packaging/migrations"
             or not stage.name.startswith("history_portable_")):
         raise ValueError("Expected a historical portability stage")
     stage = safe_path(root, relative)
+    if not stage.is_dir():
+        raise ValueError("Historical portability stage unavailable")
     report_path = safe_path(root, relative + "/portability_report.json")
     raw = report_path.read_bytes()
     report = _read_json(raw)
@@ -88,6 +91,8 @@ def _load_stage(root, stage, source_rows, map_digest):
         if item["state"] not in {"portable_derivative", "unchanged_verified"} or item["findings"]:
             raise ValueError("Blocked historical file")
         verified_file(root, path, expected[path])
+        if item["state"] == "unchanged_verified" and item["portable_sha256"] != expected[path]:
+            raise ValueError("Unchanged historical file has a different checksum")
         staged = verified_file(root, relative + "/copies/" + path, item["portable_sha256"])
         if staged.stat().st_size > LIMIT:
             raise ValueError("Historical file exceeds inspection limit")
