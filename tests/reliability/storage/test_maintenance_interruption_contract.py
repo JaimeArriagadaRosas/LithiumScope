@@ -77,3 +77,25 @@ def test_invalid_cli_flags_precede_map_access(monkeypatch):
     with pytest.raises(SystemExit) as exc:
         command.main()
     assert exc.value.code == 2
+
+
+@pytest.mark.parametrize("kind,prefix,filename,field", [
+    ("log_copy", "log_preview_", "copy_receipt.json", "sealed_groups"),
+    ("log_retirement", "log_retirement_", "retirement_receipt.json", "retired_groups"),
+])
+@pytest.mark.parametrize("destinations", [["unknown"], ["known", "known"], "known"])
+def test_log_receipt_rejects_invalid_destinations(tmp_path, kind, prefix, filename, field, destinations):
+    from lithiumscope.core.reproducibility import canonical_json_hash
+    from lithiumscope.results.organization.verification import _load_receipts
+
+    directory = tmp_path / "results/packaging/migrations" / (prefix + "test")
+    directory.mkdir(parents=True)
+    baseline = "a" * 64
+    plan = {"audit_manifest_sha256": baseline,
+            "groups": [{"destination": "known", "files": []}]}
+    receipt = {"plan_sha256": canonical_json_hash(plan), "state": "complete",
+               field: destinations}
+    (directory / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
+    (directory / filename).write_text(json.dumps(receipt), encoding="utf-8")
+    with pytest.raises(ValueError):
+        _load_receipts(tmp_path, [(kind, directory)], baseline)
