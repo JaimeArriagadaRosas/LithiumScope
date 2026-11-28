@@ -779,6 +779,38 @@
           "planned_final_candidate_fits_max": 1,
           "production_promotion": false
         }
+      },
+      "phase6_architecture": {
+        "branch": "feat/m1-fine-tuning",
+        "base_merge": "beba27411e4e781fd947a4875cd981a1bdd3c89d",
+        "approved": true,
+        "document": "docs/architecture/M1_FINE_TUNING.md",
+        "package": "src/lithiumscope/model_1/fine_tuning",
+        "scientific_implementation": "blocked_pending_phase5_evidence",
+        "menu": {
+          "training": [
+            2,
+            1
+          ],
+          "fine_tuning": [
+            2,
+            2
+          ],
+          "evidence_diagnosis": [
+            3,
+            6,
+            1
+          ]
+        },
+        "evidence_lifecycle": {
+          "document": "docs/operations/EVIDENCE_LIFECYCLE.md",
+          "diagnostic_implemented": true,
+          "cleanup_authorized": false,
+          "packaging_implemented": false,
+          "local_inventory_pending": true
+        },
+        "focused_tests_executed": false,
+        "workflows_on_working_branch": false
       }
     },
     "final_eda_data_refinement": {

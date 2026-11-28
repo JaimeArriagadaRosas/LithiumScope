@@ -94,19 +94,23 @@ def _tests() -> None:
 
 
 def run() -> bool | None:
-    print("\nMÉTRICAS Y RESULTADOS")
-    print("1. Visualizar PDF")
-    print("2. Visualizar Excel")
-    print("3. Métricas y estado de los modelos")
-    print("4. Resultados del análisis exploratorio")
-    print("5. Resultados de tests y simulaciones")
-    print("6. Empaquetado y limpieza")
-    print("0. Volver")
-    choice = choose("Seleccione una opción [0-6]: ", set("0123456"))
-    if choice == "0":
-        return False
-    if choice == "6":
-        from lithiumscope.cli import packaging_command
-        return packaging_command.run()
-    actions = {"1": _pdf, "2": _excel, "3": _models, "4": _eda, "5": _tests}
-    actions[choice]()
+    while True:
+        print("\nMÉTRICAS Y RESULTADOS")
+        print("1. Visualizar PDF")
+        print("2. Visualizar Excel")
+        print("3. Métricas y estado de los modelos")
+        print("4. Resultados del análisis exploratorio")
+        print("5. Resultados de tests y simulaciones")
+        print("6. Empaquetado y limpieza")
+        print("0. Volver")
+        choice = choose("Seleccione una opción [0-6]: ", set("0123456"))
+        if choice == "0":
+            return False
+        if choice == "6":
+            from lithiumscope.cli import packaging_command
+            if packaging_command.run() is False:
+                continue
+            return None
+        actions = {"1": _pdf, "2": _excel, "3": _models, "4": _eda, "5": _tests}
+        actions[choice]()
+        return None

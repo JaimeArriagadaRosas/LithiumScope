@@ -123,3 +123,8 @@ Las restauraciones, suite, comparación y auditoría de candidatos ya se ejecuta
 **28/11 — validación posterior al cierre:** 1324/1327 aprobados, 0 fallos/errores, 3 omisiones conocidas, 8/8 comprobaciones. Fuente: consola local. Cierre de datos mantenido; siguiente acción: revisar compatibilidad 4B, sin reabrir tratamientos.
 
 **28/11 — transición al entrenamiento 4B:** [protocolo de recuperación espacial actualizado](M1_RECUPERACION_ESPACIAL.md). Preflight de contrato y cierre exactos, RF reciente como control adicional, diagnóstico bibliográfico sin nuevos predictores. Diez ajustes previstos; ejecución local pendiente. Sin reabrir datos.
+
+
+## Rama de preparación de fase 6 (28/11)
+
+`feat/m1-fine-tuning` deriva del merge de la fase 5 a main (beba274). La competencia que sigue en curso pertenece a feat/training-refinement; no cambiar el checkout hasta que finalice. En la rama nueva se documentaron la [arquitectura M1](../../../architecture/M1_FINE_TUNING.md) y el [ciclo de vida de evidencias](../../../operations/EVIDENCE_LIFECYCLE.md), se separaron los menús (2 → 1 entrenamiento / 2 → 2 fine-tuning), y se habilitó el diagnóstico local 3 → 6 → 1. El diagnóstico no borra, mueve ni entrena. Las operaciones destructivas y el fine-tuning están bloqueados. Los resultados de fase 5 aún no se han recibido; la definición científica de fase 6 sigue pendiente. Sin workflows en ramas de trabajo. Pruebas focalizadas escritas, pendientes de ejecución local.

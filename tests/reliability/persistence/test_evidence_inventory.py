@@ -69,3 +69,46 @@ def test_packaging_diagnostic_dispatch(monkeypatch, tmp_path, capsys):
         "state": "complete", "files": 0, "dependency_links": 0, "review_test_runs": 0}))
     packaging_command.run()
     assert "No se eliminaron" in capsys.readouterr().out
+
+
+def test_retention_keeps_latest_failed_latest_valid_and_referenced_runs():
+    from lithiumscope.results.packaging.classification import classify
+    rows, records = [], {}
+    for number, state in enumerate(("passed", "passed", "passed", "failed"), 1):
+        path = f"results/tests/run{number}/summary.json"
+        rows.append({"path": path, "mtime_ns": number, "size_bytes": 1,
+                     "tracked": False, "hash_state": "verified"})
+        records[path] = {"arguments": ["-q", "--cov=lithiumscope"],
+                         "preflight_requested": True, "git_identity_unchanged": True,
+                         "git_commit": str(number), "coverage_requested": True,
+                         "coverage_state": "enabled", "state": state,
+                         "exit_code": 0 if state == "passed" else 1,
+                         "pytest_exit_code": 0 if state == "passed" else 1}
+    edges = [{"owner": "docs/state.json", "target": "results/tests/run2"}]
+    result = classify(rows, edges, records, tracked_known=True, issues=[])
+    assert {item["run_path"]: item["decision"] for item in result} == {
+        "results/tests/run1": "review_superseded_test",
+        "results/tests/run2": "keep_protected",
+        "results/tests/run3": "keep_latest_valid",
+        "results/tests/run4": "keep_latest",
+    }
+
+
+def test_hash_conflict_is_not_a_verified_historical_reference(tmp_path):
+    _write(tmp_path, "results/generalization/old/manifest.json", {"state": "complete"})
+    _write(tmp_path, "docs/restore_map.json", {
+        "manifest.json": {"destination": "results/generalization/old/manifest.json",
+                          "sha256": "0" * 64}})
+    directory, _ = run_audit(tmp_path)
+    assert "hash_mismatch" in (directory / "missing_artifacts.csv").read_text()
+
+
+def test_packaging_other_operations_remain_blocked(monkeypatch, capsys):
+    from lithiumscope.cli import packaging_command
+    from lithiumscope.results.packaging import audit
+    import pytest
+    monkeypatch.setattr(audit, "run_audit", lambda: pytest.fail("No diagnostics requested"))
+    for choice in ("2", "3", "4", "5"):
+        monkeypatch.setattr(packaging_command, "choose", lambda *_, value=choice: value)
+        packaging_command.run()
+    assert capsys.readouterr().out.count("[PENDIENTE]") == 4

@@ -55,3 +55,11 @@ def test_packaging_menu_dispatch_is_explicit(monkeypatch):
     monkeypatch.setattr(packaging_command, "run", lambda: calls.append("packaging"))
     results_command.run()
     assert calls == ["packaging"]
+
+
+def test_packaging_back_returns_to_results_menu(monkeypatch):
+    from lithiumscope.cli import packaging_command
+    choices = iter(["6", "0"])
+    monkeypatch.setattr(results_command, "choose", lambda *_: next(choices))
+    monkeypatch.setattr(packaging_command, "run", lambda: False)
+    assert results_command.run() is False
