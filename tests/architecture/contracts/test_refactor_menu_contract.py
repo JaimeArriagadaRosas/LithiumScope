@@ -131,3 +131,19 @@ def test_pending_fine_tuning_never_dispatches_training(monkeypatch, choice, caps
     assert (outcome is False) == (choice == "0")
     if choice != "0":
         assert "[PENDIENTE]" in capsys.readouterr().out
+
+
+def test_fine_tuning_reports_preflight_failure(monkeypatch, capsys):
+    from contextlib import nullcontext
+    from lithiumscope.cli.training import fine_tuning_command
+    from lithiumscope.model_1.fine_tuning import pipeline
+    from lithiumscope.core.logging import session
+
+    def fail():
+        raise AssertionError("Prepared snapshot differs")
+
+    monkeypatch.setattr(fine_tuning_command, "choose", lambda *_: "1")
+    monkeypatch.setattr(session, "run_log", lambda *args: nullcontext())
+    monkeypatch.setattr(pipeline, "prepare_refinement", fail)
+    assert fine_tuning_command.run() is None
+    assert "[BLOQUEADO]" in capsys.readouterr().out

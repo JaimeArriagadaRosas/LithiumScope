@@ -109,3 +109,8 @@ La recuperación de un fold ya completado carga el estudio existente con `load_s
 ## Auditoría de implementación — bloque 3
 
 Las métricas espaciales de ranking se recalculan a partir de las predicciones OOF antes de aplicar guardas; un valor finito pero incompatible se rechaza. La publicación exige cardinalidades/identidades únicas de candidatos, folds, OOF, baselines, referencias, repeticiones, sensibilidad, soporte Ridge y nominación; el protocolo académico verifica población, controles, folds y comparaciones. Los reportes de búsqueda se validan contra el presupuesto declarado, estados terminales y soporte de validación interna. No se escribe un manifiesto completo si faltan estas evidencias. Se registra release_eligible=false explícitamente también en el manifiesto espacial. Pruebas focalizadas agregadas; no ejecutadas. Pendiente validación local integral del fine-tuning y preflight de cero fits; autorización permanece falsa.
+
+
+### Validación local antes de autorizar ejecución
+
+En feat/m1-fine-tuning, actualizar mediante git pull --ff-only. Ejecutar primero `python -m pytest tests/scientific/evaluation -k "m1_refinement or m1_academic_refinement or m1_chemical_extrapolation or m1_fold_diagnosis" -q` y `python -m pytest tests/architecture/contracts/test_refactor_menu_contract.py -q`. Si ambas pruebas pasan, ejecutar menú 2 → 2 → 1 y conservar el preflight.json o reportar el error exacto. El menú informa incompatibilidades sin activar entrenamiento y puede generar un informe de preparación y logs. Las pruebas usan fixtures sintéticos y no sustituyen la validación completa mediante opción 5. No se habilita la campaña ni se repite la competencia histórica. La revisión estática inicial no certifica ejecución funcional.

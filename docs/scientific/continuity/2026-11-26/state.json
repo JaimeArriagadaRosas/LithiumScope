@@ -1247,7 +1247,7 @@
       "model_1": {
         "milestone": "B",
         "scientific_phase": "6.7_implementation_audit",
-        "status": "publication_contract_audit_implemented_pending_focused_validation"
+        "status": "focused_validation_requested_before_execution_authorization"
       }
     },
     "milestones": {
@@ -1466,12 +1466,17 @@
         "maximum_robustness_fits": 50
       },
       "implementation_audit": {
-        "state": "in_progress",
+        "state": "initial_static_review_complete_local_validation_pending",
         "block_1": "completed_study_no_replenishment_and_bound_inputs_environment",
         "local_tests": "pending",
         "execution_authorized": false,
         "block_2": "resource_scopes_progress_relative_logs_lock_owner_and_cancellation",
-        "block_3": "publication_cardinality_unique_identities_and_paired_metric_consistency"
+        "block_3": "publication_cardinality_unique_identities_and_paired_metric_consistency",
+        "focused_validation": [
+          "python -m pytest tests/scientific/evaluation -k \"m1_refinement or m1_academic_refinement or m1_chemical_extrapolation or m1_fold_diagnosis\" -q",
+          "python -m pytest tests/architecture/contracts/test_refactor_menu_contract.py -q"
+        ],
+        "preflight": "menu 2/2/1 only after focused tests pass"
       }
     }
   }
