@@ -12,7 +12,7 @@ ROOTS = ("data", "models", "results", "logs", "docs", "config", "src", "scripts"
 CACHE_ROOTS = (".cache", ".pytest_cache", ".pytest_tmp", ".ruff_cache", ".test_logs", "__pycache__")
 SKIP_ROOTS = {".git", ".venv", "venv", "node_modules", ".idea", ".vscode"}
 HASH_LIMIT = 64 * 1024 * 1024
-EXCLUDED = {"results/packaging/audits", "results/packaging/migrations"}
+EXCLUDED = {"results/packaging/audits", "results/packaging/migrations", "results/packaging/historical"}
 
 
 def reparse(path):

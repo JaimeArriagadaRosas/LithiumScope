@@ -1,0 +1,142 @@
+"""Temporary private archive of explicitly recovered historical evidence.
+
+Preview by default. Preserve original bytes and workspace paths. Never remove
+sources, rewrite scientific manifests or publish a GitHub release.
+"""
+from __future__ import annotations
+
+import argparse
+from hashlib import sha256
+import json
+from pathlib import Path, PurePosixPath
+import re
+from uuid import uuid4
+from zipfile import ZIP_DEFLATED, ZipFile
+
+from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility import canonical_json_hash
+from lithiumscope.results.packaging.cache_policy import safe_path, verified_file
+from lithiumscope.results.atomic_exports import write_json
+
+ROOT = Path(__file__).resolve().parents[1]
+MAP = "docs/scientific/continuity/2026-11-26/restore_map.json"
+
+
+def _mapping(root, map_relative):
+    path = safe_path(root, map_relative)
+    digest = file_sha256(path)
+    mapping = json.loads(verified_file(root, map_relative, digest).read_text(encoding="utf-8-sig"))
+    if not isinstance(mapping, dict) or not mapping:
+        raise ValueError("Empty or invalid recovery map")
+    seen_names, seen_paths = set(), set()
+    rows = []
+    for name, item in sorted(mapping.items()):
+        if (not isinstance(name, str) or not name or name != PurePosixPath(name).name
+                or name in {".", ".."} or "\\" in name or ":" in name
+                or name.casefold() in seen_names or not isinstance(item, dict)):
+            raise ValueError("Unsafe or duplicate archive member")
+        relative, expected = item["destination"], item["sha256"]
+        if (not isinstance(relative, str) or not relative.startswith("results/")
+                or relative.startswith(("results/packaging/", "results/model_1/fine_tuning/",
+                                        "results/model_2/fine_tuning/"))
+                or relative.casefold() in seen_paths or not re.fullmatch(r"[0-9a-f]{64}", expected)):
+            raise ValueError("Invalid recovery scope or identity")
+        source = verified_file(root, relative, expected)
+        rows.append({"archive_member": "originales/" + name, "path": relative,
+                     "sha256": expected, "bytes": source.stat().st_size})
+        seen_names.add(name.casefold())
+        seen_paths.add(relative.casefold())
+    verified_file(root, map_relative, digest)
+    return mapping, digest, rows
+
+
+def verify_archive(archive, mapping, plan):
+    expected = {row["archive_member"]: row for row in plan["files"]}
+    with ZipFile(archive, "r") as bundle:
+        names = bundle.namelist()
+        if (len(names) != len(set(names)) or set(names) != set(expected) | {"restore_map.json", "manifest.json"}
+                or json.loads(bundle.read("restore_map.json")) != mapping
+                or json.loads(bundle.read("manifest.json")) != plan):
+            raise ValueError("Archive membership or provenance differs")
+        for name, row in expected.items():
+            if bundle.getinfo(name).file_size != row["bytes"]:
+                raise ValueError("Archive size mismatch: " + name)
+            digest = sha256()
+            with bundle.open(name) as stream:
+                for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                    digest.update(chunk)
+            if digest.hexdigest() != row["sha256"]:
+                raise ValueError("Archive checksum mismatch: " + name)
+
+
+def package(root=ROOT, *, map_relative=MAP, apply=False):
+    root = Path(root).resolve(strict=True)
+    mapping, map_digest, rows = _mapping(root, map_relative)
+    plan = {"schema_version": 1, "scope": "explicit_recovered_history_private_backup",
+            "recovery_map": map_relative, "recovery_map_sha256": map_digest, "files": rows,
+            "file_count": len(rows), "source_bytes": sum(row["bytes"] for row in rows),
+            "public_release_authorized": False, "source_deletion_authorized": False,
+            "original_bytes_preserved": True, "fits": 0}
+    identity = canonical_json_hash(plan)
+    if not apply:
+        return None, plan
+    base = safe_path(root, "results/packaging/historical")
+    base.mkdir(parents=True, exist_ok=True)
+    directory = safe_path(root, f"results/packaging/historical/recovered_{identity[:20]}")
+    archive = directory / "recovered-history.zip"
+    if directory.exists():
+        if not directory.is_dir():
+            raise ValueError("Unexpected archive destination")
+        receipt_path = safe_path(root, directory.relative_to(root).as_posix() + "/receipt.json")
+        archive = safe_path(root, archive.relative_to(root).as_posix())
+        receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+        verify_archive(archive, mapping, plan)
+        if receipt["plan_sha256"] != identity or receipt["zip_sha256"] != file_sha256(archive):
+            raise ValueError("Existing archive receipt differs")
+        return archive, plan
+    directory.mkdir(exist_ok=False)
+    temporary = directory / (".building-" + uuid4().hex + ".zip")
+    try:
+        with ZipFile(temporary, "x", compression=ZIP_DEFLATED, compresslevel=6) as bundle:
+            for row in rows:
+                source = verified_file(root, row["path"], row["sha256"], size=row["bytes"])
+                bundle.write(source, row["archive_member"])
+                verified_file(root, row["path"], row["sha256"], size=row["bytes"])
+            bundle.writestr("restore_map.json", json.dumps(mapping, ensure_ascii=False, indent=2))
+            bundle.writestr("manifest.json", json.dumps(plan, ensure_ascii=False, indent=2))
+        verify_archive(temporary, mapping, plan)
+        for row in rows:
+            verified_file(root, row["path"], row["sha256"], size=row["bytes"])
+        verified_file(root, map_relative, map_digest)
+        # Unique directory is owned by this invocation. Never overwrite a ZIP.
+        if archive.exists():
+            raise FileExistsError("Unexpected archive already exists")
+        temporary.rename(archive)
+        write_json(directory / "receipt.json", {
+            "state": "complete", "plan_sha256": identity, "zip_sha256": file_sha256(archive),
+            "zip_bytes": archive.stat().st_size, "file_count": len(rows), "verified": True,
+            "originals_retained": True, "publication_authorized": False})
+    finally:
+        temporary.unlink(missing_ok=True)
+    return archive, plan
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--apply", action="store_true", help="Create and verify the private archive")
+    parser.add_argument("--map", default=MAP, help="Explicit reviewed workspace-relative recovery map")
+    args = parser.parse_args()
+    archive, plan = package(map_relative=args.map, apply=args.apply)
+    print(f"Archivos históricos verificados: {plan['file_count']}")
+    print(f"Tamaño original: {plan['source_bytes'] / 1e6:.2f} MB")
+    for row in plan["files"]:
+        print("  ", row["path"])
+    if archive:
+        print("ZIP privado verificado:", archive)
+    else:
+        print("Vista previa; añada --apply para crear el ZIP.")
+    print("Originales conservados. Publicación y borrado no autorizados.")
+
+
+if __name__ == "__main__":
+    main()

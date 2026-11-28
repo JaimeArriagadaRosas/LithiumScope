@@ -1547,6 +1547,15 @@
       "packaging_deferred": true,
       "copy_confirmation": "COPIAR LOGS",
       "retirement": "pending_post_copy_reference_review_and_separate_confirmation"
+    },
+    "historical_archive": {
+      "state": "temporary_private_recovery_archive_implemented_pending_local_validation",
+      "default_recovery_map_entries": 14,
+      "scope": "explicit_recovered_release_history_only",
+      "originals_retained": true,
+      "publication_authorized": false,
+      "source_deletion_authorized": false,
+      "final_packaging_deferred": true
     }
   }
 }
