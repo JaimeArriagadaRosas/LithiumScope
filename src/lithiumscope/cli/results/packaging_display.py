@@ -114,3 +114,14 @@ def receipt_summary(receipt, output):
     print(f"  Evidencias científicas eliminadas : {receipt['scientific_files_removed']}")
     print(f"  Comprobante             : {output / 'receipt.json'}")
     print(f"  Registro                : {output / 'journal.jsonl'}")
+
+
+def migration_summary(plan, output):
+    print(f"  Conjuntos históricos    : {number(plan['group_count'])}")
+    print(f"  Conjuntos para copia    : {number(plan['copy_preview_groups'])}")
+    print(f"  Archivos para copia     : {number(plan['copy_preview_files'])}")
+    print(f"  Tamaño de copia prevista: {mb(plan['copy_preview_bytes'])}")
+    print(f"  Conjuntos bloqueados    : {number(plan['blocked_groups'])}")
+    print(f"  Fixtures para revisión  : {number(plan['fixture_review_groups'])}")
+    print(f"  Plan                    : {output / 'plan.json'}")
+    print("  Solo diagnóstico: no se copiaron, movieron ni eliminaron originales.")

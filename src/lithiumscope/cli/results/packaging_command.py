@@ -21,8 +21,8 @@ def run() -> None:
     print("Modo: limpieza y organización | Empaquetado: aplazado")
     print("  01 Inventario y diagnóstico")
     print("  02 Limpieza regenerable y directorios residuales")
-    print("  03 Dependencias y duplicados                [PENDIENTE]")
-    print("  04 Reorganización de logs y results         [PENDIENTE]")
+    print("  03 Dependencias y duplicados                [DIAGNÓSTICO]")
+    print("  04 Reorganización de logs y results         [VISTA PREVIA]")
     print("  05 Verificación integral                    [PENDIENTE]")
     progress = MaintenanceProgress()
     try:
@@ -48,6 +48,13 @@ def run() -> None:
                 print("[CANCELADO] No se eliminaron archivos ni directorios.")
         else:
             print("[OK] No hay candidatos elegibles para esta etapa.")
+        heading("[ETAPA 3] PLAN DE MIGRACIÓN HISTÓRICA")
+        from lithiumscope.results.packaging.log_migration import plan_log_migration
+        from lithiumscope.cli.results.packaging_display import migration_summary
+        progress("migration_preview", None, None, "Verificación de conjuntos históricos")
+        migration_path, migration_plan = plan_log_migration(directory, progress=progress)
+        progress.finish()
+        migration_summary(migration_plan, migration_path)
     except (OSError, ValueError, RuntimeError, KeyError) as exc:
         progress.finish(success=False)
         print(f"[BLOQUEADO] Mantenimiento: {exc}")

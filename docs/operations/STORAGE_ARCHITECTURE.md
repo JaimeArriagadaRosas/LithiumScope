@@ -74,3 +74,8 @@ El diagnóstico 3 → 6 también genera cli_references.json: referencias estáti
 
 
 A/E1.3: la prueba focalizada posterior al commit 237171a dio 8 aprobados y 2 errores de setup por WinError 5 en TEMP de Windows; no llegó a ejecutar el test corregido. Se aísla pytest directo en caché local; pendiente revalidación.
+
+
+### E3.1 — vista previa de importación histórica
+
+El inventario 20261128T195633Z_d1caf7ec confirma 84 archivos de .test_logs, 10 fixtures de .pytest_tmp y un archivo logs/preboot. La opción 6 propone conjuntos indivisibles por contenedor pid histórico, archivo preboot o caso de prueba, comprobando inventario, SHA-256, pertenencia completa, Git, referencias externas, entradas de preflight, marcadores y colisiones. Destino propuesto de logs: logs/sessions/imported_<hash>/original/<ruta original>; el contenedor de importación no equivale a una sesión original y requiere manifiesto de procedencia antes de materializar. Fixtures quedan en revisión, con destino orientativo results/tests/historical_fixtures; no se copian automáticamente. No se borran ni copian originales en esta iteración. El grupo con .active.json queda bloqueado independientemente de antigüedad; conciliación de PID pendiente. La vista previa queda en results/packaging/migrations/log_preview_<id>/plan.json. Validación local pendiente, sin empaquetado ni entrenamiento.

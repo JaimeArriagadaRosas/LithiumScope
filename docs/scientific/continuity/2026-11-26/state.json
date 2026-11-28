@@ -1535,6 +1535,16 @@
         "historical_availability_verified": false
       },
       "duplicate_cleanup_authorized": false
+    },
+    "log_migration": {
+      "stage": "E3.1",
+      "state": "verified_group_preview_implemented_pending_local_validation",
+      "source_audit": "audit_20261128T195633Z_d1caf7ec",
+      "copy_authorized": false,
+      "deletion_authorized": false,
+      "files_moved": 0,
+      "activity_marker_policy": "block_whole_group_until_reconciled",
+      "packaging_deferred": true
     }
   }
 }

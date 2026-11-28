@@ -68,6 +68,10 @@ def test_packaging_diagnostic_dispatch(monkeypatch, tmp_path, capsys):
         "state": "complete", "files": 0, "dependency_links": 0, "review_test_runs": 0}))
     from lithiumscope.results.packaging import cache_cleanup
     monkeypatch.setattr(cache_cleanup, "plan_cache_cleanup", lambda *a, **k: (tmp_path, {"files": 0, "directories": [], "bytes": 0, "critical_inputs": {}, "skipped": {}, "categories": {}}, "test"))
+    from lithiumscope.results.packaging import log_migration
+    monkeypatch.setattr(log_migration, "plan_log_migration", lambda *a, **k: (tmp_path, {
+        "group_count": 0, "copy_preview_groups": 0, "copy_preview_files": 0, "copy_preview_bytes": 0,
+        "blocked_groups": 0, "fixture_review_groups": 0}))
     packaging_command.run()
     assert "No se eliminaron" in capsys.readouterr().out
 
@@ -120,6 +124,10 @@ def test_packaging_flow_has_no_submenu(monkeypatch, tmp_path, capsys):
     from lithiumscope.results.packaging import cache_cleanup
     monkeypatch.setattr(cache_cleanup, "plan_cache_cleanup", lambda *a, **k: (tmp_path, {"files": 0, "directories": [], "bytes": 0, "critical_inputs": {}, "skipped": {}, "categories": {}}, "test"))
     monkeypatch.setattr(packaging_command, "clear_screen", lambda: calls.append("clear"))
+    from lithiumscope.results.packaging import log_migration
+    monkeypatch.setattr(log_migration, "plan_log_migration", lambda *a, **k: (tmp_path, {
+        "group_count": 0, "copy_preview_groups": 0, "copy_preview_files": 0, "copy_preview_bytes": 0,
+        "blocked_groups": 0, "fixture_review_groups": 0}))
     packaging_command.run()
     assert calls == ["clear", "audit"]
     output = capsys.readouterr().out
