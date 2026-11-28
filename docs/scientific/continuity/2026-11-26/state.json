@@ -1571,7 +1571,18 @@
       "actual_archive_created": false,
       "finalize_cli": "--finalize <organized> --stage <portable> --apply",
       "standalone_training_reproduction_claimed": false,
-      "raw_backup_entrypoint_removed": true
+      "raw_backup_entrypoint_removed": true,
+      "static_review": {
+        "state": "reinforced_pending_local_validation",
+        "commits": [
+          "23a0ce5",
+          "e5db443",
+          "c1f60d6"
+        ],
+        "duplicate_map_keys_rejected": true,
+        "workspace_relative_stages": true,
+        "unchanged_identity_checked": true
+      }
     },
     "results_organization": {
       "stage": "E3.2",
@@ -1594,7 +1605,27 @@
       "state": "post_maintenance_integrity_comparison_implemented_pending_local_validation",
       "report": "results/packaging/migrations/closure_<id>/verification.json",
       "fine_tuning_authorized": false,
-      "final_packaging_authorized": false
+      "final_packaging_authorized": false,
+      "static_review": {
+        "state": "additional_safeguards_implemented_pending_local_validation",
+        "commits": [
+          "e7da242",
+          "1878c6a",
+          "6548cef",
+          "590bd19",
+          "0d7c557",
+          "dc37c2c"
+        ],
+        "interruption_diagnostic": true,
+        "automatic_rollback": false,
+        "invalid_receipts_block_closure": true,
+        "critical_input_failures_reported": true
+      },
+      "regression_tests": {
+        "path": "tests/reliability/storage/test_maintenance_interruption_contract.py",
+        "cases": 17,
+        "executed": false
+      }
     },
     "producer_review": {
       "stage": "E3.3",
