@@ -17,11 +17,13 @@ import xml.etree.ElementTree as ET
 
 
 if __package__:
+    from .test_reporting.log_layout import validation_operation
     from .test_reporting.architecture import audit
     from .test_reporting.evidence import collection_evidence, criterion_evidence, write_json, write_report
     from .pytest_console import monitor, print_summary, report_details
     from .software_checks import run_preflight, artifact_snapshot, compare_artifacts, validation_outcome
 else:
+    from test_reporting.log_layout import validation_operation
     from test_reporting.architecture import audit
     from test_reporting.evidence import collection_evidence, criterion_evidence, write_json, write_report
     from pytest_console import monitor, print_summary, report_details
@@ -100,13 +102,19 @@ def run(args: list[str]) -> int:
     session_root = ROOT / "logs" / "sessions"
     inherited = os.environ.get("LITHIUMSCOPE_SESSION_DIR")
     parent = Path(inherited).resolve() if inherited else session_root / new_id()
-    if not parent.is_relative_to(session_root.resolve()):
-        raise ValueError("Inherited test session must stay under logs/sessions")
-    session_id = parent.relative_to(session_root.resolve()).parts[0]
+    if parent.parent != session_root.resolve() or parent.is_symlink():
+        raise ValueError("Inherited test session must stay directly under logs/sessions")
+    with validation_operation(ROOT, parent, run_id, standalone=not inherited) as logs:
+        return _run_validation(args, json_output=json_output, preflight_requested=preflight_requested,
+                               coverage_requested=coverage_requested, mode=mode, coverage=coverage,
+                               run_id=run_id, parent=parent, logs=logs)
+
+
+def _run_validation(args, *, json_output, preflight_requested, coverage_requested,
+                    mode, coverage, run_id, parent, logs):
+    session_id = parent.name
     results = ROOT / "results" / "tests" / run_id
-    logs = parent / "tests" / run_id
     results.mkdir(parents=True, exist_ok=False)
-    logs.mkdir(parents=True, exist_ok=False)
     events = logs / "events.jsonl"
     report = results / "junit.xml"
     progress_file = logs / "progress.jsonl"
@@ -127,7 +135,7 @@ def run(args: list[str]) -> int:
     env["RUFF_CACHE_DIR"] = str(cache / "ruff")
     if coverage:
         env["COVERAGE_FILE"] = str(results / ".coverage")
-        args += ["--cov=lithiumscope", f"--cov-report=xml:{results / 'coverage.xml'}", "--cov-report=term-missing"]
+        args += ["--cov=lithiumscope", f"--cov-report=xml:{(results / 'coverage.xml').relative_to(ROOT).as_posix()}", "--cov-report=term-missing"]
     identity = {"session_id": session_id, "run_id": run_id, "operation": "pytest"}
     before = git_identity()
     start = time.monotonic()
@@ -161,7 +169,7 @@ def run(args: list[str]) -> int:
         with tempfile.TemporaryDirectory(prefix="pytest-", dir=temporary_root) as tmp:
             command = [sys.executable, "-m", "pytest", "-p", "scripts.pytest_progress", *args,
                        "--basetemp", tmp, "--junitxml", str(report)]
-            code = monitor(command, cwd=ROOT, env=env, log=logs / "pytest.log",
+            code = monitor(command, cwd=ROOT, env=env, log=logs / "operation.log",
                            progress_file=progress_file, show=not json_output)
     except KeyboardInterrupt:
         code = 130
@@ -201,7 +209,7 @@ def run(args: list[str]) -> int:
                "counts": counts, "error": error, "pytest_exit_code": pytest_code,
                "preflight_requested": preflight_requested, "checks": checks,
                "coverage_requested": coverage_requested, "coverage_state": mode,
-               "log": (logs / "pytest.log").relative_to(ROOT).as_posix(),
+               "log": (logs / "operation.log").relative_to(ROOT).as_posix(),
                "arguments": args, "environment": execution_environment(),
                "progress_log": progress_file.relative_to(ROOT).as_posix(),
                "details": details}

@@ -8,7 +8,7 @@ from lithiumscope.cli import scientific_lab_command, model_release_command, mode
 
 
 def test_operation_entrypoints_use_session_scoped_logging(monkeypatch, tmp_path):
-    assert 'current_session_directory() / "initialization"' in inspect.getsource(preboot_save_report._save_report)
+    assert 'session / "operations" / identity' in inspect.getsource(preboot_save_report._save_report)
     assert 'run_log("installation","versioned_model")' in inspect.getsource(model_release_command.run)
     assert 'run_log("eda",label)' in inspect.getsource(scientific_lab_command._eda_menu)
     assert 'LITHIUMSCOPE_SESSION_DIR' in inspect.getsource(scientific_lab_command._run_tests)
@@ -59,3 +59,38 @@ def test_operation_entrypoints_use_session_scoped_logging(monkeypatch, tmp_path)
         ("simulations", "registered_model_2"),
     ]
     assert not active
+
+
+def test_validation_operation_preserves_scope_and_results(tmp_path):
+    from scripts.test_reporting.log_layout import validation_operation
+    root = tmp_path
+    session = root / "logs" / "sessions" / "parent"
+    session.mkdir(parents=True)
+    (session / ".active.json").write_text("{}")
+    with validation_operation(root, session, "validation", standalone=False) as logs:
+        assert logs == session / "operations" / "validation"
+        assert (logs / ".active.json").is_file()
+        assert json.loads((logs / "operation.json").read_text())["state"] == "running"
+        results = root / "results" / "tests" / "validation"
+        results.mkdir(parents=True)
+        (results / "summary.json").write_text(json.dumps({
+            "run_id": "validation", "session_id": "parent", "state": "incomplete", "exit_code": 10}))
+    record = json.loads((logs / "operation.json").read_text())
+    assert record["state"] == "incomplete"
+    assert record["results_path"] == "results/tests/validation"
+    assert not (logs / ".active.json").exists()
+    assert (session / ".active.json").is_file()
+
+
+def test_standalone_validation_closes_its_session_on_error(tmp_path):
+    from scripts.test_reporting.log_layout import validation_operation
+    import pytest
+    session = tmp_path / "logs" / "sessions" / "standalone"
+    with pytest.raises(RuntimeError):
+        with validation_operation(tmp_path, session, "run", standalone=True) as logs:
+            raise RuntimeError("test failure")
+    record = json.loads((session / "session.json").read_text())
+    assert record["state"] == "closed"
+    assert record["validation_state"] == "interrupted_or_unavailable"
+    assert (session / "session.log").is_file()
+    assert not (logs / ".active.json").exists()
