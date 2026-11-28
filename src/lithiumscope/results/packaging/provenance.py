@@ -17,7 +17,7 @@ RECORDS = {"run.json", "manifest.json", "summary.json", "status.json", "runs.jso
            "prediction_manifest.json", "experiment_manifest.json", "closure_manifest.json",
            "registration.json", "reservation.json", "candidate_status.json",
            "final_fit_contract.json", "phase5_reference_preflight.json", "state.json",
-           "session.json", "operation.json", "maintenance.json"}
+           "session.json", "operation.json", "maintenance.json", "preflight.json"}
 
 
 def _relative(value, root, owner, index):
@@ -74,7 +74,7 @@ def discover(root, rows):
     directories = {p.as_posix() for name in index for p in Path(name).parents}
     def walk(value, owner, field=""):
         if isinstance(value, dict):
-            if field in {"outputs", "artifacts", "files"}:
+            if field in {"outputs", "artifacts", "files", "inputs"}:
                 for name, digest in value.items():
                     if isinstance(digest, str) and SHA.fullmatch(digest):
                         target = _relative(name, root, owner, index)

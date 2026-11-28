@@ -49,3 +49,8 @@ El empaquetado definitivo no pertenece al cierre de M1. E4/E5 permanecen diferid
 ## Organización aprobada de almacenamiento
 
 Ver [STORAGE_ARCHITECTURE.md](STORAGE_ARCHITECTURE.md). Diagnóstico ampliado a cachés, raíces desconocidas y logs obsoletos; storage_diagnosis.json registra directorios vacíos y sesiones. Centralización inicial de caché implementada. Se conserva el sistema interno de sesiones; limpieza E2 y migración E3 pendientes del inventario. CLI se reorganizará por responsabilidades tras comprobar dependencias. No se ha cambiado la estructura científica de resultados ni generado paquetes definitivos.
+
+
+## E2.1 — limpieza de caché regenerable
+
+Opción 3 → 6: auditoría nueva, plan inmutable en results/packaging/migrations/cache_<id>/plan.json, vista previa y confirmación literal LIMPIAR CACHE. Solo bytecode Python en rutas reconocidas, archivos conocidos de pytest y caché Ruff. Se excluyen temporales ambiguos, logs, results científicos, modelos, datos y duplicados no clasificados. Se comprueban Git, vínculos, hashes, tamaño, mtime, enlaces/junctions y hardlinks. El preflight M1 más reciente se verifica antes y después; todos los preflights inventariados protegen sus entradas. Se añade inputs/preflight.json al descubrimiento de dependencias. Se comprueba actividad local de otros runtimes y procesos hijos (best effort; cerrar procesos externos antes de confirmar). Journal de intención/resultado por archivo, receipt.json con estado y bytes; no reejecutar un plan, ni eliminar automáticamente directorios. La auditoría puede ser partial por referencias históricas ajenas a la allowlist. No se autoriza entrenamiento; E2.2 y E3 pendientes. Validación focalizada local pendiente.
