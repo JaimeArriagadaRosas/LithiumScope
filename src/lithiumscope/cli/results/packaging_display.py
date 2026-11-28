@@ -74,7 +74,16 @@ def audit_summary(report, directory):
                  "unresolved_pattern": "Patrones sin coincidencia", "artifact_hash": "Artefactos con hash",
                  "metadata_hash_reference": "Identidades hash"}.get(kind, kind)
         print(f"    {label:28s} {number(count)}")
+    for kind, count in sorted(report.get("dependency_review_counts", {}).items()):
+        label = {"current_expansion_disabled": "Expansión M2 desactivada",
+                 "current_prospective_disabled": "Evaluación prospectiva desactivada",
+                 "acquisition_checkpoint_or_failure_output": "Salidas de adquisición",
+                 "alternate_783_cohort_unavailable": "Cohorte alternativa 783",
+                 "unresolved_requires_review": "Pendiente de revisión"}.get(kind, kind)
+        print(f"    {label:32s} {number(count)}")
     print(f"  Duplicados exactos      : {report.get('duplicate_groups', 'N/D')}")
+    if "duplicate_review_categories" in report:
+        print("  Duplicados autorizados para eliminación: ninguno")
     print(f"  Evidencias              : {directory}")
     print("No se eliminaron ni movieron archivos de entrada.")
 

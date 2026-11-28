@@ -1482,7 +1482,7 @@
     },
     "cache_cleanup": {
       "stage": "E2.1",
-      "status": "cache_and_residual_directories_validated_dependency_semantics_implemented_pending_local_validation",
+      "status": "dependency_and_duplicate_review_implemented_pending_local_validation",
       "source_audit": "audit_20261128T191940Z_5904b2e9",
       "files_inventoried": 14801,
       "preflight_inputs_verified": 101,
@@ -1519,7 +1519,22 @@
         "duplicate_groups": 565,
         "theoretical_duplicate_bytes": 147636070,
         "duplicate_cleanup_authorized": false
-      }
+      },
+      "remaining_temporaries": {
+        "pytest_tmp_files": 10,
+        "pytest_tmp_bytes": 11066,
+        "test_logs_files": 84,
+        "test_logs_bytes": 714035,
+        "test_logs_active_markers": 1
+      },
+      "m2_reference_review": {
+        "expansion_disabled_current": 20,
+        "prospective_disabled_current": 2,
+        "acquisition_outputs": 8,
+        "alternate_783": 4,
+        "historical_availability_verified": false
+      },
+      "duplicate_cleanup_authorized": false
     }
   }
 }
