@@ -1,1 +1,1 @@
-"""LithiumScope package module."""
+"""Dataset contracts, preparation and provenance."""

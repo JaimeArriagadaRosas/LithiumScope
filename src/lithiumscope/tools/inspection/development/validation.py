@@ -84,8 +84,15 @@ def junit_breakdown(path: Path) -> dict:
         group = ".".join(parts[:2]) if parts[0] == "tests" else parts[0]
         outcome = next((tag for tag in ("error", "failure", "skipped")
                         if case.find(tag) is not None), "passed")
-        groups[group][outcome] += 1
+        props = {p.get("name"): p.get("value", "") for p in case.findall("./properties/property")}
         record = {"module": module, "test": case.get("name", ""), "outcome": outcome}
+        if "lithiumscope_test_path" in props:
+            record["path"] = props["lithiumscope_test_path"]
+            record["markers"] = [tag for tag in props.get("lithiumscope_test_markers", "").split(",") if tag]
+            category = props.get("lithiumscope_test_category", "")
+            if category:
+                group = f"tests.{category}"
+        groups[group][outcome] += 1
         cases.append(record)
         if outcome != "passed":
             detail=case.find(outcome)
@@ -104,7 +111,7 @@ def run_pytest(root: Path, logs: Path, current_commit: str | None) -> dict:
     from lithiumscope.core.logging.session import current_session_directory
     env["LITHIUMSCOPE_SESSION_DIR"] = str(current_session_directory())
     # This uses the same isolated runner as the canonical test menu.
-    result = subprocess.run([sys.executable, str(runner), "--coverage", "--", "-q"],
+    result = subprocess.run([sys.executable, str(runner), "--json", "--coverage", "--", "-q"],
                             cwd=root, env=env, capture_output=True, check=False)
     (logs / "runner.stdout.log").write_bytes(result.stdout)
     (logs / "runner.stderr.log").write_bytes(result.stderr)
@@ -122,7 +129,8 @@ def run_pytest(root: Path, logs: Path, current_commit: str | None) -> dict:
                    and report["matches_current_clean_commit"] is True
                    and current.get("state") == "OK"
                    and current.get("commit") == current_commit
-                   and report["breakdown"]["state"] == "OK")
+                   and report["breakdown"]["state"] == "OK"
+                   and summary.get("details", {}).get("collection", {}).get("full_suite_verified") is True)
         report["state"] = ("OK" if result.returncode == 0
                            and report["state"] == "OK"
                            and report["breakdown"]["state"] == "OK"

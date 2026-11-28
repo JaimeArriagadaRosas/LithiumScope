@@ -17,8 +17,8 @@ from sklearn.base import clone
 from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score
 
 from lithiumscope.core.paths import PROJECT_ROOT, RESULTS_DIR
-from lithiumscope.experiments.analysis.protocols.georoc_qc_protocols import protocol_masks
-from lithiumscope.experiments.model_1.run_vnext_m1 import _frame
+from lithiumscope.datasets.validation.chemistry.qc_protocols import protocol_masks
+from lithiumscope.model_1.methodology.comparison_inputs import comparison_frame as _frame
 from lithiumscope.model_1.preparation.target_filtering import filter_target
 from lithiumscope.core.config import load_config
 from lithiumscope.model_1.validation.spatial import build_spatial_groups
@@ -253,7 +253,7 @@ def group_train_indices(
     return selected
 
 
-from lithiumscope.experiments.model_2.historical.adequacy_learning_curve import run_m2_learning_curve
+from lithiumscope.experiments.model_2.evaluation.learning_curves import run_m2_learning_curve
 
 
 if __name__=="__main__":

@@ -4,12 +4,12 @@ import numpy as np
 import pandas as pd
 
 from lithiumscope.core.logging.session import get_logger
-from lithiumscope.datasets.validation.concentration import valid_concentration
+from lithiumscope.datasets.validation.chemistry.concentration import valid_concentration
 
 logger = get_logger("model_1.target_filtering")
 
 
-from lithiumscope.datasets.validation.target_column import resolve_target as resolve_target
+from lithiumscope.datasets.validation.tabular.schema import resolve_target as resolve_target
 
 
 def filter_target(

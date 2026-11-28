@@ -1,1 +1,1 @@
-"""Dataset discovery, availability and source preparation orchestration."""
+"""Dataset registry, status and source lifecycle."""

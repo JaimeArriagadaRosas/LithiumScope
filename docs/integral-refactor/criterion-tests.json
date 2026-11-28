@@ -3,841 +3,855 @@
   "scope": "Associated regression modules, not criterion closure. Current branch contains new tests not yet executed.",
   "criteria": {
     "M1-01": [
-      "tests/datasets/test_tabular_contract.py",
-      "tests/datasets/test_csv_encoding.py"
+      "tests/unit/data/test_tabular_contract.py",
+      "tests/unit/data/test_csv_encoding.py"
     ],
     "M1-02": [
-      "tests/scientific/shared/treatments/test_integral_eda.py",
-      "tests/integration/test_eda_training_integration.py",
-      "tests/results/test_eda_protocol.py",
-      "tests/scientific/shared/test_eda_profiles.py"
+      "tests/scientific/eda/test_integral_eda.py",
+      "tests/integration/training/test_eda_training_integration.py",
+      "tests/scientific/eda/test_eda_protocol.py",
+      "tests/scientific/eda/test_eda_profiles.py"
     ],
     "M1-03": [
-      "tests/model_1/test_censoring_contract.py",
-      "tests/model_1/test_detection_limits.py"
+      "tests/unit/data/test_censoring_contract.py",
+      "tests/unit/data/test_detection_limits.py"
     ],
     "M1-04": [
-      "tests/model_1/test_preprocessing_contract.py",
-      "tests/model_1/test_censoring_contract.py"
+      "tests/unit/data/test_preprocessing_contract.py",
+      "tests/unit/data/test_censoring_contract.py"
     ],
     "M1-05": [
-      "tests/model_1/test_target_and_qc.py",
-      "tests/model_1/test_geochemical_contract.py"
+      "tests/scientific/data_quality/test_target_and_qc.py",
+      "tests/scientific/data_quality/test_geochemical_contract.py"
     ],
     "M1-06": [
-      "tests/model_1/test_target_and_qc.py",
-      "tests/model_1/test_geochemical_contract.py",
-      "tests/scientific/m1/test_validate_feot_expansion_m1.py"
+      "tests/scientific/data_quality/test_target_and_qc.py",
+      "tests/scientific/data_quality/test_geochemical_contract.py",
+      "tests/scientific/experiments/test_validate_feot_expansion_m1.py"
     ],
     "M1-07": [
-      "tests/model_1/test_model_1_category_cleaning.py",
-      "tests/model_1/test_preprocessing_contract.py"
+      "tests/unit/data/test_model_1_category_cleaning.py",
+      "tests/unit/data/test_preprocessing_contract.py"
     ],
     "M1-08": [
-      "tests/model_1/test_preprocessing_contract.py",
-      "tests/model_1/test_model_1_scientific_guards.py",
+      "tests/unit/data/test_preprocessing_contract.py",
+      "tests/scientific/methodology/test_model_1_scientific_guards.py",
       "tests/scientific/experiments/test_paired_experiment_design.py"
     ],
     "M1-09": [
-      "tests/model_1/test_feature_engineering.py",
-      "tests/model_1/test_geochemical_contract.py"
+      "tests/unit/data/test_feature_engineering.py",
+      "tests/scientific/data_quality/test_geochemical_contract.py"
     ],
     "M1-10": [
-      "tests/model_1/test_model_1_spatial_validation.py",
-      "tests/scientific/shared/test_spatial_audit_contract.py",
-      "tests/scientific/shared/test_nested_protocol.py"
+      "tests/scientific/methodology/test_model_1_spatial_validation.py",
+      "tests/scientific/methodology/test_spatial_audit_contract.py",
+      "tests/scientific/methodology/test_nested_protocol.py"
     ],
     "M1-11": [
-      "tests/model_1/test_preprocessing_contract.py",
-      "tests/model_1/test_model_1_target_transform.py"
+      "tests/unit/data/test_preprocessing_contract.py",
+      "tests/unit/data/test_model_1_target_transform.py"
     ],
     "M1-12": [
-      "tests/scientific/shared/test_optuna_contract.py",
-      "tests/training/test_optuna_resume_helpers.py",
+      "tests/performance/execution/test_optuna_contract.py",
+      "tests/unit/algorithms/test_optuna_resume_helpers.py",
       "tests/scientific/experiments/test_paired_experiment_design.py"
     ],
     "M1-13": [
-      "tests/model_1/test_spatial_tabnet.py",
-      "tests/model_1/test_tabnet_adapter.py"
+      "tests/scientific/methodology/test_spatial_tabnet.py",
+      "tests/unit/algorithms/test_tabnet_adapter.py"
     ],
     "M1-14": [
-      "tests/model_1/test_high_lithium_diagnostics.py",
-      "tests/runtime/test_candidate_evidence.py",
-      "tests/model_1/test_model_1_scientific_guards.py"
+      "tests/scientific/evaluation/test_high_lithium_diagnostics.py",
+      "tests/functional/model_lifecycle/test_candidate_evidence.py",
+      "tests/scientific/methodology/test_model_1_scientific_guards.py"
     ],
     "M1-15": [
-      "tests/release/test_final_fit_contract.py",
-      "tests/release/test_versioned_model_release.py"
+      "tests/functional/model_lifecycle/test_final_fit_contract.py",
+      "tests/functional/model_lifecycle/test_versioned_model_release.py"
     ],
     "M1-16": [
-      "tests/datasets/test_georoc_provenance_contract.py",
-      "tests/model_1/test_source_reconciliation.py",
-      "tests/datasets/test_frozen_model_1_input.py"
+      "tests/reliability/persistence/test_georoc_provenance_contract.py",
+      "tests/scientific/data_quality/test_source_reconciliation.py",
+      "tests/scientific/data_quality/test_frozen_model_1_input.py"
     ],
     "M1-17": [
-      "tests/model_1/test_coordinate_lineage.py",
-      "tests/core/test_pipeline_audit_transaction.py",
-      "tests/scientific/shared/treatments/test_integral_eda.py"
+      "tests/scientific/data_quality/test_coordinate_lineage.py",
+      "tests/reliability/persistence/test_pipeline_audit_transaction.py",
+      "tests/scientific/eda/test_integral_eda.py"
     ],
     "M1-18": [
-      "tests/model_1/test_coordinate_lineage.py",
-      "tests/model_1/test_model_1_spatial_validation.py",
-      "tests/scientific/shared/test_spatial_audit_contract.py"
+      "tests/scientific/data_quality/test_coordinate_lineage.py",
+      "tests/scientific/methodology/test_model_1_spatial_validation.py",
+      "tests/scientific/methodology/test_spatial_audit_contract.py"
     ],
     "M1-19": [
-      "tests/model_1/test_model_1_scientific_guards.py",
-      "tests/model_1/test_coordinate_lineage.py",
-      "tests/scientific/shared/test_nested_protocol.py",
-      "tests/model_1/diagnostics/test_observation_audit.py",
-      "tests/model_1/diagnostics/test_conflict_review.py"
+      "tests/scientific/methodology/test_model_1_scientific_guards.py",
+      "tests/scientific/data_quality/test_coordinate_lineage.py",
+      "tests/scientific/methodology/test_nested_protocol.py",
+      "tests/scientific/data_quality/test_observation_audit.py",
+      "tests/scientific/data_quality/test_conflict_review.py"
     ],
     "M1-20": [
-      "tests/model_1/test_statistical_baselines.py",
-      "tests/training/test_baselines.py"
+      "tests/unit/algorithms/test_statistical_baselines.py",
+      "tests/unit/algorithms/test_baselines.py"
     ],
     "M1-21": [
-      "tests/model_1/test_model_1_scientific_guards.py",
-      "tests/runtime/test_candidate_evidence.py",
-      "tests/scientific/m1/test_vnext_m1.py"
+      "tests/scientific/methodology/test_model_1_scientific_guards.py",
+      "tests/functional/model_lifecycle/test_candidate_evidence.py",
+      "tests/scientific/experiments/test_vnext_m1.py"
     ],
     "M1-22": [
-      "tests/runtime/test_candidate_evidence.py",
-      "tests/model_1/test_statistical_baselines.py",
-      "tests/prediction/test_demo_promotion_guard.py",
-      "tests/model_1/diagnostics/test_development_gate.py"
+      "tests/functional/model_lifecycle/test_candidate_evidence.py",
+      "tests/unit/algorithms/test_statistical_baselines.py",
+      "tests/functional/model_lifecycle/test_demo_promotion_guard.py",
+      "tests/scientific/evaluation/test_development_gate.py"
     ],
     "M1-23": [
-      "tests/model_1/test_physical_robustness.py",
-      "tests/model_1/test_model_1_scientific_guards.py",
-      "tests/experiments/test_paired_suite.py"
+      "tests/scientific/evaluation/test_physical_robustness.py",
+      "tests/scientific/methodology/test_model_1_scientific_guards.py",
+      "tests/scientific/experiments/test_paired_suite.py"
     ],
     "M1-24": [
-      "tests/model_1/test_high_lithium_diagnostics.py",
+      "tests/scientific/evaluation/test_high_lithium_diagnostics.py",
       "tests/scientific/experiments/test_learning_curves.py",
       "tests/scientific/experiments/test_curve_suite.py"
     ],
     "M1-25": [
-      "tests/scientific/m1/test_m1_dual_release_diagnostics.py",
-      "tests/model_1/test_source_reconciliation.py",
-      "tests/model_1/test_physical_robustness.py"
+      "tests/regression/historical/test_m1_dual_release_diagnostics.py",
+      "tests/scientific/data_quality/test_source_reconciliation.py",
+      "tests/scientific/evaluation/test_physical_robustness.py"
     ],
     "M1-26": [
-      "tests/prediction/test_applicability.py",
-      "tests/prediction/test_m1_input_provenance.py",
-      "tests/model_1/test_model_1_prediction_diagnostics.py",
-      "tests/model_1/diagnostics/test_domain_group_intervals.py"
+      "tests/unit/inference/test_applicability.py",
+      "tests/unit/inference/test_m1_input_provenance.py",
+      "tests/unit/inference/test_model_1_prediction_diagnostics.py",
+      "tests/scientific/evaluation/test_domain_group_intervals.py"
     ],
     "M1-27": [
-      "tests/release/test_final_fit_contract.py",
-      "tests/release/test_versioned_model_release.py",
-      "tests/persistence/test_candidate_model_lifecycle.py"
+      "tests/functional/model_lifecycle/test_final_fit_contract.py",
+      "tests/functional/model_lifecycle/test_versioned_model_release.py",
+      "tests/functional/model_lifecycle/test_candidate_model_lifecycle.py"
     ],
     "M2-01": [
-      "tests/model_2/test_configuration_contract.py"
+      "tests/architecture/contracts/test_configuration_contract.py"
     ],
     "M2-02": [
-      "tests/model_2/test_model_2_sample_source.py",
-      "tests/scientific/m2_spectral/test_m2_physical_label_audit.py",
-      "tests/scientific/m2_spectral/test_m2_georoc_coordinate_audit.py"
+      "tests/scientific/data_quality/test_model_2_sample_source.py",
+      "tests/scientific/features/test_m2_physical_label_audit.py",
+      "tests/scientific/features/test_m2_georoc_coordinate_audit.py"
     ],
     "M2-03": [
-      "tests/model_2/test_scientific_training_protocol.py",
-      "tests/scientific/shared/test_spatial_audit_contract.py",
-      "tests/model_2/test_texture_geographic_reference.py"
+      "tests/scientific/methodology/test_scientific_training_protocol.py",
+      "tests/scientific/methodology/test_spatial_audit_contract.py",
+      "tests/unit/algorithms/test_texture_geographic_reference.py"
     ],
     "M2-04": [
-      "tests/datasets/test_sentinel2_provider.py",
-      "tests/scientific/shared/test_scientific_acquisition.py",
-      "tests/scientific/m2_spectral/test_m2_satellite_quality_radiometry.py",
-      "tests/datasets/test_registered_sentinel_patch.py",
-      "tests/scientific/m2_spectral/test_historical_scl_temporal.py"
+      "tests/integration/acquisition/test_sentinel2_provider.py",
+      "tests/integration/acquisition/test_scientific_acquisition.py",
+      "tests/scientific/features/test_m2_satellite_quality_radiometry.py",
+      "tests/integration/acquisition/test_registered_sentinel_patch.py",
+      "tests/scientific/features/test_historical_scl_temporal.py"
     ],
     "M2-05": [
-      "tests/prediction/test_verified_patch_contract.py",
-      "tests/scientific/m2_spectral/test_m2_site_patch_phase_e.py",
-      "tests/datasets/test_registered_sentinel_patch.py"
+      "tests/unit/inference/test_verified_patch_contract.py",
+      "tests/scientific/features/test_m2_site_patch_phase_e.py",
+      "tests/integration/acquisition/test_registered_sentinel_patch.py"
     ],
     "M2-06": [
-      "tests/datasets/test_dataset_manifest.py",
-      "tests/model_2/test_verified_feature_cache.py",
-      "tests/datasets/test_management_provenance_architecture.py",
-      "tests/model_2/test_checkpoint_contract.py"
+      "tests/reliability/persistence/test_dataset_manifest.py",
+      "tests/scientific/features/test_verified_feature_cache.py",
+      "tests/architecture/structure/test_management_provenance_architecture.py",
+      "tests/regression/recovery/test_checkpoint_contract.py"
     ],
     "M2-07": [
-      "tests/prediction/test_verified_patch_contract.py",
-      "tests/prediction/test_spectral_inference_contract.py"
+      "tests/unit/inference/test_verified_patch_contract.py",
+      "tests/unit/inference/test_spectral_inference_contract.py"
     ],
     "M2-08": [
-      "tests/model_2/test_physical_v5.py",
-      "tests/prediction/test_spectral_inference_contract.py",
-      "tests/experiments/test_paired_suite.py"
+      "tests/unit/algorithms/test_physical_v5.py",
+      "tests/unit/inference/test_spectral_inference_contract.py",
+      "tests/scientific/experiments/test_paired_suite.py"
     ],
     "M2-09": [
-      "tests/model_2/test_model_2_spectral_features.py",
-      "tests/scientific/m2_spectral/test_m2_rededge_v4.py",
-      "tests/model_2/test_physical_v5.py"
+      "tests/unit/algorithms/test_model_2_spectral_features.py",
+      "tests/scientific/features/test_m2_rededge_v4.py",
+      "tests/unit/algorithms/test_physical_v5.py"
     ],
     "M2-10": [
-      "tests/model_2/test_physical_v5.py",
-      "tests/model_2/test_model_2_spectral_features.py"
+      "tests/unit/algorithms/test_physical_v5.py",
+      "tests/unit/algorithms/test_model_2_spectral_features.py"
     ],
     "M2-11": [
-      "tests/model_2/test_physical_v5.py",
-      "tests/model_2/test_model_2_spectral_features.py",
-      "tests/model_2/test_texture_geographic_reference.py"
+      "tests/unit/algorithms/test_physical_v5.py",
+      "tests/unit/algorithms/test_model_2_spectral_features.py",
+      "tests/unit/algorithms/test_texture_geographic_reference.py"
     ],
     "M2-12": [
-      "tests/model_2/test_physical_v5.py",
-      "tests/model_2/test_model_2_spectral_features.py"
+      "tests/unit/algorithms/test_physical_v5.py",
+      "tests/unit/algorithms/test_model_2_spectral_features.py"
     ],
     "M2-13": [
-      "tests/model_2/test_verified_feature_cache.py",
-      "tests/scientific/m2_spectral/test_v4_local_integrity_contract.py"
+      "tests/scientific/features/test_verified_feature_cache.py",
+      "tests/scientific/features/test_v4_local_integrity_contract.py"
     ],
     "M2-14": [
-      "tests/model_2/test_verified_feature_cache.py",
-      "tests/scientific/m2_spectral/test_v4_local_integrity_contract.py"
+      "tests/scientific/features/test_verified_feature_cache.py",
+      "tests/scientific/features/test_v4_local_integrity_contract.py"
     ],
     "M2-15": [
-      "tests/model_2/test_scientific_training_protocol.py",
-      "tests/scientific/m2_training/test_m2_canonical_protocol.py"
+      "tests/scientific/methodology/test_scientific_training_protocol.py",
+      "tests/scientific/methodology/test_m2_canonical_protocol.py"
     ],
     "M2-16": [
-      "tests/model_2/test_scientific_training_protocol.py",
-      "tests/scientific/shared/test_spatial_audit_contract.py",
-      "tests/scientific/shared/test_nested_protocol.py"
+      "tests/scientific/methodology/test_scientific_training_protocol.py",
+      "tests/scientific/methodology/test_spatial_audit_contract.py",
+      "tests/scientific/methodology/test_nested_protocol.py"
     ],
     "M2-17": [
-      "tests/training/test_baselines.py",
-      "tests/model_2/test_scientific_training_protocol.py",
-      "tests/model_2/test_texture_geographic_reference.py"
+      "tests/unit/algorithms/test_baselines.py",
+      "tests/scientific/methodology/test_scientific_training_protocol.py",
+      "tests/unit/algorithms/test_texture_geographic_reference.py"
     ],
     "M2-18": [
-      "tests/scientific/m2_training/test_m2_full_competition_quality.py",
-      "tests/scientific/m2_training/test_m2_refactored_outer_cv_smoke.py",
-      "tests/scientific/m2_training/test_m2_canonical_protocol.py"
+      "tests/scientific/evaluation/test_m2_full_competition_quality.py",
+      "tests/integration/training/test_m2_refactored_outer_cv_smoke.py",
+      "tests/scientific/methodology/test_m2_canonical_protocol.py"
     ],
     "M2-19": [
-      "tests/scientific/shared/test_optuna_contract.py",
-      "tests/scientific/m2_training/test_m2_regularized_search_profile.py",
-      "tests/scientific/shared/test_nested_protocol.py",
+      "tests/performance/execution/test_optuna_contract.py",
+      "tests/scientific/methodology/test_m2_regularized_search_profile.py",
+      "tests/scientific/methodology/test_nested_protocol.py",
       "tests/scientific/experiments/test_paired_experiment_design.py"
     ],
     "M2-20": [
-      "tests/model_2/test_model_2_svm.py",
-      "tests/model_2/test_train_only_operating_policy.py",
-      "tests/scientific/shared/test_nested_protocol.py",
+      "tests/unit/algorithms/test_model_2_svm.py",
+      "tests/scientific/methodology/test_train_only_operating_policy.py",
+      "tests/scientific/methodology/test_nested_protocol.py",
       "tests/scientific/experiments/test_paired_experiment_design.py"
     ],
     "M2-21": [
-      "tests/runtime/test_checkpoints.py",
-      "tests/scientific/m2_training/test_m2_refactored_outer_cv_smoke.py",
-      "tests/regression/test_run_resume.py"
+      "tests/regression/recovery/test_checkpoints.py",
+      "tests/integration/training/test_m2_refactored_outer_cv_smoke.py",
+      "tests/regression/recovery/test_run_resume.py"
     ],
     "M2-22": [
-      "tests/model_2/test_binary_metrics_contract.py"
+      "tests/unit/metrics/test_binary_metrics_contract.py"
     ],
     "M2-23": [
-      "tests/scientific/m2_training/test_m2_historical_706_control.py",
-      "tests/scientific/experiments/test_compare_vnext_trained_runs.py",
-      "tests/scientific/m2_training/test_m2_release_closure_comparison.py"
+      "tests/regression/historical/test_m2_historical_706_control.py",
+      "tests/regression/historical/test_compare_vnext_trained_runs.py",
+      "tests/scientific/evaluation/test_m2_release_closure_comparison.py"
     ],
     "M2-24": [
-      "tests/runtime/test_candidate_evidence.py",
-      "tests/prediction/test_demo_promotion_guard.py",
-      "tests/scientific/m2_training/test_m2_full_competition_quality.py"
+      "tests/functional/model_lifecycle/test_candidate_evidence.py",
+      "tests/functional/model_lifecycle/test_demo_promotion_guard.py",
+      "tests/scientific/evaluation/test_m2_full_competition_quality.py"
     ],
     "M2-25": [
-      "tests/model_2/test_model_2_operating_threshold.py",
-      "tests/model_2/test_train_only_operating_policy.py",
-      "tests/scientific/shared/test_nested_protocol.py"
+      "tests/unit/inference/test_model_2_operating_threshold.py",
+      "tests/scientific/methodology/test_train_only_operating_policy.py",
+      "tests/scientific/methodology/test_nested_protocol.py"
     ],
     "M2-26": [
-      "tests/prediction/test_candidate_evaluation_gates.py",
-      "tests/prediction/test_prospective_holdout.py",
-      "tests/release/test_release_gate_catalog.py"
+      "tests/functional/model_lifecycle/test_candidate_evaluation_gates.py",
+      "tests/functional/model_lifecycle/test_prospective_holdout.py",
+      "tests/functional/model_lifecycle/test_release_gate_catalog.py"
     ],
     "M2-27": [
-      "tests/release/test_final_fit_contract.py",
-      "tests/scientific/m2_training/test_m2_manual_closure.py"
+      "tests/functional/model_lifecycle/test_final_fit_contract.py",
+      "tests/scientific/evaluation/test_m2_manual_closure.py"
     ],
     "M2-28": [
-      "tests/prediction/test_applicability.py",
-      "tests/prediction/test_spectral_inference_contract.py",
-      "tests/prediction/test_verified_patch_contract.py"
+      "tests/unit/inference/test_applicability.py",
+      "tests/unit/inference/test_spectral_inference_contract.py",
+      "tests/unit/inference/test_verified_patch_contract.py"
     ],
     "M2-29": [
-      "tests/scientific/m2_training/test_m2_full_competition_diagnostics.py",
-      "tests/model_2/test_spatial_maps.py"
+      "tests/scientific/evaluation/test_m2_full_competition_diagnostics.py",
+      "tests/integration/reporting/test_spatial_maps.py"
     ],
     "M2-30": [
-      "tests/runtime/test_checkpoints.py",
-      "tests/model_2/test_verified_feature_cache.py",
-      "tests/datasets/test_dataset_manifest.py"
+      "tests/regression/recovery/test_checkpoints.py",
+      "tests/scientific/features/test_verified_feature_cache.py",
+      "tests/reliability/persistence/test_dataset_manifest.py"
     ],
     "ARQ-001": [
-      "tests/cli/test_readonly_results.py",
-      "tests/cli/test_pipeline_inspection_reporting.py",
-      "tests/reporting/test_document_integrity.py"
+      "tests/functional/cli/test_readonly_results.py",
+      "tests/architecture/contracts/test_pipeline_inspection_reporting.py",
+      "tests/functional/deliverables/test_document_integrity.py"
     ],
     "ARQ-002": [
-      "tests/cli/test_readonly_results.py",
-      "tests/cli/test_report_viewer.py"
+      "tests/functional/cli/test_readonly_results.py",
+      "tests/functional/cli/test_report_viewer.py"
     ],
     "ARQ-003": [
-      "tests/cli/test_diagnostic_lab_contract.py",
-      "tests/scientific/shared/treatments/test_integral_eda.py",
-      "tests/cli/test_diagnostic_acquisition_policy.py"
+      "tests/architecture/contracts/test_diagnostic_lab_contract.py",
+      "tests/scientific/eda/test_integral_eda.py",
+      "tests/functional/cli/test_diagnostic_acquisition_policy.py",
+      "tests/functional/cli/test_model_comparison_command.py"
     ],
     "ARQ-004": [
-      "tests/runtime/test_training_logging_session.py",
-      "tests/cli/test_refactor_menu_contract.py"
+      "tests/reliability/logging/test_training_logging_session.py",
+      "tests/architecture/contracts/test_refactor_menu_contract.py"
     ],
     "ARQ-005": [
-      "tests/prediction/test_prediction_menu.py",
-      "tests/cli/test_refactor_menu_contract.py"
+      "tests/functional/cli/test_prediction_menu.py",
+      "tests/architecture/contracts/test_refactor_menu_contract.py"
     ],
     "ARQ-006": [
-      "tests/prediction/test_m1_input_provenance.py",
-      "tests/prediction/test_spectral_inference_contract.py"
+      "tests/unit/inference/test_m1_input_provenance.py",
+      "tests/unit/inference/test_spectral_inference_contract.py"
     ],
     "ARQ-007": [
-      "tests/core/test_architecture.py",
-      "tests/model_1/test_model_1_scientific_guards.py",
-      "tests/model_1/diagnostics/test_methodology_relocation.py"
+      "tests/architecture/structure/test_architecture.py",
+      "tests/scientific/methodology/test_model_1_scientific_guards.py",
+      "tests/architecture/boundaries/test_methodology_relocation.py"
     ],
     "ARQ-008": [
-      "tests/datasets/test_acquisition_architecture.py",
-      "tests/datasets/test_georoc_acquisition.py",
-      "tests/datasets/test_frozen_model_1_input.py",
-      "tests/core/test_acquisition_provider_relocation.py"
+      "tests/architecture/structure/test_acquisition_architecture.py",
+      "tests/integration/acquisition/test_georoc_acquisition.py",
+      "tests/scientific/data_quality/test_frozen_model_1_input.py",
+      "tests/architecture/boundaries/test_acquisition_provider_relocation.py"
     ],
     "ARQ-009": [
-      "tests/model_1/test_censoring_contract.py",
-      "tests/model_1/test_preprocessing_contract.py",
-      "tests/model_1/test_coordinate_lineage.py"
+      "tests/unit/data/test_censoring_contract.py",
+      "tests/unit/data/test_preprocessing_contract.py",
+      "tests/scientific/data_quality/test_coordinate_lineage.py"
     ],
     "ARQ-010": [
-      "tests/scientific/shared/treatments/test_integral_eda.py",
-      "tests/results/test_eda_protocol.py",
-      "tests/scientific/shared/test_eda_profiles.py"
+      "tests/scientific/eda/test_integral_eda.py",
+      "tests/scientific/eda/test_eda_protocol.py",
+      "tests/scientific/eda/test_eda_profiles.py"
     ],
     "ARQ-011": [
-      "tests/integration/test_eda_training_integration.py",
-      "tests/results/test_eda_protocol.py"
+      "tests/integration/training/test_eda_training_integration.py",
+      "tests/scientific/eda/test_eda_protocol.py"
     ],
     "ARQ-012": [
-      "tests/model_1/test_model_1_spatial_validation.py",
-      "tests/scientific/shared/test_scientific_checks.py",
-      "tests/scientific/shared/test_nested_protocol.py"
+      "tests/scientific/methodology/test_model_1_spatial_validation.py",
+      "tests/scientific/methodology/test_scientific_checks.py",
+      "tests/scientific/methodology/test_nested_protocol.py"
     ],
     "ARQ-013": [
-      "tests/model_1/test_preprocessing_contract.py",
-      "tests/model_1/test_spatial_tabnet.py",
-      "tests/scientific/shared/test_optuna_contract.py"
+      "tests/unit/data/test_preprocessing_contract.py",
+      "tests/scientific/methodology/test_spatial_tabnet.py",
+      "tests/performance/execution/test_optuna_contract.py"
     ],
     "ARQ-014": [
-      "tests/model_1/test_statistical_baselines.py",
-      "tests/runtime/test_candidate_evidence.py",
-      "tests/model_1/test_high_lithium_diagnostics.py",
-      "tests/model_1/diagnostics/test_development_gate.py"
+      "tests/unit/algorithms/test_statistical_baselines.py",
+      "tests/functional/model_lifecycle/test_candidate_evidence.py",
+      "tests/scientific/evaluation/test_high_lithium_diagnostics.py",
+      "tests/scientific/evaluation/test_development_gate.py"
     ],
     "ARQ-015": [
       "tests/scientific/experiments/test_learning_curves.py",
-      "tests/model_1/test_physical_robustness.py",
+      "tests/scientific/evaluation/test_physical_robustness.py",
       "tests/scientific/experiments/test_curve_suite.py",
-      "tests/core/test_diagnostic_module_relocation.py"
+      "tests/architecture/boundaries/test_diagnostic_module_relocation.py"
     ],
     "ARQ-016": [
-      "tests/scientific/m1/test_vnext_m1.py",
-      "tests/scientific/m1/test_vnext_m1_diagnostics.py",
-      "tests/scientific/experiments/test_compare_vnext_trained_runs.py",
+      "tests/scientific/experiments/test_vnext_m1.py",
+      "tests/scientific/experiments/test_vnext_m1_diagnostics.py",
+      "tests/regression/historical/test_compare_vnext_trained_runs.py",
       "tests/scientific/experiments/test_paired_experiment_design.py",
-      "tests/experiments/test_paired_suite.py",
-      "tests/model_1/diagnostics/test_domain_group_intervals.py",
-      "tests/model_1/diagnostics/test_methodology_relocation.py"
+      "tests/scientific/experiments/test_paired_suite.py",
+      "tests/scientific/evaluation/test_domain_group_intervals.py",
+      "tests/architecture/boundaries/test_methodology_relocation.py"
     ],
     "ARQ-017": [
-      "tests/prediction/test_m1_input_provenance.py",
-      "tests/model_1/test_model_1_prediction_diagnostics.py",
-      "tests/prediction/test_applicability.py",
-      "tests/model_1/diagnostics/test_domain_group_intervals.py"
+      "tests/unit/inference/test_m1_input_provenance.py",
+      "tests/unit/inference/test_model_1_prediction_diagnostics.py",
+      "tests/unit/inference/test_applicability.py",
+      "tests/scientific/evaluation/test_domain_group_intervals.py"
     ],
     "ARQ-018": [
-      "tests/integration/test_eda_training_integration.py",
-      "tests/model_1/test_model_1_scientific_guards.py",
-      "tests/datasets/test_frozen_model_1_input.py",
-      "tests/integration/test_holdout_pipeline_dispatch.py"
+      "tests/integration/training/test_eda_training_integration.py",
+      "tests/scientific/methodology/test_model_1_scientific_guards.py",
+      "tests/scientific/data_quality/test_frozen_model_1_input.py",
+      "tests/integration/training/test_holdout_pipeline_dispatch.py"
     ],
     "ARQ-019": [
-      "tests/scientific/shared/treatments/test_integral_eda.py",
-      "tests/runtime/test_candidate_evidence.py",
-      "tests/cli/test_readonly_results.py"
+      "tests/scientific/eda/test_integral_eda.py",
+      "tests/functional/model_lifecycle/test_candidate_evidence.py",
+      "tests/functional/cli/test_readonly_results.py"
     ],
     "ARQ-020": [
-      "tests/core/test_canonical_execution_packages.py",
-      "tests/datasets/test_acquisition_architecture.py"
+      "tests/architecture/structure/test_canonical_execution_packages.py",
+      "tests/architecture/structure/test_acquisition_architecture.py"
     ],
     "ARQ-021": [
-      "tests/scientific/m1/test_m1_dual_release_diagnostics.py",
-      "tests/scientific/experiments/test_compare_vnext_trained_runs.py",
+      "tests/regression/historical/test_m1_dual_release_diagnostics.py",
+      "tests/regression/historical/test_compare_vnext_trained_runs.py",
       "tests/scientific/experiments/test_vnext_data_adequacy.py",
-      "tests/core/test_historical_parity_preflight.py"
+      "tests/regression/historical/test_historical_parity_preflight.py"
     ],
     "ARQ-022": [
-      "tests/core/test_architecture.py",
-      "tests/model_2/test_scientific_training_protocol.py",
-      "tests/model_2/test_preprocessing_contracts.py"
+      "tests/architecture/structure/test_architecture.py",
+      "tests/scientific/methodology/test_scientific_training_protocol.py",
+      "tests/unit/data/test_preprocessing_contracts.py"
     ],
     "ARQ-023": [
-      "tests/datasets/test_sentinel2_provider.py",
-      "tests/scientific/shared/test_scientific_acquisition.py",
-      "tests/prediction/test_verified_patch_contract.py",
-      "tests/datasets/test_registered_sentinel_patch.py"
+      "tests/integration/acquisition/test_sentinel2_provider.py",
+      "tests/integration/acquisition/test_scientific_acquisition.py",
+      "tests/unit/inference/test_verified_patch_contract.py",
+      "tests/integration/acquisition/test_registered_sentinel_patch.py"
     ],
     "ARQ-024": [
-      "tests/model_2/test_model_2_sample_source.py",
-      "tests/scientific/m2_spectral/test_m2_physical_label_audit.py",
-      "tests/datasets/test_dataset_manifest.py",
-      "tests/model_2/test_checkpoint_contract.py"
+      "tests/scientific/data_quality/test_model_2_sample_source.py",
+      "tests/scientific/features/test_m2_physical_label_audit.py",
+      "tests/reliability/persistence/test_dataset_manifest.py",
+      "tests/regression/recovery/test_checkpoint_contract.py"
     ],
     "ARQ-025": [
-      "tests/model_2/test_physical_v5.py",
-      "tests/model_2/test_model_2_spectral_features.py"
+      "tests/unit/algorithms/test_physical_v5.py",
+      "tests/unit/algorithms/test_model_2_spectral_features.py"
     ],
     "ARQ-026": [
-      "tests/model_2/test_verified_feature_cache.py",
-      "tests/scientific/m2_spectral/test_v4_local_integrity_contract.py"
+      "tests/scientific/features/test_verified_feature_cache.py",
+      "tests/scientific/features/test_v4_local_integrity_contract.py"
     ],
     "ARQ-027": [
-      "tests/scientific/shared/treatments/test_integral_eda.py",
-      "tests/scientific/shared/test_fold_eda_profiles.py",
-      "tests/scientific/shared/test_eda_profiles.py"
+      "tests/scientific/eda/test_integral_eda.py",
+      "tests/scientific/eda/test_fold_eda_profiles.py",
+      "tests/scientific/eda/test_eda_profiles.py"
     ],
     "ARQ-028": [
-      "tests/integration/test_eda_training_integration.py",
-      "tests/results/test_eda_protocol.py"
+      "tests/integration/training/test_eda_training_integration.py",
+      "tests/scientific/eda/test_eda_protocol.py"
     ],
     "ARQ-029": [
-      "tests/model_2/test_scientific_training_protocol.py",
-      "tests/scientific/shared/test_spatial_audit_contract.py",
-      "tests/scientific/shared/test_nested_protocol.py"
+      "tests/scientific/methodology/test_scientific_training_protocol.py",
+      "tests/scientific/methodology/test_spatial_audit_contract.py",
+      "tests/scientific/methodology/test_nested_protocol.py"
     ],
     "ARQ-030": [
-      "tests/scientific/m2_training/test_m2_refactored_outer_cv_smoke.py",
-      "tests/scientific/shared/test_optuna_contract.py",
-      "tests/model_2/test_preprocessing_contracts.py"
+      "tests/integration/training/test_m2_refactored_outer_cv_smoke.py",
+      "tests/performance/execution/test_optuna_contract.py",
+      "tests/unit/data/test_preprocessing_contracts.py"
     ],
     "ARQ-031": [
-      "tests/model_2/test_model_2_svm.py",
-      "tests/model_2/test_train_only_operating_policy.py",
-      "tests/scientific/shared/test_nested_protocol.py",
+      "tests/unit/algorithms/test_model_2_svm.py",
+      "tests/scientific/methodology/test_train_only_operating_policy.py",
+      "tests/scientific/methodology/test_nested_protocol.py",
       "tests/scientific/experiments/test_paired_experiment_design.py"
     ],
     "ARQ-032": [
-      "tests/model_2/test_model_2_operating_threshold.py",
-      "tests/model_2/test_train_only_operating_policy.py",
-      "tests/scientific/shared/test_nested_protocol.py"
+      "tests/unit/inference/test_model_2_operating_threshold.py",
+      "tests/scientific/methodology/test_train_only_operating_policy.py",
+      "tests/scientific/methodology/test_nested_protocol.py"
     ],
     "ARQ-033": [
-      "tests/model_2/test_binary_metrics_contract.py",
-      "tests/runtime/test_candidate_evidence.py"
+      "tests/unit/metrics/test_binary_metrics_contract.py",
+      "tests/functional/model_lifecycle/test_candidate_evidence.py"
     ],
     "ARQ-034": [
-      "tests/prediction/test_candidate_evaluation_gates.py",
-      "tests/release/test_release_gate_catalog.py",
-      "tests/scientific/m2_training/test_m2_full_competition_quality.py"
+      "tests/functional/model_lifecycle/test_candidate_evaluation_gates.py",
+      "tests/functional/model_lifecycle/test_release_gate_catalog.py",
+      "tests/scientific/evaluation/test_m2_full_competition_quality.py"
     ],
     "ARQ-035": [
       "tests/scientific/experiments/test_learning_curves.py",
-      "tests/scientific/m2_spectral/test_m2_spectral_overfit.py",
+      "tests/scientific/features/test_m2_spectral_overfit.py",
       "tests/scientific/experiments/test_curve_suite.py",
-      "tests/core/test_diagnostic_module_relocation.py"
+      "tests/architecture/boundaries/test_diagnostic_module_relocation.py"
     ],
     "ARQ-036": [
-      "tests/scientific/m2_training/test_m2_historical_706_control.py",
-      "tests/scientific/m2_spectral/test_m2_rededge_v4.py",
-      "tests/scientific/m2_spectral/test_m2_vnext_expansion.py",
+      "tests/regression/historical/test_m2_historical_706_control.py",
+      "tests/scientific/features/test_m2_rededge_v4.py",
+      "tests/scientific/features/test_m2_vnext_expansion.py",
       "tests/scientific/experiments/test_paired_experiment_design.py",
-      "tests/experiments/test_paired_suite.py",
-      "tests/model_2/test_texture_geographic_reference.py"
+      "tests/scientific/experiments/test_paired_suite.py",
+      "tests/unit/algorithms/test_texture_geographic_reference.py"
     ],
     "ARQ-037": [
-      "tests/prediction/test_spectral_inference_contract.py",
-      "tests/prediction/test_verified_patch_contract.py",
-      "tests/prediction/test_applicability.py"
+      "tests/unit/inference/test_spectral_inference_contract.py",
+      "tests/unit/inference/test_verified_patch_contract.py",
+      "tests/unit/inference/test_applicability.py"
     ],
     "ARQ-038": [
-      "tests/integration/test_eda_training_integration.py",
-      "tests/scientific/m2_training/test_m2_refactored_outer_cv_smoke.py",
-      "tests/integration/test_holdout_pipeline_dispatch.py",
-      "tests/integration/test_pretraining_holdout_reservation.py"
+      "tests/integration/training/test_eda_training_integration.py",
+      "tests/integration/training/test_m2_refactored_outer_cv_smoke.py",
+      "tests/integration/training/test_holdout_pipeline_dispatch.py",
+      "tests/integration/training/test_pretraining_holdout_reservation.py"
     ],
     "ARQ-039": [
-      "tests/scientific/m2_training/test_m2_full_competition_diagnostics.py",
-      "tests/runtime/test_candidate_evidence.py"
+      "tests/scientific/evaluation/test_m2_full_competition_diagnostics.py",
+      "tests/functional/model_lifecycle/test_candidate_evidence.py"
     ],
     "ARQ-040": [
-      "tests/core/test_canonical_execution_packages.py",
-      "tests/model_2/test_verified_feature_cache.py"
+      "tests/architecture/structure/test_canonical_execution_packages.py",
+      "tests/scientific/features/test_verified_feature_cache.py"
     ],
     "ARQ-041": [
-      "tests/scientific/m2_training/test_m2_release_closure_comparison.py",
-      "tests/scientific/m2_training/test_m2_generalization_protocol.py",
-      "tests/integration/test_pretraining_holdout_reservation.py",
-      "tests/core/test_historical_parity_preflight.py"
+      "tests/scientific/evaluation/test_m2_release_closure_comparison.py",
+      "tests/scientific/methodology/test_m2_generalization_protocol.py",
+      "tests/integration/training/test_pretraining_holdout_reservation.py",
+      "tests/regression/historical/test_historical_parity_preflight.py"
     ],
     "ARQ-042": [
-      "tests/reporting/test_prediction_pdf_contract.py",
-      "tests/prediction/test_integrated_prediction_analysis.py",
-      "tests/reporting/test_rendering_boundary.py",
-      "tests/reporting/test_precomputed_report_inputs.py"
+      "tests/architecture/boundaries/test_prediction_pdf_contract.py",
+      "tests/unit/metrics/test_integrated_prediction_analysis.py",
+      "tests/architecture/boundaries/test_rendering_boundary.py",
+      "tests/unit/inference/test_precomputed_report_inputs.py"
     ],
     "ARQ-043": [
-      "tests/core/test_architecture.py",
-      "tests/reporting/test_prediction_pdf_report.py"
+      "tests/architecture/structure/test_architecture.py",
+      "tests/integration/reporting/test_prediction_pdf_report.py"
     ],
     "ARQ-044": [
-      "tests/prediction/test_integrated_prediction_analysis.py",
-      "tests/prediction/test_prediction_manifest_paths.py",
-      "tests/prediction/test_diagnostic_integrated_guardrails.py"
+      "tests/unit/metrics/test_integrated_prediction_analysis.py",
+      "tests/integration/reporting/test_prediction_manifest_paths.py",
+      "tests/integration/prediction/test_diagnostic_integrated_guardrails.py"
     ],
     "ARQ-045": [
-      "tests/core/test_architecture.py",
-      "tests/prediction/test_integrated_prediction_analysis.py",
-      "tests/core/test_dependency_audit.py",
-      "tests/release/test_evaluation_relocation.py",
-      "tests/prediction/test_canonical_prediction_architecture.py"
+      "tests/architecture/structure/test_architecture.py",
+      "tests/unit/metrics/test_integrated_prediction_analysis.py",
+      "tests/architecture/boundaries/test_dependency_audit.py",
+      "tests/architecture/boundaries/test_evaluation_relocation.py",
+      "tests/architecture/structure/test_canonical_prediction_architecture.py"
     ],
     "ARQ-046": [
-      "tests/end_to_end/test_integrated_demo_fixture.py",
-      "tests/prediction/test_prediction_manifest_paths.py",
-      "tests/prediction/test_canonical_prediction_architecture.py"
+      "tests/functional/deliverables/test_integrated_demo_fixture.py",
+      "tests/integration/reporting/test_prediction_manifest_paths.py",
+      "tests/architecture/structure/test_canonical_prediction_architecture.py"
     ],
     "ARQ-047": [
-      "tests/prediction/test_integrated_prediction_analysis.py",
-      "tests/reporting/test_integrated_decision_page.py",
-      "tests/reporting/test_precomputed_report_inputs.py"
+      "tests/unit/metrics/test_integrated_prediction_analysis.py",
+      "tests/integration/reporting/test_integrated_decision_page.py",
+      "tests/unit/inference/test_precomputed_report_inputs.py"
     ],
     "ARQ-048": [
-      "tests/prediction/test_candidate_evaluation_gates.py",
-      "tests/prediction/test_demo_promotion_guard.py",
-      "tests/prediction/test_canonical_prediction_architecture.py",
-      "tests/release/test_evaluation_relocation.py"
+      "tests/functional/model_lifecycle/test_candidate_evaluation_gates.py",
+      "tests/functional/model_lifecycle/test_demo_promotion_guard.py",
+      "tests/architecture/structure/test_canonical_prediction_architecture.py",
+      "tests/architecture/boundaries/test_evaluation_relocation.py"
     ],
     "ARQ-049": [
-      "tests/prediction/test_prediction_release_demo.py",
-      "tests/prediction/test_model_selection_release_pdf.py",
-      "tests/prediction/test_canonical_prediction_architecture.py"
+      "tests/functional/deliverables/test_prediction_release_demo.py",
+      "tests/functional/deliverables/test_model_selection_release_pdf.py",
+      "tests/architecture/structure/test_canonical_prediction_architecture.py"
     ],
     "ARQ-050": [
-      "tests/reporting/test_excel_exporter.py",
-      "tests/prediction/test_prediction_manifest_paths.py"
+      "tests/unit/utilities/test_excel_exporter.py",
+      "tests/integration/reporting/test_prediction_manifest_paths.py"
     ],
     "ARQ-051": [
-      "tests/core/test_architecture.py"
+      "tests/architecture/structure/test_architecture.py"
     ],
     "ARQ-052": [
-      "tests/core/test_architecture.py",
-      "tests/core/test_dependency_audit.py"
+      "tests/architecture/structure/test_architecture.py",
+      "tests/architecture/boundaries/test_dependency_audit.py"
     ],
     "ARQ-053": [
-      "tests/datasets/test_management_provenance_architecture.py",
-      "tests/datasets/test_acquisition_architecture.py",
-      "tests/scientific/shared/test_dataset_module_relocation.py"
+      "tests/architecture/structure/test_management_provenance_architecture.py",
+      "tests/architecture/structure/test_acquisition_architecture.py",
+      "tests/architecture/boundaries/test_dataset_module_relocation.py"
     ],
     "ARQ-054": [
-      "tests/datasets/test_management_provenance_architecture.py",
-      "tests/datasets/test_dataset_harmonization.py",
-      "tests/datasets/test_harmonization_conflicts.py",
-      "tests/scientific/shared/test_dataset_module_relocation.py"
+      "tests/architecture/structure/test_management_provenance_architecture.py",
+      "tests/unit/data/test_dataset_harmonization.py",
+      "tests/unit/data/test_harmonization_conflicts.py",
+      "tests/architecture/boundaries/test_dataset_module_relocation.py"
     ],
     "ARQ-055": [
-      "tests/datasets/test_acquisition_architecture.py",
-      "tests/scientific/shared/test_scientific_acquisition.py",
-      "tests/core/test_acquisition_provider_relocation.py"
+      "tests/architecture/structure/test_acquisition_architecture.py",
+      "tests/integration/acquisition/test_scientific_acquisition.py",
+      "tests/architecture/boundaries/test_acquisition_provider_relocation.py"
     ],
     "ARQ-056": [
-      "tests/datasets/test_georoc_ingestion.py",
-      "tests/datasets/test_acquisition_architecture.py",
-      "tests/scientific/shared/test_dataset_module_relocation.py"
+      "tests/integration/data_pipeline/test_georoc_ingestion.py",
+      "tests/architecture/structure/test_acquisition_architecture.py",
+      "tests/architecture/boundaries/test_dataset_module_relocation.py"
     ],
     "ARQ-057": [
-      "tests/datasets/test_management_provenance_architecture.py",
-      "tests/model_2/test_model_2_sample_source.py"
+      "tests/architecture/structure/test_management_provenance_architecture.py",
+      "tests/scientific/data_quality/test_model_2_sample_source.py"
     ],
     "ARQ-058": [
-      "tests/datasets/test_historical_relocation.py",
-      "tests/datasets/test_management_provenance_architecture.py",
-      "tests/datasets/test_harmonization_conflicts.py",
-      "tests/scientific/shared/test_dataset_module_relocation.py"
+      "tests/architecture/boundaries/test_historical_relocation.py",
+      "tests/architecture/structure/test_management_provenance_architecture.py",
+      "tests/unit/data/test_harmonization_conflicts.py",
+      "tests/architecture/boundaries/test_dataset_module_relocation.py"
     ],
     "ARQ-059": [
-      "tests/scientific/shared/test_scientific_scenarios.py",
-      "tests/scientific/experiments/test_compare_vnext_trained_runs.py",
-      "tests/scientific/shared/test_experiment_architecture.py",
-      "tests/experiments/test_historical_entrypoint_isolation.py"
+      "tests/scientific/experiments/test_scientific_scenarios.py",
+      "tests/regression/historical/test_compare_vnext_trained_runs.py",
+      "tests/architecture/structure/test_experiment_architecture.py",
+      "tests/architecture/boundaries/test_historical_entrypoint_isolation.py",
+      "tests/functional/cli/test_model_comparison_command.py"
     ],
     "ARQ-060": [
-      "tests/scientific/shared/test_scientific_scenarios.py",
-      "tests/scientific/m1/test_vnext_m1.py",
+      "tests/scientific/experiments/test_scientific_scenarios.py",
+      "tests/scientific/experiments/test_vnext_m1.py",
       "tests/scientific/experiments/test_curve_suite.py"
     ],
     "ARQ-061": [
-      "tests/scientific/shared/test_scientific_scenarios.py",
-      "tests/core/test_architecture.py",
-      "tests/scientific/shared/test_experiment_architecture.py",
-      "tests/experiments/test_historical_entrypoint_isolation.py",
-      "tests/experiments/test_dataverse_historical_contract.py",
-      "tests/experiments/test_validation_import_safety.py",
-      "tests/experiments/test_georoc_provenance_import_safety.py",
-      "tests/experiments/test_historical_report_import_safety.py"
+      "tests/scientific/experiments/test_scientific_scenarios.py",
+      "tests/architecture/structure/test_architecture.py",
+      "tests/architecture/structure/test_experiment_architecture.py",
+      "tests/architecture/boundaries/test_historical_entrypoint_isolation.py",
+      "tests/architecture/contracts/test_dataverse_historical_contract.py",
+      "tests/architecture/boundaries/test_validation_import_safety.py",
+      "tests/architecture/boundaries/test_georoc_provenance_import_safety.py",
+      "tests/architecture/boundaries/test_historical_report_import_safety.py"
     ],
     "ARQ-062": [
-      "tests/scientific/shared/test_scientific_acquisition.py",
-      "tests/scientific/shared/test_scientific_http_tiles.py",
-      "tests/core/test_acquisition_provider_relocation.py"
+      "tests/integration/acquisition/test_scientific_acquisition.py",
+      "tests/integration/acquisition/test_scientific_http_tiles.py",
+      "tests/architecture/boundaries/test_acquisition_provider_relocation.py"
     ],
     "ARQ-063": [
-      "tests/scientific/provenance/test_georoc_qc_protocols.py",
-      "tests/scientific/shared/test_integral_physical_inputs.py",
-      "tests/results/test_atomic_experimental_exports.py",
-      "tests/experiments/test_dataverse_historical_contract.py"
+      "tests/scientific/data_quality/test_georoc_qc_protocols.py",
+      "tests/scientific/data_quality/test_integral_physical_inputs.py",
+      "tests/reliability/persistence/test_atomic_experimental_exports.py",
+      "tests/architecture/contracts/test_dataverse_historical_contract.py"
     ],
     "ARQ-064": [
-      "tests/scientific/experiments/test_compare_vnext_trained_runs.py",
-      "tests/prediction/test_integrated_prediction_analysis.py",
-      "tests/results/test_atomic_experimental_exports.py"
+      "tests/regression/historical/test_compare_vnext_trained_runs.py",
+      "tests/unit/metrics/test_integrated_prediction_analysis.py",
+      "tests/reliability/persistence/test_atomic_experimental_exports.py"
     ],
     "ARQ-065": [
-      "tests/prediction/test_prospective_holdout.py",
-      "tests/prediction/test_demo_promotion_guard.py",
-      "tests/scientific/shared/test_experiment_architecture.py",
+      "tests/functional/model_lifecycle/test_prospective_holdout.py",
+      "tests/functional/model_lifecycle/test_demo_promotion_guard.py",
+      "tests/architecture/structure/test_experiment_architecture.py",
       "tests/scientific/experiments/test_paired_experiment_design.py",
-      "tests/experiments/test_paired_suite.py"
+      "tests/scientific/experiments/test_paired_suite.py"
     ],
     "ARQ-066": [
-      "tests/core/test_canonical_execution_packages.py",
-      "tests/core/test_architecture.py",
-      "tests/core/test_dependency_audit.py",
-      "tests/core/test_shared_metrics_contract.py",
-      "tests/regression/test_spawn_and_scientific_identity.py"
+      "tests/architecture/structure/test_canonical_execution_packages.py",
+      "tests/architecture/structure/test_architecture.py",
+      "tests/architecture/boundaries/test_dependency_audit.py",
+      "tests/unit/metrics/test_shared_metrics_contract.py",
+      "tests/regression/reproducibility/test_spawn_and_scientific_identity.py"
     ],
     "ARQ-067": [
-      "tests/core/test_canonical_execution_packages.py",
-      "tests/scientific/shared/test_scientific_fingerprint.py",
-      "tests/core/test_diagnostic_module_relocation.py"
+      "tests/architecture/structure/test_canonical_execution_packages.py",
+      "tests/regression/reproducibility/test_scientific_fingerprint.py",
+      "tests/architecture/boundaries/test_diagnostic_module_relocation.py"
     ],
     "ARQ-068": [
-      "tests/core/test_architecture.py",
-      "tests/core/test_visualization_backend.py",
-      "tests/core/test_diagnostic_module_relocation.py"
+      "tests/architecture/structure/test_architecture.py",
+      "tests/architecture/contracts/test_visualization_backend.py",
+      "tests/architecture/boundaries/test_diagnostic_module_relocation.py"
     ],
     "ARQ-069": [
-      "tests/core/test_canonical_execution_packages.py",
-      "tests/core/test_architecture.py"
+      "tests/architecture/structure/test_canonical_execution_packages.py",
+      "tests/architecture/structure/test_architecture.py"
     ],
     "ARQ-070": [
-      "tests/runtime/test_logging_retention.py",
-      "tests/runtime/test_logging_lifecycle.py"
+      "tests/reliability/logging/test_logging_retention.py",
+      "tests/reliability/logging/test_logging_lifecycle.py"
     ],
     "ARQ-071": [
-      "tests/resources/test_resource_manager.py",
-      "tests/resources/test_runtime_limits.py"
+      "tests/performance/resources/test_resource_manager.py",
+      "tests/performance/resources/test_runtime_limits.py"
     ],
     "ARQ-072": [
-      "tests/scientific/shared/test_scientific_checks.py",
-      "tests/core/test_training_diagnostics.py",
-      "tests/core/test_shared_metrics_contract.py"
+      "tests/scientific/methodology/test_scientific_checks.py",
+      "tests/reliability/logging/test_training_diagnostics.py",
+      "tests/unit/metrics/test_shared_metrics_contract.py"
     ],
     "ARQ-073": [
-      "tests/core/test_canonical_execution_packages.py",
-      "tests/core/test_architecture.py",
-      "tests/core/test_dependency_audit.py",
-      "tests/regression/test_spawn_and_scientific_identity.py",
-      "tests/experiments/test_historical_report_import_safety.py",
-      "tests/core/test_scientific_script_layout.py",
-      "tests/core/test_historical_parity_preflight.py"
+      "tests/architecture/structure/test_canonical_execution_packages.py",
+      "tests/architecture/structure/test_architecture.py",
+      "tests/architecture/boundaries/test_dependency_audit.py",
+      "tests/regression/reproducibility/test_spawn_and_scientific_identity.py",
+      "tests/architecture/boundaries/test_historical_report_import_safety.py",
+      "tests/architecture/structure/test_scientific_script_layout.py",
+      "tests/regression/historical/test_historical_parity_preflight.py"
     ],
     "ARQ-074": [
-      "tests/core/test_architecture.py",
-      "tests/scientific/m2_training/test_m2_canonical_protocol.py"
+      "tests/architecture/structure/test_architecture.py",
+      "tests/scientific/methodology/test_m2_canonical_protocol.py"
     ],
     "ARQ-075": [
-      "tests/model_1/test_preprocessing_contract.py",
-      "tests/scientific/shared/test_optuna_contract.py"
+      "tests/unit/data/test_preprocessing_contract.py",
+      "tests/performance/execution/test_optuna_contract.py"
     ],
     "ARQ-076": [
-      "tests/model_2/test_model_2_svm.py",
-      "tests/model_1/test_model_1_target_transform.py"
+      "tests/unit/algorithms/test_model_2_svm.py",
+      "tests/unit/data/test_model_1_target_transform.py"
     ],
     "ARQ-077": [
-      "tests/resources/test_resource_manager.py",
-      "tests/resources/test_runtime_limits.py"
+      "tests/performance/resources/test_resource_manager.py",
+      "tests/performance/resources/test_runtime_limits.py"
     ],
     "ARQ-078": [
-      "tests/resources/test_resource_manager.py",
-      "tests/core/test_architecture.py"
+      "tests/performance/resources/test_resource_manager.py",
+      "tests/architecture/structure/test_architecture.py"
     ],
     "ARQ-079": [
-      "tests/resources/test_resource_manager.py",
-      "tests/resources/test_runtime_limits.py"
+      "tests/performance/resources/test_resource_manager.py",
+      "tests/performance/resources/test_runtime_limits.py"
     ],
     "ARQ-080": [
-      "tests/core/test_resources.py",
-      "tests/resources/test_resource_manager.py"
+      "tests/performance/resources/test_resources.py",
+      "tests/performance/resources/test_resource_manager.py"
     ],
     "ARQ-081": [
-      "tests/model_2/test_configuration_contract.py",
-      "tests/resources/test_resource_manager.py"
+      "tests/architecture/contracts/test_configuration_contract.py",
+      "tests/performance/resources/test_resource_manager.py"
     ],
     "ARQ-082": [
-      "tests/resources/test_resource_manager.py",
-      "tests/resources/test_runtime_limits.py",
-      "tests/resources/test_fit_workload.py"
+      "tests/performance/resources/test_resource_manager.py",
+      "tests/performance/resources/test_runtime_limits.py",
+      "tests/performance/execution/test_fit_workload.py"
     ],
     "ARQ-083": [
-      "tests/resources/test_runtime_limits.py",
-      "tests/scientific/shared/test_optuna_contract.py",
-      "tests/resources/test_adaptive_scheduler.py",
-      "tests/resources/test_competition_parallel_contract.py",
-      "tests/regression/test_spawn_and_scientific_identity.py",
-      "tests/resources/test_optimization_parallel_policy.py",
-      "tests/scientific/shared/test_batched_optuna_contract.py"
+      "tests/performance/resources/test_runtime_limits.py",
+      "tests/performance/execution/test_optuna_contract.py",
+      "tests/performance/resources/test_adaptive_scheduler.py",
+      "tests/performance/execution/test_competition_parallel_contract.py",
+      "tests/regression/reproducibility/test_spawn_and_scientific_identity.py",
+      "tests/performance/execution/test_optimization_parallel_policy.py",
+      "tests/performance/execution/test_batched_optuna_contract.py"
     ],
     "ARQ-084": [
-      "tests/resources/test_resource_manager.py",
-      "tests/runtime/test_session_structured_logs.py",
-      "tests/resources/test_fit_workload.py"
+      "tests/performance/resources/test_resource_manager.py",
+      "tests/reliability/logging/test_session_structured_logs.py",
+      "tests/performance/execution/test_fit_workload.py"
     ],
     "ARQ-085": [
-      "tests/scientific/shared/test_scientific_fingerprint.py",
-      "tests/runtime/test_checkpoints.py",
-      "tests/resources/test_runtime_limits.py",
-      "tests/resources/test_fit_workload.py"
+      "tests/regression/reproducibility/test_scientific_fingerprint.py",
+      "tests/regression/recovery/test_checkpoints.py",
+      "tests/performance/resources/test_runtime_limits.py",
+      "tests/performance/execution/test_fit_workload.py"
     ],
     "ARQ-086": [
-      "tests/runtime/test_runtime.py",
-      "tests/runtime/test_preboot_dataset_status.py"
+      "tests/functional/operations/test_runtime.py",
+      "tests/functional/operations/test_preboot_dataset_status.py"
     ],
     "ARQ-087": [
-      "tests/runtime/test_console_status.py",
-      "tests/cli/test_refactor_menu_contract.py"
+      "tests/unit/utilities/test_console_status.py",
+      "tests/architecture/contracts/test_refactor_menu_contract.py"
     ],
     "ARQ-088": [
-      "tests/core/test_resources.py",
-      "tests/resources/test_runtime_limits.py"
+      "tests/performance/resources/test_resources.py",
+      "tests/performance/resources/test_runtime_limits.py"
     ],
     "ARQ-089": [
-      "tests/core/test_architecture.py"
+      "tests/architecture/structure/test_architecture.py",
+      "tests/architecture/contracts/test_test_classification.py",
+      "tests/reliability/validation/test_canonical_test_reporting.py"
     ],
     "ARQ-090": [
-      "tests/core/test_architecture.py",
-      "tests/performance/test_resource_plan_invariants.py",
-      "tests/integration/test_holdout_pipeline_dispatch.py"
+      "tests/architecture/structure/test_architecture.py",
+      "tests/performance/resources/test_resource_plan_invariants.py",
+      "tests/integration/training/test_holdout_pipeline_dispatch.py"
     ],
     "ARQ-091": [
-      "tests/core/test_architecture.py",
-      "tests/development/test_validation.py",
-      "tests/development/test_evidence_serialization.py"
+      "tests/architecture/structure/test_architecture.py",
+      "tests/reliability/validation/test_validation.py",
+      "tests/reliability/validation/test_evidence_serialization.py",
+      "tests/architecture/contracts/test_test_classification.py",
+      "tests/reliability/validation/test_canonical_test_reporting.py",
+      "tests/functional/cli/test_model_comparison_command.py"
     ],
     "ARQ-092": [
-      "tests/development/test_validation.py",
-      "tests/core/test_pipeline_audit_transaction.py",
-      "tests/development/test_criteria.py",
-      "tests/development/test_failure_context.py"
+      "tests/reliability/validation/test_validation.py",
+      "tests/reliability/persistence/test_pipeline_audit_transaction.py",
+      "tests/reliability/validation/test_criteria.py",
+      "tests/reliability/validation/test_failure_context.py",
+      "tests/reliability/validation/test_canonical_test_reporting.py"
     ],
     "ARQ-093": [
-      "tests/results/test_eda_protocol.py",
-      "tests/scientific/shared/test_scientific_checks.py"
+      "tests/scientific/eda/test_eda_protocol.py",
+      "tests/scientific/methodology/test_scientific_checks.py"
     ],
     "ARQ-094": [
-      "tests/development/test_validation.py",
-      "tests/runtime/test_candidate_evidence.py"
+      "tests/reliability/validation/test_validation.py",
+      "tests/functional/model_lifecycle/test_candidate_evidence.py",
+      "tests/architecture/contracts/test_test_classification.py",
+      "tests/reliability/validation/test_canonical_test_reporting.py"
     ],
     "ARQ-095": [
-      "tests/core/test_architecture.py",
-      "tests/core/test_canonical_execution_packages.py",
-      "tests/core/test_dependency_audit.py",
-      "tests/regression/test_spawn_and_scientific_identity.py",
-      "tests/core/test_scientific_script_layout.py"
+      "tests/architecture/structure/test_architecture.py",
+      "tests/architecture/structure/test_canonical_execution_packages.py",
+      "tests/architecture/boundaries/test_dependency_audit.py",
+      "tests/regression/reproducibility/test_spawn_and_scientific_identity.py",
+      "tests/architecture/structure/test_scientific_script_layout.py",
+      "tests/architecture/contracts/test_test_classification.py",
+      "tests/reliability/validation/test_canonical_test_reporting.py"
     ],
     "ARQ-096": [
-      "tests/scientific/shared/test_scientific_checks.py",
-      "tests/datasets/test_dataset_manifest.py",
-      "tests/scientific/shared/test_spatial_audit_contract.py"
+      "tests/scientific/methodology/test_scientific_checks.py",
+      "tests/reliability/persistence/test_dataset_manifest.py",
+      "tests/scientific/methodology/test_spatial_audit_contract.py"
     ],
     "ARQ-097": [
-      "tests/resources/test_runtime_limits.py",
-      "tests/resources/test_resource_manager.py",
-      "tests/performance/test_pipeline_benchmark_contract.py",
-      "tests/performance/test_acceleration_benchmark.py"
+      "tests/performance/resources/test_runtime_limits.py",
+      "tests/performance/resources/test_resource_manager.py",
+      "tests/performance/execution/test_pipeline_benchmark_contract.py",
+      "tests/performance/execution/test_acceleration_benchmark.py"
     ],
     "ARQ-098": [
-      "tests/development/test_validation.py",
-      "tests/core/test_architecture.py"
+      "tests/reliability/validation/test_validation.py",
+      "tests/architecture/structure/test_architecture.py"
     ],
     "ARQ-099": [
-      "tests/runtime/test_logging_lifecycle.py",
-      "tests/runtime/test_session_structured_logs.py"
+      "tests/reliability/logging/test_logging_lifecycle.py",
+      "tests/reliability/logging/test_session_structured_logs.py"
     ],
     "ARQ-100": [
-      "tests/runtime/test_logging_lifecycle.py",
-      "tests/runtime/test_training_logging_session.py",
-      "tests/core/test_tracker_atomic.py",
-      "tests/datasets/test_georoc_acquisition.py",
-      "tests/runtime/test_worker_logging_isolation.py",
-      "tests/development/test_validation.py",
-      "tests/runtime/test_operation_log_layout.py"
+      "tests/reliability/logging/test_logging_lifecycle.py",
+      "tests/reliability/logging/test_training_logging_session.py",
+      "tests/reliability/persistence/test_tracker_atomic.py",
+      "tests/integration/acquisition/test_georoc_acquisition.py",
+      "tests/reliability/logging/test_worker_logging_isolation.py",
+      "tests/reliability/validation/test_validation.py",
+      "tests/reliability/logging/test_operation_log_layout.py"
     ],
     "ARQ-101": [
-      "tests/runtime/test_session_structured_logs.py",
-      "tests/core/test_experiment_tracker.py",
-      "tests/runtime/test_scientific_log_context.py"
+      "tests/reliability/logging/test_session_structured_logs.py",
+      "tests/reliability/logging/test_experiment_tracker.py",
+      "tests/reliability/logging/test_scientific_log_context.py"
     ],
     "ARQ-102": [
-      "tests/runtime/test_session_structured_logs.py",
-      "tests/runtime/test_warning_capture.py",
-      "tests/runtime/test_scientific_log_context.py"
+      "tests/reliability/logging/test_session_structured_logs.py",
+      "tests/reliability/logging/test_warning_capture.py",
+      "tests/reliability/logging/test_scientific_log_context.py"
     ],
     "ARQ-103": [
-      "tests/resources/test_resource_manager.py",
-      "tests/runtime/test_session_structured_logs.py"
+      "tests/performance/resources/test_resource_manager.py",
+      "tests/reliability/logging/test_session_structured_logs.py"
     ],
     "ARQ-104": [
-      "tests/runtime/test_session_structured_logs.py",
-      "tests/runtime/test_training_logging_session.py",
-      "tests/runtime/test_worker_logging_isolation.py"
+      "tests/reliability/logging/test_session_structured_logs.py",
+      "tests/reliability/logging/test_training_logging_session.py",
+      "tests/reliability/logging/test_worker_logging_isolation.py"
     ],
     "ARQ-105": [
-      "tests/runtime/test_logging_retention.py",
-      "tests/runtime/test_run_recovery.py",
-      "tests/runtime/test_scientific_log_context.py"
+      "tests/reliability/logging/test_logging_retention.py",
+      "tests/regression/recovery/test_run_recovery.py",
+      "tests/reliability/logging/test_scientific_log_context.py"
     ],
     "ARQ-106": [
-      "tests/development/test_validation.py",
-      "tests/tools/test_snapshot.py"
+      "tests/reliability/validation/test_validation.py",
+      "tests/reliability/persistence/test_snapshot.py",
+      "tests/reliability/validation/test_canonical_test_reporting.py"
     ],
     "ARQ-107": [
-      "tests/development/test_validation.py",
-      "tests/datasets/test_historical_relocation.py",
-      "tests/development/test_protected_artifacts.py"
+      "tests/reliability/validation/test_validation.py",
+      "tests/architecture/boundaries/test_historical_relocation.py",
+      "tests/reliability/persistence/test_protected_artifacts.py"
     ],
     "ARQ-108": [
-      "tests/runtime/test_console_status.py",
-      "tests/cli/test_refactor_menu_contract.py"
+      "tests/unit/utilities/test_console_status.py",
+      "tests/architecture/contracts/test_refactor_menu_contract.py"
     ],
     "ARQ-109": [
-      "tests/development/test_validation.py",
-      "tests/scientific/shared/test_scientific_checks.py",
-      "tests/integration/test_pretraining_holdout_reservation.py",
-      "tests/resources/test_optimization_parallel_policy.py",
-      "tests/scientific/shared/test_batched_optuna_contract.py",
-      "tests/performance/test_acceleration_benchmark.py",
-      "tests/runtime/test_operation_log_layout.py",
-      "tests/core/test_historical_parity_preflight.py",
-      "tests/development/test_failure_context.py",
-      "tests/core/test_scientific_script_layout.py"
+      "tests/reliability/validation/test_validation.py",
+      "tests/scientific/methodology/test_scientific_checks.py",
+      "tests/integration/training/test_pretraining_holdout_reservation.py",
+      "tests/performance/execution/test_optimization_parallel_policy.py",
+      "tests/performance/execution/test_batched_optuna_contract.py",
+      "tests/performance/execution/test_acceleration_benchmark.py",
+      "tests/reliability/logging/test_operation_log_layout.py",
+      "tests/regression/historical/test_historical_parity_preflight.py",
+      "tests/reliability/validation/test_failure_context.py",
+      "tests/architecture/structure/test_scientific_script_layout.py",
+      "tests/reliability/validation/test_canonical_test_reporting.py"
     ]
   }
 }

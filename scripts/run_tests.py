@@ -4,6 +4,8 @@ from __future__ import annotations
 import datetime as dt
 import json
 import importlib.util
+import importlib.metadata
+import platform
 import os
 from pathlib import Path
 import subprocess
@@ -12,6 +14,18 @@ import tempfile
 import time
 import uuid
 import xml.etree.ElementTree as ET
+
+
+if __package__:
+    from .test_reporting.architecture import audit
+    from .test_reporting.evidence import collection_evidence, criterion_evidence, write_json, write_report
+    from .pytest_console import monitor, print_summary, report_details
+    from .software_checks import run_preflight, artifact_snapshot, compare_artifacts, validation_outcome
+else:
+    from test_reporting.architecture import audit
+    from test_reporting.evidence import collection_evidence, criterion_evidence, write_json, write_report
+    from pytest_console import monitor, print_summary, report_details
+    from software_checks import run_preflight, artifact_snapshot, compare_artifacts, validation_outcome
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,11 +44,13 @@ def junit_counts(path: Path) -> dict:
         return {}
     try:
         root = ET.parse(path).getroot()
-    except ET.ParseError:
+        suites = [root] if root.tag == "testsuite" else root.findall("testsuite")
+        if not suites:
+            return {}
+        return {key: sum(int(s.get(key, "0")) for s in suites)
+                for key in ("tests", "failures", "errors", "skipped")}
+    except (ET.ParseError, OSError, ValueError):
         return {}
-    suites = [root] if root.tag == "testsuite" else root.findall("testsuite")
-    return {key: sum(int(s.get(key, "0")) for s in suites)
-            for key in ("tests", "failures", "errors", "skipped")}
 
 
 def git_identity() -> dict:
@@ -51,6 +67,18 @@ def git_identity() -> dict:
         return {"git_commit": None, "git_branch": None, "tracked_worktree_dirty": None, "untracked_code_present": None}
 
 
+def execution_environment() -> dict:
+    packages = {}
+    for name in ("pytest", "pytest-cov", "coverage", "ruff", "numpy", "pandas",
+                 "scikit-learn", "optuna", "catboost", "xgboost", "torch", "joblib", "rasterio"):
+        try:
+            packages[name] = importlib.metadata.version(name)
+        except importlib.metadata.PackageNotFoundError:
+            packages[name] = None
+    return {"python": platform.python_version(), "system": platform.system(),
+            "machine": platform.machine(), "packages": packages}
+
+
 def coverage_mode(requested: bool) -> str:
     if not requested:
         return "not_requested"
@@ -58,6 +86,10 @@ def coverage_mode(requested: bool) -> str:
 
 
 def run(args: list[str]) -> int:
+    json_output = "--json" in args
+    args = [arg for arg in args if arg != "--json"]
+    preflight_requested = "--preflight" in args
+    args = [arg for arg in args if arg != "--preflight"]
     coverage_requested = "--coverage" in args
     mode = coverage_mode(coverage_requested)
     coverage = mode == "enabled"
@@ -77,14 +109,17 @@ def run(args: list[str]) -> int:
     logs.mkdir(parents=True, exist_ok=False)
     events = logs / "events.jsonl"
     report = results / "junit.xml"
+    progress_file = logs / "progress.jsonl"
     env = os.environ.copy()
     # Checkout resolution must not inherit an old workspace override.
     env.pop("LITHIUMSCOPE_HOME", None)
     env.pop("PYTHONPATH", None)
     env.pop("LITHIUMSCOPE_LOG_DIR", None)
     env.pop("PYTEST_ADDOPTS", None)
+    env["PYTHONIOENCODING"] = "utf-8"
     env["LITHIUMSCOPE_DISABLE_AUTO_INSTALL"] = "1"
     env["LITHIUMSCOPE_TEST_SESSION_ID"] = session_id
+    env["LITHIUMSCOPE_PYTEST_PROGRESS"] = str(progress_file)
     env["LITHIUMSCOPE_SESSION_DIR"] = str(parent)
     if coverage:
         env["COVERAGE_FILE"] = str(results / ".coverage")
@@ -100,36 +135,83 @@ def run(args: list[str]) -> int:
 
     code = 1
     error = None
+    checks = {}
+    protected_before = None
     event("started", arguments=args, coverage_state=mode)
     if mode == "missing_pytest_cov":
         event("warning", reason="pytest_cov_missing; running regression without coverage")
     try:
+        if preflight_requested:
+            protected_before = artifact_snapshot(ROOT, logs, env, "before")
+            checks = run_preflight(ROOT, logs, env, show=not json_output)
+            architecture = audit(ROOT)
+            write_json(results / "architecture.json", architecture)
+            checks["test_architecture"] = {"state": architecture["state"],
+                "scope": architecture["scope"], "modules": architecture["modules"],
+                "log": (results / "architecture.json").relative_to(ROOT).as_posix()}
+            if not json_output:
+                print(f"  [{architecture['state']}] Arquitectura de tests: {architecture['modules']} módulos", flush=True)
+            event("preflight_finished", checks=checks)
         with tempfile.TemporaryDirectory(prefix="pytest-", dir=results) as tmp:
-            command = [sys.executable, "-m", "pytest", *args,
+            command = [sys.executable, "-m", "pytest", "-p", "scripts.pytest_progress", *args,
                        "--basetemp", tmp, "--junitxml", str(report)]
-            with (logs / "pytest.log").open("wb") as output:
-                code = subprocess.run(command, cwd=ROOT, env=env,
-                                      stdout=output, stderr=subprocess.STDOUT).returncode
+            code = monitor(command, cwd=ROOT, env=env, log=logs / "pytest.log",
+                           progress_file=progress_file, show=not json_output)
     except KeyboardInterrupt:
         code = 130
         error = "KeyboardInterrupt"
     except OSError as exc:
         error = str(exc)
-    state = "passed" if code == 0 else "cancelled" if code == 130 else "failed"
+    pytest_code = code
+    if protected_before is not None:
+        checks["protected_artifacts"] = compare_artifacts(
+            protected_before, artifact_snapshot(ROOT, logs, env, "after"))
     after = git_identity()
+    details = report_details(report, results / "coverage.xml", root=ROOT)
+    cases = details.pop("cases")
+    counts = junit_counts(report)
+    clean = before == after and before["git_commit"] is not None and before["tracked_worktree_dirty"] is False and before["untracked_code_present"] is False
+    collection = collection_evidence(ROOT, progress_file, cases,
+        junit_state=details["junit_state"], require_full=preflight_requested)
+    details["collection"] = collection
+    protected_ok = not preflight_requested or checks.get("protected_artifacts", {}).get("state") == "OK"
+    criteria = criterion_evidence(ROOT, cases, trusted=clean and pytest_code in (0, 1)
+                                  and protected_ok and collection["full_suite_verified"])
+    criteria.update(run_id=run_id, git_commit=before["git_commit"])
+    write_json(results / "criterion_evidence.json", criteria)
+    details["criterion_summary"] = {"state": criteria["state"], "summary": criteria["summary"],
+                                    "by_family": criteria["by_family"]}
+    if preflight_requested:
+        if criteria["state"] == "ERROR":
+            checks["criterion_catalog"] = {"state": "ERROR", "scope": criteria.get("reason", "")}
+        state, code = validation_outcome(pytest_code, checks, details,
+            coverage_requested=coverage_requested, clean=clean, counts=counts)
+    else:
+        state = "passed" if code == 0 else "cancelled" if code == 130 else "failed"
     summary = {**identity, **before, "git_identity_after": after,
                "git_identity_unchanged": before == after and before["git_commit"] is not None,
                "state": state, "exit_code": code,
                "duration_seconds": round(time.monotonic() - start, 3),
-               "counts": junit_counts(report), "error": error,
+               "counts": counts, "error": error, "pytest_exit_code": pytest_code,
+               "preflight_requested": preflight_requested, "checks": checks,
                "coverage_requested": coverage_requested, "coverage_state": mode,
                "log": (logs / "pytest.log").relative_to(ROOT).as_posix(),
-               "arguments": args}
-    temporary = results / ".summary.json.tmp"
-    temporary.write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    temporary.replace(results / "summary.json")
+               "arguments": args, "environment": execution_environment(),
+               "progress_log": progress_file.relative_to(ROOT).as_posix(),
+               "details": details}
+    try:
+        write_report(results / "verification_report.md", summary, criteria)
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        summary["report_error"] = type(exc).__name__
+        if preflight_requested and code == 0:
+            state, code = "incomplete", 10
+            summary.update(state=state, exit_code=code)
+    write_json(results / "summary.json", summary)
     event(state, exit_code=code, duration_seconds=summary["duration_seconds"], error=error)
-    print(json.dumps(summary, indent=2))
+    if json_output:
+        print(json.dumps(summary, indent=2))
+    else:
+        print_summary(summary, results.relative_to(ROOT))
     return code
 
 

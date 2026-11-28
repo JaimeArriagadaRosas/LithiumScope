@@ -40,17 +40,17 @@ También están disponibles `lithiumscope` y `lithiumscope-inspect` tras instala
 ## Menú de la aplicación
 
 ```text
-1. Entrenar modelos
-2. Realizar predicción
+1. Realizar predicción
+2. Entrenar modelos
 3. Métricas y resultados
 4. Cargar modelo versionado
 5. Laboratorio de simulaciones
 0. Salir
 ```
 
-**1. Entrenar modelos.** Ejecuta la competencia de M1, M2 o ambos. Cada familia de problema evalúa seis algoritmos de manera controlada, conserva métricas por fold, selección de hiperparámetros y modelo ganador. La adquisición de datos necesaria se prepara cuando corresponde; abrir el menú no requiere descargar todos los datasets.
+**2. Entrenar modelos.** Ejecuta la competencia de M1, M2 o ambos. Cada familia de problema evalúa seis algoritmos de manera controlada, conserva métricas por fold, selección de hiperparámetros y modelo ganador. La adquisición de datos necesaria se prepara cuando corresponde; abrir el menú no requiere descargar todos los datasets.
 
-**2. Realizar predicción.** Permite usar M1, M2, ambos en una predicción integrada o la **demostración integrada automática de 10 casos**. La demostración produce desde la propia aplicación tablas, figuras, Excel, PDF científico y manifiestos; no es un PDF redactado manualmente.
+**1. Realizar predicción.** Permite usar M1, M2, ambos en una predicción integrada o la **demostración integrada automática de 10 casos**. La demostración produce desde la propia aplicación tablas, figuras, Excel, PDF científico y manifiestos; no es un PDF redactado manualmente.
 
 **3. Métricas y resultados.** Consulta ejecuciones, dashboards, evidencias y posibles candidatos para versión. Evaluar un candidato **no crea un release automáticamente**.
 

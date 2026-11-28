@@ -75,6 +75,22 @@ where = ["src"]
 testpaths = ["tests"]
 pythonpath = ["src", "."]
 addopts = "--basetemp=.pytest_tmp"
+markers = [
+  "architecture: tests classified by architecture purpose",
+  "functional: tests classified by functional purpose",
+  "integration: tests classified by integration purpose",
+  "performance: tests classified by performance purpose",
+  "regression: tests classified by regression purpose",
+  "reliability: tests classified by reliability purpose",
+  "scientific: tests classified by scientific purpose",
+  "unit: tests classified by unit purpose",
+  "m1: Model 1 scope",
+  "m2: Model 2 scope",
+  "eda: exploratory data analysis",
+  "training: training or optimization scope",
+  "slow: computationally expensive test",
+  "local_artifacts: checks optional locally archived evidence"
+]
 
 [tool.ruff]
 line-length = 120
