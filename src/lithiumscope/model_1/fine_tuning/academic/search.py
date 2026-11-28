@@ -1,0 +1,75 @@
+"""New academic studies: random inner CV, no spatial-fold hyperparameter centers."""
+from __future__ import annotations
+
+from dataclasses import asdict
+from pathlib import Path
+
+import numpy as np
+
+from lithiumscope.core.scientific.optuna_contract import study_contract, record_fold, run_bounded_study
+from lithiumscope.core.scientific.regression_metrics import regression_metrics
+from lithiumscope.model_1.fine_tuning.contracts import FAMILIES
+from lithiumscope.model_1.fine_tuning.optimization import exclusive_study
+from lithiumscope.model_1.fine_tuning.academic.protocol import (
+    SEED, FOLDS, TRIALS, academic_contract, random_splits,
+)
+
+
+def optimize_academic_train(family, x, y, groups, schema, device, *, fold, storage_path):
+    """Only the same outer academic TRAIN may reach this function."""
+    if family not in FAMILIES or fold not in range(1, FOLDS + 1):
+        raise ValueError("Unsupported academic family or fold")
+    if (not x.index.equals(y.index) or not x.index.equals(groups.index)
+            or not x.index.is_unique or groups.isna().any()
+            or not np.isfinite(y).all() or y.lt(0).any()):
+        raise ValueError("Invalid academic TRAIN")
+    from optuna import create_study, TrialPruned
+    from optuna.samplers import TPESampler
+    from optuna.pruners import MedianPruner
+    from lithiumscope.model_1.training.factory import build_pipeline, get_algorithm
+    from lithiumscope.model_1.training.preprocessing.treatment_policy import search_space
+    from lithiumscope.model_1.training.preprocessing.spatial_tabnet import fit_regression_estimator
+
+    storage = Path(storage_path).resolve()
+    if storage.name != f"academic_{family}_fold_{fold:02d}.db":
+        raise ValueError("Academic study must use independent storage")
+    seed = SEED + fold
+    splits = random_splits(x, y, seed=seed)
+    space = search_space(family, get_algorithm(family).module.optuna_space, "refinement_v1")
+
+    def factory(params):
+        return build_pipeline(family, device, SEED, schema, params, target_transform="identity")
+
+    # Bind actual group identities even though random CV does not require group isolation.
+    contract = study_contract(
+        storage, x=x, y=y, groups=groups, splits=splits, seed=seed, budget=TRIALS,
+        pruning=[True, 4, 2], direction="minimize", parameter_space=space,
+        estimator_factory=factory, model_group="model_1",
+        extra={"academic": academic_contract(), "family": family, "fold": fold,
+               "schema": asdict(schema), "device": asdict(device), "scope": "academic_outer_train_only"})
+
+    def objective(trial):
+        params = space(trial)
+        scores = []
+        for step, (tr, va) in enumerate(splits):
+            estimator = factory(params)
+            fit_regression_estimator(estimator, x.iloc[tr], y.iloc[tr], groups.iloc[tr])
+            prediction = np.asarray(estimator.predict(x.iloc[va]), float)
+            if not np.isfinite(prediction).all() or (prediction < 0).any():
+                raise ValueError("Invalid academic prediction")
+            rmse = regression_metrics(y.iloc[va], prediction).rmse
+            record_fold(trial, rmse, step)
+            scores.append(rmse)
+            trial.report(float(np.mean(scores)), step)
+            if step + 1 < len(splits) and trial.should_prune():
+                raise TrialPruned()
+        return float(np.mean(scores))
+
+    with exclusive_study(storage):
+        study = create_study(direction="minimize", storage="sqlite:///" + storage.as_posix(),
+                             study_name=f"academic_{family}_fold_{fold:02d}",
+                             load_if_exists=True, sampler=TPESampler(seed=seed, n_startup_trials=4),
+                             pruner=MedianPruner(n_startup_trials=4, n_warmup_steps=1))
+        report = run_bounded_study(study, objective, contract, storage_path=storage)
+    return {**report, "family": family, "outer_fold": fold, "scope": "academic_outer_train_only",
+            "spatial_centers_reused": False, "promotion": False}

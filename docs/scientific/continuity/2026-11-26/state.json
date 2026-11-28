@@ -1246,8 +1246,8 @@
       },
       "model_1": {
         "milestone": "B",
-        "scientific_phase": "6.4_6.5",
-        "status": "four_candidate_comparison_and_extrapolation_checkpoints_implemented_pending_validation"
+        "scientific_phase": "6.6",
+        "status": "academic_cohort_and_independent_inner_search_implemented_pending_outer_orchestration"
       }
     },
     "milestones": {
@@ -1417,6 +1417,21 @@
         "robustness": "descriptive_error_attribution",
         "total_spatial_inner_fit_upper_bound": 1350,
         "total_spatial_outer_fit_upper_bound": 20
+      },
+      "academic": {
+        "state": "initial_implementation_pending_validation",
+        "rows": 3263,
+        "benchmark_rows": 681,
+        "outer_folds": 5,
+        "inner_folds": 5,
+        "trials_per_fold": 16,
+        "max_inner_fits": 1200,
+        "max_outer_fits": 15,
+        "spatial_centers_reused": false,
+        "direct_comparability": false,
+        "independent_holdout": false,
+        "execution_authorized": false,
+        "production_fits": 0
       }
     }
   }
