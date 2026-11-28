@@ -30,7 +30,7 @@ def test_archive_alignment_is_independent_of_file_order():
         np.testing.assert_array_equal(values, y.to_numpy() + 10)
 
 
-@pytest.mark.parametrize("column,value", [("fold", 2), ("group", "other"), ("truth", 99.), ("prediction", -1.)])
+@pytest.mark.parametrize("column,value", [("fold", 2), ("group", "other"), ("truth", 99.), ("prediction", float("nan"))])
 def test_archive_rejects_changed_identity_or_prediction(column, value):
     y, g, splits, table = fixture()
     table.loc[0, column] = value
@@ -73,3 +73,17 @@ def test_gate_fails_closed_when_reference_missing():
     y, g, splits, _ = fixture()
     with pytest.raises(ValueError):
         apply_reference_gate(pd.DataFrame(), SimpleNamespace(y=y, groups=g, outer_splits=splits), {}, {})
+
+
+def test_historical_svm_negative_is_preserved_but_new_negative_is_rejected():
+    y, g, splits, table = fixture()
+    table.loc[0, "prediction"] = -6.5
+    aligned = align_references(table, y, g, splits)
+    assert aligned["archived_svm"][0] == -6.5
+    bad = table.index[table.policy.eq("archived_rf")][0]
+    table.loc[bad, "prediction"] = -1.
+    with pytest.raises(ValueError):
+        align_references(table, y, g, splits)
+    candidate = spatial_metrics(y, [-1., 60., 800., 1000.], splits)
+    control = spatial_metrics(y, y + 20, splits)
+    assert not reference_checks(candidate, control)["physical"]

@@ -357,7 +357,7 @@
         "6_fine_tuning": "not_started_reference_pending",
         "7_final_validation": "pending"
       },
-      "current_phase": "5.3_reference_gate_components_implemented_integration_pending",
+      "current_phase": "5.3_integrated_reference_gate_pending_local_preflight",
       "next_document": "M1_FASE_5_REFERENCIA_CANONICA.md",
       "baseline": {
         "academic_control": "A_historical",
@@ -719,11 +719,11 @@
         "document": "M1_FASE_5_REFERENCIA_CANONICA.md",
         "user_approved": true,
         "approval_date": "2026-11-28",
-        "state": "actual_flow_audited_reference_guard_components_added",
+        "state": "reference_gate_integrated_pending_local_validation",
         "steps": {
           "5.1": "closed",
           "5.2": "initial_documentary_and_factory_audit_complete",
-          "5.3": "checkpoint_and_reference_gate_components_implemented_unwired_pending_tests",
+          "5.3": "wired_pending_local_preflight_and_tests",
           "5.4": "blocked_pending_implementation_validation"
         },
         "rf_reference_retained": true,
@@ -740,8 +740,9 @@
             "hgb_canonical",
             "rf_recent_reference"
           ],
-          "wired": false,
-          "focused_tests_executed": false
+          "wired": true,
+          "focused_tests_executed": false,
+          "historical_svm_negative_preserved": true
         }
       }
     },
@@ -1005,9 +1006,8 @@
     "frozen_for_current_branch": true
   },
   "next": [
-    "validate_reference_guard_components_and_contract",
-    "wire_frozen_preflight_and_reference_gate_before_fit",
-    "verify_training_profile_reservation_and_resume",
+    "run_focused_local_tests_and_readonly_phase5_preflight",
+    "review_academic_validation_and_final_fit_contract",
     "execute_menu_2_1_only_after_validation"
   ],
   "independent_external_holdout": false,

@@ -81,7 +81,7 @@ def _target_experiments(
 
 
 
-def run_model_1_competition(dataset_path: Path, device: DeviceInfo) -> CompetitionOutcome:
+def run_model_1_competition(dataset_path: Path, device: DeviceInfo, *, reference_phase=False) -> CompetitionOutcome:
     config = load_config("model_1")
     app_config = load_config("app")
     algorithms = list(config["model"]["algorithms"])
@@ -102,6 +102,14 @@ def run_model_1_competition(dataset_path: Path, device: DeviceInfo) -> Competiti
         dataset_path,
         ("app", "model_1"),
     )
+    prepared = None
+    references = None
+    reference_evidence = None
+    if reference_phase:
+        from lithiumscope.model_1.training.execution.reference_preflight import prepare_reference_phase
+        from lithiumscope.core.reproducibility import canonical_json_hash
+        prepared, references, reference_evidence = prepare_reference_phase(dataset_path, config)
+        signature = canonical_json_hash({"training_signature": signature, "phase5": reference_evidence})
     context = RunContext.create(
         "model_1",
         training_signature=signature,
@@ -113,6 +121,9 @@ def run_model_1_competition(dataset_path: Path, device: DeviceInfo) -> Competiti
     logger.info("M1_COMPETITION_STARTED run=%s candidates=%d", context.run_id, len(experiments))
 
     if context.resumed and context.tracker.state == RunState.COMPLETED:
+        if reference_phase:
+            from lithiumscope.model_1.training.execution.reference_preflight import verify_completed_reference
+            verify_completed_reference(context, reference_evidence)
         ranking_path = context.tables / "competition_ranking.csv"
         ranking = pd.read_csv(ranking_path) if ranking_path.exists() else pd.DataFrame()
         summary = context.tracker.payload.get("summary", {})
@@ -139,7 +150,8 @@ def run_model_1_competition(dataset_path: Path, device: DeviceInfo) -> Competiti
     get_shutdown_manager().register_cleanup(context.tracker.cancel_if_active)
     print("Preparando dataset común...")
 
-    prepared = prepare_training_data(dataset_path, model_family="common")
+    if prepared is None:
+        prepared = prepare_training_data(dataset_path, model_family="common")
     save_dataset_artifacts(prepared, context)
     preflight = run_model_1_preflight(
         prepared,
@@ -147,8 +159,12 @@ def run_model_1_competition(dataset_path: Path, device: DeviceInfo) -> Competiti
         context,
     )
 
-    from lithiumscope.model_1.eda.pipeline import record_training_eda
-    record_training_eda(dataset_path, prepared, config, context)
+    if reference_phase:
+        from lithiumscope.model_1.training.execution.reference_preflight import attach_reference_evidence
+        attach_reference_evidence(context, prepared, reference_evidence)
+    else:
+        from lithiumscope.model_1.eda.pipeline import record_training_eda
+        record_training_eda(dataset_path, prepared, config, context)
     dataset_manifest = build_tabular_manifest(
         dataset_path,
         dataset_name="model_1_training",
@@ -176,4 +192,4 @@ def run_model_1_competition(dataset_path: Path, device: DeviceInfo) -> Competiti
 
     evaluate_candidates(config, context, device, experiments, failed, prepared, results, rows)
 
-    return finalize_winner(baseline, config, context, dataset_manifest, device, failed, manifest_path, preflight, prepared, results, rows, seed)
+    return finalize_winner(baseline, config, context, dataset_manifest, device, failed, manifest_path, preflight, prepared, results, rows, seed, references=references)

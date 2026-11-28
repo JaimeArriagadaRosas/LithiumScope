@@ -34,13 +34,20 @@ class CompetitionOutcome:
 
 
 
-def finalize_winner(baseline, config, context, dataset_manifest, device, failed, manifest_path, preflight, prepared, results, rows, seed):
+def finalize_winner(baseline, config, context, dataset_manifest, device, failed, manifest_path, preflight, prepared, results, rows, seed, *, references=None):
     ranking = baseline_eligibility(rank_candidates(rows), preflight_ok=preflight.get("status") == "pass",
         minimum_gain=float(config.get("baseline",{}).get("minimum_rmse_gain_ppm",0.0)))
     policy = config.get("competition", {}).get("development_gate")
     if policy is not None:
         from lithiumscope.model_1.evaluation.development_gate import apply_development_gate
         ranking = apply_development_gate(ranking, prepared, results, baseline[2], policy)
+    if references is not None:
+        from lithiumscope.model_1.evaluation.reference_gate import apply_reference_gate
+        from lithiumscope.results.atomic_exports import write_json
+        ranking, report = apply_reference_gate(ranking, prepared, results, references)
+        write_json(context.manifests / "phase5_reference_gate.json", report)
+        context.tracker.event("phase5_reference_gate_completed",
+                              eligible=int(ranking.scientific_candidate_eligible.sum()))
     ranking.to_csv(context.tables / "competition_ranking.csv", index=False)
     successful = ranking[
         eligible_rows(ranking)
@@ -154,6 +161,7 @@ def finalize_winner(baseline, config, context, dataset_manifest, device, failed,
         "experimental_only":True,
         "development_gate_policy": policy,
         "development_gate_pass": bool(eligible.iloc[0].get("development_gate_pass", False)),
+        "phase5_reference_gate_pass": bool(eligible.iloc[0].get("reference_gate_pass", False)),
         "final_fit_contract_sha256":fit_contract["identity_sha256"],
         "release_gate":{"pass":False,"reason":"no_independent_external_holdout"},
         "winner_rule": (
