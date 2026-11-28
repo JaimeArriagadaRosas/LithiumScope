@@ -75,7 +75,7 @@ def test_validation_menu_exact_dispatch_and_cancel(monkeypatch, capsys):
         lab._validation_menu()
     assert calls == ["_run_tests", "_comparison_menu", "_treatment_menu"]
     out = capsys.readouterr().out
-    assert "1. Validación del software\n2. Comparaciones de modelos\n3. Evaluación de tratamiento de datos\n0. Volver" in out
+    assert "1. Validación del software\n2. Comparaciones de modelos\n3. Evaluación integral de tratamientos\n0. Volver" in out
     assert "Ejecutar todo" not in out and "OASIS" not in out
 
 
@@ -90,14 +90,13 @@ def test_comparison_menu_selects_only_requested_model(monkeypatch):
 
 
 def test_treatment_menu_m1_dispatch(monkeypatch):
-    from lithiumscope.cli import m1_targeted_command
-    choices = iter(["1", "f"])
-    monkeypatch.setattr(lab, "choose", lambda *_: next(choices))
-    calls = []
-    monkeypatch.setattr(lab, "clear_screen", lambda: calls.append("clear"))
-    monkeypatch.setattr(m1_targeted_command, "run", lambda: calls.append("m1") or True)
+    choices=iter(["1"])
+    monkeypatch.setattr(lab,"choose",lambda *_: next(choices))
+    calls=[]
+    monkeypatch.setattr(lab,"clear_screen",lambda: calls.append("clear"))
+    monkeypatch.setattr(lab,"_treatment_experiments",lambda **kw: calls.append(kw) or True)
     assert lab._treatment_menu() is True
-    assert calls == ["clear", "m1"]
+    assert calls==["clear",{"groups":("model_1",)}]
 
 
 def test_treatment_menu_both_selects_both(monkeypatch):
@@ -157,3 +156,21 @@ def test_software_menu_executes_full_preflight_runner(monkeypatch, tmp_path):
     assert "--preflight" in captured["command"] and "--coverage" in captured["command"]
     assert "--continue-on-collection-errors" in captured["command"]
     assert captured["cwd"] == tmp_path
+
+
+def test_integral_treatment_dispatch_uses_final_m1_and_full_existing_m2(monkeypatch,tmp_path):
+    from contextlib import nullcontext
+    from lithiumscope.experiments.data_lab.evaluation import runner
+    from lithiumscope.experiments.generalization import screen
+    from lithiumscope.core.logging import session
+    from lithiumscope.core import paths
+    calls=[]
+    monkeypatch.setattr(paths,"RESULTS_DIR",tmp_path)
+    monkeypatch.setattr(session,"run_log",lambda *_:nullcontext())
+    monkeypatch.setattr(lab,"_eda_source",lambda group:group)
+    (tmp_path/"manifest.json").write_text('{"state":"complete"}')
+    monkeypatch.setattr(runner,"run",lambda source:calls.append(("new_m1",source)) or tmp_path)
+    monkeypatch.setattr(screen,"run_screen",lambda group,source,**kw:calls.append((group,source,kw)) or tmp_path)
+    monkeypatch.setattr(lab,"choose",lambda *_: (_ for _ in ()).throw(AssertionError("extra prompt")))
+    assert lab._treatment_experiments(groups=("model_1","model_2"))
+    assert calls==[("new_m1","model_1"),("model_2","model_2",{"all_families":True})]

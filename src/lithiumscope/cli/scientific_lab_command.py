@@ -103,38 +103,35 @@ def _run_tests() -> bool:
     return completed.returncode == 0
 
 
-def _treatment_experiments(*, all_families=None, groups=("model_1", "model_2")) -> bool:
-    from lithiumscope.experiments.generalization.screen import run_screen
-    from lithiumscope.core.logging.session import run_log
+def _treatment_experiments(*, groups=("model_1", "model_2")) -> bool:
+    from lithiumscope.core.logging.session import run_log, get_logger
     from lithiumscope.results.atomic_exports import write_json
     from lithiumscope.core.paths import RESULTS_DIR
     from uuid import uuid4
-    print("EVALUACIÓN EXPERIMENTAL DE TRATAMIENTO DE DATOS\n")
-    print("s: evaluación completa | n: piloto Random Forest")
-    if all_families is None:
-        selection=choose("¿Evaluar todas las familias? [s/n/0 cancelar]: ",{"s","n","0"})
-        if selection=="0":
-            return False
-        all_families=selection=="s"
-    print("\nModo: "+("evaluación completa" if all_families else "piloto Random Forest"))
+    print("EVALUACIÓN INTEGRAL DE TRATAMIENTOS\n")
     print("Modelos: " + ", ".join(group.replace("model_", "M") for group in groups))
-    print("Algoritmos: "+("12 familias" if all_families else "Random Forest en ambos modelos"))
     print("Ajustes diagnósticos, sin guardar ni promover modelos.\n",flush=True)
     records=[]
     for group in groups:
         try:
             with run_log("simulations",group+"_treatments"):
-                path=run_screen(group,_eda_source(group),all_families=all_families)
+                if group=="model_1":
+                    from lithiumscope.experiments.data_lab.evaluation.runner import run
+                    path=run(_eda_source(group))
+                elif group=="model_2":
+                    from lithiumscope.experiments.generalization.screen import run_screen
+                    path=run_screen(group,_eda_source(group),all_families=True)
+                else:
+                    raise ValueError("Unknown model group")
             manifest=json.loads((path/"manifest.json").read_text(encoding="utf-8"))
             import pandas as pd
             summary=path/"summary.csv"
-            outer=path/"outer.csv"
             records.append({"model":group,"path":str(path),**manifest,
-                "summary":json.loads(pd.read_csv(summary).to_json(orient="records")) if summary.is_file() else [],
-                "outer":json.loads(pd.read_csv(outer).drop(columns=["features","feature_names"],errors="ignore").to_json(orient="records")) if outer.is_file() else []})
+                "summary":json.loads(pd.read_csv(summary).to_json(orient="records")) if summary.is_file() else []})
         except Exception as exc:
-            records.append({"model":group,"state":"blocked" if isinstance(exc,FileNotFoundError) else "error","reason":str(exc)})
-            print(f"[{records[-1]['state']}] {group}: {exc}")
+            get_logger("cli.scientific_lab").exception("Treatment evaluation blocked: %s",group)
+            records.append({"model":group,"state":"blocked" if isinstance(exc,(OSError,ValueError,KeyError)) else "error","reason":str(exc)})
+            print(f"[{records[-1]['state'].upper()}] {group}: {exc}")
     complete=all(r["state"]=="complete" for r in records)
     path=write_json(RESULTS_DIR/"scientific_simulations"/f"treatment_verification_{uuid4().hex[:12]}.json",
                     {"state":"COMPLETADO" if complete else "PARCIAL/BLOQUEADO","models":records,"promotion":False})
@@ -163,17 +160,10 @@ def _comparison_menu():
 
 
 def _treatment_menu():
-    groups = _select_models("EVALUACIÓN DE TRATAMIENTO DE DATOS")
+    groups = _select_models("EVALUACIÓN INTEGRAL DE TRATAMIENTOS")
     if not groups:
         return False
     clear_screen()
-    if groups == ("model_1",):
-        mode = choose("¿Evaluación general [g] o focalizada M1 [f]? [g/f/0]: ", {"g", "f", "0"})
-        if mode == "0":
-            return False
-        if mode == "f":
-            from lithiumscope.cli.m1_targeted_command import run
-            return run()
     return _treatment_experiments(groups=groups)
 
 
@@ -181,7 +171,7 @@ def _validation_menu() -> bool | None:
     print("\nEJECUCIÓN DE TESTS Y SIMULACIONES\n")
     print("1. Validación del software")
     print("2. Comparaciones de modelos")
-    print("3. Evaluación de tratamiento de datos")
+    print("3. Evaluación integral de tratamientos")
     print("0. Volver")
     choice = choose("Seleccione una opción [0-3]: ", set("0123"))
     if choice == "0":
