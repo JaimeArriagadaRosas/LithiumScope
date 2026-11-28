@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict
+import json
 from pathlib import Path
 
 from lithiumscope.core.hashing import file_sha256
@@ -60,23 +61,28 @@ def _execute_verified(verified, device):
     from lithiumscope.model_1.fine_tuning.evidence import publish_comparison
 
     root = PROJECT_ROOT.resolve()
-    contract = {"preflight": verified.report, "device": asdict(device)}
+    # Normalize tuple-valued device fields before hashing and comparing persisted JSON.
+    contract = json.loads(json.dumps({"preflight": verified.report, "device": asdict(device)},
+                                     allow_nan=False))
     identity = canonical_json_hash(contract)
     directory = _safe_directory(root / "results/model_1/fine_tuning" / f"spatial_{identity[:20]}", root)
     with exclusive_study(directory / "execution"):
         manifest_path = directory / "evidence/manifest.json"
         if manifest_path.exists():
-            import json
             from lithiumscope.model_1.fine_tuning.reference import Reader
             reader = Reader(root)
             manifest = reader.json(manifest_path)
             if (manifest["contract"] != contract or manifest["state"] != "complete"
                     or manifest["promotion"] is not False or manifest["full_cohort_fit"] is not False):
                 raise ValueError("Completed refinement contract differs")
+            from lithiumscope.model_1.fine_tuning.evidence import OUTPUTS
+            if set(manifest["outputs"]) != OUTPUTS:
+                raise ValueError("Incomplete completed refinement evidence")
             for name, digest in manifest["outputs"].items():
                 if Path(name).name != name:
                     raise ValueError("Invalid output reference")
                 reader.checked(manifest_path.parent / name, digest)
+            _verify_inputs(verified.report, root)
             return directory
         _verify_inputs(verified.report, root)
         tracker = (ExperimentTracker.load(directory) if (directory / "run.json").exists()

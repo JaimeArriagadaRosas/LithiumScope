@@ -10,6 +10,12 @@ from lithiumscope.results.atomic_exports import write_json, write_table
 from lithiumscope.results.excel_exporter import export_workbook
 
 
+TABLES = {"ranking", "folds", "predictions", "baseline_folds", "baseline_oof",
+          "paired_phase5", "optimization", "fold_parameters"}
+OUTPUTS = {f"{name}.csv" for name in TABLES} | {
+    "fine_tuning_report.xlsx", "reference_gate.json", "optimization_reports.json"}
+
+
 def publish_comparison(directory, sheets, gate, reports, contract):
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
@@ -27,6 +33,8 @@ def publish_comparison(directory, sheets, gate, reports, contract):
                                   for name, value in report["best_params"].items())
     sheets = {**sheets, "optimization": pd.DataFrame(trial_rows),
               "fold_parameters": pd.DataFrame(parameter_rows)}
+    if set(sheets) != TABLES:
+        raise ValueError("Incomplete or unexpected comparison tables")
     paths = [write_table(directory / f"{name}.csv", table) for name, table in sheets.items()]
     paths.append(export_workbook(directory / "fine_tuning_report.xlsx", sheets, include_index=True))
     paths.append(write_json(directory / "reference_gate.json", gate))

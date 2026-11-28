@@ -22,3 +22,11 @@ def test_evidence_rejects_release_claim(tmp_path):
     sheets = {"ranking": pd.DataFrame({"release_eligible": [True]})}
     with pytest.raises(ValueError, match="cannot authorize"):
         publish_comparison(tmp_path, sheets, {}, {}, {})
+
+
+def test_comparison_requires_all_evidence_tables(tmp_path):
+    sheets = {"ranking": pd.DataFrame({"release_eligible": [False]})}
+    gate = {"release_eligible": False, "independent_holdout": False}
+    with pytest.raises(ValueError, match="Incomplete"):
+        publish_comparison(tmp_path, sheets, gate, {}, {})
+    assert not (tmp_path / "manifest.json").exists()
