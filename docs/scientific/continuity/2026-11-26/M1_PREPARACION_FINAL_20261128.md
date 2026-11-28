@@ -306,3 +306,7 @@ treatment_verification_*.json. Ejecutar localmente y entregar consola,
 informe y carpeta de resultados. No guardar modelos ni promover.
 Pruebas nuevas pendientes de ejecución local, cero ajustes realizados
 por esta implementación. No ejecutar recuperación espacial 4B todavía.
+
+## Continuación aprobada
+
+Ver [cierre científico de datos](M1_CIERRE_CIENTIFICO_DATOS_20261128.md). La evaluación de 240 fits ya está archivada y no se repite. El menú 5 > 3 > 3 > 1 ejecuta ahora el cierre de procedencia y los últimos experimentos acotados a 100 nuevos ajustes. Integración y entrenamiento pendientes de la revisión local.

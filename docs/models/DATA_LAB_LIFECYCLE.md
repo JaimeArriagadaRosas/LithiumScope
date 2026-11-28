@@ -59,3 +59,7 @@ La opción 5 > 2 > 1 consume el checkpoint EDA aprobado y ejecuta la nueva
 ## Evaluación integral vigente
 
 El menú 5 > 3 > 3 selecciona M1, M2 o ambos, sin modos general/focalizado ni piloto. M1 consume exclusivamente el checkpoint final revisado y sus cuatro contratos, con comparación pareada HGB/RF, selección interior y auditoría bibliográfica. M2 conserva su evaluación completa existente. No reactivar campañas históricas M1 desde el menú. Ver [protocolo final](../scientific/continuity/2026-11-26/M1_PREPARACION_FINAL_20261128.md).
+
+## Cierre científico de M1
+
+Tras la revisión de la evaluación integral, 5 > 3 > 3 > 1 utiliza el [cierre científico de datos](../scientific/continuity/2026-11-26/M1_CIERRE_CIENTIFICO_DATOS_20261128.md). Reutiliza los 240 ajustes exactos, consolida bibliografía y ejecuta como máximo 100 nuevos ajustes. No se reabren campañas de expansión ni se cambian datos congelados. El cierre y la integración requieren revisar las evidencias locales. M2 mantiene su ruta.

@@ -111,3 +111,5 @@ y merge no autorizados. Experimentos y fit final siguen condicionados a evidenci
 Las restauraciones, suite, comparación y auditoría de candidatos ya se ejecutaron. No repetir por defecto. El detalle de los skips, los hashes y las limitaciones está en CIERRE_EXPERIMENTAL.md.
 
 **28/11 — evaluación integral de tratamientos:** [protocolo final M1](M1_PREPARACION_FINAL_20261128.md). Menú 5 > 3 > 3 > 1, sin modos intermedios; 240 ajustes diagnósticos HGB/RF previstos sobre 120 contratos. Resultados pendientes. M2 y producción sin cambios.
+
+**28/11 — cierre científico de datos M1:** [protocolo e implementación](M1_CIERRE_CIENTIFICO_DATOS_20261128.md). 240 ajustes anteriores reutilizados, 90–100 nuevos previstos, auditoría bibliográfica y recomendaciones por familia. Ejecutar 5 > 3 > 3 > 1. Integración y 4B aún pendientes.
