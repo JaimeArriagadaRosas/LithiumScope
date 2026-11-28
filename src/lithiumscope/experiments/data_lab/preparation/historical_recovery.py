@@ -7,15 +7,16 @@ from lithiumscope.datasets.adapters.georoc.schema import ingestion_layout, infer
 from lithiumscope.datasets.adapters.georoc.transformation import harmonize_chunk
 from lithiumscope.datasets.readers.georoc_raw_reader import detect_georoc_encoding
 from lithiumscope.datasets.readers.csv_reader import validate_csv_structure
-from .evidence import BASE_SHA, checked_file, read
+from .evidence import checked_file
+from .historical_lineage import lineage
 from .recovery import independent_links
 
 COLUMNS = ["base_position","oxide","proposed_value_wt_pct","original_value","original_column",
            "source_file","source_sha256","normalized_row_position","target_used",
-           "basis_certified","approved_for_training"]
+           "basis_certified","approved_for_training","source_identity_basis","merge_lineage_certified"]
 
 
-def review_originals(base, qc, cfg, project_root):
+def review_originals(base, qc, cfg, project_root, *, results_root):
     """Only consult files named by the relevant exclusions and their merge lineage."""
     root = Path(project_root).resolve()
     settings = cfg["data_sources"]["georoc"]
@@ -24,24 +25,16 @@ def review_originals(base, qc, cfg, project_root):
     if targets.empty:
         return pd.DataFrame(columns=COLUMNS), pd.DataFrame(columns=["file","state","reason"])
     try:
-        merge = read(root / settings["audit_path"])
-        if merge["combined_sha256"] != BASE_SHA:
-            raise ValueError("Historical merge belongs to another source")
-        harmonized = root / settings["harmonized_path"]
-        checked_file(harmonized,merge["harmonized_sha256"])
-        ingest = read(harmonized.with_suffix(".audit.json"))
-        if ingest["output_sha256"] != merge["harmonized_sha256"]:
-            raise ValueError("Historical ingestion belongs to another harmonized view")
-        hashes = {}
-        for name,digest in ingest["source_sha256"].items():
-            basename = str(name).replace(chr(92),"/").rsplit("/",1)[-1]
-            hashes.setdefault(basename,set()).add(digest)
+        hashes, identity_basis = lineage(root,settings,results_root)
     except (OSError,ValueError,TypeError,KeyError) as exc:
         return pd.DataFrame(columns=COLUMNS),pd.DataFrame([{"file":"historical_lineage",
             "state":"blocked","reason":str(exc)}])
+    certified = identity_basis == "hash_linked_merge_and_ingestion"
     by_file = targets.groupby("reported_source_file",dropna=False)
     for name,subset in by_file:
-        row={"file":str(name),"state":"reviewed","target_rows":len(subset),"proposed_measurements":0}
+        row={"file":str(name),"state":"reviewed" if certified else "reviewed_unverified_lineage",
+             "target_rows":len(subset),"proposed_measurements":0,"unique_target_links":0,
+             "source_identity_basis":identity_basis,"merge_lineage_certified":certified}
         try:
             if pd.isna(name) or Path(str(name)).name!=name or "/" in name or chr(92) in name:
                 raise ValueError("No verified historical source filename")
@@ -50,6 +43,7 @@ def review_originals(base, qc, cfg, project_root):
                 raise ValueError("Historical partition digest unavailable or ambiguous")
             digest=next(iter(expected))
             original=checked_file((root / settings["input_glob"]).parent / name,digest)
+            row["observed_sha256"]=digest
             encoding=detect_georoc_encoding(original)
             header=validate_csv_structure(original,delimiter=",",encoding=encoding)
             mappings,_=ingestion_layout([original],lambda _:header,settings["iron_total_mode"])
@@ -68,6 +62,7 @@ def review_originals(base, qc, cfg, project_root):
                 idx=str(item.row_index)
                 if idx not in good.index:
                     continue
+                row["unique_target_links"]+=1
                 pos=int(candidate.loc[good.loc[idx,"candidate_position"],"source_row_position"])
                 for oxide in str(item.missing_or_invalid_oxides).split("|"):
                     column=reverse.get(oxide)
@@ -78,7 +73,8 @@ def review_originals(base, qc, cfg, project_root):
                         proposals.append({"base_position":idx,"oxide":oxide,"proposed_value_wt_pct":float(val),
                             "original_value":str(raw.loc[pos,column]),"original_column":column,"source_file":name,
                             "source_sha256":digest,"normalized_row_position":pos,"target_used":False,
-                            "basis_certified":False,"approved_for_training":False})
+                            "basis_certified":False,"approved_for_training":False,
+                            "source_identity_basis":identity_basis,"merge_lineage_certified":certified})
                         row["proposed_measurements"]+=1
             checked_file(original,digest)
         except (OSError,ValueError,TypeError,KeyError,IndexError) as exc:

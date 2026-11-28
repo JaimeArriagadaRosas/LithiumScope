@@ -9,7 +9,7 @@ import pandas as pd
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.datasets.adapters.georoc.research_view import normalize_research_export
 from lithiumscope.datasets.adapters.georoc.schema import infer_georoc_column_map, MAJOR_OXIDES
-from ..screening.candidates import CHEM, num, text
+from ..screening.candidates import CHEM, num, text, sample
 from .evidence import read, checked_file
 from .reconciliation import view
 
@@ -19,8 +19,10 @@ SHARED = [c for c in CHEM if c != "Fe2O3"]
 
 def independent_links(base, candidate):
     """Match only explicit sample names, nominal location and measured chemistry."""
-    a = text(base, "source_sample").where(text(base,"source_sample").ne(""), text(base,"Sample"))
-    b = text(candidate, "source_sample")
+    # Reuse the established provenance normalization (punctuation and
+    # trailing reference IDs), not the earlier literal-name matcher.
+    # Chemical/coordinate corroboration and one-to-one checks still apply.
+    a, b = sample(base), sample(candidate)
     ac, bc = num(base, ["Latitude","Longitude"]), num(candidate, ["Latitude","Longitude"])
     ax, bx = num(base, SHARED), num(candidate, SHARED)
     groups = b.groupby(b).groups
@@ -30,7 +32,7 @@ def independent_links(base, candidate):
             continue
         ids = list(groups[name])
         loc = bc.loc[ids].to_numpy(float)
-        same = np.isclose(loc, ac.loc[idx].to_numpy(float), atol=1e-5, rtol=0).all(axis=1)
+        same = (np.round(loc,5)==np.round(ac.loc[idx].to_numpy(float),5)).all(axis=1)
         left,right = ax.loc[idx].to_numpy(float), bx.loc[ids].to_numpy(float)
         shared = np.isfinite(left) & np.isfinite(right)
         agreement = np.abs(left-right) <= np.maximum(.001,.02*np.maximum(np.abs(left),np.abs(right)))

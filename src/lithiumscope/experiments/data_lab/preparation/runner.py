@@ -92,7 +92,7 @@ def run(source, *, root=None, research_root=None):
         else:
             failures["recovery"]="Verified Andean profile unavailable"
         # Search original historical files only for the identified QC gaps.
-        original_proposals, original_review = review_originals(base,qc,cfg,PROJECT_ROOT)
+        original_proposals, original_review = review_originals(base,qc,cfg,PROJECT_ROOT,results_root=root)
         write_table(directory/"historical_original_review.csv",original_review)
         proposals=pd.concat([proposals,original_proposals],ignore_index=True)
         if len(proposals):
@@ -104,8 +104,18 @@ def run(source, *, root=None, research_root=None):
         unresolved["measurement_proposal_available"] = unresolved.row_index.astype(str).isin(proposed)
         unresolved["approved_for_training"] = False
         write_table(directory/"qc_recovery_disposition.csv",unresolved)
-        if len(original_review) and original_review.state.eq("blocked").any():
-            failures["historical_originals"]="Some original historical partitions or lineage unavailable"
+        if len(original_review):
+            for record in original_review.to_dict(orient="records"):
+                print(f"    Histórico: {record['file']} | {record['state']}")
+                if record.get("state")=="blocked":
+                    print(f"      Motivo: {record.get('reason','N/D')}")
+                elif record.get("state")=="reviewed_unverified_lineage":
+                    print("      Bytes históricos coincidentes; ensamblaje sin trazabilidad certificada.")
+                    print(f"      Enlaces únicos QC: {record.get('unique_target_links',0)} | propuestas: {record.get('proposed_measurements',0)}")
+            if original_review.state.eq("blocked").any():
+                failures["historical_originals"]="Original partitions or evidence unavailable; see historical_original_review.csv"
+            elif original_review.state.eq("reviewed_unverified_lineage").any():
+                failures["historical_originals"]="Original bytes reviewed; legacy merge provenance remains uncertified"
         if "macusani_2025" in profiles:
             # Independent identity diagnostic only: no Macusani rows or values admitted.
             mac=pd.read_csv(profiles["macusani_2025"]["path"]/"tables/review_rows.csv",low_memory=False)

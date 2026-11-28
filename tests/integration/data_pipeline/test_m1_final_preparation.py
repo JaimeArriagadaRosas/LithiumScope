@@ -131,3 +131,43 @@ def test_cold_m1_snapshot_calls_canonical_preparation_and_reuses_snapshot(tmp_pa
                          eligible=eligible,strategy=strategy)==expected
     assert prepared.prepare_version("model_1",source,run_eda=False,root=tmp_path/"snapshots")==(snapshot,None)
     assert source.read_bytes()==before
+
+
+def test_legacy_merge_uses_archived_observed_digest_without_certifying_lineage(tmp_path,monkeypatch):
+    import json
+    from lithiumscope.core.hashing import file_sha256
+    from lithiumscope.experiments.data_lab.preparation import historical_lineage as module
+    root=tmp_path/"project"
+    root.mkdir()
+    merge=root/"merge.json"
+    merge.write_text(json.dumps({"georoc_files":[r"D:\\old\\raw.csv"]}))
+    monkeypatch.setattr(module,"LEGACY_MERGE_SHA",file_sha256(merge))
+    archive=tmp_path/"results"/module.RAW_REVIEW
+    archive.mkdir(parents=True)
+    inventory=archive/"raw_inventory.json"
+    inventory.write_text(json.dumps([{"file":"raw.csv","state":"raw_hash_unverified","sha256":"a"*64}]))
+    manifest=archive/"manifest.json"
+    manifest.write_text(json.dumps({"source_sha256":module.BASE_SHA,
+        "scope":"m1_raw_measurements_recovery","outputs":{"raw_inventory.json":file_sha256(inventory)}}))
+    monkeypatch.setattr(module,"RAW_REVIEW_SHA",file_sha256(manifest))
+    settings={"audit_path":"merge.json"}
+    hashes,kind=module.lineage(root,settings,tmp_path/"results")
+    assert hashes=={"raw.csv":{"a"*64}}
+    assert kind=="archived_observed_bytes_unverified_merge"
+    import pytest
+    inventory.write_text("[]")
+    with pytest.raises(ValueError,match="Historical output differs"):
+        module.lineage(root,settings,tmp_path/"results")
+    merge.write_text(json.dumps({"georoc_files":["raw.csv"],"combined_sha256":"b"*64}))
+    with pytest.raises(ValueError,match="another source"):
+        module.lineage(root,settings,tmp_path/"results")
+
+
+def test_independent_recovery_reuses_normalized_sample_names_without_lithium():
+    import pandas as pd
+    from lithiumscope.experiments.data_lab.preparation.recovery import independent_links
+    a={"source_sample":"AB-12 [123]","Latitude":-20.,"Longitude":-70.,
+       "SiO2":50.,"TiO2":1.,"Al2O3":15.,"MnO":.1,"MgO":5.}
+    b={**a,"source_sample":"ab12","Li_icpms":999.}
+    links=independent_links(pd.DataFrame([{**a,"Li_icpms":10.}]),pd.DataFrame([b]))
+    assert len(links)==1 and links.unique_link.all() and not links.target_used.any()
