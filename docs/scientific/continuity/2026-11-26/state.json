@@ -1270,6 +1270,19 @@
     "model_2_final_verified": false,
     "model_2_next_branch_required": true,
     "progress_reporting": "each_intervention_milestone_phase_state_evidence_limitations_next_step",
-    "next_action": "preserve_m1_training_evidence_then_switch_branch_run_software_validation_option_5_then_evidence_diagnosis_3_6"
+    "next_action": "preserve_m1_training_evidence_then_switch_branch_run_software_validation_option_5_then_evidence_diagnosis_3_6",
+    "storage_architecture": {
+      "document": "docs/operations/STORAGE_ARCHITECTURE.md",
+      "approved": true,
+      "extended_inventory": "implemented_pending_local_validation",
+      "cache_centralization": "initial_implementation_pending_local_validation",
+      "cli_reorganization": "approved_pending_dependency_inventory",
+      "legacy_log_cleanup": "pending_E1_review",
+      "shutdown_maintenance": "pending",
+      "results_layout": "approved_pending_E3",
+      "excel_consolidation": "approved_pending_E3",
+      "historical_migration": "pending_E2_E3",
+      "final_bundles": "deferred_until_both_models"
+    }
   }
 }

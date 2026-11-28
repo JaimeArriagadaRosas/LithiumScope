@@ -131,3 +131,6 @@ Las restauraciones, suite, comparación y auditoría de candidatos ya se ejecuta
 
 
 **Precisión aprobada 28/11 — [plan vigente de cierre integral](PLAN_CIERRE_INTEGRAL.md):** hito A/E1 diagnóstico implementado, pendiente validación e inventario local; hito B/fase 5.4 competencia M1 en curso según usuario, resultado aún no recibido. E2 limpieza y E3 organización después de revisar inventario; detener la ampliación del flujo tras E3. Fases 6 y 7 de M1, luego hito C refinamiento integral de M2 en rama propia, y finalmente hito D validación integrada, E4 empaquetado definitivo, E5 verificación y release autorizado. Informar siempre etapa actual y evidencia, sin confundir implementación con validación.
+
+
+**Arquitectura de almacenamiento aprobada:** [STORAGE_ARCHITECTURE.md](../../../operations/STORAGE_ARCHITECTURE.md). A/E1: inventario ampliado a raíces antiguas, cachés y directorios desconocidos; incluye diagnóstico de sesiones. Centralización inicial de caché implementada, pruebas pendientes. Reorganización CLI aprobada pero pendiente de verificar imports; limpieza y migración pendientes del diagnóstico local. B/5.4 sigue en curso según último reporte. Sin ejecución de workflows ni modificación de la rama de entrenamiento.

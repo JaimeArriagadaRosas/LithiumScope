@@ -44,3 +44,8 @@ El inventario incluye también src/ y scripts/ para localizar literales privados
 ## Dependencia del cierre integral
 
 El empaquetado definitivo no pertenece al cierre de M1. E4/E5 permanecen diferidas hasta finalizar el refinamiento integral de M2 en una rama posterior y verificar ambos modelos. La infraestructura de E1–E3 se reutiliza durante todo el trabajo. Consultar [plan vigente de cierre integral](../scientific/continuity/2026-11-26/PLAN_CIERRE_INTEGRAL.md). Estado actual: E1 implementada, pendiente validación y diagnóstico local; E2 y E3 pendientes; E4/E5 bloqueadas por cierre de ambos modelos.
+
+
+## Organización aprobada de almacenamiento
+
+Ver [STORAGE_ARCHITECTURE.md](STORAGE_ARCHITECTURE.md). Diagnóstico ampliado a cachés, raíces desconocidas y logs obsoletos; storage_diagnosis.json registra directorios vacíos y sesiones. Centralización inicial de caché implementada. Se conserva el sistema interno de sesiones; limpieza E2 y migración E3 pendientes del inventario. CLI se reorganizará por responsabilidades tras comprobar dependencias. No se ha cambiado la estructura científica de resultados ni generado paquetes definitivos.

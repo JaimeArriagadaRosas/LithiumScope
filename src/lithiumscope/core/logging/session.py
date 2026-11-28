@@ -11,7 +11,7 @@ import threading
 import warnings
 
 from lithiumscope.core.config import load_config
-from lithiumscope.core.paths import CONFIG_DIR, LOGS_DIR, PROJECT_ROOT, CACHE_DIR
+from lithiumscope.core.paths import CONFIG_DIR, LOGS_DIR, CACHE_DIR
 from lithiumscope.core.logging.context import unique_id
 from lithiumscope.core.logging.formatters import ConciseConsoleFormatter, StructuredFormatter
 from lithiumscope.core.logging.handlers import CoordinatedConsoleHandler, LazyRotatingFileHandler, flush_handlers, teardown_handlers

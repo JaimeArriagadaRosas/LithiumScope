@@ -152,10 +152,25 @@ def test_cache_defaults_respect_explicit_environment(monkeypatch, tmp_path):
     import sys
     from lithiumscope.runtime.cache_manager import configure_runtime_cache
     monkeypatch.setattr(sys, 'pycache_prefix', None)
-    monkeypatch.delenv('PYTHONPYCACHEPREFIX', raising=False)
+    monkeypatch.setenv('PYTHONPYCACHEPREFIX', 'temporary-test-value')
+    monkeypatch.delenv('PYTHONPYCACHEPREFIX')
     monkeypatch.setenv('MPLCONFIGDIR', 'external-config')
-    monkeypatch.delenv('RUFF_CACHE_DIR', raising=False)
+    monkeypatch.setenv('RUFF_CACHE_DIR', 'temporary-test-value')
+    monkeypatch.delenv('RUFF_CACHE_DIR')
     configure_runtime_cache(tmp_path)
     assert sys.pycache_prefix == str(tmp_path / 'python')
     assert os.environ['MPLCONFIGDIR'] == 'external-config'
     assert os.environ['RUFF_CACHE_DIR'] == str(tmp_path / 'ruff')
+
+
+def test_full_menu_validation_profile_is_recognized():
+    from lithiumscope.results.packaging.classification import _profile
+    record = {"arguments": ["-q", "--continue-on-collection-errors", "tests",
+                            "--cov=lithiumscope", "--cov-report=xml:results/tests/run/coverage.xml",
+                            "--cov-report=term-missing"],
+              "preflight_requested": True, "coverage_requested": True, "coverage_state": "enabled",
+              "git_identity_unchanged": True, "git_commit": "commit",
+              "details": {"collection": {"full_suite_verified": True}}}
+    assert _profile(record) == "full_coverage_preflight"
+    assert _profile({**record, "arguments": ["-q", "tests/functional/cli"]}) is None
+    assert _profile({**record, "details": {"collection": {"full_suite_verified": False}}}) is None

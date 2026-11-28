@@ -17,13 +17,22 @@ def _profile(record):
         return None
     if record.get("preflight_requested") is not True:
         return None
-    allowed = {"-q", "-v", "-vv", "--quiet", "--verbose", "--disable-warnings"}
+    allowed = {"-q", "-v", "-vv", "--quiet", "--verbose", "--disable-warnings",
+               "--continue-on-collection-errors", "tests", "tests/"}
     if any(arg not in allowed and arg != "--cov=lithiumscope"
            and not arg.startswith("--cov-report=") for arg in args):
         return None
     if record.get("git_identity_unchanged") is not True or not record.get("git_commit"):
         return None
     if not record.get("coverage_requested") or record.get("coverage_state") != "enabled":
+        return None
+    if record.get("tracked_worktree_dirty") is True or record.get("untracked_code_present") is True:
+        return None
+    details = record.get("details", {})
+    if not isinstance(details, dict):
+        return None
+    collection = details.get("collection", {})
+    if not isinstance(collection, dict) or collection.get("full_suite_verified") is False:
         return None
     return "full_coverage_preflight"
 
