@@ -115,3 +115,5 @@ Las restauraciones, suite, comparación y auditoría de candidatos ya se ejecuta
 **28/11 — cierre científico de datos M1:** [protocolo e implementación](M1_CIERRE_CIENTIFICO_DATOS_20261128.md). 240 ajustes anteriores reutilizados, 90–100 nuevos previstos, auditoría bibliográfica y recomendaciones por familia. Ejecutar 5 > 3 > 3 > 1. Integración y 4B aún pendientes.
 
 **28/11 — campaña de cierre revisada:** 100/100 ajustes nuevos y 240 reutilizados, 13/13 hashes íntegros. Mantener los 33 predictores de referencia; no hay nuevos tratamientos admitidos. Sensibilidad bibliográfica completada con limitación de independencia. Siguiente: validación integral del software y revisión de compatibilidad de 4B; no repetir campañas de datos.
+
+**28/11 — validación posterior al cierre:** 1324/1327 aprobados, 0 fallos/errores, 3 omisiones conocidas, 8/8 comprobaciones. Fuente: consola local. Cierre de datos mantenido; siguiente acción: revisar compatibilidad 4B, sin reabrir tratamientos.

@@ -204,3 +204,16 @@ comprobarla; no repetir 5 > 3 > 3 > 1. Revisar compatibilidad de la
 recuperación espacial 4B con la cohorte y el contrato congelados antes
 de reanudar la optimización del entrenamiento. No se autoriza promoción,
 cambio productivo, entrenamiento automático ni modificación de M2.
+
+## 7. Validación del software posterior al cierre
+
+Ejecución local `20261128T134658Z_0a32faa25b9846d48e6a50237ae8b5d6`, commit `94be1f5c89a7ecd677d40d9beba065c3c88742eb`, 28/11/2026. Fuente: consola proporcionada por el usuario; los archivos exportados no fueron inspeccionados independientemente.
+
+- 1327 casos: 1324 aprobados, 0 fallos, 0 errores, 3 omitidos.
+- 301/301 módulos, 0 deseleccionados, 8/8 comprobaciones correctas, Git limpio.
+- Pytest 0; validación global 10 (incompleta por omisiones). Duración 07:34, cobertura 57.48%.
+- Omisiones: dos por artefactos históricos locales no disponibles y una por extensión provisional M2 de 783 muestras no versionada. No se cuentan como aprobaciones.
+- Criterios asociados: M1 27/27, M2 29/30, ARQ 105/109. Total 161/166.
+- Respecto a la ejecución anterior, +12 casos y aprobaciones netas, +1 módulo, mismas omisiones por motivo y -0.07 puntos porcentuales de cobertura. La identidad de cada caso no se contrastó sin JUnit.
+
+Cierre experimental de datos confirmado; validación de software ejecutada sin fallos detectados, con reserva de las tres omisiones. No repetir las campañas de datos. Siguiente acción: revisar compatibilidad de la recuperación espacial 4B con el contrato canónico y las evidencias históricas antes de autorizar su ejecución. No implica certificación integral de software, promoción ni cambio productivo.

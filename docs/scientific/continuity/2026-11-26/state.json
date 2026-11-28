@@ -687,7 +687,7 @@
     },
     "final_eda_data_refinement": {
       "date": "2026-11-28",
-      "state": "data_experimentation_closed_reviewed_canonical_retained_software_validation_pending",
+      "state": "data_experimentation_closed_canonical_retained_software_validated_with_known_skips",
       "document": "M1_REFINAMIENTO_FINAL_EDA_DATOS_20261128.md",
       "source_run": "eda_20261128T100117_090336Z_db98fe5f",
       "canonical_source_sha256": "94e78b2662b002184bcfd550be0aacc522f5eec73283d0c12f75be29599bcc94",
@@ -698,12 +698,12 @@
       "global_eda": "complete",
       "blocked_sources": [],
       "phases": {
-        "functional_eda": "local_eda_verified_full_software_suite_pending",
+        "functional_eda": "local_eda_verified_full_suite_executed_known_skips",
         "quality_control": "reviewed_no_measurement_proposals_legacy_provenance_uncertified",
         "identity_spatial": "bibliographic_sensitivity_completed_reviewed_limitation_retained",
         "eda_expansion": "local_eda_verified",
         "conditional_treatments": "340_fits_reviewed_no_new_treatment_admitted",
-        "validation_closure": "experimental_closure_verified_software_validation_pending"
+        "validation_closure": "experimental_closure_reviewed_software_suite_executed_known_skips"
       },
       "new_rows_approved": 0,
       "implementation_authorized_now": true,
@@ -725,9 +725,7 @@
         "meixner_2020",
         "fernandez_turiel_2020"
       ],
-      "next_local": [
-        "5 > 3 > 1"
-      ],
+      "next_local": [],
       "latest_local_run": {
         "run_id": "eda_20261128T113124_016337Z_5451af22",
         "commit": "2cde42c698e2e3477c693bc9bb5c200a1ebb4674",
@@ -742,7 +740,6 @@
         "model_fits": 0
       },
       "pending_decisions": [
-        "validate_complete_software_suite",
         "review_4b_compatibility_with_frozen_canonical_contract_before_execution"
       ],
       "preparation": {
@@ -882,7 +879,45 @@
         "retained_treatment": "reference",
         "new_treatments_approved": 0,
         "integration_required": false,
-        "software_validation_pending": true
+        "software_validation_pending": false,
+        "software_validation": {
+          "run_id": "20261128T134658Z_0a32faa25b9846d48e6a50237ae8b5d6",
+          "commit": "94be1f5c89a7ecd677d40d9beba065c3c88742eb",
+          "state": "incomplete_known_skips_no_failures",
+          "pytest_exit_code": 0,
+          "validation_exit_code": 10,
+          "tests": 1327,
+          "passed": 1324,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 3,
+          "modules": 301,
+          "checks_passed": 8,
+          "line_coverage_pct": 57.48,
+          "criteria_associated_passed": 161,
+          "criteria_incomplete": 5,
+          "duration_seconds": 454,
+          "evidence": "user_console_only",
+          "exported_artifacts_verified": false,
+          "skip_reasons": {
+            "Historical local training artifacts unavailable": 2,
+            "Requires local 783-sample provisional extension not tracked in Git": 1
+          },
+          "criteria": {
+            "M1": [
+              27,
+              0
+            ],
+            "M2": [
+              29,
+              1
+            ],
+            "ARQ": [
+              105,
+              4
+            ]
+          }
+        }
       }
     }
   },
