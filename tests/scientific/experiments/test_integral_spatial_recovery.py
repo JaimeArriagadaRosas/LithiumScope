@@ -78,3 +78,37 @@ def test_primary_cannot_be_replaced_by_diagnostic_winner():
        row("spatial","archived_svm",110.,600.),row("spatial",ss.PRIMARY,90.,560.),
        row("spatial","ridge_disagreement",80.,400.)]
     assert not sr.decisions(r)["reference_review_eligible"]
+
+
+def test_recent_rf_is_additional_guard_not_a_replacement():
+    def row(protocol,policy,rmse):
+        return dict(protocol=protocol,policy=policy,rmse_mean=rmse,rmse_global=rmse,
+                    r2_mean=.6,mae_global=4.,tail_rmse=rmse,extreme_n=9,extreme_rmse=rmse)
+    rows=[row("academic","hgb_canonical",7),row("academic",ss.PRIMARY,6),
+          row("spatial",ss.PRIMARY,90),row("spatial","archived_rf",100),
+          row("spatial","archived_svm",110),row("spatial","hgb_canonical",105)]
+    assert not sr.decisions(rows)["reference_review_eligible"]
+    result=sr.decisions([*rows,row("spatial",sr.RECENT_RF,85)])
+    assert result["spatial_guard"] and not result["recent_spatial_reference_guard"]
+    assert not result["reference_review_eligible"]
+    assert sr.decisions([*rows,row("spatial",sr.RECENT_RF,95)])["reference_review_eligible"]
+
+
+def test_closed_snapshot_requires_exact_rows_features_and_fold_membership():
+    from types import SimpleNamespace
+    from lithiumscope.experiments.model_1.studies.integration.recovery_checkpoint import verify_cohort
+    x=pd.DataFrame({"SiO2":[1.,2.,3.,4.]},index=[1,2,3,4])
+    y=pd.Series([10.,20.,30.,40.],index=x.index)
+    g=pd.Series(["a","a","b","b"],index=x.index)
+    schema=FeatureSchema(["SiO2"],[],2,"stable_v1")
+    prepared=SimpleNamespace(x=x,y=y,groups=g,schema=schema)
+    ids=x.index.astype(str)
+    data=(x.set_axis(ids),y.set_axis(ids),g.set_axis(ids),g.set_axis(ids),
+          np.ones(4,dtype=bool),["SiO2"],[])
+    spatial=[(np.array([0,1]),np.array([2,3])),(np.array([2,3]),np.array([0,1]))]
+    plan=[(a,b,[]) for a,b in spatial]
+    verify_cohort(prepared,data,plan,spatial)
+    with pytest.raises(ValueError,match="fold memberships"):
+        verify_cohort(prepared,data,plan,spatial[::-1])
+    with pytest.raises(AssertionError):
+        verify_cohort(SimpleNamespace(x=x.assign(SiO2=0.),y=y,groups=g,schema=schema),data,plan,spatial)
