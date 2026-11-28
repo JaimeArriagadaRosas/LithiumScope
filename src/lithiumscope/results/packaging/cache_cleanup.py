@@ -49,7 +49,7 @@ def _load_audit(root, directory):
     return rows, dependencies, file_sha256(safe_path(root, manifest_path))
 
 
-def _preflight_protection(root, rows):
+def _preflight_protection(root, rows, *, verify_live=True):
     prefix = "results/model_1/fine_tuning/preflight_"
     reports = [r for r in rows if r["path"].startswith(prefix) and r["path"].endswith("/preflight.json")]
     protected = set()
@@ -67,8 +67,9 @@ def _preflight_protection(root, rows):
         protected.add(row["path"])
         protected.update(report["inputs"])
         latest = {**report["inputs"], row["path"]: row["sha256"]}
-    for path, digest in latest.items():
-        verified_file(root, path, digest)
+    if verify_live:
+        for path, digest in latest.items():
+            verified_file(root, path, digest)
     return protected, latest
 
 
