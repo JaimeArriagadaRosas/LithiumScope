@@ -87,4 +87,11 @@ def sensitivity_report(new,archived):
                      **{"full_"+k:v for k,v in ref.items()},
                      "delta_rmse":m["rmse"]-ref["rmse"],
                      "independence_certified":False})
-    return pd.DataFrame(rows)
+    result=pd.DataFrame(rows)
+    control=result.loc[result.arm.eq("reference"),["outer_fold","purged_rmse","purged_mae","purged_tail_rmse","purged_tail_bias"]]
+    result=result.merge(control,on="outer_fold",suffixes=("","_control"),how="left",validate="many_to_one")
+    result["delta_purged_rmse_vs_control"]=result.purged_rmse-result.purged_rmse_control
+    result["delta_purged_mae_vs_control"]=result.purged_mae-result.purged_mae_control
+    result["delta_purged_tail_rmse_vs_control"]=result.purged_tail_rmse-result.purged_tail_rmse_control
+    result["delta_purged_abs_tail_bias_vs_control"]=result.purged_tail_bias.abs()-result.purged_tail_bias_control.abs()
+    return result

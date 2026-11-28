@@ -106,7 +106,12 @@ def run(source, *, root=None):
         write_table(folder/"segments.csv",segments)
         write_table(folder/"treatment_decisions.csv",decisions)
         write_table(folder/"publication_sensitivity.csv",sensitivity)
-        print(decisions.to_string(index=False))
+        print(decisions[["algorithm","arm","inner_guards_passed_folds","outer_rmse_wins","delta_rmse","recommendation"]].to_string(index=False))
+        if len(sensitivity):
+            print("\nSensibilidad bibliográfica (mismo TEST, TRAIN reducido):")
+            print(sensitivity[["outer_fold","arm","purged_rmse","full_rmse","delta_rmse"]].round(4).to_string(index=False))
+        else:
+            print("  Sensibilidad: ningún fold viable; no se hicieron ajustes bibliográficos.")
     else:
         print("  [PARCIAL] No emitir decisiones con ajustes incompletos.")
     record={"state":"review_required" if complete else "blocked","canonical_rows":len(data[0]),

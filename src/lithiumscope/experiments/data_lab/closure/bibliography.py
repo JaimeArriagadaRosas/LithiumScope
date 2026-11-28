@@ -86,9 +86,15 @@ def consolidate(source, preparation, data):
         records.append({"row_id":row_id,"source":str(sources.iloc[j]),"recovered_proposal":recovered,
                         "ambiguous_reference_id":ambiguous,"reference_available":bool(keys),
                         "aliases":" | ".join(sorted(keys)),"independence_certified":False})
+    all_aliases=set().union(*refs)
     catalog=pd.DataFrame([{"publication_id":k,"normalized_reference":v,
-                          "ambiguous_id":k in conflicts,"identity_certified":False}
-                         for k,values in sorted(mapping.items()) for v in sorted(values)])
+                          "ambiguous_id":k in conflicts,"identity_certified":False,
+                          "origin":"recovered_proposal"}
+                         for k,values in sorted(mapping.items()) for v in sorted(values)] +
+                        [{"publication_id":k,"normalized_reference":k.split(":",1)[1],
+                          "ambiguous_id":False,"identity_certified":False,
+                          "origin":"canonical_or_recovered_alias"}
+                         for k in sorted(all_aliases) if k not in mapping])
     return refs,pd.DataFrame(records),catalog
 
 
@@ -103,12 +109,15 @@ def sensitivity_plan(refs,data,plan):
         if set(groups.iloc[fit])&set(groups.iloc[test]):
             raise ValueError("Spatial overlap after publication purge")
         n_groups=int(groups.iloc[fit].nunique())
+        before_sources=sources.iloc[train].value_counts().to_dict()
+        after_sources=sources.iloc[fit].value_counts().to_dict()
         tail=int(y.iloc[fit].gt(40).sum())
         # Fixed conservative feasibility thresholds, applied before any fit.
         ok=len(fit)>=max(500,.25*len(train)) and n_groups>=30 and tail>=20
         rows.append({"outer_fold":fold,"original_train":len(train),"retained_train":len(fit),
                      "removed_known_overlap":len(train)-len(fit),"train_groups":n_groups,
-                     "train_tail_gt40":tail,"train_unknown_reference":sum(not refs[j] for j in fit),
+                     "train_tail_gt40":tail,"original_source_counts":str(before_sources),
+                     "retained_source_counts":str(after_sources),"train_unknown_reference":sum(not refs[j] for j in fit),
                      "test_rows":len(test),"test_unknown_reference":sum(not refs[j] for j in test),
                      "viable":bool(ok),"independence_certified":False,
                      "reason":"ready" if ok else "insufficient_train_rows_groups_or_tail"})
