@@ -1246,8 +1246,8 @@
       },
       "model_1": {
         "milestone": "B",
-        "scientific_phase": "6.3",
-        "status": "inner_optimizer_and_spatial_train_views_implemented_pending_local_validation"
+        "scientific_phase": "6.3_6.5",
+        "status": "outer_evaluation_and_reference_comparison_implemented_pending_orchestration_and_local_validation"
       }
     },
     "milestones": {
@@ -1383,6 +1383,15 @@
         "shared_bounded_study_contract": true,
         "production_fits": 0,
         "outer_evaluator": "pending",
+        "execution_authorized": false
+      },
+      "outer_evaluation": {
+        "state": "initial_implementation_pending_local_validation",
+        "max_fits": 15,
+        "checkpoint_intent": true,
+        "full_cohort_fit": false,
+        "guards": "unchanged",
+        "production_fits": 0,
         "execution_authorized": false
       }
     }
