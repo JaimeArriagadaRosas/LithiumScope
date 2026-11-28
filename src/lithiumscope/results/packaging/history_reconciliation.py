@@ -23,6 +23,10 @@ ROOTS = {"results", "data", "models", "logs", "config", "docs", "src", "scripts"
 HEX = re.compile(r"^[0-9a-f]{64}$", re.I)
 
 
+def _pointer_segment(value):
+    return str(value).replace("~", "~0").replace("/", "~1")
+
+
 def _digest(raw):
     return sha256(raw).hexdigest()
 
@@ -147,11 +151,11 @@ def reconcile_history(root, stage, source_rows, *, map_digest, apply=False):
         if isinstance(value, dict):
             result = {}
             for key, child in value.items():
-                location = field + "/" + key
+                location = field + "/" + _pointer_segment(key)
                 if key in MAP_FIELDS and isinstance(child, dict):
-                    result[key] = {name: contract(owner, name, digest, location + "/" + name)
+                    result[key] = {name: contract(owner, name, digest, location + "/" + _pointer_segment(name))
                                    if isinstance(digest, str) and HEX.fullmatch(digest)
-                                   else walk(digest, owner, location + "/" + name)
+                                   else walk(digest, owner, location + "/" + _pointer_segment(name))
                                    for name, digest in child.items()}
                 elif isinstance(child, str) and HEX.fullmatch(child) and key.endswith("_sha256"):
                     prefix = key[:-7]
