@@ -121,3 +121,27 @@ def test_packaging_flow_has_no_submenu(monkeypatch, tmp_path, capsys):
     assert "[ETAPA 1]" in output
     assert "No se eliminaron" in output
     assert "pendientes de implementación" in output
+
+
+def test_storage_diagnosis_includes_unknown_roots_caches_and_empty_logs(tmp_path):
+    _write(tmp_path, "%DST%/results/recovered.csv", "x")
+    _write(tmp_path, ".pytest_cache/cache.txt", "cache")
+    _write(tmp_path, ".test_logs/pid_1/session.log", "log")
+    _write(tmp_path, ".venv/private.txt", "excluded")
+    (tmp_path / "logs/errors").mkdir(parents=True)
+    (tmp_path / "logs/sessions/empty_session").mkdir(parents=True)
+    _write(tmp_path, "logs/sessions/active_session/.active.json", "{}")
+    output, report = run_audit(tmp_path)
+    inventory = (output / "inventory.csv").read_text()
+    assert "%DST%/results/recovered.csv" in inventory
+    assert ".test_logs/pid_1/session.log" in inventory
+    assert ".pytest_cache/cache.txt" in inventory
+    assert ".venv/private.txt" not in inventory
+    storage = json.loads((output / "storage_diagnosis.json").read_text())
+    directories = {row["path"]: row for row in storage["directories"]}
+    assert directories["logs/errors"]["state"] == "empty"
+    assert directories["%DST%"]["category"] == "unknown_root"
+    assert directories["logs/sessions/active_session"]["active_markers"] == 1
+    assert report["log_sessions"] == 2
+    assert storage["cleanup_authorized"] is False
+    assert (tmp_path / "logs/errors").is_dir()

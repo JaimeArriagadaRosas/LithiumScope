@@ -9,6 +9,8 @@ import subprocess
 from lithiumscope.core.hashing import file_sha256
 
 ROOTS = ("data", "models", "results", "logs", "docs", "config", "src", "scripts")
+CACHE_ROOTS = (".cache", ".pytest_cache", ".pytest_tmp", ".ruff_cache", ".test_logs", "__pycache__")
+SKIP_ROOTS = {".git", ".venv", "venv", "node_modules", ".idea", ".vscode"}
 HASH_LIMIT = 64 * 1024 * 1024
 EXCLUDED = {"results/packaging/audits", "results/packaging/migrations"}
 
@@ -55,6 +57,15 @@ def _row(path, root, tracked, tracked_known, max_hash_bytes):
     return row
 
 
+def inventory_roots(root):
+    """Include unexpected directories, without entering environments or VCS internals."""
+    names = set(ROOTS) | set(CACHE_ROOTS)
+    for item in root.iterdir():
+        if item.name not in SKIP_ROOTS and (item.is_dir() or item.is_symlink()):
+            names.add(item.name)
+    return sorted(names)
+
+
 def scan(root, *, max_hash_bytes=HASH_LIMIT):
     """Never follow symlinks/junctions, scan outside root, or traverse prior audits."""
     root = Path(root).resolve(strict=True)
@@ -70,7 +81,7 @@ def scan(root, *, max_hash_bytes=HASH_LIMIT):
             path = "<unknown>"
         errors.append({"path": path, "reason": type(exc).__name__})
 
-    for name in ROOTS:
+    for name in inventory_roots(root):
         base = root / name
         try:
             if reparse(base):
@@ -89,7 +100,7 @@ def scan(root, *, max_hash_bytes=HASH_LIMIT):
             for item in sorted(dirs):
                 path = folder / item
                 relative = path.relative_to(root).as_posix()
-                if relative in EXCLUDED or item == "__pycache__":
+                if relative in EXCLUDED or item in SKIP_ROOTS:
                     dirs.remove(item)
                     continue
                 try:
