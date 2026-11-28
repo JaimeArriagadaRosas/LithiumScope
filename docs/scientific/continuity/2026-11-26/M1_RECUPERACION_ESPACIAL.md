@@ -151,3 +151,10 @@ Salida: results/generalization/model_1_integral_spatial_recovery/<run>.
 Enviar consola y carpeta completa comprimida. Revisar guardas de la
 primaria, activaciones por grupo, métricas de cola y extremos, y
 diagnóstico bibliográfico antes de tomar la decisión de fase 5.
+
+
+## Cierre local revisado — 28/11/2026
+
+Run `20261128T140304_53dc238d`, commit `517b4e5a2e1015d7dbe7afe4fc5102061005afd0`. Ocho pruebas focalizadas aprobadas (4.70 s); preflight compatible; 10/10 fits, 50358 predicciones, 6683 diagnósticos de soporte, 15 resúmenes, 10 trazas, 3420 membresías y 27 diagnósticos bibliográficos. Siete hashes de salida comprobados; manifiesto SHA256 `0ca38f9795abbe7ba112e41b0442a2f311fba55d0fc82ddecb756490a58963cf`; RAR SHA256 `8251090fdddf6d9a5604f1ff8a9b5035af257a33255a3af121f96c2b0ab9b397`. No publicar originales locales ni datos identificables. Validación de evidencias, no repetición independiente de fits.
+
+Primaria ridge_high_support: espacial RMSE global 138.786905, medio 87.341437, MAE 16.910435, R² global .278539, cola RMSE 550.419681, extremos RMSE 2544.342308; académico RMSE medio 7.195736, R² medio .616674. 22 activaciones espaciales y una académica. Guarda académica verdadera; espacial y frente a RF reciente falsas. No elegible. No cambiar umbrales ni repetir campaña. No modelos guardados ni promoción. Cerrar 4B como experimento revisado, no como mejora integrada aceptada. El usuario aprueba reformular fase 5 hacia candidato canónico; ver [plan](M1_FASE_5_REFERENCIA_CANONICA.md). Fases 6–7 pendientes.
