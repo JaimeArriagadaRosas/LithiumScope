@@ -73,10 +73,16 @@ def finalize_history(root, stage, organized, source_rows, *, map_digest, apply=F
     if directory.exists():
         archive = safe_path(root, directory.relative_to(root).as_posix() + "/development-history.zip")
         receipt_path = safe_path(root, directory.relative_to(root).as_posix() + "/receipt.json")
+        if not receipt_path.is_file() or not archive.is_file():
+            raise ValueError("Incomplete historical archive; preserve directory for manual reconciliation")
         receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
         if receipt["state"] != "complete" or receipt["manifest_identity"] != identity or receipt["zip_sha256"] != file_sha256(archive):
             raise ValueError("Existing historical archive receipt differs")
         _verify_zip(archive, manifest, report, verification, directory)
+        verified_file(root, archive.relative_to(root).as_posix(), receipt["zip_sha256"], size=receipt["zip_bytes"])
+        verify_external(root, verification["external_dependencies"])
+        for row in source_rows:
+            verified_file(root, row["path"], row["sha256"])
         return archive, manifest, verification
     directory.mkdir(parents=True, exist_ok=False)
     temporary = directory / (".building_" + uuid4().hex + ".zip")
