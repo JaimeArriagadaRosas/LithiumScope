@@ -1549,7 +1549,7 @@
       "retirement": "fresh_inventory_verified_review_only"
     },
     "historical_archive": {
-      "state": "H1_H2_initial_14_recovered_records_reviewed_H3_portable_staging_implemented_pending_local_validation",
+      "state": "H4_H5_organization_and_explicit_hash_reconciliation_implemented_pending_local_validation",
       "default_recovery_map_entries": 14,
       "scope": "explicit_recovered_release_history_only",
       "originals_retained": true,
@@ -1564,7 +1564,9 @@
       "package_authorized": false,
       "internal_hash_contracts_reconciled": false,
       "restoration_verified": false,
-      "remaining": "H4 organization, H5 derivative hash/reference reconciliation, H6 restoration, H7 verified archive"
+      "remaining": "execute H3/H4/H5 locally, resolve blockers, H6 isolated restoration, H7 portable archive",
+      "layout": "workspace/project_relative_original_paths_with_model_category_run_index",
+      "default_recovery_groups": 5
     }
   }
 }

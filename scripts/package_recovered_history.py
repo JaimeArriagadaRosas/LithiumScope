@@ -124,10 +124,21 @@ def main():
     parser.add_argument("--apply", action="store_true", help="Stage portable derivatives only, not a ZIP")
     parser.add_argument("--map", default=MAP, help="Explicit reviewed workspace-relative recovery map")
     parser.add_argument("--old-root", action="append", default=[], help="Explicit historical workspace root")
+    parser.add_argument("--organize", type=Path, help="Verified portability stage directory")
     args = parser.parse_args()
     from lithiumscope.results.packaging.historical_portability import prepare_history
     root = ROOT.resolve()
     _, digest, rows = _mapping(root, args.map)
+    if args.organize:
+        from lithiumscope.results.packaging.history_reconciliation import reconcile_history
+        directory, report = reconcile_history(root, args.organize, rows, map_digest=digest, apply=args.apply)
+        print(f"Archivos organizados: {len(report['files'])} | Grupos: {len(report['groups'])}")
+        print(f"Contratos hash revisados: {len(report['hash_links'])} | Actualizados: {len(report['hash_changes'])}")
+        print(f"Bloqueos: {report['blocker_counts']}")
+        if directory:
+            print("Informe:", directory / "organization_report.json")
+        print("ZIP definitivo bloqueado hasta verificar restauración.")
+        return
     directory, report = prepare_history(root, rows, map_digest=digest, old_roots=args.old_root,
                                         apply=args.apply)
     verified_file(root, args.map, digest)
