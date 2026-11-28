@@ -357,7 +357,7 @@
         "6_fine_tuning": "not_started_reference_pending",
         "7_final_validation": "pending"
       },
-      "current_phase": "5.3_integrated_reference_gate_pending_local_preflight",
+      "current_phase": "5.4_spatial_reference_training_ready_local",
       "next_document": "M1_FASE_5_REFERENCIA_CANONICA.md",
       "baseline": {
         "academic_control": "A_historical",
@@ -719,16 +719,16 @@
         "document": "M1_FASE_5_REFERENCIA_CANONICA.md",
         "user_approved": true,
         "approval_date": "2026-11-28",
-        "state": "reference_gate_integrated_pending_local_validation",
+        "state": "local_preflight_passed_spatial_training_ready",
         "steps": {
           "5.1": "closed",
           "5.2": "initial_documentary_and_factory_audit_complete",
-          "5.3": "wired_pending_local_preflight_and_tests",
-          "5.4": "blocked_pending_implementation_validation"
+          "5.3": "local_focused_tests_and_real_preflight_passed_academic_protocol_separated",
+          "5.4": "ready_local_menu_2_1_pending_execution_and_review"
         },
         "rf_reference_retained": true,
         "catboost_h_eligible": false,
-        "new_training_authorized_now": false,
+        "new_training_authorized_now": true,
         "production_promotion": false,
         "menu_top_level": 2,
         "menu_suboption": 1,
@@ -741,8 +741,43 @@
             "rf_recent_reference"
           ],
           "wired": true,
-          "focused_tests_executed": false,
+          "focused_tests_executed": true,
           "historical_svm_negative_preserved": true
+        },
+        "local_validation": {
+          "execution_commit": "dad0ef41aac6b245470da0916fe6b47c9ded78c5",
+          "focused_tests_passed": 18,
+          "focused_tests_failed": 0,
+          "duration_seconds": 47.85,
+          "source_snapshot_eda_partitions_references_inference_parity": "passed",
+          "rows": 3420,
+          "features": 33,
+          "spatial_groups": 244,
+          "new_fits": 0,
+          "evidence": "user_supplied_console",
+          "full_suite_executed": false
+        },
+        "academic_validation": {
+          "state": "pending_after_spatial_candidate_selection",
+          "rows": 3263,
+          "outer_folds": 5,
+          "seed": 42,
+          "independent_holdout": false,
+          "spatial_final_params_reuse": false,
+          "rmse_target": 5.361,
+          "r2_target": 0.499,
+          "scope": "separate_development_protocol_not_release_approval"
+        },
+        "local_training": {
+          "menu": [
+            2,
+            1
+          ],
+          "state": "ready_not_executed",
+          "max_optuna_fold_evaluations": 3000,
+          "planned_outer_fits": 30,
+          "planned_final_candidate_fits_max": 1,
+          "production_promotion": false
         }
       }
     },
@@ -1006,9 +1041,10 @@
     "frozen_for_current_branch": true
   },
   "next": [
-    "run_focused_local_tests_and_readonly_phase5_preflight",
-    "review_academic_validation_and_final_fit_contract",
-    "execute_menu_2_1_only_after_validation"
+    "execute_local_menu_2_1_spatial_competition_once",
+    "review_full_run_and_candidate_integrity_before_retry",
+    "if_eligible_evaluate_selected_methodology_in_separate_academic_protocol",
+    "close_phase5_or_document_blockage_before_phase6"
   ],
   "independent_external_holdout": false,
   "main_merge_authorized": false,
