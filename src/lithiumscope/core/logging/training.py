@@ -15,7 +15,7 @@ from lithiumscope.core.logging.session import configure_logging, current_session
 from lithiumscope.core.logging.context import unique_id
 from lithiumscope.core.logging.formatters import StructuredFormatter
 from lithiumscope.core import paths
-from lithiumscope.core.paths import LOGS_DIR
+from lithiumscope.core.paths import LOGS_DIR, project_relative_path, resolve_artifact_path
 
 
 _ACTIVE_TRAINING_DIR: ContextVar[Path | None] = ContextVar(
@@ -35,7 +35,7 @@ def register_training_run(model_group: str, run_dir: Path) -> None:
         return
     manifest = active / "runs.json"
     entries = json.loads(manifest.read_text(encoding="utf-8")) if manifest.exists() else {}
-    entries[model_group] = str(run_dir)
+    entries[model_group] = project_relative_path(run_dir)
     temporary = manifest.with_suffix(".json.tmp")
     temporary.write_text(json.dumps(entries, ensure_ascii=False, indent=2), encoding="utf-8")
     temporary.replace(manifest)
@@ -47,8 +47,12 @@ def training_run_states(directory: Path) -> dict[str, dict]:
         return {}
     states = {}
     for model, run_dir in json.loads(manifest.read_text(encoding="utf-8")).items():
-        run_file = Path(run_dir) / "run.json"
         try:
+            raw = Path(run_dir)
+            # Read existing local records; never re-emit their absolute path.
+            relative = project_relative_path(raw) if raw.is_absolute() else run_dir
+            run_dir = resolve_artifact_path(relative)
+            run_file = run_dir / "run.json"
             data = json.loads(run_file.read_text(encoding="utf-8"))
             artifacts = {
                 "ranking": Path(run_dir) / "tables/competition_ranking.csv",
@@ -60,11 +64,11 @@ def training_run_states(directory: Path) -> dict[str, dict]:
                 "workbook": Path(run_dir) / "exports" / f"{model}_results.xlsx",
             }
             states[model] = {
-                "run_dir": str(run_dir),
+                "run_dir": project_relative_path(run_dir),
                 "state": data["state"],
                 "summary": data.get("summary", {}),
                 "artifacts": {
-                    key: str(path) for key, path in artifacts.items() if path.is_file()
+                    key: project_relative_path(path) for key, path in artifacts.items() if path.is_file()
                 },
             }
         except (OSError, KeyError, ValueError):
@@ -116,8 +120,9 @@ def training_session(choice: str) -> Iterator[Path]:
             "choice": choice,
             "started_at_utc": started,
             "updated_at_utc": datetime.now(timezone.utc).isoformat(),
-            "console_log": str(directory / "console.log"),
-            "events_log": str(directory / "events.log"),
+            "console_log": "console.log",
+            "events_log": "events.log",
+            "log_paths_relative_to": "training_session",
             **extra,
         }, indent=2, ensure_ascii=False), encoding="utf-8")
         tmp.replace(status_file)
@@ -135,7 +140,7 @@ def training_session(choice: str) -> Iterator[Path]:
         try:
             with redirect_stdout(stdout), redirect_stderr(stderr):
                 print(f"Registro de entrenamiento: {directory}")
-                logger.info("TRAINING_SESSION_BEGIN choice=%s path=%s", choice, directory)
+                logger.info("TRAINING_SESSION_BEGIN choice=%s session=%s", choice, identity)
                 yield directory
                 states = training_run_states(directory)
                 observed = {item["state"] for item in states.values()}

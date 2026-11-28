@@ -64,7 +64,7 @@ def save_model_bundle(
             # Only deserialize the bundle just created by this process.
             parity=verify_serialized_candidate(bundle,joblib.load(staged_model),verification_probe,model_group=model_group)
         payload={**metadata,"artifact_schema_version":2,"artifact_name":name,"run_id":stamp,
-                 "model_path":str(model_path.relative_to(MODELS_DIR.parent)),
+                 "model_path":model_path.relative_to(MODELS_DIR.parent).as_posix(),
                  "model_sha256":file_sha256(staged_model),
                  "saved_at_utc":datetime.now(timezone.utc).isoformat(),
                  "activation_at_save":"active" if activate else "candidate",

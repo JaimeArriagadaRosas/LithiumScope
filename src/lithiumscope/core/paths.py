@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import os
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 
 def _project_root() -> Path:
@@ -21,6 +21,27 @@ def resolve_project_path(raw: str | Path, root: Path = PROJECT_ROOT) -> Path:
     """Resolve configuration paths against the selected runtime root."""
     path = Path(raw).expanduser()
     return path if path.is_absolute() else root / path
+
+
+def project_relative_path(path: str | Path, root: Path | None = None) -> str:
+    """Stable POSIX reference for an artifact inside the selected workspace."""
+    root = Path(root or PROJECT_ROOT).resolve()
+    value = Path(path)
+    resolved = (value if value.is_absolute() else root / value).resolve()
+    return resolved.relative_to(root).as_posix()
+
+
+def resolve_artifact_path(reference: str | Path, root: Path | None = None) -> Path:
+    """Resolve a portable reference without escaping the workspace."""
+    root = Path(root or PROJECT_ROOT).resolve()
+    raw = str(reference)
+    value = Path(raw)
+    if value.is_absolute() or PureWindowsPath(raw).drive or "\\" in raw or ".." in value.parts:
+        raise ValueError("Expected a workspace-relative artifact reference")
+    resolved = (root / value).resolve()
+    if not resolved.is_relative_to(root):
+        raise ValueError("Artifact reference escapes workspace")
+    return resolved
 
 
 DATA_DIR = PROJECT_ROOT / "data"

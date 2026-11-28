@@ -4,6 +4,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+from lithiumscope.core.paths import project_relative_path
+
 import numpy as np
 import pandas as pd
 
@@ -198,7 +200,7 @@ def finalize_winner(baseline, config, context, dataset_manifest, device, failed,
         "dataset_sha256": dataset_manifest.source_sha256,
         "git_commit": context.tracker.payload.get("runtime", {}).get("git_commit"),
         "preflight_status": preflight.get("status"),
-        "preflight_manifest": str(
+        "preflight_manifest": project_relative_path(
             context.manifests / "model_1_preflight.json"
         ),
     }
@@ -241,8 +243,8 @@ def finalize_winner(baseline, config, context, dataset_manifest, device, failed,
             f"variant={winner_variant}\n"
             f"algorithm={winner_algorithm}\n"
             f"target_transform={winner_transform}\n"
-            f"model={model_path}\n"
-            f"metadata={metadata_path}\n"
+            f"model={project_relative_path(model_path)}\n"
+            f"metadata={project_relative_path(metadata_path)}\n"
         ),
         encoding="utf-8",
     )
@@ -262,7 +264,7 @@ def finalize_winner(baseline, config, context, dataset_manifest, device, failed,
         target_transform=winner_transform,
         primary_metric="rmse_mean",
         primary_metric_value=float(eligible.iloc[0]["rmse_mean"]),
-        model_path=str(model_path),
+        model_path=project_relative_path(model_path),
         failed_algorithms=failed,
     )
     return CompetitionOutcome(

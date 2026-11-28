@@ -8,7 +8,7 @@ import shutil
 
 from lithiumscope.core.execution.tracker import ExperimentTracker
 from lithiumscope.core.hashing import file_sha256
-from lithiumscope.core.paths import CONFIG_DIR, RESULTS_DIR
+from lithiumscope.core.paths import CONFIG_DIR, RESULTS_DIR, project_relative_path
 from lithiumscope.core.execution.resume import find_compatible_run
 
 
@@ -54,7 +54,7 @@ class RunContext:
         if existing is not None:
             tracker = ExperimentTracker.load(existing)
             if parent_log:
-                tracker.attach_summary(training_session_log=str(parent_log))
+                tracker.attach_summary(training_session_log=project_relative_path(parent_log))
                 register_training_run(model_group, existing)
             return cls(
                 model_group=model_group,
@@ -112,7 +112,7 @@ class RunContext:
             config_hashes=config_hashes,
             training_signature=training_signature,
             display_name=run_id,
-            training_session_log=str(parent_log) if parent_log else None,
+            training_session_log=project_relative_path(parent_log) if parent_log else None,
         )
         if parent_log:
             register_training_run(model_group, root)

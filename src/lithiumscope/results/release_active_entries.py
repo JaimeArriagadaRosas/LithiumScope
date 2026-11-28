@@ -10,7 +10,7 @@ def _active_artifact_release_entry(
     )
     if catalog_entry is not None:
         return {
-            **catalog_entry,
+            **{key: value for key, value in catalog_entry.items() if key != "run_dir"},
             "release_provenance": "local_run_catalog",
             "reused_from_previous_release": False,
         }
