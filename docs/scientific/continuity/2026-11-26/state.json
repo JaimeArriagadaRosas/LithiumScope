@@ -798,8 +798,7 @@
           ],
           "evidence_diagnosis": [
             3,
-            6,
-            1
+            6
           ]
         },
         "evidence_lifecycle": {
@@ -807,7 +806,10 @@
           "diagnostic_implemented": true,
           "cleanup_authorized": false,
           "packaging_implemented": false,
-          "local_inventory_pending": true
+          "local_inventory_pending": true,
+          "execution": "single_sequential_flow",
+          "current_stage": "diagnosis",
+          "submenu": false
         },
         "focused_tests_executed": false,
         "workflows_on_working_branch": false

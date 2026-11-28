@@ -131,6 +131,6 @@ Permanecen abiertos problemas científicos como la procedencia definitiva del da
 
 - 2 → 1 → 1/2/3: entrenamiento M1/M2/ambos.
 - 2 → 2 → 1/2/3: fine-tuning (pendiente de habilitación científica).
-- 3 → 6: empaquetado y limpieza; diagnóstico primero.
+- 3 → 6: empaquetado y limpieza; flujo único, actualmente diagnóstico, sin submenú.
 
 Ver [arquitectura fine-tuning](docs/architecture/M1_FINE_TUNING.md) y [ciclo de evidencias](docs/operations/EVIDENCE_LIFECYCLE.md).

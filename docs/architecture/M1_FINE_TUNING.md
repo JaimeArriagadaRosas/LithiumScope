@@ -39,7 +39,7 @@ Etapas: diagnóstico del candidato; diseño y congelación; búsqueda; comparaci
 ## Orden
 
 1. Documentar y separar menús.
-2. Implementar diagnóstico de evidencias 3 → 6 → 1 (solo lectura de entradas).
+2. Implementar diagnóstico de evidencias 3 → 6 (solo lectura de entradas).
 3. Revisar inventario real y competencia en curso.
 4. Aprobar limpieza; reorganizar generación futura de logs/resultados.
 5. Diseñar y ejecutar búsqueda focalizada con estadísticas reales.

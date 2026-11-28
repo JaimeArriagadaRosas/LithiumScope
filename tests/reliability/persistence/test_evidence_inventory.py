@@ -64,7 +64,6 @@ def test_external_link_not_followed(tmp_path):
 def test_packaging_diagnostic_dispatch(monkeypatch, tmp_path, capsys):
     from lithiumscope.cli import packaging_command
     from lithiumscope.results.packaging import audit
-    monkeypatch.setattr(packaging_command, "choose", lambda *_: "1")
     monkeypatch.setattr(audit, "run_audit", lambda: (Path(tmp_path), {
         "state": "complete", "files": 0, "dependency_links": 0, "review_test_runs": 0}))
     packaging_command.run()
@@ -103,12 +102,22 @@ def test_hash_conflict_is_not_a_verified_historical_reference(tmp_path):
     assert "hash_mismatch" in (directory / "missing_artifacts.csv").read_text()
 
 
-def test_packaging_other_operations_remain_blocked(monkeypatch, capsys):
+def test_packaging_flow_has_no_submenu(monkeypatch, tmp_path, capsys):
     from lithiumscope.cli import packaging_command
     from lithiumscope.results.packaging import audit
+    from lithiumscope.cli import prompts
     import pytest
-    monkeypatch.setattr(audit, "run_audit", lambda: pytest.fail("No diagnostics requested"))
-    for choice in ("2", "3", "4", "5"):
-        monkeypatch.setattr(packaging_command, "choose", lambda *_, value=choice: value)
-        packaging_command.run()
-    assert capsys.readouterr().out.count("[PENDIENTE]") == 4
+
+    calls = []
+    monkeypatch.setattr(prompts, "choose", lambda *_: pytest.fail("Unexpected submenu"))
+    monkeypatch.setattr("builtins.input", lambda *_: pytest.fail("Unexpected prompt"))
+    monkeypatch.setattr(audit, "run_audit", lambda: (
+        calls.append("audit") or tmp_path,
+        {"state": "complete", "files": 0, "dependency_links": 0, "review_test_runs": 0},
+    ))
+    packaging_command.run()
+    assert calls == ["audit"]
+    output = capsys.readouterr().out
+    assert "[ETAPA 1]" in output
+    assert "No se eliminaron" in output
+    assert "pendientes de implementación" in output

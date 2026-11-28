@@ -57,9 +57,15 @@ def test_packaging_menu_dispatch_is_explicit(monkeypatch):
     assert calls == ["packaging"]
 
 
-def test_packaging_back_returns_to_results_menu(monkeypatch):
-    from lithiumscope.cli import packaging_command
-    choices = iter(["6", "0"])
+def test_packaging_runs_after_single_menu_selection(monkeypatch, tmp_path, capsys):
+    from lithiumscope.results.packaging import audit
+    choices = iter(["6"])
     monkeypatch.setattr(results_command, "choose", lambda *_: next(choices))
-    monkeypatch.setattr(packaging_command, "run", lambda: False)
-    assert results_command.run() is False
+    calls = []
+    monkeypatch.setattr(audit, "run_audit", lambda: (
+        calls.append("audit") or tmp_path,
+        {"state": "complete", "files": 0, "dependency_links": 0, "review_test_runs": 0},
+    ))
+    assert results_command.run() is None
+    assert calls == ["audit"]
+    assert "[ETAPA 1]" in capsys.readouterr().out
