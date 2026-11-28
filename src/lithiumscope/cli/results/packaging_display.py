@@ -1,0 +1,97 @@
+"""Console-only rendering of real evidence maintenance progress."""
+from __future__ import annotations
+
+import sys
+from time import monotonic
+
+from lithiumscope.runtime.console_status import Spinner
+
+
+def number(value):
+    return f"{value:,}".replace(",", ".")
+
+
+def mb(value):
+    return f"{value / 1e6:,.2f}".replace(",", "_").replace(".", ",").replace("_", ".") + " MB"
+
+
+class MaintenanceProgress:
+    def __init__(self):
+        self.stage = None
+        self.spinner = None
+        self.started = self.updated = monotonic()
+        self.last = ""
+        self.terminal = sys.stdout.isatty()
+
+    def __call__(self, stage, done, total, detail):
+        now = monotonic()
+        if self.stage != stage:
+            self.finish()
+            self.stage = stage
+            self.started = self.updated = now
+            self.last = detail
+            self.spinner = Spinner(detail).start()
+        elapsed = int(now - self.started)
+        count = "" if done is None else number(done)
+        if total is not None and done is not None:
+            fraction = done / total if total else 1.
+            filled = min(20, int(fraction * 20))
+            count = f"[{'#' * filled}{'-' * (20 - filled)}] {count}/{number(total)} {fraction:.1%}"
+        self.last = f"{detail} | {count} | {elapsed // 60:02d}:{elapsed % 60:02d}" if count else detail
+        self.spinner.update(self.last)
+        if not self.terminal and (now - self.updated >= 2 or (total is not None and done == total)):
+            print(self.last, flush=True)
+            self.updated = now
+
+    def finish(self, *, success=True):
+        if self.spinner:
+            if success:
+                self.spinner.succeed(self.last)
+            else:
+                self.spinner.stop(self.last)
+        self.spinner = None
+        self.stage = None
+
+
+def heading(title):
+    print("\n" + "=" * 72)
+    print(title)
+    print("=" * 72)
+
+
+def audit_summary(report, directory):
+    print(f"  Estado                  : {report['state']}")
+    print(f"  Archivos inventariados  : {number(report['files'])}")
+    print(f"  Vínculos detectados     : {number(report['dependency_links'])}")
+    print(f"  Dependencias pendientes : {report.get('unresolved_dependencies', 'N/D')}")
+    print(f"  Duplicados exactos      : {report.get('duplicate_groups', 'N/D')}")
+    print(f"  Evidencias              : {directory}")
+    print("No se eliminaron ni movieron archivos de entrada.")
+
+
+def plan_summary(plan, output):
+    print(f"  Archivos candidatos     : {number(plan['files'])}")
+    print(f"  Espacio recuperable     : {mb(plan['bytes'])}")
+    print(f"  Directorios candidatos  : {len(plan['directories'])}")
+    print(f"  Entradas protegidas     : {len(plan['critical_inputs'])}")
+    print(f"  Archivos excluidos      : {sum(plan['skipped'].values())}")
+    for name, count in sorted(plan["categories"].items()):
+        print(f"    {name:20s} {number(count)}")
+    roots = sorted({path.split('/')[0] for path in plan["directories"]})
+    print("  Raíces a revisar        : " + (", ".join(roots) or "ninguna"))
+    print(f"  Plan                    : {output / 'plan.json'}")
+
+
+def receipt_summary(receipt, output):
+    heading("RESUMEN DE LIMPIEZA")
+    print(f"  Estado                  : {receipt['state']}")
+    print(f"  Archivos eliminados     : {number(receipt['files_removed'])}")
+    print(f"  Espacio recuperado      : {mb(receipt['bytes_removed'])}")
+    print(f"  Archivos omitidos       : {number(receipt['files_skipped'])}")
+    print(f"  Directorios retirados   : {receipt['directories_removed']}")
+    print(f"  Directorios omitidos    : {receipt['directories_skipped']}")
+    verified = receipt["critical_inputs_verified"]
+    print(f"  Integridad protegida    : {'OK' if verified else 'ERROR'} ({receipt['critical_input_count']} entradas)")
+    print(f"  Evidencias científicas eliminadas : {receipt['scientific_files_removed']}")
+    print(f"  Comprobante             : {output / 'receipt.json'}")
+    print(f"  Registro                : {output / 'journal.jsonl'}")

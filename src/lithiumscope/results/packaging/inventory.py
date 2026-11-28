@@ -66,7 +66,7 @@ def inventory_roots(root):
     return sorted(names)
 
 
-def scan(root, *, max_hash_bytes=HASH_LIMIT):
+def scan(root, *, max_hash_bytes=HASH_LIMIT, progress=None):
     """Never follow symlinks/junctions, scan outside root, or traverse prior audits."""
     root = Path(root).resolve(strict=True)
     if max_hash_bytes < 0:
@@ -80,6 +80,10 @@ def scan(root, *, max_hash_bytes=HASH_LIMIT):
         except (TypeError, ValueError):
             path = "<unknown>"
         errors.append({"path": path, "reason": type(exc).__name__})
+
+    def notify():
+        if progress and len(rows) % 100 == 0:
+            progress("inventory", len(rows), None, "Archivos examinados y clasificados")
 
     for name in inventory_roots(root):
         base = root / name
@@ -114,5 +118,8 @@ def scan(root, *, max_hash_bytes=HASH_LIMIT):
                 path = folder / item
                 if path.parent.resolve().is_relative_to(root):
                     rows.append(_row(path, root, tracked, tracked_known, max_hash_bytes))
+                    notify()
+    if progress:
+        progress("inventory", len(rows), len(rows), "Inventario finalizado")
     rows.sort(key=lambda row: row["path"])
     return rows, errors, tracked_known

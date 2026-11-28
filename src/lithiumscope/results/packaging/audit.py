@@ -25,7 +25,7 @@ def _csv(path, rows, fields):
         writer.writerows(rows)
 
 
-def run_audit(root=PROJECT_ROOT, *, max_hash_bytes=HASH_LIMIT):
+def run_audit(root=PROJECT_ROOT, *, max_hash_bytes=HASH_LIMIT, progress=None):
     root = Path(root).resolve(strict=True)
     # Validate the output path before creating anything, including Windows junctions.
     base = root / "results/packaging/audits"
@@ -33,14 +33,26 @@ def run_audit(root=PROJECT_ROOT, *, max_hash_bytes=HASH_LIMIT):
         if path.exists() or path.is_symlink():
             if reparse(path) or not path.is_dir() or not path.resolve().is_relative_to(root):
                 raise ValueError("Unsafe evidence audit destination")
-    rows, scan_errors, tracked_known = scan(root, max_hash_bytes=max_hash_bytes)
+    def stage(name, detail):
+        if progress:
+            progress(name, None, None, detail)
+
+    stage("inventory", "Exploración, metadatos y hashes")
+    rows, scan_errors, tracked_known = scan(root, max_hash_bytes=max_hash_bytes, progress=progress)
+    stage("dependencies", "Resolución de dependencias")
     edges, missing, record_issues, records = discover(root, rows)
     issues = scan_errors + record_issues
+    stage("retention", "Clasificación y retención")
     retention = classify(rows, edges, records, tracked_known=tracked_known, issues=issues)
+    stage("duplicates", "Detección de duplicados exactos")
     dup = duplicates(rows)
+    stage("storage", "Diagnóstico de carpetas y sesiones")
     storage = diagnose_storage(root, rows, edges)
+    stage("cli", "Referencias de la consola")
     cli = diagnose_cli_references(root, rows)
+    stage("privacy", "Análisis de privacidad")
     privacy_findings, privacy_summary = screen_inventory(root, rows)
+    stage("export", "Exportación y sellado del inventario")
     audit_id = datetime.now(timezone.utc).strftime("audit_%Y%m%dT%H%M%SZ_") + uuid4().hex[:8]
     destination = base / audit_id
     destination.mkdir(parents=True, exist_ok=False)

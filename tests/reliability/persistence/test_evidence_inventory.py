@@ -64,8 +64,10 @@ def test_external_link_not_followed(tmp_path):
 def test_packaging_diagnostic_dispatch(monkeypatch, tmp_path, capsys):
     from lithiumscope.cli.results import packaging_command
     from lithiumscope.results.packaging import audit
-    monkeypatch.setattr(audit, "run_audit", lambda: (Path(tmp_path), {
+    monkeypatch.setattr(audit, "run_audit", lambda **kwargs: (Path(tmp_path), {
         "state": "complete", "files": 0, "dependency_links": 0, "review_test_runs": 0}))
+    from lithiumscope.results.packaging import cache_cleanup
+    monkeypatch.setattr(cache_cleanup, "plan_cache_cleanup", lambda *a, **k: (tmp_path, {"files": 0, "directories": [], "bytes": 0, "critical_inputs": {}, "skipped": {}, "categories": {}}, "test"))
     packaging_command.run()
     assert "No se eliminaron" in capsys.readouterr().out
 
@@ -111,12 +113,15 @@ def test_packaging_flow_has_no_submenu(monkeypatch, tmp_path, capsys):
     calls = []
     monkeypatch.setattr(prompts, "choose", lambda *_: pytest.fail("Unexpected submenu"))
     monkeypatch.setattr("builtins.input", lambda *_: pytest.fail("Unexpected prompt"))
-    monkeypatch.setattr(audit, "run_audit", lambda: (
+    monkeypatch.setattr(audit, "run_audit", lambda **kwargs: (
         calls.append("audit") or tmp_path,
         {"state": "complete", "files": 0, "dependency_links": 0, "review_test_runs": 0},
     ))
+    from lithiumscope.results.packaging import cache_cleanup
+    monkeypatch.setattr(cache_cleanup, "plan_cache_cleanup", lambda *a, **k: (tmp_path, {"files": 0, "directories": [], "bytes": 0, "critical_inputs": {}, "skipped": {}, "categories": {}}, "test"))
+    monkeypatch.setattr(packaging_command, "clear_screen", lambda: calls.append("clear"))
     packaging_command.run()
-    assert calls == ["audit"]
+    assert calls == ["clear", "audit"]
     output = capsys.readouterr().out
     assert "[ETAPA 1]" in output
     assert "No se eliminaron" in output

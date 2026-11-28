@@ -1482,13 +1482,21 @@
     },
     "cache_cleanup": {
       "stage": "E2.1",
-      "status": "preview_and_explicit_confirmation_implemented_pending_local_validation",
+      "status": "cache_cleanup_locally_validated_console_and_empty_directory_pruning_implemented_pending_tests",
       "source_audit": "audit_20261128T191940Z_5904b2e9",
       "files_inventoried": 14801,
       "preflight_inputs_verified": 101,
       "unresolved_dependencies": 52,
       "scientific_cleanup_authorized": false,
-      "files_deleted": 0
+      "files_deleted": 0,
+      "previous_receipt": {
+        "files_removed": 6617,
+        "bytes_removed": 108074072,
+        "files_skipped": 0,
+        "critical_inputs_verified": 102,
+        "scientific_files_removed": 0
+      },
+      "packaging_deferred": true
     }
   }
 }

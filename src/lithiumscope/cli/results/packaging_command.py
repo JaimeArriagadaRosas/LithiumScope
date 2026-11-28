@@ -1,41 +1,56 @@
-"""Single evidence maintenance flow; each destructive step requires confirmation."""
+"""Single maintenance flow; packaging is deferred until both models finish."""
 from __future__ import annotations
+
+from lithiumscope.cli.display import clear_screen
+from lithiumscope.cli.results.packaging_display import (
+    MaintenanceProgress, heading, audit_summary, plan_summary, receipt_summary,
+)
 
 
 def run() -> None:
     from lithiumscope.results.packaging.audit import run_audit
-
-    print("\nEMPAQUETADO Y LIMPIEZA")
-    print("[ETAPA 1] Diagnóstico e inventario de evidencias")
-    print("Inventariando archivos locales, dependencias y privacidad...")
-    directory, report = run_audit()
-    print(f"Estado: {report['state']} | Archivos: {report['files']} | "
-          f"Vínculos: {report['dependency_links']} | Revisar tests: {report['review_test_runs']}")
-    print(f"Evidencias: {directory}")
-    print("No se eliminaron ni movieron archivos de entrada.")
-    print("[ETAPA 2.1] Vista previa de cachés regenerables")
     from lithiumscope.results.packaging.cache_cleanup import (
         CONFIRMATION, plan_cache_cleanup, apply_cache_cleanup,
     )
+
+    clear_screen()
+    heading("LITHIUMSCOPE | EMPAQUETADO Y LIMPIEZA")
+    print("Modo: limpieza y organización | Empaquetado: aplazado")
+    print("  01 Inventario y diagnóstico")
+    print("  02 Limpieza regenerable y directorios residuales")
+    print("  03 Dependencias y duplicados                [PENDIENTE]")
+    print("  04 Reorganización de logs y results         [PENDIENTE]")
+    print("  05 Verificación integral                    [PENDIENTE]")
+    progress = MaintenanceProgress()
     try:
-        output, plan, identity = plan_cache_cleanup(directory)
-        print(f"Candidatos: {plan['files']} | Bytes: {plan['bytes']:,} | "
-              f"Entradas protegidas verificadas: {len(plan['critical_inputs'])}")
-        for name, count in sorted(plan["categories"].items()):
-            print(f"  {name}: {count}")
-        print(f"Plan: {output / 'plan.json'}")
-        if plan["files"]:
+        heading("[ETAPA 1] INVENTARIO Y DIAGNÓSTICO")
+        directory, report = run_audit(progress=progress)
+        progress.finish()
+        audit_summary(report, directory)
+        heading("[ETAPA 2] VISTA PREVIA")
+        progress("preview", None, None, "Verificación del inventario y entradas protegidas")
+        output, plan, identity = plan_cache_cleanup(directory, progress=progress)
+        progress.finish()
+        plan_summary(plan, output)
+        if plan["files"] or plan["directories"]:
             print("Cierre otros procesos de Python/pytest/Ruff del proyecto antes de confirmar.")
-            answer = input(f"Escriba {CONFIRMATION} para borrar solo estos archivos (Enter cancela): ").strip()
+            answer = input(f"Escriba {CONFIRMATION} (Enter cancela): ").strip()
             if answer == CONFIRMATION:
-                receipt = apply_cache_cleanup(output, identity, answer)
-                print(f"Estado: {receipt['state']} | Eliminados: {receipt['files_removed']} | "
-                      f"Bytes: {receipt['bytes_removed']:,} | Omitidos: {receipt['files_skipped']}")
-                print(f"Comprobante: {output / 'receipt.json'}")
+                heading("[ETAPA 2] EJECUCIÓN Y VERIFICACIÓN")
+                progress("check", None, None, "Verificación previa de seguridad")
+                receipt = apply_cache_cleanup(output, identity, answer, progress=progress)
+                progress.finish()
+                receipt_summary(receipt, output)
             else:
-                print("[CANCELADO] No se eliminaron archivos.")
+                print("[CANCELADO] No se eliminaron archivos ni directorios.")
+        else:
+            print("[OK] No hay candidatos elegibles para esta etapa.")
     except (OSError, ValueError, RuntimeError, KeyError) as exc:
-        print(f"[BLOQUEADO] Limpieza de caché: {exc}")
+        progress.finish(success=False)
+        print(f"[BLOQUEADO] Mantenimiento: {exc}")
     except (EOFError, KeyboardInterrupt):
+        progress.finish(success=False)
         print("[CANCELADO] Revise el comprobante si se inició la limpieza.")
-    print("Fin del flujo actual. Reorganización de logs/results y empaquetado pendientes de implementación.")
+    finally:
+        progress.finish(success=False)
+    print("\nReorganización de logs/results: pendientes de implementación. Empaquetado aplazado.")

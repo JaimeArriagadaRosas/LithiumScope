@@ -70,3 +70,29 @@ def test_busy_workspace_blocks_cleanup(tmp_path, monkeypatch):
         cleanup.apply_cache_cleanup(output, identity, cleanup.CONFIRMATION, tmp_path)
     assert path.exists()
     assert not (output / "journal.jsonl").exists()
+
+
+def test_empty_residual_directories_are_planned_and_rechecked(tmp_path, monkeypatch):
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    for name in ("%DST%/empty", ".pytest_cache/v/cache", ".pytest_tmp/empty",
+                 ".ruff_cache", "src/a/__pycache__", ".cache/python/empty", ".github"):
+        (tmp_path / name).mkdir(parents=True)
+    log = put(tmp_path, ".test_logs/old/session.log")
+    audit, _ = run_audit(tmp_path)
+    output, plan, identity = cleanup.plan_cache_cleanup(audit, tmp_path)
+    assert plan["files"] == 0
+    assert {".pytest_cache", "%DST%", ".ruff_cache", ".pytest_tmp", "src/a/__pycache__"} <= set(plan["directories"])
+    assert ".github" not in plan["directories"]
+    assert ".cache/python" not in plan["directories"]
+    assert ".test_logs" not in plan["directories"]
+    new = put(tmp_path, "%DST%/empty/new.txt")
+    monkeypatch.setattr(cleanup, "assert_idle", lambda root: None)
+    events = []
+    receipt = cleanup.apply_cache_cleanup(output, identity, cleanup.CONFIRMATION, tmp_path,
+                                          progress=lambda *args: events.append(args))
+    assert receipt["directories_removed"] > 0 and receipt["directories_skipped"] == 2
+    assert new.exists() and log.exists()
+    assert (tmp_path / ".github").is_dir() and (tmp_path / ".cache/python").is_dir()
+    assert not (tmp_path / ".pytest_cache").exists()
+    assert events[-1][0] == "directories"
+    assert events[-1][1] == events[-1][2]

@@ -15,6 +15,7 @@ from lithiumscope.core.reproducibility import canonical_json_hash
 from lithiumscope.results.atomic_exports import write_json
 from lithiumscope.results.packaging.cache_policy import assert_idle, cache_category, safe_path, verified_file
 from lithiumscope.results.packaging.inventory import git_tracked
+from lithiumscope.results.packaging.residual_directories import plan_directories, remove_empty, permitted
 
 CONFIRMATION = "LIMPIAR CACHE"
 
@@ -77,7 +78,7 @@ def _related(relative, protected):
                for item in protected)
 
 
-def plan_cache_cleanup(directory, root=PROJECT_ROOT):
+def plan_cache_cleanup(directory, root=PROJECT_ROOT, *, progress=None):
     root = Path(root).resolve(strict=True)
     rows, dependencies, audit_hash = _load_audit(root, directory)
     tracked, known = git_tracked(root)
@@ -89,7 +90,9 @@ def plan_cache_cleanup(directory, root=PROJECT_ROOT):
     protected = {str(p).replace("\\", "/").casefold() for p in protected}
     tracked = {p.casefold() for p in tracked}
     candidates, skipped = [], Counter()
-    for row in rows:
+    for index, row in enumerate(rows, 1):
+        if progress and (index % 100 == 0 or index == len(rows)):
+            progress("preview", index, len(rows), "Clasificación de candidatos")
         relative = row["path"]
         category = cache_category(relative)
         if category is None:
@@ -106,19 +109,20 @@ def plan_cache_cleanup(directory, root=PROJECT_ROOT):
             continue
         candidates.append({"path": relative, "category": category, "sha256": row["sha256"],
                            "size_bytes": int(row["size_bytes"]), "mtime_ns": int(row["mtime_ns"])})
-    plan = {"schema_version": 1, "scope": "regenerable_cache_only", "authorized": False,
+    directories = plan_directories(root, candidates, rows, protected | tracked)
+    plan = {"schema_version": 2, "scope": "regenerable_cache_only", "authorized": False,
             "audit": _relative(root, directory), "audit_manifest_sha256": audit_hash,
             "critical_inputs": critical, "files": len(candidates),
             "bytes": sum(row["size_bytes"] for row in candidates),
             "categories": dict(Counter(row["category"] for row in candidates)),
-            "candidates": candidates, "skipped": dict(skipped), "scientific_deletion_authorized": False}
+            "candidates": candidates, "directories": directories, "skipped": dict(skipped), "scientific_deletion_authorized": False}
     output = safe_path(root, "results/packaging/migrations/cache_" + uuid4().hex)
     output.mkdir(parents=True, exist_ok=False)
     write_json(output / "plan.json", plan)
     return output, plan, canonical_json_hash(plan)
 
 
-def apply_cache_cleanup(directory, expected_identity, confirmation, root=PROJECT_ROOT):
+def apply_cache_cleanup(directory, expected_identity, confirmation, root=PROJECT_ROOT, *, progress=None):
     if confirmation != CONFIRMATION:
         raise ValueError("Explicit cache cleanup confirmation required")
     root = Path(root).resolve(strict=True)
@@ -158,8 +162,12 @@ def apply_cache_cleanup(directory, expected_identity, confirmation, root=PROJECT
                 or old.get("hash_state") != "verified" or old.get("sha256") != row["sha256"]
                 or int(old["size_bytes"]) != row["size_bytes"] or int(old["mtime_ns"]) != row["mtime_ns"]):
             raise ValueError("Candidate no longer authorized by audit")
+    directories = plan.get("directories", [])
+    if len(directories) != len(set(directories)) or any(not permitted(p) or _related(p, protected | tracked) for p in directories):
+        raise ValueError("Invalid residual directory plan")
     assert_idle(root)
     removed, skipped, released = 0, 0, 0
+    dirs_removed, dirs_skipped = 0, 0
     state = "interrupted"
     # Exclusive creation prevents replay and preserves the precise deletion intent on interruption.
     with (directory / "journal.jsonl").open("x", encoding="utf-8") as journal:
@@ -184,16 +192,41 @@ def apply_cache_cleanup(directory, expected_identity, confirmation, root=PROJECT
                     entry = {"path": path, "state": "removed", "bytes": row["size_bytes"]}
                 journal.write(json.dumps(entry) + "\n")
                 journal.flush()
-            state = "partial" if skipped else "complete"
+                if progress:
+                    progress("delete", i + 1, len(candidates),
+                             f"Eliminados {removed} | Omitidos {skipped} | {released / 1e6:.2f} MB")
+            for i, path in enumerate(directories, 1):
+                if i % 100 == 1:
+                    assert_idle(root)
+                journal.write(json.dumps({"path": path, "state": "directory_intent"}) + "\n")
+                journal.flush()
+                os.fsync(journal.fileno())
+                try:
+                    remove_empty(root, path, protected | tracked)
+                except (OSError, ValueError) as exc:
+                    dirs_skipped += 1
+                    entry = {"path": path, "state": "directory_skipped", "reason": type(exc).__name__}
+                else:
+                    dirs_removed += 1
+                    entry = {"path": path, "state": "directory_removed"}
+                journal.write(json.dumps(entry) + "\n")
+                journal.flush()
+                if progress:
+                    progress("directories", i, len(directories),
+                             f"Directorios retirados {dirs_removed} | Omitidos {dirs_skipped}")
+            state = "partial" if skipped or dirs_skipped else "complete"
         finally:
             protection = True
             try:
-                for path, digest in critical.items():
+                for i, (path, digest) in enumerate(critical.items(), 1):
                     verified_file(root, path, digest)
+                    if progress:
+                        progress("verify", i, len(critical), "Integridad de entradas protegidas")
             except (OSError, ValueError):
                 protection, state = False, "blocked_protected_input_changed"
             receipt = {"state": state, "plan_sha256": expected_identity, "files_removed": removed,
                        "bytes_removed": released, "files_skipped": skipped,
+                       "directories_removed": dirs_removed, "directories_skipped": dirs_skipped,
                        "critical_inputs_verified": protection, "critical_input_count": len(critical),
                        "scientific_files_removed": 0, "fits": 0,
                        "finished_at_utc": datetime.now(timezone.utc).isoformat()}
