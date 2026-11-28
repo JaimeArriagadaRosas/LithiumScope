@@ -24,7 +24,7 @@ def _read_completed(reader, directory, prefix, expected):
     manifest = reader.json(folder / "manifest.json")
     if (manifest["state"] != "complete" or set(manifest["outputs"]) != expected
             or any(manifest[key] is not False for key in
-                   ("independent_holdout", "promotion", "full_cohort_fit", "models_saved"))):
+                   ("independent_holdout", "promotion", "full_cohort_fit", "models_saved", "release_eligible"))):
         raise ValueError("Incomplete or incompatible development evidence")
     for name, digest in manifest["outputs"].items():
         reader.checked(folder / name, digest)

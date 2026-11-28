@@ -36,3 +36,15 @@ def test_complete_campaign_remains_gated(monkeypatch):
     monkeypatch.setattr(pipeline, "verify_preflight", lambda: pytest.fail("Unexpected preparation"))
     with pytest.raises(RuntimeError, match="not authorized"):
         pipeline.run_development_campaign(None)
+
+
+def test_partition_evidence_requires_unique_complete_rows():
+    from lithiumscope.model_1.fine_tuning.evidence import require_partition_table
+
+    table = pd.DataFrame({"variant_id": ["a", "a", "b", "b"], "row_id": [1, 2, 1, 2]})
+    require_partition_table(table, "variant_id", {"a", "b"}, ["row_id"], 2)
+    with pytest.raises(ValueError, match="Incomplete"):
+        require_partition_table(table.iloc[:-1], "variant_id", {"a", "b"}, ["row_id"], 2)
+    table.loc[1, "row_id"] = 1
+    with pytest.raises(ValueError, match="duplicate"):
+        require_partition_table(table, "variant_id", {"a", "b"}, ["row_id"], 2)

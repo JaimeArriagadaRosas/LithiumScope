@@ -132,11 +132,15 @@ def test_academic_comparison_preserves_controls_and_no_release(tmp_path):
     assert (sheets["paired_controls"].delta_sse < 0).all()
     assert not sheets["summary"].release_eligible.any()
     assert not sheets["summary"].direct_comparability.any()
-    manifest = publish_academic(tmp_path, sheets, reports, {"test": True})
+    contract = {"academic": {"policy": {"rows": len(data.y)}}}
+    manifest = publish_academic(tmp_path, sheets, reports, contract)
     import json
     assert set(json.loads(manifest.read_text())["outputs"]) == OUTPUTS
     with pytest.raises(ValueError, match="Incomplete"):
         compare_academic(data, {})
+    with pytest.raises(ValueError, match="Incomplete or duplicate"):
+        publish_academic(tmp_path / "broken", {**sheets, "predictions": sheets["predictions"].iloc[:-1]}, reports, contract)
+    assert not (tmp_path / "broken/manifest.json").exists()
 
 
 def test_academic_execution_remains_gated():

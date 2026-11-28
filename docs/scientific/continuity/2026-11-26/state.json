@@ -1247,7 +1247,7 @@
       "model_1": {
         "milestone": "B",
         "scientific_phase": "6.7_implementation_audit",
-        "status": "resource_progress_and_cancellation_audit_block_implemented_pending_validation"
+        "status": "publication_contract_audit_implemented_pending_focused_validation"
       }
     },
     "milestones": {
@@ -1470,7 +1470,8 @@
         "block_1": "completed_study_no_replenishment_and_bound_inputs_environment",
         "local_tests": "pending",
         "execution_authorized": false,
-        "block_2": "resource_scopes_progress_relative_logs_lock_owner_and_cancellation"
+        "block_2": "resource_scopes_progress_relative_logs_lock_owner_and_cancellation",
+        "block_3": "publication_cardinality_unique_identities_and_paired_metric_consistency"
       }
     }
   }

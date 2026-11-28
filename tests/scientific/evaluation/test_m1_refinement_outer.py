@@ -116,3 +116,8 @@ def test_comparison_retains_rejected_candidates_and_ridge_reference():
     assert set(sheets["paired_phase5"].loc[lambda t: t.variant_id.eq(VARIANT), "reference"]) == {
         "random_forest__identity"}
     assert not gate["release_eligible"]
+
+    # A finite but inconsistent cached metric must not influence the ranking.
+    results["random_forest__refinement_v1"].fold_table.loc[0, "rmse"] = 0.
+    with pytest.raises(ValueError, match="metrics disagree"):
+        compare_refinements(data, ref, old, results, config)

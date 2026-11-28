@@ -5,6 +5,7 @@ import numpy as np
 import pandas as pd
 
 from lithiumscope.core.scientific.candidate_evidence import verify_candidate
+from lithiumscope.core.scientific.regression_metrics import regression_metrics
 from lithiumscope.model_1.evaluation.baseline import evaluate_baselines
 from lithiumscope.model_1.evaluation.development_gate import apply_development_gate
 from lithiumscope.model_1.evaluation.oof_evidence import regression_oof_table
@@ -15,6 +16,24 @@ from lithiumscope.model_1.fine_tuning.contracts import FAMILIES
 from lithiumscope.model_1.fine_tuning.reference import align_oof
 from lithiumscope.model_1.fine_tuning.extrapolation.protocol import VARIANT
 from lithiumscope.model_1.fine_tuning.fold_diagnostics import error_tables
+
+
+def verify_paired_metrics(prepared, result):
+    """Ranking inputs must agree with OOF, not merely contain finite numbers."""
+    columns = ("rmse", "mae", "r2", "median_ae", "explained_variance")
+    folds = result.fold_table.set_index("fold")
+    expected = set(range(1, len(prepared.outer_splits) + 1))
+    if not folds.index.is_unique or set(folds.index) != expected:
+        raise ValueError("Candidate fold metric identities differ")
+    for fold, (_, test) in enumerate(prepared.outer_splits, 1):
+        actual = regression_metrics(prepared.y.iloc[test], result.predictions[test]).to_dict()
+        if not np.allclose(folds.loc[fold, list(columns)].to_numpy(float),
+                           [actual[k] for k in columns], rtol=1e-10, atol=1e-10):
+            raise ValueError("Candidate fold metrics disagree with OOF")
+    actual = regression_metrics(prepared.y, result.predictions).to_dict()
+    if not np.allclose([result.overall_metrics[k] for k in columns],
+                       [actual[k] for k in columns], rtol=1e-10, atol=1e-10):
+        raise ValueError("Candidate global metrics disagree with OOF")
 
 
 def compare_refinements(prepared, reference, previous_tables, results, config):
@@ -45,6 +64,7 @@ def compare_refinements(prepared, reference, previous_tables, results, config):
             raise ValueError("Candidate identity, full-cohort parameters or folds differ")
         verify_candidate(result, result.predictions, len(prepared.y), ("rmse", "mae", "r2"),
                          expected_folds=len(prepared.outer_splits))
+        verify_paired_metrics(prepared, result)
         row = ranking_row(result)
         row["final_treatment_policy"] = "not_selected_fold_specific"
         rows.append(row)

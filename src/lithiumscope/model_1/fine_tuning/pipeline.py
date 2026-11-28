@@ -82,7 +82,8 @@ def _execute_verified(verified, device):
             reader = Reader(root)
             manifest = reader.json(manifest_path)
             if (manifest["contract"] != contract or manifest["state"] != "complete"
-                    or manifest["promotion"] is not False or manifest["full_cohort_fit"] is not False):
+                    or any(manifest[key] is not False for key in ("promotion", "full_cohort_fit",
+                                                                  "independent_holdout", "release_eligible", "models_saved"))):
                 raise ValueError("Completed refinement contract differs")
             from lithiumscope.model_1.fine_tuning.evidence import OUTPUTS
             if set(manifest["outputs"]) != OUTPUTS:

@@ -7,7 +7,8 @@ import pandas as pd
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.core.scientific.regression_metrics import regression_metrics
 from lithiumscope.experiments.model_1.studies.expansion.academic_bridge import benchmark_status
-from lithiumscope.model_1.fine_tuning.academic.protocol import align_academic, summarize
+from lithiumscope.model_1.fine_tuning.academic.protocol import align_academic, summarize, FOLDS, TRIALS
+from lithiumscope.model_1.fine_tuning.evidence import require_partition_table, verify_search_reports
 from lithiumscope.model_1.fine_tuning.contracts import FAMILIES
 from lithiumscope.results.atomic_exports import write_json, write_table
 from lithiumscope.results.excel_exporter import export_workbook
@@ -78,6 +79,15 @@ def publish_academic(directory, sheets, reports, contract):
         raise ValueError("Incomplete academic evidence")
     if sheets["summary"].release_eligible.any() or sheets["summary"].direct_comparability.any():
         raise ValueError("Invalid academic release or comparison claim")
+    variants = set(FAMILIES) | {"academic_pilot", "hgb_canonical", "ridge_high_support"}
+    # The actual row count is bound to the verified academic preparation in production.
+    rows = contract["academic"]["policy"]["rows"]
+    verify_search_reports(reports, FAMILIES, FOLDS, TRIALS, FOLDS)
+    require_partition_table(sheets["summary"], "variant_id", variants, [], 1)
+    require_partition_table(sheets["predictions"], "variant_id", variants, ["row_id"], rows)
+    require_partition_table(sheets["fold_metrics"], "variant_id", variants, ["fold"], FOLDS)
+    require_partition_table(sheets["paired_controls"], "variant_id", FAMILIES, ["reference", "fold"], 3 * FOLDS)
+    require_partition_table(sheets["optimization"], "variant_id", FAMILIES, ["fold"], FOLDS)
     paths = [write_table(directory / f"{name}.csv", table) for name, table in sheets.items()]
     paths.append(export_workbook(directory / "academic_report.xlsx", sheets, include_index=True))
     paths.append(write_json(directory / "optimization_reports.json", reports))
