@@ -38,7 +38,7 @@ Inspección de código vigente: config/model_1.yaml registra seis familias, CV 5
 
 ## 5.3. Diseño de selección y contrato de entrenamiento
 
-No proclamar ganador a partir de la tabla histórica. Mantener RF como referencia de continuidad y CatBoost como familia competidora; conservar las restantes familias en la auditoría y justificar cualquier exclusión del flujo. Antes de entrenar, verificar que el menú 1 (Entrenar modelos) -> M1 usa el contrato congelado y no adquiere/reconstruye datos ni activa automáticamente el ganador. Reutilizar funciones canónicas y evidencias compatibles, no duplicar pipeline.
+No proclamar ganador a partir de la tabla histórica. Mantener RF como referencia de continuidad y CatBoost como familia competidora; conservar las restantes familias en la auditoría y justificar cualquier exclusión del flujo. Antes de entrenar, verificar que el menú 2 (Entrenar modelos) -> 1 (M1) usa el contrato congelado y no adquiere/reconstruye datos ni activa automáticamente el ganador. Reutilizar funciones canónicas y evidencias compatibles, no duplicar pipeline.
 
 - Congelar la selección de metodología y el presupuesto antes de ejecución; documentar perfil y parámetros. No introducir tratamientos nuevos por métricas TEST.
 - Auditar/ajustar selección exclusivamente con TRAIN interior. TEST exterior evalúa el procedimiento elegido, no decide parámetros o política por fold. Mantener protocolos separados.
@@ -48,6 +48,13 @@ No proclamar ganador a partir de la tabla histórica. Mantener RF como referenci
 
 ## 5.4. Ejecución local
 
-Pendiente auditar código del selector, persistencia y menú, cerrar contrato, implementar ajustes necesarios y probarlos. Solo entonces ejecutar menú 1 -> M1 en el entorno del usuario. No hay comando nuevo autorizado para ejecutar ahora; no utilizar 2 (predicción). La aprobación del plan no es certificación de un candidato.
+Pendiente auditar código del selector, persistencia y menú, cerrar contrato, implementar ajustes necesarios y probarlos. Solo entonces ejecutar menú 2 -> 1 en el entorno del usuario. No hay comando nuevo autorizado para ejecutar ahora; no utilizar 1 (predicción). La aprobación del plan no es certificación de un candidato.
 
 Estado: 5.1 cerrada, 5.2 auditoría documental/inspección inicial realizada, 5.3 pendiente revisión del flujo efectivo y congelación, 5.4 bloqueada hasta implementación/validación. Fases 6–7 pendientes. No se ha realizado ningún fit nuevo ni cambiado código productivo.
+
+
+## Iteración 5.3A — auditoría del flujo y guarda de referencia
+
+Ruta real confirmada en cli/menu.py y cli/train_command.py: **2 -> 1** (el README general estaba invertido). pipeline.py delega a require_model_1_dataset, que ya bloquea adquisición cuando la fuente combinada congelada está configurada y verificada. Preflight genera folds, competencia verifica OOF y winner_finalization exige baselines TRAIN y development_gate. save_model_bundle usa staging, no sobrescribe, comprueba paridad y guarda candidato experimental con activate=False. No duplicar estos mecanismos. Brechas: verificar el archivo 4B y partición congelada en el flujo ordinario, añadir guardas contra las cuatro referencias, impedir ajuste final si fallan, verificar perfil y exclusión de cualquier reserva. El protocolo de preparación compara configuración completa, por lo que no modificar config/model_1.yaml sin resolver explícitamente su compatibilidad.
+
+Se agregan validation/reference_checkpoint.py y evaluation/reference_gate.py sin dependencia del paquete experiments, y tests/scientific/methodology/test_m1_phase5_reference_gate.py. Verificación del manifiesto 4B y siete hashes, fuente, esquema, protocolo de folds, identidad, grupo, verdad y predicción. La guarda reproduce RMSE medio/global estrictos, cola >40, extremos >696, MAE +.1 y no negatividad frente a SVM, RF histórico, HGB canónico y RF reciente. Mantener además las guardas existentes de estabilidad/sesgo TRAIN-only. Se reportan sesgo de cola y peor fold de cada referencia sin crear nuevos umbrales retrospectivos. No modifica el ranking ni convierte una evaluación de desarrollo en release. Los componentes todavía no están conectados a la competencia; la verificación de snapshot exacto y paridad de inferencia real antes del fit queda para el cableado. Pruebas nuevas escritas, aún no ejecutadas en el repositorio. No iniciar menú 2 -> 1 todavía.

@@ -357,7 +357,7 @@
         "6_fine_tuning": "not_started_reference_pending",
         "7_final_validation": "pending"
       },
-      "current_phase": "5.3_training_flow_contract_audit",
+      "current_phase": "5.3_reference_gate_components_implemented_integration_pending",
       "next_document": "M1_FASE_5_REFERENCIA_CANONICA.md",
       "baseline": {
         "academic_control": "A_historical",
@@ -719,18 +719,30 @@
         "document": "M1_FASE_5_REFERENCIA_CANONICA.md",
         "user_approved": true,
         "approval_date": "2026-11-28",
-        "state": "initial_documentary_audit_complete_training_flow_pending",
+        "state": "actual_flow_audited_reference_guard_components_added",
         "steps": {
           "5.1": "closed",
           "5.2": "initial_documentary_and_factory_audit_complete",
-          "5.3": "pending_actual_selector_persistence_menu_contract",
+          "5.3": "checkpoint_and_reference_gate_components_implemented_unwired_pending_tests",
           "5.4": "blocked_pending_implementation_validation"
         },
         "rf_reference_retained": true,
         "catboost_h_eligible": false,
         "new_training_authorized_now": false,
         "production_promotion": false,
-        "menu_top_level": 1
+        "menu_top_level": 2,
+        "menu_suboption": 1,
+        "reference_gate": {
+          "policy": "phase5_paired_spatial_reference_v1",
+          "references": [
+            "archived_svm",
+            "archived_rf",
+            "hgb_canonical",
+            "rf_recent_reference"
+          ],
+          "wired": false,
+          "focused_tests_executed": false
+        }
       }
     },
     "final_eda_data_refinement": {
@@ -993,11 +1005,10 @@
     "frozen_for_current_branch": true
   },
   "next": [
-    "verify_m1_training_selector_persistence_and_menu",
-    "freeze_phase5_methodology_budget_and_guards",
-    "implement_and_test_only_eligible_training_changes",
-    "execute_local_m1_training_after_contract_validated",
-    "review_candidate_before_fine_tuning"
+    "validate_reference_guard_components_and_contract",
+    "wire_frozen_preflight_and_reference_gate_before_fit",
+    "verify_training_profile_reservation_and_resume",
+    "execute_menu_2_1_only_after_validation"
   ],
   "independent_external_holdout": false,
   "main_merge_authorized": false,
