@@ -10,7 +10,7 @@ from lithiumscope.results.atomic_exports import write_json
 from lithiumscope.results.organization.inventory import organize_inventory
 from lithiumscope.results.packaging.cache_cleanup import _load_audit, _preflight_protection
 from lithiumscope.results.packaging.cache_policy import safe_path, verified_file
-from lithiumscope.results.packaging.inventory import git_tracked
+from lithiumscope.results.packaging.inventory import git_tracked, operational_source
 from lithiumscope.results.packaging.log_migration import _related, _under, _validate_group
 from lithiumscope.results.packaging.privacy_audit import inspect_file, LIMIT
 
@@ -25,7 +25,7 @@ def _producer_text(root, rows):
         path = row["path"]
         if path.startswith(("src/lithiumscope/results/organization/", "src/lithiumscope/results/packaging/")) or path in _MAINTENANCE:
             continue
-        if not path.startswith(("src/", "scripts/", "config/", "tests/")) or Path(path).suffix not in {".py", ".json", ".yaml", ".yml", ".toml", ".md"}:
+        if not operational_source(path):
             continue
         if row["hash_state"] != "verified" or int(row["size_bytes"]) > LIMIT:
             raise ValueError("Unverified producer or consumer")

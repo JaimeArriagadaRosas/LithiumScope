@@ -36,3 +36,25 @@ def test_fixture_with_external_reference_is_not_archived(tmp_path):
     _, plan, _ = fixtures.plan_fixtures(audit, tmp_path)
     assert plan["eligible_groups"] == 0
     assert "incoming_reference" in plan["groups"][0]["blockers"]
+
+
+def test_fixture_archive_rechecks_group_membership_before_rename(tmp_path, monkeypatch):
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    source = tmp_path / ".pytest_tmp/test_case0/data.csv"
+    source.parent.mkdir(parents=True)
+    source.write_text("x\n1\n")
+    audit, _ = run_audit(tmp_path)
+    output, _, identity = fixtures.plan_fixtures(audit, tmp_path)
+    calls = 0
+
+    def idle(root):
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            (source.parent / "unexpected.csv").write_text("x\n2\n")
+
+    monkeypatch.setattr(fixtures, "assert_idle", idle)
+    with pytest.raises(ValueError, match="Source group differs"):
+        fixtures.archive_fixtures(output, identity, fixtures.CONFIRM_FIXTURES, tmp_path)
+    assert source.exists()
+    assert (source.parent / "unexpected.csv").exists()

@@ -232,3 +232,12 @@ def test_cli_reference_inventory_finds_imports_relative_paths_and_entrypoints(tm
     assert ("src/lithiumscope/cli/menu.py", "prompts") in found
     assert ("tests/functional/probe.py", "prompts") in found
     assert ("pyproject.toml", "menu") in found
+
+
+def test_inventory_includes_operational_root_files(tmp_path):
+    _write(tmp_path, "main.py", "print(1)")
+    _write(tmp_path, "pyproject.toml", "[project]\nname = 'test'")
+    _write(tmp_path, "launch.ps1", "python main.py")
+    _write(tmp_path, ".env", "EXAMPLE=local")
+    rows, _, _ = scan(tmp_path)
+    assert {row["path"] for row in rows} == {"main.py", "pyproject.toml", "launch.ps1"}

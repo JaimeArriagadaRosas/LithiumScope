@@ -12,6 +12,16 @@ ROOTS = ("data", "models", "results", "logs", "docs", "config", "src", "scripts"
 CACHE_ROOTS = (".cache", ".pytest_cache", ".pytest_tmp", ".ruff_cache", ".test_logs", "__pycache__")
 SKIP_ROOTS = {".git", ".venv", "venv", "node_modules", ".idea", ".vscode"}
 HASH_LIMIT = 64 * 1024 * 1024
+_SOURCE_SUFFIXES = {".py", ".json", ".yaml", ".yml", ".toml", ".md", ".sh", ".ps1", ".bat", ".cmd"}
+_ROOT_SOURCE_SUFFIXES = _SOURCE_SUFFIXES - {".md"}
+
+
+def operational_source(relative):
+    """Include direct entrypoints/configuration as well as nested consumers."""
+    path = Path(relative)
+    if len(path.parts) == 1:
+        return not path.name.startswith(".") and path.suffix.lower() in _ROOT_SOURCE_SUFFIXES
+    return path.parts[0] in {"src", "scripts", "config", "tests"} and path.suffix.lower() in _SOURCE_SUFFIXES
 EXCLUDED = {"results/packaging/audits", "results/packaging/migrations", "results/packaging/historical"}
 
 
@@ -61,7 +71,8 @@ def inventory_roots(root):
     """Include unexpected directories, without entering environments or VCS internals."""
     names = set(ROOTS) | set(CACHE_ROOTS)
     for item in root.iterdir():
-        if item.name not in SKIP_ROOTS and (item.is_dir() or item.is_symlink()):
+        if item.name not in SKIP_ROOTS and (item.is_dir() or item.is_symlink()
+                                               or operational_source(item.name)):
             names.add(item.name)
     return sorted(names)
 
@@ -90,6 +101,10 @@ def scan(root, *, max_hash_bytes=HASH_LIMIT, progress=None):
         try:
             if reparse(base):
                 rows.append(_row(base, root, tracked, tracked_known, max_hash_bytes))
+                continue
+            if not base.is_dir() and operational_source(name):
+                rows.append(_row(base, root, tracked, tracked_known, max_hash_bytes))
+                notify()
                 continue
             if not base.is_dir():
                 errors.append({"path": name, "reason": "not_directory"})

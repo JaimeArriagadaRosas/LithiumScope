@@ -13,7 +13,7 @@ from lithiumscope.results.packaging.cache_cleanup import _load_audit, _preflight
 from lithiumscope.results.packaging.cache_policy import safe_path, verified_file, assert_idle
 from lithiumscope.results.packaging.inventory import scan
 from lithiumscope.results.packaging.provenance import discover
-from lithiumscope.results.packaging.inventory import git_tracked, reparse
+from lithiumscope.results.packaging.inventory import git_tracked, reparse, operational_source
 from lithiumscope.results.packaging.log_migration import _related, _under, _group, _target, _validate_group
 
 
@@ -155,12 +155,13 @@ def _live_references(root, graph, group, rows):
     # A dynamic reference is not excluded by this check; operator confirmation is required.
     for row in rows:
         relative = row["path"]
-        if not relative.startswith(("src/", "scripts/", "config/")) or not relative.endswith((".py", ".yaml", ".yml", ".json", ".toml")):
+        if not operational_source(relative):
             continue
         if row["hash_state"] != "verified":
             raise ValueError("Unverified producer prevents retirement")
         text = verified_file(root, relative, row["sha256"]).read_text(encoding="utf-8-sig")
         normalized = text.replace("\\", "/").casefold()
+        verified_file(root, relative, row["sha256"])
         if source.casefold() in normalized or any(path.casefold() in normalized for path in members):
             raise ValueError("Producer contains original path: " + relative)
 
@@ -211,6 +212,11 @@ def apply_log_retirement(directory, expected_identity, confirmation, root=PROJEC
         try:
             for group in groups:
                 assert_idle(root)
+                tracked, known = git_tracked(root)
+                if not known or any(p and _related(p, group["source"]) for p in tracked):
+                    raise ValueError("Git protection changed before retirement")
+                _validate_group(root, group["source"], [
+                    {**row, "path": row["source"]} for row in group["files"]])
                 for row in group["files"]:
                     original = verified_file(root, row["source"], row["sha256"], size=row["size_bytes"],
                                              mtime=row["mtime_ns"], single_link=True)

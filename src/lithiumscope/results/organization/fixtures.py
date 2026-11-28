@@ -115,9 +115,8 @@ def archive_fixtures(directory, identity, confirmation, root=PROJECT_ROOT, *, pr
                 tracked, known = git_tracked(root)
                 if not known or any(_related(p, group["source"]) or _related(p, group["destination"]) for p in tracked if p):
                     raise ValueError("Git protection changed")
-                for row in group["files"]:
-                    verified_file(root, row["source"], row["sha256"], size=row["size_bytes"],
-                                  mtime=row["mtime_ns"], single_link=True)
+                _validate_group(root, group["source"], [
+                    {**row, "path": row["source"]} for row in group["files"]])
                 container.mkdir(parents=True, exist_ok=False)
                 target = safe_path(root, group["destination"] + "/original/" + group["source"])
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -134,7 +133,7 @@ def archive_fixtures(directory, identity, confirmation, root=PROJECT_ROOT, *, pr
                                "scope": "private_historical_test_fixture", "original_group": group["source"],
                                "files": group["files"], "operational_reuse_authorized": False,
                                "publication_authorized": False})
-                except (OSError, ValueError):
+                except (OSError, ValueError, KeyboardInterrupt):
                     if not original.exists() and not original.is_symlink():
                         target.rename(original)
                         _record(journal, "rolled_back", group)

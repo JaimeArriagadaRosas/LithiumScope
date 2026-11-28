@@ -11,7 +11,7 @@ from lithiumscope.core.reproducibility import canonical_json_hash
 from lithiumscope.results.atomic_exports import write_json
 from lithiumscope.results.packaging.cache_cleanup import _load_audit, _preflight_protection
 from lithiumscope.results.packaging.cache_policy import cache_category, safe_path, verified_file
-from lithiumscope.results.packaging.inventory import scan
+from lithiumscope.results.packaging.inventory import scan, operational_source
 from lithiumscope.results.packaging.provenance import discover
 
 _RECEIPTS = {
@@ -42,10 +42,16 @@ def _load_receipts(root, receipts, baseline_digest):
         operations.append({"kind": kind, "path": receipt_path.relative_to(root).as_posix(),
                            "sha256": file_sha256(receipt_path), "state": receipt["state"]})
         if kind == "cache":
+            if receipt["state"] == "complete" and (
+                    receipt.get("critical_inputs_verified") is not True
+                    or receipt.get("files_removed") != plan["files"]
+                    or receipt.get("directories_removed") != len(plan["directories"])
+                    or receipt.get("files_skipped") != 0 or receipt.get("directories_skipped") != 0):
+                raise ValueError("Incomplete cache receipt declared complete")
             continue
         if kind in {"fixtures", "results"}:
             groups = receipt["mappings"]
-            if any(g not in plan["groups"] for g in groups):
+            if not isinstance(groups, list) or any(g not in plan["groups"] for g in groups):
                 raise ValueError("Unplanned relocation in receipt")
         else:
             field = "retired_groups" if kind == "log_retirement" else "sealed_groups"
@@ -55,6 +61,19 @@ def _load_receipts(root, receipts, baseline_digest):
             groups = [g for g in plan["groups"] if g["destination"] in destinations]
             if len(groups) != len(destinations) or len(set(destinations)) != len(destinations):
                 raise ValueError("Unknown or duplicate log receipt destination")
+        decision = {"fixtures": "review_for_archival", "results": "review_for_relocation",
+                    "log_retirement": "review_for_retirement", "log_copy": "ready_for_copy_preview"}[kind]
+        selected = {g["destination"] for g in plan["groups"] if g.get("decision") == decision}
+        actual = {g["destination"] for g in groups}
+        if len(actual) != len(groups) or not actual <= selected:
+            raise ValueError("Receipt contains unauthorized or duplicate groups")
+        if receipt["state"] == "complete":
+            count_field = {"fixtures": "files_moved", "results": "files_moved",
+                           "log_retirement": "files_removed", "log_copy": "files_copied"}[kind]
+            if (not actual or actual != selected or receipt.get("protected_inputs_verified") is not True
+                    or receipt.get(count_field) != sum(len(g["files"]) for g in groups)
+                    or (kind == "log_copy" and receipt.get("index_updated") is not True)):
+                raise ValueError("Incomplete group receipt declared complete")
         for group in groups:
             for row in group["files"]:
                 verified_file(root, row["destination"], row["sha256"], size=row["size_bytes"])
@@ -78,9 +97,9 @@ def _edge_key(edge, moved=None):
 def _stable(row):
     path = row["path"]
     # Runtime-owned logging and caches can grow during this very command.
-    return not cache_category(path) and path.startswith((
+    return not cache_category(path) and (operational_source(path) or path.startswith((
         "data/", "models/", "results/", "docs/", "config/", "src/", "scripts/", "tests/",
-        ".pytest_tmp/", ".test_logs/", "logs/preboot/"))
+        ".pytest_tmp/", ".test_logs/", "logs/preboot/")))
 
 
 def verify_maintenance(audit, receipts=(), root=PROJECT_ROOT, *, progress=None):

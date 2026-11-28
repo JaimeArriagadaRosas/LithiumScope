@@ -12,6 +12,7 @@ from lithiumscope.results.organization.migration import build_result_plan
 from lithiumscope.results.packaging.cache_policy import assert_idle, safe_path, verified_file
 from lithiumscope.results.packaging.inventory import scan, git_tracked
 from lithiumscope.results.packaging.provenance import discover
+from lithiumscope.results.packaging.log_migration import _related, _validate_group
 
 CONFIRM_RELOCATION = "REORGANIZAR RESULTADOS"
 
@@ -56,11 +57,11 @@ def apply_result_migration(directory, identity, confirmation, root=PROJECT_ROOT,
                 source = safe_path(root, group["source"])
                 destination = safe_path(root, group["destination"])
                 tracked, known = git_tracked(root)
-                if not known or any(p and any(p == f["source"] or p == f["destination"] for f in group["files"]) for p in tracked):
+                if not known or any(p and (_related(p, group["source"]) or _related(p, group["destination"]))
+                                    for p in tracked):
                     raise ValueError("Git protection changed")
-                for item in group["files"]:
-                    verified_file(root, item["source"], item["sha256"], size=item["size_bytes"],
-                                  mtime=item["mtime_ns"], single_link=True)
+                _validate_group(root, group["source"], [
+                    {**item, "path": item["source"]} for item in group["files"]])
                 if destination.exists() or destination.is_symlink():
                     raise FileExistsError("Relocation destination exists")
                 destination.parent.mkdir(parents=True, exist_ok=True)
@@ -74,7 +75,7 @@ def apply_result_migration(directory, identity, confirmation, root=PROJECT_ROOT,
                     for item in group["files"]:
                         verified_file(root, item["destination"], item["sha256"], size=item["size_bytes"],
                                       mtime=item["mtime_ns"], single_link=True)
-                except (OSError, ValueError):
+                except (OSError, ValueError, KeyboardInterrupt):
                     if not source.exists() and not source.is_symlink():
                         destination.rename(source)
                         _record(journal, "rolled_back", group)
