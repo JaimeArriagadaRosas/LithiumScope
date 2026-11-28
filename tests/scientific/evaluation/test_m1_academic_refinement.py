@@ -85,7 +85,7 @@ def test_academic_outer_reuses_sealed_folds(tmp_path, monkeypatch):
     data = academic_fixture()
     calls = []
 
-    def optimize(family, x, y, groups, schema, device, *, fold, storage_path):
+    def optimize(family, x, y, groups, schema, device, *, fold, storage_path, completed_only=False):
         assert set(x.index) == set(data.x.index[data.splits[fold - 1][0]])
         storage_path.touch()
         return fake_report(family, fold)

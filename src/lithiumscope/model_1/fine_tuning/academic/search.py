@@ -9,13 +9,13 @@ import numpy as np
 from lithiumscope.core.scientific.optuna_contract import study_contract, record_fold, run_bounded_study
 from lithiumscope.core.scientific.regression_metrics import regression_metrics
 from lithiumscope.model_1.fine_tuning.contracts import FAMILIES
-from lithiumscope.model_1.fine_tuning.optimization import exclusive_study
+from lithiumscope.model_1.fine_tuning.optimization import exclusive_study, completed_study_report
 from lithiumscope.model_1.fine_tuning.academic.protocol import (
     SEED, FOLDS, TRIALS, academic_contract, random_splits,
 )
 
 
-def optimize_academic_train(family, x, y, groups, schema, device, *, fold, storage_path):
+def optimize_academic_train(family, x, y, groups, schema, device, *, fold, storage_path, completed_only=False):
     """Only the same outer academic TRAIN may reach this function."""
     if family not in FAMILIES or fold not in range(1, FOLDS + 1):
         raise ValueError("Unsupported academic family or fold")
@@ -23,7 +23,7 @@ def optimize_academic_train(family, x, y, groups, schema, device, *, fold, stora
             or not x.index.is_unique or groups.isna().any()
             or not np.isfinite(y).all() or y.lt(0).any()):
         raise ValueError("Invalid academic TRAIN")
-    from optuna import create_study, TrialPruned
+    from optuna import create_study, load_study, TrialPruned
     from optuna.samplers import TPESampler
     from optuna.pruners import MedianPruner
     from lithiumscope.model_1.training.factory import build_pipeline, get_algorithm
@@ -66,10 +66,17 @@ def optimize_academic_train(family, x, y, groups, schema, device, *, fold, stora
         return float(np.mean(scores))
 
     with exclusive_study(storage):
-        study = create_study(direction="minimize", storage="sqlite:///" + storage.as_posix(),
+        if completed_only:
+            if not storage.is_file():
+                raise ValueError("Missing completed academic optimization database")
+            study = load_study(study_name=f"academic_{family}_fold_{fold:02d}",
+                               storage="sqlite:///" + storage.as_posix())
+            report = completed_study_report(study, contract)
+        else:
+            study = create_study(direction="minimize", storage="sqlite:///" + storage.as_posix(),
                              study_name=f"academic_{family}_fold_{fold:02d}",
                              load_if_exists=True, sampler=TPESampler(seed=seed, n_startup_trials=4),
                              pruner=MedianPruner(n_startup_trials=4, n_warmup_steps=1))
-        report = run_bounded_study(study, objective, contract, storage_path=storage)
+            report = run_bounded_study(study, objective, contract, storage_path=storage)
     return {**report, "family": family, "outer_fold": fold, "scope": "academic_outer_train_only",
             "spatial_centers_reused": False, "promotion": False}

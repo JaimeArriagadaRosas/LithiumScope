@@ -39,6 +39,33 @@ def refinement_code_signature():
                                                for p in sorted(paths)}})
 
 
+def bind_reference_inputs(reader, evidence):
+    """Record every file from the already reviewed EDA, snapshot and archive."""
+    from lithiumscope.model_1.validation.reference_checkpoint import RUN, MANIFEST_SHA
+    root = reader.root
+    eda = root / "results/model_1/eda" / evidence["eda_run_id"]
+    eda_manifest = reader.json(eda / "manifest.json", evidence["eda_manifest_sha256"])
+    for relative, digest in eda_manifest["artifacts"].items():
+        reader.checked(eda / relative, digest)
+    archive = root / "results/generalization/model_1_integral_spatial_recovery" / RUN
+    manifest = reader.json(archive / "manifest.json", MANIFEST_SHA)
+    for relative, digest in manifest["outputs"].items():
+        reader.checked(archive / relative, digest)
+    snapshot = root / "data/processed/model_1/prepared_versions" / evidence["prepared_identity"]
+    metadata = reader.json(snapshot / "manifest.json")
+    for relative, digest in metadata["artifacts"].items():
+        reader.checked(snapshot / relative, digest)
+
+
+def refinement_environment():
+    import sys
+    from importlib.metadata import version
+    from lithiumscope.core.reproducibility import _package_versions
+    from lithiumscope.resources.manager import cpu_worker_budget
+    return {"python": sys.version.split()[0], "packages": {**_package_versions(),
+            "openpyxl": version("openpyxl")}, "cpu_worker_budget": cpu_worker_budget()}
+
+
 def verify_preflight():
     from optuna.trial import FixedTrial
     from lithiumscope.core.config import load_config
@@ -54,6 +81,8 @@ def verify_preflight():
     for name, digest in recovery["inputs"].items():
         reader.checked(root / name, digest)
     config = load_config("model_1")
+    for name in ("app.yaml", "resources.yaml"):
+        reader.checked(root / "config" / name)
     reader.checked(root / "config/model_1.yaml", record["summary"]["config_hashes"]["model_1.yaml"])
     source = local_training_source("model_1", config=config)
     source_hash = file_sha256(source)
@@ -62,6 +91,7 @@ def verify_preflight():
     old = reader.json(root / "results/model_1/runs" / SOURCE_RUN / "manifests/phase5_reference_preflight.json")
     if evidence != old:
         raise ValueError("Live preflight differs from frozen phase-5 evidence")
+    bind_reference_inputs(reader, evidence)
     outer_train_views(prepared.x, prepared.y, prepared.groups, reference)
     for name in REFERENCES:
         if not np.allclose(references[name], tables[name].Li_icpms_predicted, rtol=0, atol=1e-8):
@@ -82,6 +112,7 @@ def verify_preflight():
     reader.verify()
     report = {"schema_version": 1, "state": "complete", "source_run": SOURCE_RUN,
               "source_sha256": source_hash, "code_signature": refinement_code_signature(),
+              "environment": refinement_environment(),
               "policy": POLICY.contract(), "extrapolation": extrapolation_contract(),
               "robustness": robustness_contract(),
               "centers": centers, "inputs": reader.hashes, "academic": academic.report,

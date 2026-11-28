@@ -1246,8 +1246,8 @@
       },
       "model_1": {
         "milestone": "B",
-        "scientific_phase": "6.7",
-        "status": "initial_full_development_campaign_implemented_pending_focused_tests_and_real_preflight"
+        "scientific_phase": "6.7_implementation_audit",
+        "status": "first_audit_block_completed_pending_local_validation"
       }
     },
     "milestones": {
@@ -1464,6 +1464,12 @@
         "maximum_inner_fits": 2550,
         "maximum_outer_fits": 35,
         "maximum_robustness_fits": 50
+      },
+      "implementation_audit": {
+        "state": "in_progress",
+        "block_1": "completed_study_no_replenishment_and_bound_inputs_environment",
+        "local_tests": "pending",
+        "execution_authorized": false
       }
     }
   }

@@ -8,7 +8,7 @@ from pathlib import Path
 from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.core.reproducibility import canonical_json_hash
 from lithiumscope.model_1.fine_tuning.contracts import FAMILIES, POLICY
-from lithiumscope.model_1.fine_tuning.preflight import verify_preflight
+from lithiumscope.model_1.fine_tuning.preflight import verify_preflight, refinement_code_signature, refinement_environment
 from lithiumscope.model_1.fine_tuning.optimization import exclusive_study
 from lithiumscope.results.atomic_exports import write_json
 
@@ -41,6 +41,9 @@ def _verify_inputs(report, root):
     for name, digest in report["inputs"].items():
         reader.checked(root / name, digest)
     reader.verify()
+    if (report["code_signature"] != refinement_code_signature()
+            or report["environment"] != refinement_environment()):
+        raise ValueError("Refinement code or execution environment changed")
 
 
 def run_refinement(device):
@@ -52,6 +55,8 @@ def run_refinement(device):
 
 
 def _execute_verified(verified, device):
+    if not POLICY.contract()["execution_authorized"]:
+        raise RuntimeError("Phase-6 execution is not authorized")
     from lithiumscope.core.execution.tracker import ExperimentTracker
     from lithiumscope.core.states import RunState
     from lithiumscope.core.logging.session import run_log

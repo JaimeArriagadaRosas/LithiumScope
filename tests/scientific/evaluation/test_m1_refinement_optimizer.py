@@ -67,3 +67,22 @@ def test_concurrent_study_lock(tmp_path):
             with exclusive_study(path):
                 pytest.fail("Concurrent writer")
     assert not path.with_name("study.db.lock").exists()
+
+
+def test_completed_study_never_replenishes_missing_trials():
+    from types import SimpleNamespace
+    from lithiumscope.model_1.fine_tuning.optimization import completed_study_report
+    from lithiumscope.core.scientific.optuna_contract import summarize_study
+
+    contract = {"direction": "minimize", "planned_attempts": 2, "expected_inner_folds": 2}
+    class Study:
+        study_name = "test"
+        direction = SimpleNamespace(name="MINIMIZE")
+        user_attrs = {"evaluation_contract": contract}
+        def get_trials(self, **kwargs):
+            return []
+        def optimize(self, *args, **kwargs):
+            pytest.fail("Completed study must never fit")
+    assert summarize_study(Study(), contract)["attempted"] == 0
+    with pytest.raises(ValueError, match="Incomplete completed"):
+        completed_study_report(Study(), contract)

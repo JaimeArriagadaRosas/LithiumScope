@@ -71,7 +71,8 @@ def evaluate_academic_family(data, family, device, directory):
                     raise ValueError("Missing academic optimization database")
                 report = optimize_academic_train(family, data.x.iloc[tr], data.y.iloc[tr],
                                                  data.groups.iloc[tr], data.schema, device,
-                                                 fold=fold, storage_path=database)
+                                                 fold=fold, storage_path=database,
+                                                 completed_only=cached is not None)
                 _check_report(report, family, fold)
                 selection = {"study_identity": report["contract"]["identity"],
                              "best_trial": report["best_trial"], "best_params": report["best_params"]}

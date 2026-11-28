@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 
 from lithiumscope.core.scientific.optuna_contract import (
-    record_fold, run_bounded_study, study_contract, validate_splits,
+    record_fold, run_bounded_study, study_contract, validate_splits, summarize_study,
 )
 from lithiumscope.core.logging.context import scientific_log_context
 from lithiumscope.model_1.fine_tuning.contracts import FAMILIES, POLICY
@@ -35,8 +35,22 @@ def exclusive_study(path):
         lock.unlink()
 
 
+def completed_study_report(study, contract):
+    """Verify a completed study without binding it or launching any trials."""
+    if (study.direction.name.lower() != contract["direction"]
+            or study.user_attrs.get("evaluation_contract") != contract):
+        raise ValueError("Completed Optuna evaluation contract mismatch")
+    report = summarize_study(study, contract)
+    if (report["attempted"] != contract["planned_attempts"]
+            or report["terminal"] != report["attempted"]
+            or not 0 < report["complete_valid"] == report["completed"]
+            or report["evaluated_inner_folds"] > report["planned_inner_fits_upper_bound"]):
+        raise ValueError("Incomplete completed optimization evidence; no replacement trials authorized")
+    return report
+
+
 def optimize_outer_train(family, x, y, groups, schema, device, center, *,
-                         fold, storage_path, policy=POLICY, progress_callback=None):
+                         fold, storage_path, policy=POLICY, progress_callback=None, completed_only=False):
     """No outer TEST argument; one new study, independent of the phase-5 database."""
     if family not in FAMILIES or fold not in range(1, policy.outer_folds + 1):
         raise ValueError("Unsupported refinement family or outer fold")
@@ -99,14 +113,21 @@ def optimize_outer_train(family, x, y, groups, schema, device, center, *,
         return float(np.mean(scores))
 
     with exclusive_study(storage_path):
-        study = optuna.create_study(
+        if completed_only:
+            if not storage_path.is_file():
+                raise ValueError("Missing completed optimization database")
+            study = optuna.load_study(study_name=f"refinement_{family}_fold_{fold:02d}",
+                                      storage="sqlite:///" + storage_path.as_posix())
+            report = completed_study_report(study, contract)
+        else:
+            study = optuna.create_study(
             direction="minimize", storage="sqlite:///" + storage_path.as_posix(),
             study_name=f"refinement_{family}_fold_{fold:02d}", load_if_exists=True,
             sampler=optuna.samplers.TPESampler(seed=seed, n_startup_trials=policy.startup_trials),
             pruner=optuna.pruners.MedianPruner(n_startup_trials=policy.startup_trials,
                                                n_warmup_steps=policy.warmup_folds - 1))
-        report = run_bounded_study(study, objective, contract, storage_path=storage_path,
-                                   progress_callback=progress_callback)
+            report = run_bounded_study(study, objective, contract, storage_path=storage_path,
+                                       progress_callback=progress_callback)
         best = next(t for t in study.trials if t.number == report["best_trial"])
         components = [best.user_attrs[f"fold_{i}_components"] for i in range(1, len(splits) + 1)]
         return {**report, "family": family, "outer_fold": fold,

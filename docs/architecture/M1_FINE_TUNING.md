@@ -94,3 +94,8 @@ Semillas fijadas 42, 43 y 44 para RF/HGB/CatBoost con los parámetros ya selecci
 
 
 La consolidación B/6.7 verifica los conjuntos completos de archivos y sus hashes de ambos protocolos, fuente/firma de código/preparación/dispositivo compartidos y la coherencia de la nominación espacial. Publica summary_<id>/summary.json, development_report.xlsx y manifest.json, sin reentrenar ni modificar las conclusiones de cada protocolo. Los objetivos numéricos académicos se informan por separado. El orquestador de campaña completa exige autorización explícita en ambos contratos (actualmente false). Sigue pendiente validación local del código, preflight real, evaluación de sensibilidad y posterior B/7. No se autoriza entrenamiento final ni promoción.
+
+
+## Auditoría de implementación — bloque 1
+
+La recuperación de un fold ya completado carga el estudio existente con `load_study` y valida su contrato, presupuesto consumido y evidencia interna sin invocar `run_bounded_study`; una base ausente, vacía o incompleta no puede generar nuevos trials. Aplica a ambos protocolos. El preflight registra hashes de todos los artefactos del EDA revisado, archivo 4B y snapshot, además de app/resources actuales (no se exige que coincidan con configuración operativa histórica). Identidad de ejecución incluye versiones, Python y presupuesto de CPU; antes de cada familia y publicación se verifica código/entorno/insumos. Se bloquea también la entrada interna de ejecución espacial. Pruebas pendientes de ejecución local; no se inicia entrenamiento ni se cambian las guardas.

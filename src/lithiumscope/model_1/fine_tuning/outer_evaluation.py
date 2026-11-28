@@ -92,7 +92,8 @@ def evaluate_family(prepared, reference, family, centers, device, directory, *,
                     raise ValueError("Missing optimization database for completed outer fold")
                 report = optimize_outer_train(
                     family, view.x, view.y, view.groups, prepared.schema, device, centers[str(fold)],
-                    fold=fold, storage_path=database, policy=policy, progress_callback=progress_callback)
+                    fold=fold, storage_path=database, policy=policy, progress_callback=progress_callback,
+                    completed_only=cached is not None)
                 _verify_report(report, family, fold, policy)
                 selection = {"study_identity": report["contract"]["identity"],
                              "best_trial": report["best_trial"], "best_params": report["best_params"]}

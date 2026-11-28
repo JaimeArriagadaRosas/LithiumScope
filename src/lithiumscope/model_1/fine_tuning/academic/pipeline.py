@@ -34,6 +34,7 @@ def execute_verified_academic(verified, device):
     data = verified.academic
     contract = json.loads(json.dumps({"academic": data.report, "source_sha256": verified.report["source_sha256"],
                                      "code_signature": verified.report["code_signature"],
+                                     "environment": verified.report["environment"],
                                      "device": asdict(device)}, allow_nan=False))
     identity = canonical_json_hash(contract)
     directory = _safe_directory(root / "results/model_1/fine_tuning" / f"academic_{identity[:20]}", root)

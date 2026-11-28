@@ -36,6 +36,7 @@ def _summary(reader, spatial_run, academic_run):
     academic, am = _read_completed(reader, academic_run, "academic_", ACADEMIC_OUTPUTS)
     sp, ac = sm["contract"]["preflight"], am["contract"]
     if (sp["source_sha256"] != ac["source_sha256"] or sp["code_signature"] != ac["code_signature"]
+            or sp["environment"] != ac["environment"]
             or sp["academic"] != ac["academic"] or sm["contract"]["device"] != ac["device"]
             or am["direct_comparability"] is not False or am["release_eligible"] is not False):
         raise ValueError("Academic and spatial runs do not share the verified preparation")
