@@ -136,3 +136,53 @@ Sin cambios a la política de salida ni reducción de la suite.
 Actualizar con git pull --ff-only y ejecutar primero 5 > 2 > 1 para
 obtener el resultado real de preparación. Después ejecutar 5 > 3 > 1
 para revalidar las correcciones. No repetir EDA ni iniciar 5 > 3 > 3.
+
+
+## Preparación local y revisión de linaje legado — 28/11, 12:37 UTC
+
+Commit ejecutado 7f6fbb555d062bd980a583718380d8d60d999473.
+Suite 20261128T123002Z_a597e295fabf497ea0cd62a421390fcd: 1315 casos,
+1312 aprobados, 3 omisiones conocidas, 0 fallos/errores, 300 módulos,
+8/8 comprobaciones, cobertura 57.55%, pytest 0 y validación 10.
+Evidencia de consola, no XML adjunto para este punto de control.
+
+Preparación preparation_20261128T123705_196730Z_ac7855c5, manifiesto
+bf768d1e225d11abd39aade018eaf3f49225c6c29cfe463ec1796c3c285aa47c:
+3420 filas, 244 grupos, 30 particiones, 120/120 contratos, 0 fits,
+0 filas admitidas. Chen, Meixner y Fernández-Turiel retiradas localmente.
+Control 33, sin categorías 28, ILR 32, indicadores 45–48 predictores.
+Estado parcial exclusivamente por historical_originals. Las 75 candidatas
+GEOROC ya fueron estudiadas históricamente: seis andinas de baja
+concentración con soporte químico; 69 félsicas altas sin soporte en
+las 30 particiones. No repetir la transferencia masiva. Cero propuestas
+de recuperación en esta primera ejecución; no equivale a irrecuperabilidad.
+
+El usuario adjunta source_merge_audit.json, SHA256
+9e583d4cc6f7e8add60e85d8274526aa04f34a0ff7a60670539ec54f7d49e8a8.
+Registro histórico sin combined_sha256, harmonized_sha256 ni base_sha256:
+23910 registros GEOROC leídos, 2999 conservados; combinado 4787 antes
+de deduplicar y 4765 después. No reconstruir ni sobrescribir el combinado
+con el deduplicador moderno, cuya política es distinta.
+
+Compatibilidad de revisión: solo para ese registro exacto, consultar
+el manifiesto archivado de recuperación cruda
+20261126T162820_54d9553f (3911c5b0abd24a7fda6b8cf7d47cb88242b1d370525cc2d45e3795c6f8102730)
+y verificar sus archivos y vínculo con la fuente congelada. El inventario
+archivado registró GEOROC_Andean_Arc_LithiumScope.csv con SHA256 observado
+40ee961450b55f708909e5f90ba3bbb686255d3595a16507fb7d09b66c5d104e
+pero estado raw_hash_unverified. Si los bytes locales coinciden, revisar
+solo las exclusiones QC pertinentes; distinguir identidad de bytes
+archivados y procedencia de ensamblaje no certificada. No sustituir
+hashes faltantes por hashes actuales ni certificar una cadena inexistente.
+Cualquier registro moderno parcial o incompatible debe bloquearse.
+La normalización de nombres se comparte con el cribado histórico;
+se mantienen coordenadas redondeadas a cinco decimales, al menos cinco
+mediciones concordantes, unicidad y prohibición de usar Li en el enlace.
+Ninguna propuesta altera el dataset ni se aprueba para entrenamiento.
+
+El estado reviewed_unverified_lineage conserva la preparación parcial
+hasta decidir científicamente si cerrar la recuperación sin incorporación.
+La consola muestra motivos de bloqueos y enlaces/propuestas históricos.
+Ejecutar 5 > 2 > 1 tras actualizar; no repetir EDA ni ejecutar evaluación
+5 > 3 > 3. Las dos nuevas pruebas y la recuperación real están pendientes
+de validación local; no se ha entrenado ni promovido ningún modelo.

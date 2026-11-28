@@ -687,7 +687,7 @@
     },
     "final_eda_data_refinement": {
       "date": "2026-11-28",
-      "state": "final_preparation_implemented_pending_local_execution",
+      "state": "preparation_local_contracts_ready_historical_recovery_review_pending",
       "document": "M1_REFINAMIENTO_FINAL_EDA_DATOS_20261128.md",
       "source_run": "eda_20261128T100117_090336Z_db98fe5f",
       "canonical_source_sha256": "94e78b2662b002184bcfd550be0aacc522f5eec73283d0c12f75be29599bcc94",
@@ -702,14 +702,14 @@
         "quality_control": "diagnostics_local_verified_original_review_pending",
         "identity_spatial": "diagnostics_local_verified_review_pending",
         "eda_expansion": "local_eda_verified",
-        "conditional_treatments": "train_only_preparation_implemented_pending_local_execution",
+        "conditional_treatments": "120_train_only_contracts_verified_locally",
         "validation_closure": "pending_local_validation_and_predictive_evaluation"
       },
       "new_rows_approved": 0,
       "implementation_authorized_now": true,
       "training_authorized_now": false,
       "dataset_lifecycle": {
-        "state": "approved_retirements_implemented_pending_local_execution",
+        "state": "three_approved_retirements_executed_locally",
         "execution": "sequential_deterministic_active_sources",
         "missing_or_blocked": "record_and_continue",
         "reuse": "verified_compatible_evidence",
@@ -722,8 +722,7 @@
       "implementation_head": "2cde42c698e2e3477c693bc9bb5c200a1ebb4674",
       "retired_sources": [],
       "next_local": [
-        "5 > 2 > 1",
-        "5 > 3 > 1"
+        "5 > 2 > 1"
       ],
       "latest_local_run": {
         "run_id": "eda_20261128T113124_016337Z_5451af22",
@@ -752,7 +751,7 @@
           "meixner_2020",
           "fernandez_turiel_2020"
         ],
-        "retirements_executed": false,
+        "retirements_executed": true,
         "variants": [
           "reference",
           "without_categories",
@@ -770,32 +769,47 @@
           "combined"
         ],
         "last_local_attempt": {
-          "commit": "76069a3a7f2875aab45d43be21dad60fce48a96f",
-          "state": "blocked",
-          "stage": 1,
-          "reason": "obsolete import of prepare_training_data from model_1.pipeline",
-          "verification": "eda_verification_20261128T121341_88fefb14.json",
-          "model_fits": 0
+          "commit": "7f6fbb555d062bd980a583718380d8d60d999473",
+          "state": "partial",
+          "run_id": "preparation_20261128T123705_196730Z_ac7855c5",
+          "verification": "eda_verification_20261128T123708_291128a6.json",
+          "manifest_sha256": "bf768d1e225d11abd39aade018eaf3f49225c6c29cfe463ec1796c3c285aa47c",
+          "ready": 120,
+          "blocked": 0,
+          "fold_partitions": 30,
+          "candidate_review_rows": 75,
+          "source_retirements": 3,
+          "publication_proposals": 0,
+          "measurement_proposals": 0,
+          "model_fits": 0,
+          "new_rows_approved": 0,
+          "reason": "legacy source_merge_audit lacks combined_sha256"
         },
-        "correction_head": "74195f9ee8b1a9c6acb22bf167e0439b7929154b",
+        "correction_head": "f4f938b3c4c0090275a7c99d843e2f3e68cff491",
         "software_validation": {
-          "run_id": "20261128T120137Z_93730df54b214f699ead8d9323553997",
-          "commit": "76069a3a7f2875aab45d43be21dad60fce48a96f",
+          "run_id": "20261128T123002Z_a597e295fabf497ea0cd62a421390fcd",
+          "commit": "7f6fbb555d062bd980a583718380d8d60d999473",
           "state": "incomplete",
           "pytest_exit_code": 0,
           "validation_exit_code": 10,
-          "tests": 1313,
-          "passed": 1310,
+          "tests": 1315,
+          "passed": 1312,
           "failed": 0,
           "errors": 0,
           "skipped": 3,
           "modules": 300,
           "checks_passed": 8,
-          "line_coverage_pct": 57.47,
+          "line_coverage_pct": 57.55,
           "criteria_associated_passed": 161,
           "criteria_incomplete": 5,
           "evidence": "user_console",
           "post_fix_validation_pending": true
+        },
+        "historical_lineage_review": {
+          "legacy_merge_sha256": "9e583d4cc6f7e8add60e85d8274526aa04f34a0ff7a60670539ec54f7d49e8a8",
+          "archived_observed_raw_sha256": "40ee961450b55f708909e5f90ba3bbb686255d3595a16507fb7d09b66c5d104e",
+          "merge_lineage_certified": false,
+          "state": "review_implemented_pending_local_execution"
         }
       }
     }
