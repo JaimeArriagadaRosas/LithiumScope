@@ -1,11 +1,10 @@
+"""Recovery selection is explicit; archive creation is tested in test_history_archive."""
 import json
-from zipfile import ZipFile
 
 import pytest
 
 from lithiumscope.core.hashing import file_sha256
-from scripts.package_recovered_history import package, verify_archive
-from scripts.restore_scientific_evidence import restore
+from scripts import package_recovered_history as script
 
 
 def make_map(root):
@@ -20,35 +19,34 @@ def make_map(root):
     return source, mapping
 
 
-def test_archive_is_verified_and_restore_compatible(tmp_path):
+def test_recovery_map_selects_verified_sources_without_mutation(tmp_path):
     source, mapping = make_map(tmp_path)
-    archive, plan = package(tmp_path, map_relative="docs/restore_map.json")
-    assert archive is None and plan["file_count"] == 1
+    recovered, digest, rows = script._mapping(tmp_path, "docs/restore_map.json")
+    assert recovered == mapping and len(rows) == 1
+    assert digest == file_sha256(tmp_path / "docs/restore_map.json")
+    assert rows[0]["sha256"] == file_sha256(source)
     assert not (tmp_path / "results/packaging").exists()
-    archive, plan = package(tmp_path, map_relative="docs/restore_map.json", apply=True, private_backup=True)
-    verify_archive(archive, mapping, plan)
-    assert source.exists()
-    assert package(tmp_path, map_relative="docs/restore_map.json", apply=True, private_backup=True)[0] == archive
-    restored = tmp_path / "restored"
-    restored.mkdir()
-    assert restore(archive, restored, mapping=mapping, apply=True)[0]["state"] == "restored"
-    assert (restored / mapping["old.csv"]["destination"]).read_bytes() == source.read_bytes()
-    with ZipFile(archive, "a") as bundle:
-        bundle.writestr("unexpected.txt", "tampered")
-    with pytest.raises(ValueError, match="membership"):
-        verify_archive(archive, mapping, plan)
 
 
-def test_changed_source_blocks_archive(tmp_path):
+def test_changed_source_blocks_preparation(tmp_path):
     source, _ = make_map(tmp_path)
     source.write_bytes(b"changed")
     with pytest.raises(ValueError, match="Changed"):
-        package(tmp_path, map_relative="docs/restore_map.json", apply=True, private_backup=True)
+        script._mapping(tmp_path, "docs/restore_map.json")
     assert not (tmp_path / "results/packaging").exists()
 
 
-def test_raw_archive_requires_explicit_private_backup(tmp_path):
-    make_map(tmp_path)
-    with pytest.raises(ValueError, match="portability"):
-        package(tmp_path, map_relative="docs/restore_map.json", apply=True)
-    assert not (tmp_path / "results/packaging").exists()
+def test_no_unverified_raw_archive_entrypoint():
+    assert not hasattr(script, "package")
+    assert not hasattr(script, "verify_archive")
+
+
+def test_recovery_map_cannot_select_new_fine_tuning(tmp_path):
+    source, mapping = make_map(tmp_path)
+    target = tmp_path / "results/model_1/fine_tuning/new/oof.csv"
+    target.parent.mkdir(parents=True)
+    target.write_bytes(source.read_bytes())
+    mapping["old.csv"]["destination"] = target.relative_to(tmp_path).as_posix()
+    (tmp_path / "docs/restore_map.json").write_text(json.dumps(mapping), encoding="utf-8")
+    with pytest.raises(ValueError, match="scope"):
+        script._mapping(tmp_path, "docs/restore_map.json")

@@ -94,3 +94,8 @@ La selección inicial de 14 registros se clasifica en cinco conjuntos: dos runs 
 ### Organización de módulos temporales y tests
 
 La preparación histórica reside en results/packaging/history/; no hay módulos puente. Las pruebas de mantenimiento se ubican en tests/reliability/storage y las de refinamiento M1 en tests/scientific/refinement. La estructura conserva exactamente dos niveles de responsabilidad bajo tests y nombres únicos. Las instrucciones antiguas de ejecución focalizada que mencionen las rutas anteriores quedan sustituidas por estos destinos. No ejecutar pruebas hasta completar revisión estática.
+
+
+### Eliminación de la vía de empaquetado crudo
+
+Se retira la función temporal package(..., private_backup=True) y su verificador de ZIP crudo. No quedan disponibles como alternativa al flujo H3–H7. Se conserva el restaurador de releases originales por su función independiente. El script de preparación solo valida la selección explícita y delega a history/*.py, con ZIP exclusivamente en --finalize --stage ... --apply. Los documentos anteriores describen decisiones históricas, no una interfaz vigente.

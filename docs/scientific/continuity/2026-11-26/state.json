@@ -1473,7 +1473,7 @@
         "block_2": "resource_scopes_progress_relative_logs_lock_owner_and_cancellation",
         "block_3": "publication_cardinality_unique_identities_and_paired_metric_consistency",
         "focused_validation": [
-          "python -m pytest tests/scientific/evaluation -k \"m1_refinement or m1_academic_refinement or m1_chemical_extrapolation or m1_fold_diagnosis\" -q",
+          "python -m pytest tests/scientific/refinement -k \"m1_refinement or m1_academic_refinement or m1_chemical_extrapolation or m1_fold_diagnosis\" -q",
           "python -m pytest tests/architecture/contracts/test_refactor_menu_contract.py -q"
         ],
         "preflight": "menu 2/2/1 only after focused tests pass",
@@ -1570,7 +1570,8 @@
       "default_recovery_groups": 5,
       "actual_archive_created": false,
       "finalize_cli": "--finalize <organized> --stage <portable> --apply",
-      "standalone_training_reproduction_claimed": false
+      "standalone_training_reproduction_claimed": false,
+      "raw_backup_entrypoint_removed": true
     },
     "results_organization": {
       "stage": "E3.2",
