@@ -50,3 +50,30 @@ def test_unchanged_stage_rejects_rewritten_payload(tmp_path):
     report_path.write_text(json.dumps(report), encoding="utf-8")
     with pytest.raises(ValueError, match="different checksum"):
         reconcile_history(tmp_path, stage, rows, map_digest="a" * 64)
+
+
+@pytest.mark.parametrize("raw", [
+    '{"a": {}, "a": {}}',
+    '{"a": {"destination": "results/a.json", "sha256": 123}}',
+    '{"a": {"destination": "results/a.json"}}',
+])
+def test_invalid_recovery_map_rejected(tmp_path, raw):
+    from scripts.package_recovered_history import _mapping
+
+    (tmp_path / "map.json").write_text(raw, encoding="utf-8")
+    with pytest.raises(ValueError):
+        _mapping(tmp_path, "map.json")
+
+
+def test_invalid_cli_flags_precede_map_access(monkeypatch):
+    import sys
+    from scripts import package_recovered_history as command
+
+    def unexpected(*args):
+        pytest.fail("Recovery map accessed before argument validation")
+
+    monkeypatch.setattr(command, "_mapping", unexpected)
+    monkeypatch.setattr(sys, "argv", ["package_recovered_history", "--stage", "unused"])
+    with pytest.raises(SystemExit) as exc:
+        command.main()
+    assert exc.value.code == 2
