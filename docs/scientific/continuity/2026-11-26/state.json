@@ -1242,12 +1242,12 @@
       "software": {
         "milestone": "A",
         "stage": "E1.3",
-        "status": "inventory_executed_partial_pending_archive_review"
+        "status": "inventory_received_partial_and_focused_tests_passed_full_suite_pending"
       },
       "model_1": {
         "milestone": "B",
         "scientific_phase": "5.4_post_training_diagnosis",
-        "status": "competition_finished_no_eligible_candidate_diagnostic_implemented_pending_local_execution"
+        "status": "fold_diagnosis_validated_fine_tuning_plan_pending"
       }
     },
     "milestones": {
@@ -1316,11 +1316,13 @@
       "protected_paths_changed": 0,
       "correction": "test double accepts and verifies include_index=True; pending retest",
       "focused_retest": {
-        "passed": 8,
-        "setup_errors": 2,
-        "reason": "WinError 5 system TEMP permissions",
-        "fix_commit": "3b60d5ea96559b25c85b40493ba80b05cb670918",
-        "status": "pending_retest"
+        "passed": 13,
+        "failed": 0,
+        "setup_errors": 0,
+        "status": "passed_local",
+        "commit": "e6c1365055429eba796ea5c5a261301281d7048a",
+        "scope": "statistical_baselines_and_m1_fold_diagnosis",
+        "full_suite_retest": "pending"
       }
     },
     "latest_inventory": {
@@ -1330,18 +1332,35 @@
       "dependency_links": 2229,
       "review_test_runs": 0,
       "files_deleted": 0,
-      "full_archive_received": false
+      "full_archive_received": true,
+      "output_hashes_verified": 11,
+      "unresolved_dependencies": 52,
+      "record_issues": 2,
+      "cleanup_authorized": false
     },
     "fold_diagnosis": {
-      "status": "implemented_pending_local_execution",
+      "status": "validated_local_outputs",
+      "diagnosis_id": "diagnosis_20261128T181658Z_b30f7f5e",
       "source_run": "training_20261128_113054_m0300_84bb154a",
+      "output_hashes_verified": 11,
+      "inputs_recorded": 16,
       "fits": 0,
-      "historical_reference_fold_5": {
-        "rows": 684,
-        "extreme_above_696": 9,
-        "rf_sse_share": 0.985858
+      "partition_changed": false,
+      "promotion": false,
+      "independent_holdout": false,
+      "fold5": {
+        "test_rows": 684,
+        "train_rows": 2736,
+        "test_groups": 50,
+        "train_max_ppm": 696,
+        "test_max_ppm": 4160,
+        "extremes_gt_696": 9,
+        "extreme_groups": 2,
+        "rf_fold_sse_fraction": 0.985858,
+        "rf_extreme_sse_fraction": 0.975763,
+        "rf_two_group_sse_fraction": 0.982033
       },
-      "independent_holdout": false
+      "rf_archive_max_abs_difference_ppm": 1.705303e-13
     }
   }
 }
