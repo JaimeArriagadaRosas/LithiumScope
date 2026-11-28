@@ -27,6 +27,7 @@ def test_outer_evaluation_fits_only_train_and_resumes(tmp_path, monkeypatch):
 
     def search(family, x, y, groups, schema, device, center, *, fold, **kwargs):
         assert set(x.index) == set(ref.index[ref.outer_fold.ne(fold)])
+        kwargs["storage_path"].touch()
         return {"family": family, "outer_fold": fold, "scope": "outer_train_only",
                 "outer_fit_performed": False, "promotion": False, "attempted": 2, "terminal": 2,
                 "complete_valid": 2, "evaluated_inner_folds": 4, "best_inner_components": [{}, {}],
@@ -49,6 +50,12 @@ def test_outer_evaluation_fits_only_train_and_resumes(tmp_path, monkeypatch):
     assert result.final_params == {}
     result, _ = outer_evaluation.evaluate_family(*args, policy=policy)
     assert calls == [1, 2] and result.fold_table.resumed.all()
+    database = tmp_path / "checkpoints/random_forest__refinement_v1/refinement_random_forest_fold_01.db"
+    database.unlink()
+    with pytest.raises(ValueError, match="Missing optimization database"):
+        outer_evaluation.evaluate_family(*args, policy=policy)
+    assert calls == [1, 2]
+    database.touch()
     (tmp_path / "checkpoints/random_forest__refinement_v1/fold_01.json").write_text("{}")
     with pytest.raises(ValueError, match="Unresolved"):
         outer_evaluation.evaluate_family(*args, policy=policy)

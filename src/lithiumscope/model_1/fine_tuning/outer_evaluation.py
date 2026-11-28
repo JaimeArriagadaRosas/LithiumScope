@@ -83,18 +83,20 @@ def evaluate_family(prepared, reference, family, centers, device, directory, *,
         for view, (_, test) in zip(views, splits, strict=True):
             fold = view.fold
             with scientific_log_context(algorithm=family, fold=fold, stage="refinement_outer"):
+                database = store.root / f"refinement_{family}_fold_{fold:02d}.db"
+                intent = store.root / f"outer_fit_{fold:02d}.intent.json"
+                cached = store.load_fold(fold, test)
+                if cached is None and (store.fold_path(fold).exists() or intent.exists()):
+                    raise ValueError("Unresolved or invalid outer fit evidence; manual reconciliation required")
+                if cached is not None and not database.is_file():
+                    raise ValueError("Missing optimization database for completed outer fold")
                 report = optimize_outer_train(
                     family, view.x, view.y, view.groups, prepared.schema, device, centers[str(fold)],
-                    fold=fold, storage_path=store.root / f"refinement_{family}_fold_{fold:02d}.db",
-                    policy=policy, progress_callback=progress_callback)
+                    fold=fold, storage_path=database, policy=policy, progress_callback=progress_callback)
                 _verify_report(report, family, fold, policy)
                 selection = {"study_identity": report["contract"]["identity"],
                              "best_trial": report["best_trial"], "best_params": report["best_params"]}
-                cached = store.load_fold(fold, test)
-                intent = store.root / f"outer_fit_{fold:02d}.intent.json"
                 if cached is None:
-                    if store.fold_path(fold).exists() or intent.exists():
-                        raise ValueError("Unresolved or invalid outer fit evidence; manual reconciliation required")
                     # If interrupted after recording intent, do not silently spend another fit.
                     write_json(intent, selection)
                     predictions, projection = _evaluate_fold(prepared, view, test, family, device, report, policy)
