@@ -1276,7 +1276,7 @@
       "approved": true,
       "extended_inventory": "implemented_pending_local_validation",
       "cache_centralization": "initial_implementation_pending_local_validation",
-      "cli_reorganization": "approved_pending_dependency_inventory",
+      "cli_reorganization": "initial_new_commands_relocated_pending_full_dependency_audit",
       "legacy_log_cleanup": "pending_E1_review",
       "shutdown_maintenance": "initial_owned_temporaries_and_report_implemented_pending_validation",
       "results_layout": "approved_pending_E3",
@@ -1284,7 +1284,8 @@
       "historical_migration": "pending_E2_E3",
       "final_bundles": "deferred_until_both_models",
       "logging_layout": "approved_initial_session_operation_index_implemented_pending_validation",
-      "remaining_logging": "preboot_official_test_runner_privacy_and_retention_pending"
+      "remaining_logging": "retention_historical_migration_worker_layout_privacy_and_local_validation_pending",
+      "preboot_and_test_runner": "operation_layout_implemented_pending_validation"
     }
   }
 }

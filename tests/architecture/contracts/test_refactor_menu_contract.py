@@ -99,7 +99,7 @@ def test_release_local_option_is_next_number(monkeypatch,capsys):
 
 @pytest.mark.parametrize("option,target", [("1", "training"), ("2", "fine_tuning")])
 def test_training_operation_dispatch(monkeypatch, option, target):
-    from lithiumscope.cli import fine_tuning_command
+    from lithiumscope.cli.training import fine_tuning_command
     calls = []
     monkeypatch.setattr(train_command, "choose", lambda *_: option)
     monkeypatch.setattr(train_command, "_run_training", lambda: calls.append("training"))
@@ -117,7 +117,7 @@ def test_training_parent_cancel_creates_no_session(monkeypatch):
 
 @pytest.mark.parametrize("choice", ["1", "2", "3", "0"])
 def test_pending_fine_tuning_never_dispatches_training(monkeypatch, choice, capsys):
-    from lithiumscope.cli import fine_tuning_command
+    from lithiumscope.cli.training import fine_tuning_command
     monkeypatch.setattr(fine_tuning_command, "choose", lambda *_: choice)
     outcome = fine_tuning_command.run()
     assert (outcome is False) == (choice == "0")

@@ -49,7 +49,7 @@ def test_latest_test_summary_ignores_invalid_json(tmp_path):
 
 
 def test_packaging_menu_dispatch_is_explicit(monkeypatch):
-    from lithiumscope.cli import packaging_command
+    from lithiumscope.cli.results import packaging_command
     monkeypatch.setattr(results_command, "choose", lambda *_: "6")
     calls = []
     monkeypatch.setattr(packaging_command, "run", lambda: calls.append("packaging"))

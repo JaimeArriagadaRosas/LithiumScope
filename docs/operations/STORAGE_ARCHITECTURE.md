@@ -16,7 +16,7 @@ Extender session.py, retention.py, operations.py, formatters.py y training.py; c
 
 Mantener results/model_1 y model_2, con eda/, runs/, fine_tuning/, experiments/, validation/ por identidad. Compartidos: predictions, tests, diagnostics, packaging, release_candidates. Las investigaciones antiguas generalization y scientific_simulations se clasifican con E1; no desplazar rutas congeladas. Manifiesto por ejecución, report.xlsx por operación, dashboard si corresponde, evidencia procesable, figuras y checkpoints necesarios. Consolidar hojas por responsabilidad (resumen, ranking, preparación, folds, OOF, parámetros, robustez, extremos, comparación, recursos e integridad), con columnas algorithm/variant_id/row_id/fold para datos compatibles. No perder valores ni formato fuente: CSV/JSON/SQLite/XML/JSONL y modelos pueden ser contratos científicos. Reusar excel_exporter.py y reporting/workbook.py, no duplicar exportadores. Proponer layout.py/manifests.py solo si responsabilidades no pertenecen a los módulos existentes. Mantener las firmas científicas congeladas y evaluar el alcance de sus dependencias antes de alterar identidades.
 
-## CLI — arquitectura aprobada, migración pendiente
+## CLI — arquitectura aprobada, migración incremental
 
 Raíz: __init__.py, menu.py. Subpaquetes (con __init__.py):
 - shared: display, prompts, file_picker, report_viewer.
@@ -58,3 +58,8 @@ logs/
 ```
 
 Operaciones de entrenamiento conservan además console.log, status.json y runs.json (si hay ejecuciones), y un vínculo de identidad entre operación padre y competiciones. Workers y procesos de tests mantienen subdirectorios aislados; preboot y runner oficial aún requieren adaptación al layout común, sin perder sus evidencias. El índice es reconstruible, con escritura atómica y exclusión entre escritores; un lock huérfano puede dejarlo desactualizado y requiere revisión. El estado closed no implica éxito científico. Se cambia el campo file de logging a referencia portable; mensajes libres y tracebacks siguen sujetos a diagnóstico de privacidad. El cierre de la aplicación registra maintenance.json y limpia exclusivamente temporales registrados por el proceso actual, incluidos los nuevos temporales de descarga de releases; no limpia cachés históricas, sesiones ni resultados. E1/E2 siguen pendientes de inventario y autorización, E3.3 parcialmente implementada y sin pruebas locales. La migración de logs antiguos queda pendiente.
+
+
+### Primera iteración de CLI
+
+Los dos comandos nuevos de esta rama se han trasladado a cli/training/fine_tuning_command.py y cli/results/packaging_command.py, actualizando sus consumidores identificados y pruebas. Se registran las rutas retiradas en el catálogo de reubicación y se extiende la auditoría de imports a CLI. Sin shims. La raíz reduce de 20 a 18 módulos Python directos. Para los 17 comandos/utilidades históricos se requiere búsqueda exhaustiva de consumidores en un checkout (el índice GitHub no devolvió referencias fiables). No se han trasladado todavía. Preboot y la validación oficial generan operaciones bajo sessions/<session_id>/operations; preservan preboot_report.json, progreso, eventos, resultados de tests, preflight y cobertura. Pendiente validación local y ajustes de integración. E1/E2 pendientes de inventario y no se ejecuta limpieza histórica.

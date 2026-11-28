@@ -107,7 +107,7 @@ def run() -> bool | None:
         if choice == "0":
             return False
         if choice == "6":
-            from lithiumscope.cli import packaging_command
+            from lithiumscope.cli.results import packaging_command
             packaging_command.run()
             return None
         actions = {"1": _pdf, "2": _excel, "3": _models, "4": _eda, "5": _tests}

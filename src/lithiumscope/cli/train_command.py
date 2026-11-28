@@ -128,7 +128,7 @@ def _run_training() -> bool | None:
 
 def run() -> bool | None:
     """Dispatch without creating a training session for menu navigation."""
-    from lithiumscope.cli import fine_tuning_command
+    from lithiumscope.cli.training import fine_tuning_command
     from lithiumscope.cli.display import clear_screen
 
     while True:

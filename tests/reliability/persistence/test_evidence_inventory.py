@@ -62,7 +62,7 @@ def test_external_link_not_followed(tmp_path):
 
 
 def test_packaging_diagnostic_dispatch(monkeypatch, tmp_path, capsys):
-    from lithiumscope.cli import packaging_command
+    from lithiumscope.cli.results import packaging_command
     from lithiumscope.results.packaging import audit
     monkeypatch.setattr(audit, "run_audit", lambda: (Path(tmp_path), {
         "state": "complete", "files": 0, "dependency_links": 0, "review_test_runs": 0}))
@@ -103,7 +103,7 @@ def test_hash_conflict_is_not_a_verified_historical_reference(tmp_path):
 
 
 def test_packaging_flow_has_no_submenu(monkeypatch, tmp_path, capsys):
-    from lithiumscope.cli import packaging_command
+    from lithiumscope.cli.results import packaging_command
     from lithiumscope.results.packaging import audit
     from lithiumscope.cli import prompts
     import pytest

@@ -389,5 +389,7 @@
   "lithiumscope.prediction.exports.workbook": "lithiumscope.reporting.workbook",
   "lithiumscope.prediction.analysis.decision": "lithiumscope.core.scientific.decision",
   "lithiumscope.prediction.analysis.report_inputs": "lithiumscope.core.scientific.report_context",
-  "lithiumscope.prediction.analysis.report_statistics": "lithiumscope.core.scientific.report_context"
+  "lithiumscope.prediction.analysis.report_statistics": "lithiumscope.core.scientific.report_context",
+  "lithiumscope.cli.fine_tuning_command": "lithiumscope.cli.training.fine_tuning_command",
+  "lithiumscope.cli.packaging_command": "lithiumscope.cli.results.packaging_command"
 }
