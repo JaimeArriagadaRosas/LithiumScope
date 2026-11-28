@@ -1,0 +1,64 @@
+"""Narrow original Optuna ranges around same-outer-fold TRAIN-only centers."""
+from __future__ import annotations
+
+import math
+from numbers import Real
+
+from lithiumscope.model_1.fine_tuning.contracts import POLICY
+from lithiumscope.model_1.training.preprocessing.treatment_policy import search_space
+
+
+class LocalTrial:
+    def __init__(self, trial, center, policy=POLICY):
+        self.trial = trial
+        self.center = center
+        self.policy = policy
+        self.seen = set()
+
+    def _center(self, name):
+        if name not in self.center:
+            raise ValueError(f"Missing historical parameter: {name}")
+        self.seen.add(name)
+        return self.center[name]
+
+    def _numeric(self, name, low, high, log):
+        center = self._center(name)
+        if isinstance(center, bool) or not isinstance(center, Real) or not math.isfinite(center) or not low <= center <= high:
+            raise ValueError(f"Historical parameter out of bounds: {name}")
+        if log:
+            return max(low, center / self.policy.log_factor), min(high, center * self.policy.log_factor)
+        radius = (high - low) * self.policy.linear_radius_fraction
+        return max(low, center - radius), min(high, center + radius)
+
+    def suggest_int(self, name, low, high, *, step=1, log=False):
+        a, b = self._numeric(name, low, high, log)
+        center = self.center[name]
+        if int(center) != center or (center - low) % step:
+            raise ValueError(f"Invalid historical integer: {name}")
+        a = low + math.ceil((a - low) / step) * step
+        b = low + math.floor((b - low) / step) * step
+        return self.trial.suggest_int(name, a, b, step=step, log=log)
+
+    def suggest_float(self, name, low, high, *, step=None, log=False):
+        a, b = self._numeric(name, low, high, log)
+        if step is not None:
+            raise ValueError("Stepped floats require a declared grid policy")
+        return self.trial.suggest_float(name, a, b, log=log)
+
+    def suggest_categorical(self, name, choices):
+        if self._center(name) not in choices:
+            raise ValueError(f"Historical categorical value not supported: {name}")
+        return self.trial.suggest_categorical(name, choices)
+
+
+def local_space(algorithm, base, center, policy=POLICY):
+    original = search_space(algorithm, base, "refinement_v1")
+
+    def space(trial):
+        proxy = LocalTrial(trial, center, policy)
+        params = original(proxy)
+        if proxy.seen != set(center):
+            raise ValueError("Historical parameters do not match the original space")
+        return params
+
+    return space

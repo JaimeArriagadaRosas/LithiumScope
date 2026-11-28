@@ -1246,8 +1246,8 @@
       },
       "model_1": {
         "milestone": "B",
-        "scientific_phase": "5.4_post_training_diagnosis",
-        "status": "fold_diagnosis_validated_fine_tuning_plan_pending"
+        "scientific_phase": "6.1_6.2",
+        "status": "parameter_recovery_and_search_design_implemented_pending_local_validation"
       }
     },
     "milestones": {
@@ -1361,6 +1361,20 @@
         "rf_two_group_sse_fraction": 0.982033
       },
       "rf_archive_max_abs_difference_ppm": 1.705303e-13
+    },
+    "fine_tuning_design": {
+      "state": "initial_implementation_pending_validation",
+      "families": [
+        "random_forest",
+        "hist_gradient_boosting",
+        "catboost"
+      ],
+      "trials_per_outer_fold": 16,
+      "upper_bound_inner_fits": 1200,
+      "upper_bound_outer_fits": 15,
+      "actual_centers": "pending_local_recovery",
+      "fit_authorized": false,
+      "config_frozen_unchanged": true
     }
   }
 }
