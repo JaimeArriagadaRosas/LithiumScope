@@ -1,0 +1,82 @@
+"""Publish a reviewable evidence inventory; never move or remove input files."""
+from __future__ import annotations
+
+from collections import Counter
+import csv
+from datetime import datetime, timezone
+from pathlib import Path
+from uuid import uuid4
+
+from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.paths import PROJECT_ROOT
+from lithiumscope.results.atomic_exports import write_json, write_text
+from lithiumscope.results.packaging.inventory import HASH_LIMIT, scan, reparse
+from lithiumscope.results.packaging.provenance import discover
+from lithiumscope.results.packaging.classification import classify, duplicates
+
+
+def _csv(path, rows, fields):
+    with path.open("x", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def run_audit(root=PROJECT_ROOT, *, max_hash_bytes=HASH_LIMIT):
+    root = Path(root).resolve(strict=True)
+    # Validate the output path before creating anything, including Windows junctions.
+    base = root / "results/packaging/audits"
+    for path in (root / "results", root / "results/packaging", base):
+        if path.exists() or path.is_symlink():
+            if reparse(path) or not path.is_dir() or not path.resolve().is_relative_to(root):
+                raise ValueError("Unsafe evidence audit destination")
+    rows, scan_errors, tracked_known = scan(root, max_hash_bytes=max_hash_bytes)
+    edges, missing, record_issues, records = discover(root, rows)
+    issues = scan_errors + record_issues
+    retention = classify(rows, edges, records, tracked_known=tracked_known, issues=issues)
+    dup = duplicates(rows)
+    audit_id = datetime.now(timezone.utc).strftime("audit_%Y%m%dT%H%M%SZ_") + uuid4().hex[:8]
+    destination = base / audit_id
+    destination.mkdir(parents=True, exist_ok=False)
+    counts = dict(Counter(row["hash_state"] for row in rows))
+    root_counts = {name: {"files": sum(row["root"] == name for row in rows),
+                          "bytes": sum(row["size_bytes"] for row in rows if row["root"] == name)}
+                   for name in sorted({row["root"] for row in rows})}
+    proposals = [row for row in retention if row["decision"] == "review_superseded_test"]
+    report = {"schema_version": 1, "audit_id": audit_id,
+              "created_at_utc": datetime.now(timezone.utc).isoformat(),
+              "scope": "local_inventory_no_mutation_of_inputs",
+              "state": "partial" if issues or missing or not tracked_known or
+              any(row["hash_state"] != "verified" for row in rows) else "complete",
+              "files": len(rows), "bytes": sum(row["size_bytes"] for row in rows),
+              "hash_states": counts, "max_hash_bytes": max_hash_bytes,
+              "tracked_inventory_known": tracked_known, "roots": root_counts,
+              "dependency_links": len(edges), "unresolved_dependencies": len(missing),
+              "scan_or_record_issues": len(issues), "duplicate_groups": len(dup),
+              "review_test_runs": len(proposals), "review_bytes": sum(row["bytes"] for row in proposals),
+              "cleanup_authorized": False, "files_deleted": 0, "fits": 0}
+    _csv(destination / "inventory.csv", rows, ["path", "root", "size_bytes", "mtime_ns",
+                                               "sha256", "hash_state", "tracked", "retention"])
+    _csv(destination / "duplicates.csv", dup, ["sha256", "size_bytes", "copies", "paths"])
+    _csv(destination / "missing_artifacts.csv", missing,
+         ["owner", "target", "kind", "expected_sha256", "status"])
+    write_json(destination / "dependencies.json", {"edges": edges, "issues": issues})
+    write_json(destination / "retention_plan.json", {"test_runs": retention,
+               "policy": "preserve latest and latest valid; protect linked or uncertain evidence"})
+    write_json(destination / "cleanup_plan.json", {"authorized": False, "delete": [],
+               "review_only": proposals, "note": "No automatic deletion; inspect full inventory first."})
+    lines = ["# Diagnóstico de evidencias", "", f"Estado: {report['state']}",
+             f"Archivos: {len(rows)} | Bytes: {report['bytes']}",
+             f"Vínculos: {len(edges)} | No verificados/ausentes: {len(missing)}",
+             f"Grupos duplicados exactos: {len(dup)}",
+             f"Tests antiguos para revisión: {len(proposals)}",
+             "", "No se borraron ni movieron entradas. Hash limitado por tamaño; "
+             "un hash ausente no demuestra igualdad. Las referencias detectadas no son un grafo exhaustivo; "
+             "las rutas dinámicas, otros clones y archivos externos requieren revisión manual.",
+             "No compartir públicamente sin revisar rutas, datos y contenido."]
+    lines.extend(f"- {name}: {value['files']} archivos, {value['bytes']} bytes"
+                 for name, value in root_counts.items())
+    write_text(destination / "audit_report.md", "\n".join(lines) + "\n")
+    report["outputs"] = {path.name: file_sha256(path) for path in sorted(destination.iterdir())}
+    write_json(destination / "manifest.json", report)
+    return destination, report

@@ -23,3 +23,8 @@ results/packaging/audits/<audit_id>/ con manifest.json, inventory.csv, dependenc
 - *-development-history.zip: investigaciones, descartes, procedencia histórica, recuperados, releases anteriores y decisiones.
 
 Cada ZIP: manifiesto, inventario, hashes SHA256, procedencia, commit, run_id y comprobación de restauración. Separar paquete público de backup privado, filtrar secretos y derechos de datos, preservar hashes originales; las copias sanitizadas tienen identidad propia. No eliminar releases anteriores antes de verificar recuperación. La nueva generación de logs se diseña después del inventario y limpieza, sin migrar nada durante el diagnóstico.
+
+
+## Primera implementación
+
+Menú 3 → 6 → 1 habilitado. Inventario, procedencia, clasificación y publicación de auditoría implementados. Hash de archivos de hasta 64 MiB por defecto; los mayores, enlaces y archivos cambiantes quedan protegidos y se reportan como no verificados. Registros JSON hasta 16 MiB, enlaces por ruta, identidad y hash, mapa de recuperación explícito. No es un grafo exhaustivo (rutas dinámicas, referencias fuera del checkout y formatos no interpretados quedan para revisión); no se borra nada. Los resultados de tests solo pueden proponerse para revisión si el perfil integral con cobertura es compatible, existe una validación exitosa más reciente y los archivos no están protegidos. Las otras opciones están bloqueadas. Ejecutar solo después de terminar la competencia actual y cambiar a feat/m1-fine-tuning; entregar la carpeta completa de auditoría y consola. No se han ejecutado todavía las pruebas locales de este cambio.
