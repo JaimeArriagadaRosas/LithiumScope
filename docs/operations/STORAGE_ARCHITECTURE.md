@@ -4,7 +4,7 @@ Estado A/E1: ampliación del inventario implementada; pruebas e inventario local
 
 ## Caché
 
-Raíz dinámica `.cache/` ignorada por Git, separada de .venv. Subdirectorios pytest/cache, pytest/temporary, ruff, python, matplotlib, test_logs. El runner oficial usa temporales por ejecución y los elimina al salir del contexto; JUnit, cobertura, resumen y logs oficiales permanecen en results/tests y logs/sessions. Pytest invocado directamente usa su directorio de caché configurado y temporales administrados por pytest (no basetemp compartido). Se respetan variables de entorno explícitas en el arranque normal; el runner oficial aísla sus procesos. El prefijo Python afecta importaciones posteriores a la configuración; no garantiza que importaciones previas no creen __pycache__. La caché antigua no se elimina hasta revisar E1. .github y .venv no son caché desechable del flujo. %DST% y otros directorios no conocidos se protegen hasta identificar su contenido.
+Raíz dinámica `.cache/` ignorada por Git, separada de .venv. Subdirectorios pytest/cache, pytest/temporary, ruff, python, matplotlib, test_logs. El runner oficial usa temporales por ejecución y los elimina al salir del contexto; JUnit, cobertura, resumen y logs oficiales permanecen en results/tests y logs/sessions. Pytest invocado directamente recibe un basetemp único dentro de .cache/pytest/temporary mediante tests/conftest.py, con limpieza al cerrar la configuración; un --basetemp explícito conserva prioridad. No depende de permisos del TEMP global de Windows ni comparte basetemp entre procesos. Se respetan variables de entorno explícitas en el arranque normal; el runner oficial aísla sus procesos. El prefijo Python afecta importaciones posteriores a la configuración; no garantiza que importaciones previas no creen __pycache__. La caché antigua no se elimina hasta revisar E1. .github y .venv no son caché desechable del flujo. %DST% y otros directorios no conocidos se protegen hasta identificar su contenido.
 
 ## Logs: conservar las sesiones
 
@@ -71,3 +71,6 @@ El exportador común escribe de forma atómica, valida nombres y límites Excel,
 
 
 El diagnóstico 3 → 6 también genera cli_references.json: referencias estáticas a módulos de la raíz CLI, importaciones relativas/absolutas y referencias literales, con archivo y línea. No ejecuta código ni migra módulos; las referencias dinámicas requieren revisión. Se retirará la responsabilidad temporal cuando la reorganización esté validada; la comprobación de imports retirados permanece.
+
+
+A/E1.3: la prueba focalizada posterior al commit 237171a dio 8 aprobados y 2 errores de setup por WinError 5 en TEMP de Windows; no llegó a ejecutar el test corregido. Se aísla pytest directo en caché local; pendiente revalidación.
