@@ -687,7 +687,7 @@
     },
     "final_eda_data_refinement": {
       "date": "2026-11-28",
-      "state": "preparation_local_contracts_ready_historical_recovery_review_pending",
+      "state": "preparation_review_complete_pending_evaluation_approval",
       "document": "M1_REFINAMIENTO_FINAL_EDA_DATOS_20261128.md",
       "source_run": "eda_20261128T100117_090336Z_db98fe5f",
       "canonical_source_sha256": "94e78b2662b002184bcfd550be0aacc522f5eec73283d0c12f75be29599bcc94",
@@ -699,10 +699,10 @@
       "blocked_sources": [],
       "phases": {
         "functional_eda": "local_eda_verified_full_software_suite_pending",
-        "quality_control": "diagnostics_local_verified_original_review_pending",
-        "identity_spatial": "diagnostics_local_verified_review_pending",
+        "quality_control": "reviewed_no_measurement_proposals_legacy_provenance_uncertified",
+        "identity_spatial": "diagnostics_complete_publication_sidecar_review_pending",
         "eda_expansion": "local_eda_verified",
-        "conditional_treatments": "120_train_only_contracts_verified_locally",
+        "conditional_treatments": "120_contracts_integrity_verified_no_predictive_evaluation",
         "validation_closure": "pending_local_validation_and_predictive_evaluation"
       },
       "new_rows_approved": 0,
@@ -720,10 +720,12 @@
         "automatic_training": false
       },
       "implementation_head": "2cde42c698e2e3477c693bc9bb5c200a1ebb4674",
-      "retired_sources": [],
-      "next_local": [
-        "5 > 2 > 1"
+      "retired_sources": [
+        "chen_global_arcs_2020",
+        "meixner_2020",
+        "fernandez_turiel_2020"
       ],
+      "next_local": [],
       "latest_local_run": {
         "run_id": "eda_20261128T113124_016337Z_5451af22",
         "commit": "2cde42c698e2e3477c693bc9bb5c200a1ebb4674",
@@ -738,10 +740,9 @@
         "model_fits": 0
       },
       "pending_decisions": [
-        "reconcile_georoc_profile_membership",
-        "review_original_qc_measurements",
-        "source_retirement",
-        "novel_treatment_preflight"
+        "accept_operational_recovery_closure_without_admission",
+        "approve_bounded_treatment_evaluation_protocol",
+        "audit_recovered_publication_overlap_without_changing_folds"
       ],
       "preparation": {
         "document": "M1_PREPARACION_FINAL_20261128.md",
@@ -769,21 +770,27 @@
           "combined"
         ],
         "last_local_attempt": {
-          "commit": "7f6fbb555d062bd980a583718380d8d60d999473",
+          "commit": "56f5334c2eb24064630ba9080d4a01e0fd32d5bc",
           "state": "partial",
-          "run_id": "preparation_20261128T123705_196730Z_ac7855c5",
-          "verification": "eda_verification_20261128T123708_291128a6.json",
-          "manifest_sha256": "bf768d1e225d11abd39aade018eaf3f49225c6c29cfe463ec1796c3c285aa47c",
+          "run_id": "preparation_20261128T124459_687884Z_45f50894",
+          "verification": "eda_verification_20261128T124509_0ba5e295.json",
+          "manifest_sha256": "b0c0492c6fc75274e7f2a0faa7de5364a9defc2bf3db46859cb8d6f43957040d",
+          "artifact_hashes_verified": 17,
           "ready": 120,
           "blocked": 0,
           "fold_partitions": 30,
           "candidate_review_rows": 75,
           "source_retirements": 3,
-          "publication_proposals": 0,
+          "publication_proposals": 2734,
+          "unique_publication_ids": 110,
+          "publication_id_combinations": 111,
+          "unique_links": 2734,
+          "ambiguous_edges": 6,
+          "qc_historical_unique_links": 33,
           "measurement_proposals": 0,
           "model_fits": 0,
           "new_rows_approved": 0,
-          "reason": "legacy source_merge_audit lacks combined_sha256"
+          "reason": "Original bytes reviewed; legacy merge provenance remains uncertified"
         },
         "correction_head": "f4f938b3c4c0090275a7c99d843e2f3e68cff491",
         "software_validation": {
@@ -809,7 +816,9 @@
           "legacy_merge_sha256": "9e583d4cc6f7e8add60e85d8274526aa04f34a0ff7a60670539ec54f7d49e8a8",
           "archived_observed_raw_sha256": "40ee961450b55f708909e5f90ba3bbb686255d3595a16507fb7d09b66c5d104e",
           "merge_lineage_certified": false,
-          "state": "review_implemented_pending_local_execution"
+          "state": "local_review_completed_uncertified_merge_no_proposals",
+          "unique_qc_links": 33,
+          "measurement_proposals": 0
         }
       }
     }

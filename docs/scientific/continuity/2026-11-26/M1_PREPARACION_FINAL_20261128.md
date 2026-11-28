@@ -186,3 +186,66 @@ La consola muestra motivos de bloqueos y enlaces/propuestas históricos.
 Ejecutar 5 > 2 > 1 tras actualizar; no repetir EDA ni ejecutar evaluación
 5 > 3 > 3. Las dos nuevas pruebas y la recuperación real están pendientes
 de validación local; no se ha entrenado ni promovido ningún modelo.
+
+
+## Cierre operativo de preparación — 28/11, 12:44 UTC
+
+Commit local 56f5334c2eb24064630ba9080d4a01e0fd32d5bc, ejecución
+preparation_20261128T124459_687884Z_45f50894, informe
+eda_verification_20261128T124509_0ba5e295.json. Manifiesto SHA256
+b0c0492c6fc75274e7f2a0faa7de5364a9defc2bf3db46859cb8d6f43957040d.
+Se contrastaron los bytes del manifiesto con el informe adjunto y los
+17/17 hashes de artefactos del ZIP: todos coinciden. Los 120 contratos
+están listos, en 30 particiones; no hay solapamiento de posiciones
+TRAIN/TEST exterior ni TRAIN/validación interior con TEST exterior
+en partitions.json. No se recalcularon matrices desde el snapshot
+local (no adjunto). Cohorte y protocolo congelados sin cambios.
+
+Recuperación Andean: 2740 aristas, 2734 únicas y seis ambiguas
+correspondientes a tres filas históricas, excluidas de la propuesta.
+10–21 campos químicos compartidos por arista, mediana 21. Ningún
+enlace utiliza Li. 2734 registros con referencia resuelta, 110 IDs
+bibliográficos individuales distintos, 111 combinaciones distintas
+de IDs. Todos siguen identity_review_required: no son 2734 estudios,
+ni identidad certificada, ni predictores autorizados. 104 de las 109
+exclusiones por QC faltante tienen referencia propuesta, incluidas
+las 33 con nueve óxidos; el resto de los registros bibliográficos
+no se presume miembro de la cohorte preparada sin cruzar el snapshot.
+Preservar como tabla lateral, auditar solapamiento bibliográfico
+por fold con identidades del snapshot, sin cambiar folds o incorporar
+publicación como predictor. No asumir independencia por falta de
+referencia. Macusani permanece en cuarentena; cero aristas bajo el
+criterio estricto no demuestra ausencia de duplicación.
+
+El CSV histórico se pudo revisar con SHA256 observado coincidente;
+33/33 exclusiones parcialmente medidas tienen enlace único, cero
+mediciones propuestas en originales o precompilados. Quedan excluidas
+las 25 sin SiO2, seis sin P2O5, una sin MnO y una sin Fe2O3. La política
+omite recuperación de Fe2O3 por base analítica no certificada; no
+afirmar ausencia de toda medición de hierro. Las 76 exclusiones sin
+óxidos continúan fuera. No imputar para superar QC, no rehacer el
+ensamblaje ni seguir buscando sin una fuente primaria nueva.
+Cierre operativo recomendado de la recuperación sin incorporación,
+con reserva explícita de procedencia. El manifiesto original conserva
+partial por linaje no certificado; no cambiarlo ni simular éxito íntegro.
+
+Reconciliación y candidatas: se conservan los hashes de estas tablas
+respecto de la ejecución anterior. Los 10797 actuales coinciden por ocurrencia de clave con el histórico
+de 11232 (435 menos, causa de filtrado aún no determinada). Las 6
+andinas tienen soporte en las 30 particiones; 60 de sus 180 membresías
+presentan grupo reservado. Las 69 altas félsicas tienen 0/2070
+membresías con soporte. Cero incorporaciones. Chen, Meixner y
+Fernández-Turiel conservan retiros previos (already_retired).
+
+Preparación lista para proponer evaluación limitada de los cuatro
+contratos sin nuevas filas. La evaluación todavía no está autorizada
+ni conectada a 5 > 3 > 3. Reutilizar esta preparación exacta; verificar
+manifiesto, hashes, snapshot, contratos y particiones; permitir solo
+la reserva conocida de linaje bajo decisión explícita, sin aceptar
+otros bloqueos. Comparar contra control emparejado, selección en
+folds interiores, métricas externas descriptivas, guardas de cola,
+sesgo, estabilidad por fold y fuente, y auditoría de referencias
+recuperadas. Presupuesto y familias por aprobar antes de implementar
+o ejecutar. No repetir campañas de datos, ajuste masivo ni 4B aún.
+Las dos pruebas añadidas tras la última suite siguen pendientes;
+no se ha realizado ningún fit, ni modificación de producción o M2.
