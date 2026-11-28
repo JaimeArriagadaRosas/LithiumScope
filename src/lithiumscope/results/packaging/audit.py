@@ -13,6 +13,7 @@ from lithiumscope.results.atomic_exports import write_json, write_text
 from lithiumscope.results.packaging.inventory import HASH_LIMIT, scan, reparse
 from lithiumscope.results.packaging.provenance import discover
 from lithiumscope.results.packaging.classification import classify, duplicates
+from lithiumscope.results.packaging.privacy_audit import screen_inventory
 
 
 def _csv(path, rows, fields):
@@ -35,6 +36,7 @@ def run_audit(root=PROJECT_ROOT, *, max_hash_bytes=HASH_LIMIT):
     issues = scan_errors + record_issues
     retention = classify(rows, edges, records, tracked_known=tracked_known, issues=issues)
     dup = duplicates(rows)
+    privacy_findings, privacy_summary = screen_inventory(root, rows)
     audit_id = datetime.now(timezone.utc).strftime("audit_%Y%m%dT%H%M%SZ_") + uuid4().hex[:8]
     destination = base / audit_id
     destination.mkdir(parents=True, exist_ok=False)
@@ -54,12 +56,17 @@ def run_audit(root=PROJECT_ROOT, *, max_hash_bytes=HASH_LIMIT):
               "dependency_links": len(edges), "unresolved_dependencies": len(missing),
               "scan_or_record_issues": len(issues), "duplicate_groups": len(dup),
               "review_test_runs": len(proposals), "review_bytes": sum(row["bytes"] for row in proposals),
-              "cleanup_authorized": False, "files_deleted": 0, "fits": 0}
+              "cleanup_authorized": False, "files_deleted": 0, "fits": 0,
+              "privacy_files_with_findings": privacy_summary["files_with_findings"],
+              "privacy_publication_authorized": False}
     _csv(destination / "inventory.csv", rows, ["path", "root", "size_bytes", "mtime_ns",
-                                               "sha256", "hash_state", "tracked", "retention"])
+                                               "sha256", "hash_state", "tracked", "retention", "privacy_state"])
     _csv(destination / "duplicates.csv", dup, ["sha256", "size_bytes", "copies", "paths"])
     _csv(destination / "missing_artifacts.csv", missing,
          ["owner", "target", "kind", "expected_sha256", "status"])
+    _csv(destination / "privacy_findings.csv", privacy_findings,
+         ["path", "kind", "count", "first_line", "location"])
+    write_json(destination / "privacy_summary.json", privacy_summary)
     write_json(destination / "dependencies.json", {"edges": edges, "issues": issues})
     write_json(destination / "retention_plan.json", {"test_runs": retention,
                "policy": "preserve latest and latest valid; protect linked or uncertain evidence"})
@@ -70,6 +77,7 @@ def run_audit(root=PROJECT_ROOT, *, max_hash_bytes=HASH_LIMIT):
              f"Vínculos: {len(edges)} | No verificados/ausentes: {len(missing)}",
              f"Grupos duplicados exactos: {len(dup)}",
              f"Tests antiguos para revisión: {len(proposals)}",
+             f"Archivos con posibles datos privados: {privacy_summary['files_with_findings']}",
              "", "No se borraron ni movieron entradas. Hash limitado por tamaño; "
              "un hash ausente no demuestra igualdad. Las referencias detectadas no son un grafo exhaustivo; "
              "las rutas dinámicas, otros clones y archivos externos requieren revisión manual.",

@@ -77,7 +77,8 @@ def discover(root, rows):
                 for name, digest in value.items():
                     if isinstance(digest, str) and SHA.fullmatch(digest):
                         target = _relative(name, root, owner, index)
-                        if target is None and not Path(name).is_absolute() and ".." not in Path(name).parts:
+                        if (target is None and not Path(name).is_absolute() and not re.match(r"^[A-Za-z]:", name)
+                                and not name.startswith(("\\", "/")) and ".." not in Path(name.replace("\\", "/")).parts):
                             target = (Path(owner).parent / name).as_posix()
                         link(owner, target, "artifact_hash", digest.lower())
             for key, child in value.items():
