@@ -137,3 +137,8 @@ Las restauraciones, suite, comparación y auditoría de candidatos ya se ejecuta
 
 
 **A/E3.3 — layout de logging aprobado:** nuevas sesiones y operaciones con manifiestos, índice reconstruible, errors.log bajo sesión, y recursos por operación. A/E3.2: cierre con maintenance.json y temporales propios; migración histórica, retención E2, preboot y runner de tests pendientes. Pruebas locales pendientes. A/E1 y B/5.4 permanecen abiertos.
+
+
+### Evidencias locales recibidas — 28/11/2026
+
+B/5.4: competencia `training_20261128_113054_m0300_84bb154a` (commit `6e409ffe`), seis familias evaluadas, 3420 filas y 244 grupos; preflight aprobado; estado parcial con cero candidatos elegibles. RF es ganador relativo (RMSE medio 82.310168), CatBoost menor RMSE global (143.397312) de la competencia. Pendiente auditoría de OOF, guardas, hiperparámetros y checkpoints con carpeta completa; no activar modelo ni relajar guardas. A/E1.3: validación `20261128T173441Z_b2118ece784b4d349a15f3ff779b6318` del commit `81893f9`: 1374 aprobados, un fallo unitario y cuatro omitidos de 1379, 306 módulos, ocho comprobaciones aprobadas, 57.74% cobertura, 27 rutas protegidas sin cambios. El fallo se origina en doble de export_workbook sin argumento include_index; se corrige el doble y se verifica explícitamente el índice, sin cambiar lógica científica. Reejecución pendiente. E1 inventario 3 → 6 aún no recibido; preservar ejecución M1, sesión y validación. E2/E3 sujetos a inventario; E4/E5 diferidos.

@@ -1287,6 +1287,34 @@
       "remaining_logging": "retention_historical_migration_worker_layout_privacy_and_local_validation_pending",
       "preboot_and_test_runner": "operation_layout_implemented_pending_validation",
       "cli_reference_inventory": "implemented_in_E1_pending_local_execution"
+    },
+    "latest_m1_competition": {
+      "run_id": "training_20261128_113054_m0300_84bb154a",
+      "git_commit": "6e409ffe3f5120c2dfe9f6db33f0a68eea40caf4",
+      "state": "partial",
+      "evaluated_algorithms": 6,
+      "scientifically_eligible": 0,
+      "relative_winner": "random_forest__identity",
+      "dataset_sha256": "94e78b2662b002184bcfd550be0aacc522f5eec73283d0c12f75be29599bcc94",
+      "rows": 3420,
+      "groups": 244,
+      "full_evidence_audit": "pending_full_run_and_session_artifacts"
+    },
+    "latest_software_validation": {
+      "run_id": "20261128T173441Z_b2118ece784b4d349a15f3ff779b6318",
+      "git_commit": "81893f99ea8e074c302a58a8e3ba15f8e5059f63",
+      "state": "failed",
+      "tests": 1379,
+      "passed": 1374,
+      "failed": 1,
+      "skipped": 4,
+      "collection_errors": 0,
+      "modules": 306,
+      "checks_passed": 8,
+      "coverage_lines_pct": 57.74,
+      "protected_paths_checked": 27,
+      "protected_paths_changed": 0,
+      "correction": "test double accepts and verifies include_index=True; pending retest"
     }
   }
 }
