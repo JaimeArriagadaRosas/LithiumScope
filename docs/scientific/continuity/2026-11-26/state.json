@@ -1247,7 +1247,7 @@
       "model_1": {
         "milestone": "B",
         "scientific_phase": "6.3_6.5",
-        "status": "outer_evaluation_and_reference_comparison_implemented_pending_orchestration_and_local_validation"
+        "status": "orchestrator_and_preflight_menu_implemented_execution_gated_pending_local_validation"
       }
     },
     "milestones": {
@@ -1393,6 +1393,14 @@
         "guards": "unchanged",
         "production_fits": 0,
         "execution_authorized": false
+      },
+      "pipeline": {
+        "state": "initial_implementation",
+        "menu": "2/2/1 preflight only",
+        "execution_authorized": false,
+        "production_fits": 0,
+        "manifest": true,
+        "full_cohort_fit": false
       }
     }
   }

@@ -1,0 +1,69 @@
+"""Verify local phase-5 evidence and prepare a strictly non-fitting phase-6 plan."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import numpy as np
+
+from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.paths import PROJECT_ROOT
+from lithiumscope.model_1.fine_tuning.contracts import FAMILIES, POLICY, SOURCE_RUN
+from lithiumscope.model_1.fine_tuning.parameter_recovery import inspect_parameters
+from lithiumscope.model_1.fine_tuning.reference import load_competition
+from lithiumscope.model_1.fine_tuning.search_space import local_space
+from lithiumscope.model_1.fine_tuning.spatial_protocol import outer_train_views
+
+
+@dataclass(frozen=True)
+class VerifiedRefinement:
+    prepared: object
+    reference: object
+    previous_tables: dict
+    config: dict
+    report: dict
+
+
+def verify_preflight():
+    from optuna.trial import FixedTrial
+    from lithiumscope.core.config import load_config
+    from lithiumscope.datasets.management.sources.local import local_training_source
+    from lithiumscope.model_1.training.execution.reference_preflight import prepare_reference_phase
+    from lithiumscope.model_1.training.factory import get_algorithm
+    from lithiumscope.model_1.validation.reference_checkpoint import REFERENCES
+    from lithiumscope.core.run_resume import _scientific_code_fingerprint
+
+    root = PROJECT_ROOT.resolve()
+    reader, record, reference, _, _, tables = load_competition(root, SOURCE_RUN)
+    recovery = inspect_parameters(root)
+    if any(recovery["inputs"].get(k) != v for k, v in reader.hashes.items()):
+        raise ValueError("Parameter recovery differs from verified competition")
+    for name, digest in recovery["inputs"].items():
+        reader.checked(root / name, digest)
+    config = load_config("model_1")
+    reader.checked(root / "config/model_1.yaml", record["summary"]["config_hashes"]["model_1.yaml"])
+    source = local_training_source("model_1", config=config)
+    source_hash = file_sha256(source)
+    reader.checked(source, source_hash)
+    prepared, references, evidence = prepare_reference_phase(source, config)
+    old = reader.json(root / "results/model_1/runs" / SOURCE_RUN / "manifests/phase5_reference_preflight.json")
+    if evidence != old:
+        raise ValueError("Live preflight differs from frozen phase-5 evidence")
+    outer_train_views(prepared.x, prepared.y, prepared.groups, reference)
+    for name in REFERENCES:
+        if not np.allclose(references[name], tables[name].Li_icpms_predicted, rtol=0, atol=1e-8):
+            raise ValueError("Live reference predictions differ")
+    centers = recovery["centers"]
+    for family in FAMILIES:
+        for fold in range(1, POLICY.outer_folds + 1):
+            center = centers[family][str(fold)]
+            space = local_space(family, get_algorithm(family).module.optuna_space, center)
+            if space(FixedTrial(center)) != center:
+                raise ValueError("Center differs from declared local space")
+    reader.verify()
+    report = {"schema_version": 1, "state": "complete", "source_run": SOURCE_RUN,
+              "source_sha256": source_hash, "code_signature": _scientific_code_fingerprint("model_1"),
+              "policy": POLICY.contract(), "centers": centers, "inputs": reader.hashes,
+              "phase5_preflight": evidence, "rows": len(prepared.y),
+              "features": len(prepared.x.columns), "groups": int(prepared.groups.nunique()),
+              "fits": 0, "promotion": False, "partition_changed": False}
+    return VerifiedRefinement(prepared, reference, tables, config, report)

@@ -1,0 +1,40 @@
+"""Publish complete, inspectable refinement reports without saving an estimator."""
+from __future__ import annotations
+
+from pathlib import Path
+
+import pandas as pd
+
+from lithiumscope.core.hashing import file_sha256
+from lithiumscope.results.atomic_exports import write_json, write_table
+from lithiumscope.results.excel_exporter import export_workbook
+
+
+def publish_comparison(directory, sheets, gate, reports, contract):
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    ranking = sheets["ranking"]
+    if ranking.release_eligible.any() or gate["release_eligible"] or gate["independent_holdout"]:
+        raise ValueError("Development evidence cannot authorize release")
+    trial_rows, parameter_rows = [], []
+    for variant, family_reports in reports.items():
+        for report in family_reports:
+            identity = {"variant_id": variant, "fold": report["outer_fold"]}
+            trial_rows.append({**identity, **{name: report[name] for name in
+                               ("attempted", "completed", "complete_valid", "pruned", "failed",
+                                "evaluated_inner_folds", "best_trial", "best_value")}})
+            parameter_rows.extend({**identity, "parameter": name, "value": str(value)}
+                                  for name, value in report["best_params"].items())
+    sheets = {**sheets, "optimization": pd.DataFrame(trial_rows),
+              "fold_parameters": pd.DataFrame(parameter_rows)}
+    paths = [write_table(directory / f"{name}.csv", table) for name, table in sheets.items()]
+    paths.append(export_workbook(directory / "fine_tuning_report.xlsx", sheets, include_index=True))
+    paths.append(write_json(directory / "reference_gate.json", gate))
+    paths.append(write_json(directory / "optimization_reports.json", reports))
+    eligible = ranking.loc[ranking.scientific_candidate_eligible.eq(True), "algorithm"].tolist()
+    manifest = {"schema_version": 1, "state": "complete", "contract": contract,
+                "scope": "retrospective_spatial_development", "independent_holdout": False,
+                "eligible_development_candidates": eligible, "promotion": False,
+                "full_cohort_fit": False, "models_saved": False,
+                "outputs": {path.name: file_sha256(path) for path in paths}}
+    return write_json(directory / "manifest.json", manifest)

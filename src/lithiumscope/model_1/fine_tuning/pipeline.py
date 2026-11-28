@@ -1,0 +1,109 @@
+"""Phase-6 orchestration. Preparation is enabled; scientific execution is gated."""
+from __future__ import annotations
+
+from dataclasses import asdict
+from pathlib import Path
+
+from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.paths import PROJECT_ROOT
+from lithiumscope.core.reproducibility import canonical_json_hash
+from lithiumscope.model_1.fine_tuning.contracts import FAMILIES, POLICY
+from lithiumscope.model_1.fine_tuning.preflight import verify_preflight
+from lithiumscope.model_1.fine_tuning.optimization import exclusive_study
+from lithiumscope.results.atomic_exports import write_json
+
+
+def _safe_directory(path, root):
+    current = root
+    for part in path.relative_to(root).parts:
+        current /= part
+        if current.exists() or current.is_symlink():
+            if (current.is_symlink() or not current.is_dir()
+                    or getattr(current.lstat(), "st_file_attributes", 0) & 0x400):
+                raise ValueError("Unsafe refinement destination")
+        current.mkdir(exist_ok=True)
+    return current
+
+
+def prepare_refinement():
+    verified = verify_preflight()
+    root = PROJECT_ROOT.resolve()
+    base = _safe_directory(root / "results/model_1/fine_tuning", root)
+    identity = canonical_json_hash(verified.report)
+    destination = _safe_directory(base / f"preflight_{identity[:16]}", root)
+    path = write_json(destination / "preflight.json", verified.report)
+    return path
+
+
+def _verify_inputs(report, root):
+    from lithiumscope.model_1.fine_tuning.reference import Reader
+    reader = Reader(root)
+    for name, digest in report["inputs"].items():
+        reader.checked(root / name, digest)
+    reader.verify()
+
+
+def run_refinement(device):
+    """Future execution entry; explicitly blocked until local acceptance."""
+    if not POLICY.contract()["execution_authorized"]:
+        raise RuntimeError("Phase-6 execution is not authorized; run preparation and validation first")
+    verified = verify_preflight()
+    return _execute_verified(verified, device)
+
+
+def _execute_verified(verified, device):
+    from lithiumscope.core.execution.tracker import ExperimentTracker
+    from lithiumscope.core.states import RunState
+    from lithiumscope.core.logging.session import run_log
+    from lithiumscope.model_1.fine_tuning.outer_evaluation import evaluate_family
+    from lithiumscope.model_1.fine_tuning.comparison import compare_refinements
+    from lithiumscope.model_1.fine_tuning.evidence import publish_comparison
+
+    root = PROJECT_ROOT.resolve()
+    contract = {"preflight": verified.report, "device": asdict(device)}
+    identity = canonical_json_hash(contract)
+    directory = _safe_directory(root / "results/model_1/fine_tuning" / f"spatial_{identity[:20]}", root)
+    with exclusive_study(directory / "execution"):
+        manifest_path = directory / "evidence/manifest.json"
+        if manifest_path.exists():
+            import json
+            from lithiumscope.model_1.fine_tuning.reference import Reader
+            reader = Reader(root)
+            manifest = reader.json(manifest_path)
+            if (manifest["contract"] != contract or manifest["state"] != "complete"
+                    or manifest["promotion"] is not False or manifest["full_cohort_fit"] is not False):
+                raise ValueError("Completed refinement contract differs")
+            for name, digest in manifest["outputs"].items():
+                if Path(name).name != name:
+                    raise ValueError("Invalid output reference")
+                reader.checked(manifest_path.parent / name, digest)
+            return directory
+        _verify_inputs(verified.report, root)
+        tracker = (ExperimentTracker.load(directory) if (directory / "run.json").exists()
+                   else ExperimentTracker(directory, directory.name, "model_1"))
+        if tracker.payload["summary"].get("training_signature", identity) != identity:
+            raise ValueError("Refinement run identity differs")
+        tracker.attach_summary(training_signature=identity, scope="fine_tuning", promotion=False)
+        tracker.set_state(RunState.RUNNING)
+        try:
+            results, reports = {}, {}
+            with run_log("training", "model_1_spatial_refinement"):
+                for family in FAMILIES:
+                    _verify_inputs(verified.report, root)
+                    tracker.event("family_started", algorithm=family)
+                    result, report = evaluate_family(
+                        verified.prepared, verified.reference, family, verified.report["centers"][family],
+                        device, directory / "checkpoints")
+                    results[result.variant_id] = result
+                    reports[result.variant_id] = report
+                    tracker.event("family_completed", algorithm=family)
+                sheets, gate = compare_refinements(verified.prepared, verified.reference,
+                                                   verified.previous_tables, results, verified.config)
+                _verify_inputs(verified.report, root)
+                publish_comparison(directory / "evidence", sheets, gate, reports, contract)
+                tracker.set_state(RunState.COMPLETED, release_eligible=False, models_saved=False)
+        except BaseException as exc:
+            tracker.set_state(RunState.CANCELLED if isinstance(exc, (KeyboardInterrupt, SystemExit))
+                              else RunState.PARTIAL, failure_type=type(exc).__name__)
+            raise
+    return directory

@@ -49,11 +49,12 @@ def inspect_parameters(root):
             or diagnosis.get("inputs") != {k: v for k, v in reader.hashes.items()
                                             if k != (folder / "manifest.json").relative_to(reader.root).as_posix()}):
         raise ValueError("Reviewed diagnosis does not match the source evidence")
+    expected = {"diagnosis_report.xlsx", "feature_shift.csv", "fold_metrics.csv", "fold_support.csv",
+                "group_errors.csv", "paired_predictions.csv", "ranking.csv", "source_errors.csv",
+                "summary.csv", "tail_errors.csv", "worst_rows.csv"}
+    if set(diagnosis["outputs"]) != expected:
+        raise ValueError("Incomplete or unexpected diagnostic outputs")
     for name, digest in diagnosis["outputs"].items():
-        if name not in {"diagnosis_report.xlsx", "feature_shift.csv", "fold_metrics.csv", "fold_support.csv",
-                        "group_errors.csv", "paired_predictions.csv", "ranking.csv", "source_errors.csv",
-                        "summary.csv", "tail_errors.csv", "worst_rows.csv"}:
-            raise ValueError("Unexpected diagnostic output")
         reader.checked(folder / name, digest)
     centers = recover_fold_centers(reader, SOURCE_RUN, tables)
     return {"state": "complete", "scope": "same_outer_fold_train_only",

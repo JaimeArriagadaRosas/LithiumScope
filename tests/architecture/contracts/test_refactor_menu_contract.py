@@ -119,7 +119,15 @@ def test_training_parent_cancel_creates_no_session(monkeypatch):
 def test_pending_fine_tuning_never_dispatches_training(monkeypatch, choice, capsys):
     from lithiumscope.cli.training import fine_tuning_command
     monkeypatch.setattr(fine_tuning_command, "choose", lambda *_: choice)
+    from lithiumscope.model_1.fine_tuning import pipeline
+    from contextlib import nullcontext
+    from lithiumscope.core.logging import session
+    calls = []
+    monkeypatch.setattr(pipeline, "prepare_refinement", lambda: calls.append("preflight") or "preflight.json")
+    monkeypatch.setattr(session, "run_log", lambda *a: nullcontext())
+    monkeypatch.setattr(pipeline, "run_refinement", lambda *a: pytest.fail("Unexpected fit"))
     outcome = fine_tuning_command.run()
+    assert calls == (["preflight"] if choice == "1" else [])
     assert (outcome is False) == (choice == "0")
     if choice != "0":
         assert "[PENDIENTE]" in capsys.readouterr().out
