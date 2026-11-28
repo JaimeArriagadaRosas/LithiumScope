@@ -249,3 +249,60 @@ recuperadas. Presupuesto y familias por aprobar antes de implementar
 o ejecutar. No repetir campañas de datos, ajuste masivo ni 4B aún.
 Las dos pruebas añadidas tras la última suite siguen pendientes;
 no se ha realizado ningún fit, ni modificación de producción o M2.
+
+
+## Evaluación integral de tratamientos — implementación posterior
+
+El usuario aprueba sustituir los modos general/focalizado y piloto/completo
+por un flujo único. La selección de M1, M2 o ambos se mantiene.
+Cierre operativo de recuperación sin incorporación: se permite únicamente
+el manifiesto exacto preparation_20261128T124459_687884Z_45f50894,
+SHA256 b0c0492c6fc75274e7f2a0faa7de5364a9defc2bf3db46859cb8d6f43957040d,
+con la reserva explícita de linaje histórico. Cualquier otro bloqueo o
+diferencia de evidencia invalida esta autorización. No cambiar el
+manifiesto parcial a completo ni admitir observaciones.
+
+M1: 4 contratos x 2 familias (HGB y RF) x 5 folds exteriores x
+(5 interiores + 1 exterior) = 240 ajustes diagnósticos, 200 interiores
+y 40 exteriores. HGB max_iter 350, learning_rate .06, max_leaf_nodes 31,
+l2 .1, squared_error, sin early stopping aleatorio; RF 350 árboles,
+max_features 1, min_samples_leaf 1, min_samples_split 2, bootstrap.
+Misma semilla por partición y configuración por familia en todos los
+brazos. Control contemporáneo, no afirmar equivalencia con el ganador
+Optuna archivado ni con el protocolo académico aleatorio. Sin Optuna,
+sin SVM ni otras familias en esta primera comparación acotada. No combinar
+tratamientos automáticamente: justificar una etapa posterior con resultados
+individuales. 120 matrices/contratos se verifican antes de cualquier fit,
+incluyendo hashes de matrices, configuración, versiones, membresía
+exterior/interior, ausencia de aumento y coincidencia del estado TRAIN.
+No reevaluar adquisición ni repetir EDA. La selección se realiza por
+familia y fold exterior antes de conocer las predicciones exteriores:
+RMSE interior agrupado por observaciones, exigir mejora estricta frente
+al control, MAE no peor, ninguna predicción negativa, RMSE y magnitud del
+sesgo de cola >40 no peores. Si no pasa ningún brazo, conservar control.
+Los cuatro brazos se evalúan externamente de forma descriptiva, y se
+recupera la predicción del elegido internamente sin un ajuste adicional.
+No seleccionar por resultados exteriores. Reportar métricas agrupadas,
+por fold, rango de concentración, fuente, cola >40 y extremo >696,
+sesgo, métricas TRAIN, diferencias frente al control y dispersión.
+Auditar coincidencias bibliográficas conocidas mediante tabla lateral,
+sin añadir referencias a los predictores ni alterar folds congelados.
+La ausencia de coincidencias no certifica independencia. No existe
+holdout independiente: es desarrollo, no validación para release.
+
+Ruta: 5 > 3 > 3 > 1. No aparecen preguntas g/f ni s/n.
+M2 conserva su evaluador y tratamientos anteriores; ejecuta todas
+sus familias configuradas cuando se elige M2 o ambos. No ejecutar
+M2 en esta intervención. Las campañas históricas M1 no se lanzan
+desde este menú. M1 exporta results/model_1/final_treatment_evaluation/
+evaluation_*/manifest.json, fits.csv, predictions.csv, inner_selection.csv,
+summary.csv, segments.csv, paired_fold_deltas.csv, outer_predictions.csv,
+publication_overlap.csv, publication_overlap_summary.csv.
+Reutilizar una evaluación completa previa solo con identidad científica,
+versiones, firmas y hashes de todos los artefactos coincidentes. Los
+resultados parciales no se declaran completos ni se reutilizan como tales.
+El informe común se escribe en results/scientific_simulations/
+treatment_verification_*.json. Ejecutar localmente y entregar consola,
+informe y carpeta de resultados. No guardar modelos ni promover.
+Pruebas nuevas pendientes de ejecución local, cero ajustes realizados
+por esta implementación. No ejecutar recuperación espacial 4B todavía.

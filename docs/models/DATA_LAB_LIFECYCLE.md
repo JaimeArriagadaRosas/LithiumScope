@@ -55,3 +55,7 @@ revisar los resultados y decidir las brechas experimentales pendientes.
 
 La opción 5 > 2 > 1 consume el checkpoint EDA aprobado y ejecuta la nueva
 [preparación final M1](../scientific/continuity/2026-11-26/M1_PREPARACION_FINAL_20261128.md), no los doce brazos genéricos anteriores. M2 permanece sin cambios. Las rutas de evaluación histórica todavía no consumen los contratos nuevos y no deben ejecutarse para este punto de control.
+
+## Evaluación integral vigente
+
+El menú 5 > 3 > 3 selecciona M1, M2 o ambos, sin modos general/focalizado ni piloto. M1 consume exclusivamente el checkpoint final revisado y sus cuatro contratos, con comparación pareada HGB/RF, selección interior y auditoría bibliográfica. M2 conserva su evaluación completa existente. No reactivar campañas históricas M1 desde el menú. Ver [protocolo final](../scientific/continuity/2026-11-26/M1_PREPARACION_FINAL_20261128.md).

@@ -109,3 +109,5 @@ y merge no autorizados. Experimentos y fit final siguen condicionados a evidenci
 3. Comprobar reconstrucción a partir de artefactos congelados y cerrar fase 6. Revisar resultados y decidir release por separado.
 
 Las restauraciones, suite, comparación y auditoría de candidatos ya se ejecutaron. No repetir por defecto. El detalle de los skips, los hashes y las limitaciones está en CIERRE_EXPERIMENTAL.md.
+
+**28/11 — evaluación integral de tratamientos:** [protocolo final M1](M1_PREPARACION_FINAL_20261128.md). Menú 5 > 3 > 3 > 1, sin modos intermedios; 240 ajustes diagnósticos HGB/RF previstos sobre 120 contratos. Resultados pendientes. M2 y producción sin cambios.
