@@ -73,7 +73,7 @@ def classify(rows, edges, records, *, tracked_known, issues):
             decision = "keep_protected"
         elif run:
             decision = decisions.get(run, "keep_unresolved")
-        elif path.startswith(("data/", "models/", "docs/", "config/")):
+        elif path.startswith(("data/", "models/", "docs/", "config/", "src/", "scripts/")):
             decision = "keep_dependency_or_source"
         elif path.startswith("logs/"):
             decision = "keep_logs_pending_link_review"

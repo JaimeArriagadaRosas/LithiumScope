@@ -58,6 +58,7 @@ def run_audit(root=PROJECT_ROOT, *, max_hash_bytes=HASH_LIMIT):
               "review_test_runs": len(proposals), "review_bytes": sum(row["bytes"] for row in proposals),
               "cleanup_authorized": False, "files_deleted": 0, "fits": 0,
               "privacy_files_with_findings": privacy_summary["files_with_findings"],
+              "privacy_source_files_with_findings": privacy_summary["source_files_with_findings"],
               "privacy_publication_authorized": False}
     _csv(destination / "inventory.csv", rows, ["path", "root", "size_bytes", "mtime_ns",
                                                "sha256", "hash_state", "tracked", "retention", "privacy_state"])

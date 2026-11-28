@@ -35,3 +35,12 @@ def test_inventory_never_exports_matched_content(tmp_path):
     assert "C:/Private" not in (output / "privacy_findings.csv").read_text()
     assert json.loads((output / "privacy_summary.json").read_text())["publication_authorized"] is False
     assert original.read_text() == "run at C:/Private/example/project"
+
+
+def test_source_literals_are_included_in_inventory(tmp_path):
+    file = tmp_path / "src/lithiumscope/example.py"
+    file.parent.mkdir(parents=True)
+    file.write_text('DATA = "D:/Private/clone/data.csv"\n', encoding="utf-8")
+    output, report = run_audit(tmp_path)
+    assert report["privacy_source_files_with_findings"] == 1
+    assert "src/lithiumscope/example.py" in (output / "privacy_findings.csv").read_text()

@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from collections import Counter
-import json
 from pathlib import Path, PurePosixPath
 import re
 from zipfile import ZipFile
@@ -17,7 +16,7 @@ ZIP = {".zip", ".xlsx", ".docx", ".pptx"}
 RULES = {
     "windows_absolute": re.compile(r"(?<![\w])(?:[a-zA-Z]:[\\/]+)[^\s\"'<>]+"),
     "network_path": re.compile(r"(?<![\\:/])\\{2,}[^\\\s\"']+[\\]+[^\\\s\"']+"),
-    "unix_local_path": re.compile(r"(?<![\w:/])/(?:home|Users|mnt|tmp|var/tmp|opt|private|root|media|Volumes|workspace)/[^\s\"'<>]+"),
+    "unix_local_path": re.compile(r"(?<![\w:/])/(?:home|Users|mnt|tmp|var/tmp|opt|private|root|media|Volumes|workspace|srv)/[^\s\"'<>]+"),
     "file_uri": re.compile(r"file:/+[^\s\"'<>]+", re.I),
     "private_identity_field": re.compile(r"""["'](?:hostname|username|user_name|computer_name)["']\s*:\s*["'][^"']+["']""", re.I),
     "credential_field": re.compile(r"""(?:api[_-]?key|access[_-]?token|client[_-]?secret|password|authorization)\s*["']?\s*[:=]\s*["']?[A-Za-z0-9_./+=-]{12,}""", re.I),
@@ -121,6 +120,7 @@ def screen_inventory(root, rows):
         statuses.append({"path": safe, "state": state, "findings": len(hits)})
         row["privacy_state"] = "findings" if hits else state
     summary = {"scope": "bounded_heuristic_screen_not_certification",
+               "source_files_with_findings": len({r["path"] for r in findings if r["path"].startswith(("src/", "scripts/", "config/"))}),
                "files": len(statuses), "files_with_findings": sum(bool(r["findings"]) for r in statuses),
                "states": dict(Counter(r["state"] for r in statuses)),
                "finding_categories": dict(Counter(r["kind"] for r in findings)),

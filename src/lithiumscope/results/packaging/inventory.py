@@ -8,9 +8,9 @@ import subprocess
 
 from lithiumscope.core.hashing import file_sha256
 
-ROOTS = ("data", "models", "results", "logs", "docs", "config")
+ROOTS = ("data", "models", "results", "logs", "docs", "config", "src", "scripts")
 HASH_LIMIT = 64 * 1024 * 1024
-EXCLUDED = "results/packaging/audits"
+EXCLUDED = {"results/packaging/audits", "results/packaging/migrations"}
 
 
 def reparse(path):
@@ -89,7 +89,7 @@ def scan(root, *, max_hash_bytes=HASH_LIMIT):
             for item in sorted(dirs):
                 path = folder / item
                 relative = path.relative_to(root).as_posix()
-                if relative == EXCLUDED:
+                if relative in EXCLUDED or item == "__pycache__":
                     dirs.remove(item)
                     continue
                 try:

@@ -72,7 +72,7 @@ def training_run_states(directory: Path) -> dict[str, dict]:
                 },
             }
         except (OSError, KeyError, ValueError):
-            states[model] = {"run_dir": str(run_dir), "state": "unknown"}
+            states[model] = {"state": "unknown", "reason": "run_reference_unavailable"}
     return states
 
 
@@ -139,7 +139,7 @@ def training_session(choice: str) -> Iterator[Path]:
         stderr = _MirrorStream(sys.stderr, output)
         try:
             with redirect_stdout(stdout), redirect_stderr(stderr):
-                print(f"Registro de entrenamiento: {directory}")
+                print(f"Registro de entrenamiento: {directory.relative_to(LOGS_DIR.parent).as_posix()}")
                 logger.info("TRAINING_SESSION_BEGIN choice=%s session=%s", choice, identity)
                 yield directory
                 states = training_run_states(directory)
