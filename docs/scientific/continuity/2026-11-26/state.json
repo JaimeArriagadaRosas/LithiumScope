@@ -1242,7 +1242,7 @@
       "software": {
         "milestone": "A",
         "stage": "E3.4",
-        "status": "targeted_static_review_complete_local_validation_pending"
+        "status": "focused_tests_and_preview_passed_automatic_policy_pending_validation"
       },
       "model_1": {
         "milestone": "B",
@@ -1257,9 +1257,9 @@
       "D": "blocked_pending_both_models"
     },
     "evidence_stages": {
-      "E1": "executed_previous_inventory_new_scope_reaudit_pending",
+      "E1": "reaudit_completed_partial_historical_dependencies",
       "E2": "cache_cleanup_partially_validated_dependency_review_pending_reaudit",
-      "E3": "implementation_and_targeted_static_review_complete_local_validation_pending",
+      "E3": "focused_tests_and_nonmutating_preview_passed_actual_operations_pending",
       "E4": "deferred_until_m1_and_m2_final",
       "E5": "deferred_until_E4"
     },
@@ -1270,7 +1270,7 @@
     "model_2_final_verified": false,
     "model_2_next_branch_required": true,
     "progress_reporting": "each_intervention_milestone_phase_state_evidence_limitations_next_step",
-    "next_action": "local_focused_validation_then_menu_3_6_preview_and_review_then_historical_H3_H7_review_then_m1_preflight_if_authorized",
+    "next_action": "validate_noninteractive_policy_then_run_menu_3_6_automatic_conservative_and_review_receipts",
     "storage_architecture": {
       "document": "docs/operations/STORAGE_ARCHITECTURE.md",
       "approved": true,
@@ -1632,9 +1632,10 @@
       "regression_tests": {
         "path": "tests/reliability/storage/test_maintenance_interruption_contract.py",
         "cases": 20,
-        "executed": false,
+        "executed": true,
         "accumulated_new_cases": 36,
-        "existing_cases_extended": 2
+        "existing_cases_extended": 2,
+        "validated_commit": "49c7305"
       }
     },
     "producer_review": {
@@ -1659,18 +1660,55 @@
     },
     "current_branch": "feat/m1-fine-tuning",
     "local_validation": {
-      "state": "pending",
-      "reason": "isolated_clone_unavailable_dns_resolution",
+      "state": "focused_passed_at_49c7305",
       "commands": [
         "python -m ruff check src tests main.py",
         "python scripts/check_code_size.py --check",
         "python -m pytest tests/reliability/storage tests/reliability/logging tests/architecture/contracts/test_portable_artifact_paths.py tests/architecture/contracts/test_refactor_menu_contract.py tests/scientific/eda/test_eda_protocol.py -q",
         "python -m pytest tests/scientific/refinement -k \"m1_refinement or m1_academic_refinement or m1_chemical_extrapolation or m1_fold_diagnosis\" -q"
       ],
-      "menu_preview": "3/6; skip all mutation confirmations until local preview reviewed",
+      "menu_preview": "completed_no_mutations",
       "historical_preview": "python -m scripts.package_recovered_history",
       "fine_tuning_authorized": false,
-      "workflows_manual_dispatch": false
+      "workflows_manual_dispatch": false,
+      "result": {
+        "commit": "49c7305",
+        "ruff": "passed",
+        "code_files": 1249,
+        "oversized_files": 0,
+        "storage_logging_architecture_eda": {
+          "passed": 136,
+          "skipped": 1,
+          "warnings": 6,
+          "seconds": 68.14
+        },
+        "m1_refinement": {
+          "passed": 33,
+          "seconds": 26.06
+        },
+        "full_suite_executed": false
+      },
+      "preview_result": {
+        "audit": "audit_20261128T222548Z_3185c1e1",
+        "closure": "closure_1ee6cf47ecfa44848a972b3ffe549f34",
+        "state": "partial",
+        "files": 10972,
+        "stable_files": 7302,
+        "critical_verified": 102,
+        "critical_total": 102,
+        "remaining_dependencies": 36,
+        "new_dependencies": 0,
+        "new_issues": 0,
+        "unexpected_changes": 0,
+        "operations": 0,
+        "cache_candidates": 2708,
+        "cache_directory_candidates": 477,
+        "log_copy_groups": 78,
+        "log_copy_files": 83,
+        "blocked_log_groups": 1,
+        "fixture_groups": 7,
+        "result_groups_eligible": 0
+      }
     },
     "static_architecture_tree": {
       "test_modules": 330,
@@ -1680,6 +1718,22 @@
       "duplicate_test_filenames": 0,
       "full_suite_executed": false,
       "source_size_full_check_executed": false
+    },
+    "maintenance_policy": {
+      "menu": "3/6",
+      "automatic": [
+        "regenerable_cache",
+        "verified_log_copy",
+        "private_fixture_archive"
+      ],
+      "reserved": [
+        "original_log_retirement",
+        "scientific_result_relocation",
+        "duplicate_deletion",
+        "final_packaging"
+      ],
+      "preview_only_available": true,
+      "new_cli_tests_pending": true
     }
   }
 }

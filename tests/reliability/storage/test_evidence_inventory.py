@@ -1,4 +1,6 @@
 import json
+
+import pytest
 from pathlib import Path
 
 from lithiumscope.results.packaging.audit import run_audit
@@ -241,3 +243,53 @@ def test_inventory_includes_operational_root_files(tmp_path):
     _write(tmp_path, ".env", "EXAMPLE=local")
     rows, _, _ = scan(tmp_path)
     assert {row["path"] for row in rows} == {"main.py", "pyproject.toml", "launch.ps1"}
+
+
+@pytest.mark.parametrize("preview_only", [False, True])
+def test_maintenance_automatic_conservative_policy(monkeypatch, tmp_path, preview_only):
+    from lithiumscope.cli.results import packaging_command
+    from lithiumscope.results.packaging import audit, cache_cleanup, log_migration, log_copy, log_retirement
+    from lithiumscope.results.organization import fixtures, migration, relocation, verification
+
+    calls = []
+    def forbidden(*args, **kwargs):
+        pytest.fail("Prompt or reserved mutation executed")
+
+    def apply(kind):
+        def operation(*args, **kwargs):
+            calls.append(kind)
+            return {"state": "complete"}
+        return operation
+
+    monkeypatch.setattr("builtins.input", forbidden)
+    monkeypatch.setattr(audit, "run_audit", lambda **kw: (tmp_path, {}))
+    monkeypatch.setattr(cache_cleanup, "plan_cache_cleanup",
+                        lambda *a, **kw: (tmp_path, {"files": 1, "directories": []}, "id"))
+    monkeypatch.setattr(cache_cleanup, "apply_cache_cleanup", apply("cache"))
+    monkeypatch.setattr(log_migration, "plan_log_migration",
+                        lambda *a, **kw: (tmp_path, {"copy_preview_groups": 1}))
+    monkeypatch.setattr(log_retirement, "plan_log_retirement", lambda *a, **kw:
+                        (tmp_path, {"groups_reviewed": 1, "groups_for_manual_retirement_review": 1}, "id"))
+    monkeypatch.setattr(log_retirement, "apply_log_retirement", forbidden)
+    monkeypatch.setattr(log_copy, "apply_log_copy", apply("log_copy"))
+    monkeypatch.setattr(fixtures, "plan_fixtures",
+                        lambda *a, **kw: (tmp_path, {"eligible_groups": 1, "groups": []}, "id"))
+    def archive(*args, **kwargs):
+        calls.append("fixtures")
+        return {"state": "complete", "files_moved": 1}
+    monkeypatch.setattr(fixtures, "archive_fixtures", archive)
+    monkeypatch.setattr(migration, "plan_result_migration",
+                        lambda *a, **kw: (tmp_path, {"eligible_groups": 1, "groups": []}, "id"))
+    monkeypatch.setattr(relocation, "apply_result_migration", forbidden)
+    from lithiumscope.cli.results import packaging_display
+    for name in ("audit_summary", "plan_summary", "receipt_summary"):
+        monkeypatch.setattr(packaging_command, name, lambda *a: None)
+    for name in ("migration_summary", "copy_summary", "closure_summary"):
+        monkeypatch.setattr(packaging_display, name, lambda *a: None)
+    def close(audit_path, receipts, **kwargs):
+        assert [kind for kind, _ in receipts] == ([] if preview_only else ["cache", "log_copy", "fixtures"])
+        calls.append("closure")
+        return tmp_path, {"state": "complete"}
+    monkeypatch.setattr(verification, "verify_maintenance", close)
+    packaging_command.run(preview_only=preview_only)
+    assert calls == (["closure"] if preview_only else ["cache", "log_copy", "fixtures", "closure"])

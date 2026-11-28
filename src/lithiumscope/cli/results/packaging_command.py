@@ -14,7 +14,7 @@ def _require_complete(receipt, directory):
         raise RuntimeError(f"Operación no completada ({receipt.get('state', 'unknown')}); revise {directory}")
 
 
-def run() -> None:
+def run(*, preview_only: bool = False) -> None:
     from lithiumscope.results.packaging.audit import run_audit
     from lithiumscope.results.packaging.cache_cleanup import (
         CONFIRMATION, plan_cache_cleanup, apply_cache_cleanup,
@@ -23,11 +23,13 @@ def run() -> None:
     started = monotonic()
     clear_screen()
     heading("LITHIUMSCOPE | EMPAQUETADO Y LIMPIEZA")
-    print("Modo: limpieza y organización | Empaquetado: aplazado")
+    mode = "solo diagnóstico" if preview_only else "mantenimiento automático conservador"
+    print(f"Modo: {mode} | Empaquetado: aplazado")
+    print("  Originales de logs y resultados científicos: solo revisión, sin traslado ni retirada.")
     print("  01 Inventario y diagnóstico")
     print("  02 Limpieza regenerable y directorios residuales")
     print("  03 Dependencias y duplicados                [DIAGNÓSTICO]")
-    print("  04 Reorganización de logs y results         [VISTA PREVIA]")
+    print("  04 Reorganización de logs y results         [CONSERVACIÓN]")
     print("  05 Verificación integral                    [DISPONIBLE]")
     progress = MaintenanceProgress()
     receipts = []
@@ -44,18 +46,17 @@ def run() -> None:
         progress.finish()
         plan_summary(plan, output)
         if plan["files"] or plan["directories"]:
-            print("Cierre otros procesos de Python/pytest/Ruff del proyecto antes de confirmar.")
-            answer = input(f"Escriba {CONFIRMATION} (Enter cancela): ").strip()
-            if answer == CONFIRMATION:
+            if not preview_only:
+                print("[AUTO] Limpieza de caché regenerable verificada.")
                 heading("[ETAPA 2] EJECUCIÓN Y VERIFICACIÓN")
                 progress("check", None, None, "Verificación previa de seguridad")
                 receipts.append(("cache", output))
-                receipt = apply_cache_cleanup(output, identity, answer, progress=progress)
+                receipt = apply_cache_cleanup(output, identity, CONFIRMATION, progress=progress)
                 progress.finish()
                 _require_complete(receipt, output)
                 receipt_summary(receipt, output)
             else:
-                print("[CANCELADO] No se eliminaron archivos ni directorios.")
+                print("[DIAGNÓSTICO] No se eliminaron archivos ni directorios.")
         else:
             print("[OK] No hay candidatos elegibles para esta etapa.")
         heading("[ETAPA 3] PLAN DE MIGRACIÓN HISTÓRICA")
@@ -66,30 +67,21 @@ def run() -> None:
         progress.finish()
         migration_summary(migration_plan, migration_path)
         from lithiumscope.results.packaging.log_retirement import plan_log_retirement
-        retirement_path, retirement_plan, retirement_identity = plan_log_retirement(directory, progress=progress)
+        retirement_path, retirement_plan, _ = plan_log_retirement(directory, progress=progress)
         progress.finish()
         print(f"  Importaciones previas revisadas: {retirement_plan['groups_reviewed']}")
         print(f"  Grupos para revisión de retirada: {retirement_plan['groups_for_manual_retirement_review']}")
         print(f"  Plan de retirada (sin borrado): {retirement_path / 'plan.json'}")
         if retirement_plan["groups_for_manual_retirement_review"]:
-            from lithiumscope.results.packaging.log_retirement import CONFIRM_RETIREMENT, apply_log_retirement
-            print("Retire únicamente originales de logs ya copiados y revisados; cierre otros procesos.")
-            answer = input(f"Escriba {CONFIRM_RETIREMENT} (Enter omite): ").strip()
-            if answer == CONFIRM_RETIREMENT:
-                receipts.append(("log_retirement", retirement_path))
-                receipt = apply_log_retirement(retirement_path, retirement_identity, answer, progress=progress)
-                progress.finish()
-                _require_complete(receipt, retirement_path)
-                print(f"  Originales de logs retirados: {receipt['files_removed']}")
-                print(f"  Comprobante: {retirement_path / 'retirement_receipt.json'}")
+            print("[RESERVADO] Retirada de originales pendiente de autorización específica.")
         if migration_plan["copy_preview_groups"]:
             from lithiumscope.core.reproducibility import canonical_json_hash
             from lithiumscope.results.packaging.log_copy import CONFIRM_COPY, apply_log_copy
-            answer = input(f"Escriba {CONFIRM_COPY} para copiar sin borrar originales (Enter omite): ").strip()
-            if answer == CONFIRM_COPY:
+            if not preview_only:
+                print("[AUTO] Copia de logs elegibles; originales intactos.")
                 heading("[ETAPA 3] COPIA Y VERIFICACIÓN")
                 receipts.append(("log_copy", migration_path))
-                receipt = apply_log_copy(migration_path, canonical_json_hash(migration_plan), answer,
+                receipt = apply_log_copy(migration_path, canonical_json_hash(migration_plan), CONFIRM_COPY,
                                          progress=progress)
                 progress.finish()
                 from lithiumscope.cli.results.packaging_display import copy_summary
@@ -105,19 +97,18 @@ def run() -> None:
             for group in fixture_plan["groups"]:
                 if group["decision"] == "review_for_archival":
                     print(f"    {group['source']}")
-            answer = input(f"Escriba {CONFIRM_FIXTURES} (Enter omite): ").strip()
-            if answer == CONFIRM_FIXTURES:
+            if not preview_only:
+                print("[AUTO] Archivo privado de fixtures verificados.")
                 receipts.append(("fixtures", fixture_path))
-                receipt = archive_fixtures(fixture_path, fixture_identity, answer, progress=progress)
+                receipt = archive_fixtures(fixture_path, fixture_identity, CONFIRM_FIXTURES, progress=progress)
                 progress.finish()
                 _require_complete(receipt, fixture_path)
                 print(f"  Fixtures trasladados: {receipt['files_moved']}")
                 print(f"  Comprobante: {fixture_path / 'receipt.json'}")
         heading("[ETAPA 4] REORGANIZACIÓN DE RESULTADOS")
         from lithiumscope.results.organization.migration import plan_result_migration
-        from lithiumscope.results.organization.relocation import CONFIRM_RELOCATION, apply_result_migration
         progress("result_preview", None, None, "Revisión de productores y conjuntos completos")
-        result_path, result_plan, result_identity = plan_result_migration(directory)
+        result_path, result_plan, _ = plan_result_migration(directory)
         progress.finish()
         print(f"  Conjuntos elegibles: {result_plan['eligible_groups']}")
         print(f"  Plan: {result_path / 'plan.json'}")
@@ -125,14 +116,7 @@ def run() -> None:
             for group in result_plan["groups"]:
                 if group["decision"] == "review_for_relocation":
                     print(f"    {group['source']} -> {group['destination']}")
-            answer = input(f"Escriba {CONFIRM_RELOCATION} (Enter omite): ").strip()
-            if answer == CONFIRM_RELOCATION:
-                receipts.append(("results", result_path))
-                receipt = apply_result_migration(result_path, result_identity, answer, progress=progress)
-                progress.finish()
-                _require_complete(receipt, result_path)
-                print(f"  Archivos trasladados: {receipt['files_moved']}")
-                print(f"  Comprobante: {result_path / 'receipt.json'}")
+            print("[RESERVADO] Traslado científico pendiente de autorización específica.")
         heading("[ETAPA 5] VERIFICACIÓN INTEGRAL")
         from lithiumscope.results.organization.verification import verify_maintenance
         from lithiumscope.cli.results.packaging_display import closure_summary
@@ -163,5 +147,5 @@ def run() -> None:
                 print(f"[BLOQUEADO] No se pudo completar el diagnóstico: {exc}")
                 print("Conserve el inventario inicial, los journals y los comprobantes.")
     seconds = int(monotonic() - started)
-    print(f"\nDuración total (incluye confirmación): {seconds // 60:02d}:{seconds % 60:02d}")
+    print(f"\nDuración total: {seconds // 60:02d}:{seconds % 60:02d}")
     print("\nFine-tuning y empaquetado definitivo aplazados hasta validar el mantenimiento.")
