@@ -1241,13 +1241,13 @@
     "current_parallel_tracks": {
       "software": {
         "milestone": "A",
-        "stage": "E1",
-        "status": "implemented_pending_local_validation_and_inventory"
+        "stage": "E1.3",
+        "status": "inventory_executed_partial_pending_archive_review"
       },
       "model_1": {
         "milestone": "B",
-        "scientific_phase": "5.4",
-        "status": "local_training_in_progress_reported_by_user_results_pending"
+        "scientific_phase": "5.4_post_training_diagnosis",
+        "status": "competition_finished_no_eligible_candidate_diagnostic_implemented_pending_local_execution"
       }
     },
     "milestones": {
@@ -1314,7 +1314,34 @@
       "coverage_lines_pct": 57.74,
       "protected_paths_checked": 27,
       "protected_paths_changed": 0,
-      "correction": "test double accepts and verifies include_index=True; pending retest"
+      "correction": "test double accepts and verifies include_index=True; pending retest",
+      "focused_retest": {
+        "passed": 8,
+        "setup_errors": 2,
+        "reason": "WinError 5 system TEMP permissions",
+        "fix_commit": "3b60d5ea96559b25c85b40493ba80b05cb670918",
+        "status": "pending_retest"
+      }
+    },
+    "latest_inventory": {
+      "audit_id": "audit_20261128T180239Z_7bdae82b",
+      "state": "partial",
+      "files": 14673,
+      "dependency_links": 2229,
+      "review_test_runs": 0,
+      "files_deleted": 0,
+      "full_archive_received": false
+    },
+    "fold_diagnosis": {
+      "status": "implemented_pending_local_execution",
+      "source_run": "training_20261128_113054_m0300_84bb154a",
+      "fits": 0,
+      "historical_reference_fold_5": {
+        "rows": 684,
+        "extreme_above_696": 9,
+        "rf_sse_share": 0.985858
+      },
+      "independent_holdout": false
     }
   }
 }
