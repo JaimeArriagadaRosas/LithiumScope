@@ -1574,7 +1574,7 @@
     },
     "results_organization": {
       "stage": "E3.2",
-      "state": "logical_catalog_and_canonical_run_paths_implemented_pending_local_validation",
+      "state": "conservative_physical_relocation_implemented_pending_local_validation",
       "source_audit": "audit_20261128T195633Z_d1caf7ec",
       "result_files": 4213,
       "result_bytes": 746138297,
@@ -1582,7 +1582,8 @@
       "historical_study_bytes": 382142252,
       "incoming_historical_links": 110,
       "physical_move_authorized": false,
-      "files_moved": 0
+      "files_moved": 0,
+      "relocation_confirmation": "REORGANIZAR RESULTADOS"
     }
   }
 }

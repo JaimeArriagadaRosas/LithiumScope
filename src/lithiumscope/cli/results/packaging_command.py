@@ -83,6 +83,24 @@ def run() -> None:
                 copy_summary(receipt, migration_path)
             else:
                 print("[OMITIDO] No se copiaron registros históricos.")
+        heading("[ETAPA 4] REORGANIZACIÓN DE RESULTADOS")
+        from lithiumscope.results.organization.migration import plan_result_migration
+        from lithiumscope.results.organization.relocation import CONFIRM_RELOCATION, apply_result_migration
+        progress("result_preview", None, None, "Revisión de productores y conjuntos completos")
+        result_path, result_plan, result_identity = plan_result_migration(directory)
+        progress.finish()
+        print(f"  Conjuntos elegibles: {result_plan['eligible_groups']}")
+        print(f"  Plan: {result_path / 'plan.json'}")
+        if result_plan["eligible_groups"]:
+            for group in result_plan["groups"]:
+                if group["decision"] == "review_for_relocation":
+                    print(f"    {group['source']} -> {group['destination']}")
+            answer = input(f"Escriba {CONFIRM_RELOCATION} (Enter omite): ").strip()
+            if answer == CONFIRM_RELOCATION:
+                receipt = apply_result_migration(result_path, result_identity, answer, progress=progress)
+                progress.finish()
+                print(f"  Archivos trasladados: {receipt['files_moved']}")
+                print(f"  Comprobante: {result_path / 'receipt.json'}")
     except (OSError, ValueError, RuntimeError, KeyError) as exc:
         progress.finish(success=False)
         print(f"[BLOQUEADO] Mantenimiento: {exc}")

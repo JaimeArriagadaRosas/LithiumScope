@@ -75,6 +75,9 @@ def test_packaging_diagnostic_dispatch(monkeypatch, tmp_path, capsys):
     from lithiumscope.results.packaging import log_retirement
     monkeypatch.setattr(log_retirement, "plan_log_retirement", lambda *a, **k: (
         tmp_path, {"groups_reviewed": 0, "groups_for_manual_retirement_review": 0}, "test"))
+    from lithiumscope.results.organization import migration
+    monkeypatch.setattr(migration, "plan_result_migration", lambda *a, **k: (
+        tmp_path, {"eligible_groups": 0, "groups": []}, "test"))
     packaging_command.run()
     assert "No se eliminaron" in capsys.readouterr().out
 
@@ -134,6 +137,9 @@ def test_packaging_flow_has_no_submenu(monkeypatch, tmp_path, capsys):
     from lithiumscope.results.packaging import log_retirement
     monkeypatch.setattr(log_retirement, "plan_log_retirement", lambda *a, **k: (
         tmp_path, {"groups_reviewed": 0, "groups_for_manual_retirement_review": 0}, "test"))
+    from lithiumscope.results.organization import migration
+    monkeypatch.setattr(migration, "plan_result_migration", lambda *a, **k: (
+        tmp_path, {"eligible_groups": 0, "groups": []}, "test"))
     packaging_command.run()
     assert calls == ["clear", "audit"]
     output = capsys.readouterr().out
