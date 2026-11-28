@@ -86,7 +86,12 @@ def _stable(row):
 def verify_maintenance(audit, receipts=(), root=PROJECT_ROOT, *, progress=None):
     root = Path(root).resolve(strict=True)
     before, graph, baseline_digest = _load_audit(root, audit)
-    _, critical = _preflight_protection(root, before)
+    protection_error = None
+    try:
+        _, critical = _preflight_protection(root, before, verify_live=False)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        critical = {}
+        protection_error = type(exc).__name__
     operations, mappings, copies = [], {}, []
     for kind, directory in receipts:
         try:
@@ -104,6 +109,9 @@ def verify_maintenance(audit, receipts=(), root=PROJECT_ROOT, *, progress=None):
     index = {r["path"]: r for r in live}
     edges, missing, issues, _ = discover(root, live)
     findings, unverified = [], []
+    if protection_error:
+        findings.append({"path": "results/model_1/fine_tuning/", "reason": "critical_inventory_unverified",
+                         "error": protection_error})
     protected_count = 0
     before_index = {r["path"]: r for r in before}
     for source, item in mappings.items():
@@ -146,6 +154,7 @@ def verify_maintenance(audit, receipts=(), root=PROJECT_ROOT, *, progress=None):
                   "partial" if missing or issues or scan_errors or unverified else "complete"),
               "operations": operations, "stable_baseline_files": len(stable),
               "relocated_files_verified": len(mappings), "copied_logs_verified": len(copies),
+              "critical_inventory_verified": protection_error is None,
               "critical_input_count": len(critical), "critical_inputs_verified": protected_count,
               "unexpected_changes": findings, "unverified_baseline": unverified,
               "remaining_dependencies": len(missing), "new_unresolved_dependencies": new_missing,
