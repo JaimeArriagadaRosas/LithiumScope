@@ -8,6 +8,7 @@ import re
 
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.results.packaging.cache_policy import safe_path, verified_file
+from lithiumscope.results.packaging.history.historical_portability import _unique_object
 
 ROOT = Path(__file__).resolve().parents[1]
 MAP = "docs/scientific/continuity/2026-11-26/restore_map.json"
@@ -16,7 +17,8 @@ MAP = "docs/scientific/continuity/2026-11-26/restore_map.json"
 def _mapping(root, map_relative):
     path = safe_path(root, map_relative)
     digest = file_sha256(path)
-    mapping = json.loads(verified_file(root, map_relative, digest).read_text(encoding="utf-8-sig"))
+    mapping = json.loads(verified_file(root, map_relative, digest).read_text(encoding="utf-8-sig"),
+                         object_pairs_hook=_unique_object)
     if not isinstance(mapping, dict) or not mapping:
         raise ValueError("Empty or invalid recovery map")
     seen_names, seen_paths = set(), set()
@@ -26,11 +28,12 @@ def _mapping(root, map_relative):
                 or name in {".", ".."} or "\\" in name or ":" in name
                 or name.casefold() in seen_names or not isinstance(item, dict)):
             raise ValueError("Unsafe or duplicate archive member")
-        relative, expected = item["destination"], item["sha256"]
+        relative, expected = item.get("destination"), item.get("sha256")
         if (not isinstance(relative, str) or not relative.startswith("results/")
                 or relative.startswith(("results/packaging/", "results/model_1/fine_tuning/",
                                         "results/model_2/fine_tuning/"))
-                or relative.casefold() in seen_paths or not re.fullmatch(r"[0-9a-f]{64}", expected)):
+                or relative.casefold() in seen_paths or not isinstance(expected, str)
+                or not re.fullmatch(r"[0-9a-f]{64}", expected)):
             raise ValueError("Invalid recovery scope or identity")
         source = verified_file(root, relative, expected)
         rows.append({"path": relative,
@@ -51,15 +54,15 @@ def main():
     parser.add_argument("--stage", type=Path, help="Original portability stage required by --finalize")
     args = parser.parse_args()
     from lithiumscope.results.packaging.history.historical_portability import prepare_history
-    root = ROOT.resolve()
-    _, digest, rows = _mapping(root, args.map)
     if args.stage and not args.finalize:
         parser.error("--stage is only valid with --finalize")
     if args.old_root and (args.organize or args.finalize):
         parser.error("--old-root is only valid during portability preparation")
+    if args.finalize and (not args.stage or args.organize):
+        parser.error("--finalize requires --stage and cannot be combined with --organize")
+    root = ROOT.resolve()
+    _, digest, rows = _mapping(root, args.map)
     if args.finalize:
-        if not args.stage or args.organize:
-            parser.error("--finalize requires --stage and cannot be combined with --organize")
         from lithiumscope.results.packaging.history.history_archive import finalize_history
         archive, manifest, verification = finalize_history(root, args.stage, args.finalize, rows,
                                                           map_digest=digest, apply=args.apply)
