@@ -17,7 +17,8 @@ from lithiumscope.results.atomic_exports import write_json,write_table
 from ..preparation.variants import VARIANTS
 from ..preparation.evidence import checked_file, BASE_SHA
 from .checkpoint import load_checkpoint, MANIFEST_SHA
-from .metrics import metrics,choose_inner,summarize
+from .metrics import metrics,choose_inner,summarize,paired_fold_deltas
+from .reuse import signature,reusable
 from .publication import audit
 
 ALGORITHMS=("hist_gradient_boosting","random_forest")
@@ -59,8 +60,16 @@ def run(source, *, root=None):
     preparation,manifest,data,plan,matrices=load_checkpoint(source,root=root)
     print(f"  Contratos verificados: {len(matrices)} | Cohorte: {len(data[0])}")
     print("  Reserva histórica: ensamblaje no certificado; ninguna nueva fila admitida.")
+    output_root=root/"model_1/final_treatment_evaluation"
+    total=len(ALGORITHMS)*len(matrices)
+    identity=signature(source,ALGORITHMS,PARAMS)
+    cached=reusable(output_root,identity,total)
+    if cached is not None:
+        print(f"[REUTILIZADO] Evaluación completa verificada: {cached}")
+        print(pd.read_csv(cached/"summary.csv")[["algorithm","arm","rmse","r2","mae","tail_rmse","bias"]].round(4).to_string(index=False))
+        return cached
     stamp=datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S_%fZ")
-    directory=root/"model_1/final_treatment_evaluation"/f"evaluation_{stamp}_{uuid4().hex[:8]}"
+    directory=output_root/f"evaluation_{stamp}_{uuid4().hex[:8]}"
     directory.mkdir(parents=True,exist_ok=False)
     print("[2/4] Auditoría bibliográfica (solo diagnóstico)")
     bibliography=audit(source,preparation,data,plan)
@@ -72,7 +81,6 @@ def run(source, *, root=None):
     device=detect_device(prefer_gpu=False)
     results,predictions,selections=[],[],[]
     selected_outer=[]
-    total=len(ALGORITHMS)*len(matrices)
     print(f"[3/4] Comparación pareada | {len(ALGORITHMS)} familias | {len(VARIANTS)} variantes | {total} ajustes previstos")
     attempted=0
     for algorithm in ALGORITHMS:
@@ -128,10 +136,14 @@ def run(source, *, root=None):
             &summary.negative_predictions.eq(0)&summary.rows.eq(expected))
     write_table(directory/"summary.csv",summary)
     write_table(directory/"segments.csv",segments)
+    write_table(directory/"paired_fold_deltas.csv",paired_fold_deltas(segments))
     write_table(directory/"outer_predictions.csv",outer)
     checked_file(source,BASE_SHA)
     checked_file(preparation/"manifest.json",MANIFEST_SHA)
+    if signature(source,ALGORITHMS,PARAMS)!=identity:
+        raise ValueError("Scientific evaluation identity changed during execution")
     output={"state":"complete" if complete else "partial","scope":"M1_paired_development_only",
+        "signature":identity,
         "preparation_run":preparation.name,"preparation_manifest_sha256":MANIFEST_SHA,
         "prepared_identity":manifest["prepared_identity"],"source_sha256":BASE_SHA,
         "development_protocol":manifest["development_protocol"],
@@ -143,6 +155,8 @@ def run(source, *, root=None):
         "promotion":False,"production_changed":False,
         "artifacts":{p.name:file_sha256(p) for p in directory.iterdir() if p.is_file()}}
     write_json(directory/"manifest.json",output)
+    for name,digest in output["artifacts"].items():
+        checked_file(directory/name,digest)
     print(f"  Ajustes correctos: {output['successful_fits']}/{total}")
     if len(summary):
         print(summary[["algorithm","arm","rmse","r2","mae","tail_rmse","bias"]].round(4).to_string(index=False))

@@ -126,8 +126,10 @@ def _treatment_experiments(*, groups=("model_1", "model_2")) -> bool:
             manifest=json.loads((path/"manifest.json").read_text(encoding="utf-8"))
             import pandas as pd
             summary=path/"summary.csv"
+            outer=path/"outer.csv"
             records.append({"model":group,"path":str(path),**manifest,
-                "summary":json.loads(pd.read_csv(summary).to_json(orient="records")) if summary.is_file() else []})
+                "summary":json.loads(pd.read_csv(summary).to_json(orient="records")) if summary.is_file() else [],
+                "outer":json.loads(pd.read_csv(outer).drop(columns=["features","feature_names"],errors="ignore").to_json(orient="records")) if outer.is_file() else []})
         except Exception as exc:
             get_logger("cli.scientific_lab").exception("Treatment evaluation blocked: %s",group)
             records.append({"model":group,"state":"blocked" if isinstance(exc,(OSError,ValueError,KeyError)) else "error","reason":str(exc)})

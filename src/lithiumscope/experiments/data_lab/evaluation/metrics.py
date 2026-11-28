@@ -79,3 +79,16 @@ def summarize(outer):
                 segments.append({"algorithm":algorithm,"arm":arm,"segment":kind,"value":str(label),
                                  **measures(block)})
     return pd.DataFrame(summary),pd.DataFrame(segments)
+
+
+def paired_fold_deltas(segments):
+    if segments.empty:
+        return pd.DataFrame()
+    folds=segments.loc[segments.segment.eq("fold")].copy()
+    keys=["algorithm","value"]
+    names=["rmse","mae","bias","tail_rmse","tail_bias","extreme_rmse"]
+    reference=folds.loc[folds.arm.eq("reference"),keys+names]
+    compared=folds.merge(reference,on=keys,suffixes=("","_reference"),how="left",validate="many_to_one")
+    for name in names:
+        compared["delta_"+name]=compared[name]-compared[name+"_reference"]
+    return compared

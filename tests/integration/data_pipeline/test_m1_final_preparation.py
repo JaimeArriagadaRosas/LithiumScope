@@ -171,3 +171,66 @@ def test_independent_recovery_reuses_normalized_sample_names_without_lithium():
     b={**a,"source_sample":"ab12","Li_icpms":999.}
     links=independent_links(pd.DataFrame([{**a,"Li_icpms":10.}]),pd.DataFrame([b]))
     assert len(links)==1 and links.unique_link.all() and not links.target_used.any()
+
+
+def test_evaluation_checks_every_matrix_before_fitting():
+    import numpy as np
+    import pandas as pd
+    import pytest
+    from lithiumscope.experiments.data_lab.evaluation.checkpoint import verified_matrices
+    from lithiumscope.experiments.data_lab.preparation.fold_preparation import prepare_folds
+    from lithiumscope.experiments.generalization.partitions import partitions
+    from lithiumscope.results.eda_protocol import fold_protocol
+    from lithiumscope.model_1.training.preprocessing.tabular import OXIDES
+    n=18
+    x=pd.DataFrame({c:np.arange(1,n+1,dtype=float) for c in OXIDES})
+    x.loc[::2,"P2O5"]=np.nan
+    y=pd.Series(np.arange(n,dtype=float))
+    groups=pd.Series(["g"+str(i//2) for i in range(n)])
+    data=(x,y,groups,pd.Series(["A"]*n),np.ones(n,dtype=bool),OXIDES,[])
+    cfg={"validation":{"outer_folds":3,"inner_folds":2}}
+    plan=partitions("model_1",data,cfg)
+    protocol=fold_protocol(x,y,groups,[(a,b) for a,b,_ in plan],strategy="group_kfold_spatial")
+    _,_,table,states,_,_=prepare_folds(data,cfg,protocol)
+    matrices=verified_matrices(data,plan,table,states)
+    assert len(matrices)==36
+    table.loc[0,"reserved_sha256"]="bad"
+    with pytest.raises(ValueError,match="Prepared matrix differs"):
+        verified_matrices(data,plan,table,states)
+
+
+def test_inner_selection_rejects_outer_predictions_and_tail_regression():
+    import pandas as pd
+    import pytest
+    from lithiumscope.experiments.data_lab.evaluation.metrics import choose_inner
+    truth=[10.,60.,20.,70.]
+    rows=[]
+    for arm,pred in (("reference",[15.,50.,25.,60.]),
+                     ("without_categories",[10.,49.,20.,59.]),
+                     ("ilr_oxides",[11.,55.,21.,65.])):
+        rows.extend({"arm":arm,"row_id":str(j),"inner_fold":j//2+1,"actual":y,
+                     "prediction":p} for j,(y,p) in enumerate(zip(truth,pred)))
+    table=pd.DataFrame(rows)
+    chosen,records=choose_inner(table,2)
+    assert chosen=="ilr_oxides"
+    assert not next(r for r in records if r["arm"]=="without_categories")["eligible"]
+    with pytest.raises(ValueError,match="only inner"):
+        choose_inner(table.assign(inner_fold=0),2)
+
+
+def test_evaluation_reuses_only_complete_matching_verified_outputs(tmp_path):
+    from lithiumscope.experiments.data_lab.evaluation import reuse
+    from lithiumscope.results.atomic_exports import write_json
+    from lithiumscope.core.hashing import file_sha256
+    path=tmp_path/"evaluation_1"
+    path.mkdir()
+    for name in reuse.ARTIFACTS:
+        (path/name).write_text("evidence")
+    manifest={"signature":"same","state":"complete","preparation_manifest_sha256":reuse.MANIFEST_SHA,
+        "expected_fits":240,"successful_fits":240,"promotion":False,
+        "artifacts":{n:file_sha256(path/n) for n in reuse.ARTIFACTS}}
+    write_json(path/"manifest.json",manifest)
+    assert reuse.reusable(tmp_path,"same",240)==path
+    assert reuse.reusable(tmp_path,"changed",240) is None
+    (path/"fits.csv").write_text("changed")
+    assert reuse.reusable(tmp_path,"same",240) is None
