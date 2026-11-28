@@ -9,6 +9,11 @@ from lithiumscope.cli.results.packaging_display import (
 )
 
 
+def _require_complete(receipt, directory):
+    if receipt.get("state") != "complete":
+        raise RuntimeError(f"Operación no completada ({receipt.get('state', 'unknown')}); revise {directory}")
+
+
 def run() -> None:
     from lithiumscope.results.packaging.audit import run_audit
     from lithiumscope.results.packaging.cache_cleanup import (
@@ -45,6 +50,7 @@ def run() -> None:
                 receipt = apply_cache_cleanup(output, identity, answer, progress=progress)
                 progress.finish()
                 receipts.append(("cache", output))
+                _require_complete(receipt, output)
                 receipt_summary(receipt, output)
             else:
                 print("[CANCELADO] No se eliminaron archivos ni directorios.")
@@ -71,6 +77,7 @@ def run() -> None:
                 receipt = apply_log_retirement(retirement_path, retirement_identity, answer, progress=progress)
                 progress.finish()
                 receipts.append(("log_retirement", retirement_path))
+                _require_complete(receipt, retirement_path)
                 print(f"  Originales de logs retirados: {receipt['files_removed']}")
                 print(f"  Comprobante: {retirement_path / 'retirement_receipt.json'}")
         if migration_plan["copy_preview_groups"]:
@@ -84,6 +91,7 @@ def run() -> None:
                 progress.finish()
                 from lithiumscope.cli.results.packaging_display import copy_summary
                 receipts.append(("log_copy", migration_path))
+                _require_complete(receipt, migration_path)
                 copy_summary(receipt, migration_path)
             else:
                 print("[OMITIDO] No se copiaron registros históricos.")
@@ -100,6 +108,7 @@ def run() -> None:
                 receipt = archive_fixtures(fixture_path, fixture_identity, answer, progress=progress)
                 progress.finish()
                 receipts.append(("fixtures", fixture_path))
+                _require_complete(receipt, fixture_path)
                 print(f"  Fixtures trasladados: {receipt['files_moved']}")
                 print(f"  Comprobante: {fixture_path / 'receipt.json'}")
         heading("[ETAPA 4] REORGANIZACIÓN DE RESULTADOS")
@@ -119,6 +128,7 @@ def run() -> None:
                 receipt = apply_result_migration(result_path, result_identity, answer, progress=progress)
                 progress.finish()
                 receipts.append(("results", result_path))
+                _require_complete(receipt, result_path)
                 print(f"  Archivos trasladados: {receipt['files_moved']}")
                 print(f"  Comprobante: {result_path / 'receipt.json'}")
         heading("[ETAPA 5] VERIFICACIÓN INTEGRAL")
@@ -133,7 +143,7 @@ def run() -> None:
         print(f"[BLOQUEADO] Mantenimiento: {exc}")
     except (EOFError, KeyboardInterrupt):
         progress.finish(success=False)
-        print("[CANCELADO] Revise el comprobante si se inició la limpieza.")
+        print("[CANCELADO] Revise los journals y comprobantes de cualquier operación iniciada.")
     finally:
         progress.finish(success=False)
     seconds = int(monotonic() - started)
