@@ -128,13 +128,13 @@ def main():
     parser.add_argument("--finalize", type=Path, help="Organized historical stage: verify, then create ZIP only with --apply")
     parser.add_argument("--stage", type=Path, help="Original portability stage required by --finalize")
     args = parser.parse_args()
-    from lithiumscope.results.packaging.historical_portability import prepare_history
+    from lithiumscope.results.packaging.history.historical_portability import prepare_history
     root = ROOT.resolve()
     _, digest, rows = _mapping(root, args.map)
     if args.finalize:
         if not args.stage or args.organize:
             parser.error("--finalize requires --stage and cannot be combined with --organize")
-        from lithiumscope.results.packaging.history_archive import finalize_history
+        from lithiumscope.results.packaging.history.history_archive import finalize_history
         archive, manifest, verification = finalize_history(root, args.stage, args.finalize, rows,
                                                           map_digest=digest, apply=args.apply)
         verified_file(root, args.map, digest)
@@ -148,7 +148,7 @@ def main():
         print("No equivale a reproducción integral del entrenamiento. Originales intactos.")
         return
     if args.organize:
-        from lithiumscope.results.packaging.history_reconciliation import reconcile_history
+        from lithiumscope.results.packaging.history.history_reconciliation import reconcile_history
         directory, report = reconcile_history(root, args.organize, rows, map_digest=digest, apply=args.apply)
         print(f"Archivos organizados: {len(report['files'])} | Grupos: {len(report['groups'])}")
         print(f"Contratos hash revisados: {len(report['hash_links'])} | Actualizados: {len(report['hash_changes'])}")

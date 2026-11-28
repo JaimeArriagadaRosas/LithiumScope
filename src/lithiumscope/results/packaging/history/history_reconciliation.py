@@ -14,7 +14,7 @@ from uuid import uuid4
 
 from lithiumscope.results.atomic_exports import write_json
 from lithiumscope.results.packaging.cache_policy import safe_path, verified_file
-from lithiumscope.results.packaging.historical_portability import _unique_object
+from lithiumscope.results.packaging.history.historical_portability import _unique_object
 from lithiumscope.results.packaging.privacy_audit import LIMIT, inspect_text
 from lithiumscope.core.reproducibility import canonical_json_hash
 

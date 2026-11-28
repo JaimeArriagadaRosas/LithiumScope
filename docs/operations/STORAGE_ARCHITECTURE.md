@@ -119,3 +119,8 @@ Etapa 5 compara inventario posterior con el inventario inicial sellado, revalida
 ### E3.3 — productores de EDA y workbook M2
 
 Los nuevos EDA de M1/M2 usan model_result_root para el destino canónico y source_reference para la fuente: ruta relativa al workspace cuando existe dentro de él, o source_path null con nombre descriptivo y scope external si está fuera. El hash de contenido se conserva. No se modifican manifiestos EDA congelados ni se regeneran ejecuciones anteriores. El workbook M2 mantiene ranking/baseline y comparaciones científicas, agrupa folds y predicciones por algorithm y row_position con índice de hojas; no cambia probabilidades, etiquetas, umbral de visualización 0.5 ni CSV originales. Las firmas de nuevas ejecuciones pueden cambiar por modificaciones de código; el preflight de referencia sigue verificando la evidencia congelada por su firma registrada. Pendiente auditoría de productores adicionales y validación local; no se ejecutó entrenamiento ni pruebas.
+
+
+### Control de estructura de E3.3
+
+Se corrige exceso de módulos directos en results/packaging, tests/reliability/persistence y tests/scientific/evaluation. El trabajo histórico se separa como subpaquete history, y las pruebas se clasifican en responsabilidades storage y refinement dentro de las categorías existentes, respetando la profundidad de scripts/test_reporting/architecture.py. Se actualizan referencias explícitas de los catálogos canónicos cuando corresponde. Sin shims; no se ejecutaron pruebas.

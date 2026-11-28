@@ -10,8 +10,8 @@ from tempfile import TemporaryDirectory
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.core.reproducibility import canonical_json_hash
 from lithiumscope.results.packaging.cache_policy import safe_path, verified_file
-from lithiumscope.results.packaging.history_reconciliation import reconcile_history, _read_json
-from lithiumscope.results.packaging.historical_portability import _transform
+from lithiumscope.results.packaging.history.history_reconciliation import reconcile_history, _read_json
+from lithiumscope.results.packaging.history.historical_portability import _transform
 from lithiumscope.results.packaging.inventory import reparse
 from lithiumscope.results.packaging.privacy_audit import LIMIT, inspect_text
 

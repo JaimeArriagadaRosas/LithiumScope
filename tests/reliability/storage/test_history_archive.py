@@ -4,9 +4,9 @@ from zipfile import ZipFile
 import pytest
 
 from lithiumscope.core.hashing import file_sha256
-from lithiumscope.results.packaging.historical_portability import prepare_history
-from lithiumscope.results.packaging.history_reconciliation import reconcile_history
-from lithiumscope.results.packaging.history_archive import finalize_history
+from lithiumscope.results.packaging.history.historical_portability import prepare_history
+from lithiumscope.results.packaging.history.history_reconciliation import reconcile_history
+from lithiumscope.results.packaging.history.history_archive import finalize_history
 
 
 def put(root, relative, content):

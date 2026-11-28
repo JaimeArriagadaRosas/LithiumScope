@@ -1600,7 +1600,11 @@
       "state": "eda_source_portability_and_m2_workbook_consolidation_implemented_pending_local_validation",
       "frozen_eda_modified": false,
       "scientific_calculations_modified": false,
-      "remaining": "review additional producers and accumulated maintenance contracts"
+      "remaining": "final review of maintenance transactions, portable reports and local execution instructions",
+      "architecture_review": "direct_python_module_limits_corrected_pending_local_validation",
+      "historical_package": "lithiumscope.results.packaging.history",
+      "storage_tests": "tests/reliability/storage",
+      "refinement_tests": "tests/scientific/refinement"
     }
   }
 }

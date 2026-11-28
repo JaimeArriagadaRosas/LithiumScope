@@ -1,7 +1,7 @@
 import json
 
 from lithiumscope.core.hashing import file_sha256
-from lithiumscope.results.packaging.historical_portability import prepare_history
+from lithiumscope.results.packaging.history.historical_portability import prepare_history
 
 
 def source(root, relative, value):

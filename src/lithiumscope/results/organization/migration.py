@@ -15,8 +15,8 @@ from lithiumscope.results.packaging.log_migration import _related, _under, _vali
 from lithiumscope.results.packaging.privacy_audit import inspect_file, LIMIT
 
 _TEXT = {".json", ".csv", ".tsv", ".txt", ".md", ".jsonl"}
-_MAINTENANCE = {"tests/reliability/persistence/test_result_relocation.py",
-                "tests/reliability/persistence/test_results_organization.py"}
+_MAINTENANCE = {"tests/reliability/storage/test_result_relocation.py",
+                "tests/reliability/storage/test_results_organization.py"}
 
 
 def _producer_text(root, rows):
