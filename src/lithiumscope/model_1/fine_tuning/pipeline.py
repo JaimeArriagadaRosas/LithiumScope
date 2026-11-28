@@ -59,6 +59,8 @@ def _execute_verified(verified, device):
     from lithiumscope.model_1.fine_tuning.comparison import compare_refinements
     from lithiumscope.model_1.fine_tuning.evidence import publish_comparison
     from lithiumscope.model_1.fine_tuning.extrapolation.protocol import evaluate_extrapolation, VARIANT
+    from lithiumscope.model_1.fine_tuning.robustness import evaluate_robustness
+    from lithiumscope.model_1.fine_tuning.decision import decide_development
 
     root = PROJECT_ROOT.resolve()
     # Normalize tuple-valued device fields before hashing and comparing persisted JSON.
@@ -113,7 +115,15 @@ def _execute_verified(verified, device):
                                                    verified.previous_tables, results, verified.config)
                 sheets.update(ridge_trials=ridge_trials, ridge_support=ridge_support)
                 _verify_inputs(verified.report, root)
-                publish_comparison(directory / "evidence", sheets, gate, reports, contract)
+                repeated, stress, shifts = evaluate_robustness(
+                    verified.prepared, verified.reference, results, reports, device,
+                    directory / "checkpoints")
+                extra, decision = decide_development(
+                    verified.prepared, verified.reference, verified.previous_tables, results,
+                    verified.config, sheets["ranking"], repeated, stress, shifts)
+                sheets.update(extra)
+                _verify_inputs(verified.report, root)
+                publish_comparison(directory / "evidence", sheets, gate, reports, contract, decision=decision)
                 tracker.set_state(RunState.COMPLETED, release_eligible=False, models_saved=False)
         except BaseException as exc:
             tracker.set_state(RunState.CANCELLED if isinstance(exc, (KeyboardInterrupt, SystemExit))

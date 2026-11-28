@@ -1246,8 +1246,8 @@
       },
       "model_1": {
         "milestone": "B",
-        "scientific_phase": "6.6",
-        "status": "academic_outer_checkpoints_and_evidence_integrated_pending_local_validation"
+        "scientific_phase": "6.7",
+        "status": "spatial_robustness_and_development_nomination_implemented_pending_validation_and_academic_consolidation"
       }
     },
     "milestones": {
@@ -1440,6 +1440,20 @@
           "ridge_high_support"
         ],
         "evidence": "separate_academic_manifest_and_workbook"
+      },
+      "robustness": {
+        "state": "initial_implementation_pending_validation",
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "ridge_repeat_once": true,
+        "max_additional_fits": 50,
+        "synthetic_stress_predictions": 320,
+        "physical_tolerance_certified": false,
+        "production_fits": 0,
+        "execution_authorized": false
       }
     }
   }

@@ -75,6 +75,7 @@ def verify_preflight():
                 raise ValueError("Center differs from declared local space")
     from lithiumscope.model_1.fine_tuning.extrapolation.protocol import extrapolation_contract
     from lithiumscope.model_1.fine_tuning.academic.protocol import prepare_academic
+    from lithiumscope.model_1.fine_tuning.robustness import robustness_contract
     academic = prepare_academic(root, source, prepared)
     for name, digest in academic.report["inputs"].items():
         reader.checked(root / name, digest)
@@ -82,6 +83,7 @@ def verify_preflight():
     report = {"schema_version": 1, "state": "complete", "source_run": SOURCE_RUN,
               "source_sha256": source_hash, "code_signature": refinement_code_signature(),
               "policy": POLICY.contract(), "extrapolation": extrapolation_contract(),
+              "robustness": robustness_contract(),
               "centers": centers, "inputs": reader.hashes, "academic": academic.report,
               "phase5_preflight": evidence, "rows": len(prepared.y),
               "features": len(prepared.x.columns), "groups": int(prepared.groups.nunique()),

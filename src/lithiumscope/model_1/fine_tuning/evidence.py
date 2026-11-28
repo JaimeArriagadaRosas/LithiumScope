@@ -14,12 +14,13 @@ TABLES = {"ranking", "folds", "predictions", "baseline_folds", "baseline_oof",
           "paired_phase5", "optimization", "fold_parameters", "reference_checks",
           "ridge_trials", "ridge_support", "robustness_fold_metrics", "robustness_group_errors",
           "robustness_source_errors", "robustness_tail_errors", "robustness_worst_rows",
-          "robustness_summary"}
+          "robustness_summary", "seed_rankings", "seed_predictions", "physical_sensitivity",
+          "seed_shifts", "development_decision"}
 OUTPUTS = {f"{name}.csv" for name in TABLES} | {
-    "fine_tuning_report.xlsx", "reference_gate.json", "optimization_reports.json"}
+    "fine_tuning_report.xlsx", "reference_gate.json", "optimization_reports.json", "development_decision.json"}
 
 
-def publish_comparison(directory, sheets, gate, reports, contract):
+def publish_comparison(directory, sheets, gate, reports, contract, *, decision=None):
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
     ranking = sheets["ranking"]
@@ -38,14 +39,18 @@ def publish_comparison(directory, sheets, gate, reports, contract):
               "fold_parameters": pd.DataFrame(parameter_rows)}
     if set(sheets) != TABLES:
         raise ValueError("Incomplete or unexpected comparison tables")
+    if decision is None or any(decision[k] is not False for k in
+                               ("release_eligible", "promotion", "full_cohort_fit", "independent_holdout")):
+        raise ValueError("Missing or invalid development decision")
     paths = [write_table(directory / f"{name}.csv", table) for name, table in sheets.items()]
     paths.append(export_workbook(directory / "fine_tuning_report.xlsx", sheets, include_index=True))
     paths.append(write_json(directory / "reference_gate.json", gate))
     paths.append(write_json(directory / "optimization_reports.json", reports))
-    eligible = ranking.loc[ranking.scientific_candidate_eligible.eq(True), "algorithm"].tolist()
+    paths.append(write_json(directory / "development_decision.json", decision))
+    eligible = sheets["development_decision"].loc[lambda t: t.development_nomination_eligible.eq(True), "variant_id"].tolist()
     manifest = {"schema_version": 1, "state": "complete", "contract": contract,
                 "scope": "retrospective_spatial_development", "independent_holdout": False,
-                "eligible_development_candidates": eligible, "promotion": False,
+                "eligible_development_candidates": eligible, "nominee": decision["nominee"], "promotion": False,
                 "full_cohort_fit": False, "models_saved": False,
                 "outputs": {path.name: file_sha256(path) for path in paths}}
     return write_json(directory / "manifest.json", manifest)
