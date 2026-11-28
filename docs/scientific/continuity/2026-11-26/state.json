@@ -1583,7 +1583,10 @@
       "incoming_historical_links": 110,
       "physical_move_authorized": false,
       "files_moved": 0,
-      "relocation_confirmation": "REORGANIZAR RESULTADOS"
+      "relocation_confirmation": "REORGANIZAR RESULTADOS",
+      "fixture_archive": "implemented_pending_local_validation",
+      "fixture_confirmation": "ARCHIVAR FIXTURES",
+      "fixture_publication_authorized": false
     }
   }
 }

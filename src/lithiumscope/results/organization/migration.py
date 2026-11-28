@@ -15,12 +15,16 @@ from lithiumscope.results.packaging.log_migration import _related, _under, _vali
 from lithiumscope.results.packaging.privacy_audit import inspect_file, LIMIT
 
 _TEXT = {".json", ".csv", ".tsv", ".txt", ".md", ".jsonl"}
+_MAINTENANCE = {"tests/reliability/persistence/test_result_relocation.py",
+                "tests/reliability/persistence/test_results_organization.py"}
 
 
 def _producer_text(root, rows):
     texts = []
     for row in rows:
         path = row["path"]
+        if path.startswith(("src/lithiumscope/results/organization/", "src/lithiumscope/results/packaging/")) or path in _MAINTENANCE:
+            continue
         if not path.startswith(("src/", "scripts/", "config/", "tests/")) or Path(path).suffix not in {".py", ".json", ".yaml", ".yml", ".toml", ".md"}:
             continue
         if row["hash_state"] != "verified" or int(row["size_bytes"]) > LIMIT:

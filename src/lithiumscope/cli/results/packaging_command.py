@@ -83,6 +83,20 @@ def run() -> None:
                 copy_summary(receipt, migration_path)
             else:
                 print("[OMITIDO] No se copiaron registros históricos.")
+        from lithiumscope.results.organization.fixtures import plan_fixtures, archive_fixtures, CONFIRM_FIXTURES
+        fixture_path, fixture_plan, fixture_identity = plan_fixtures(directory)
+        print(f"  Conjuntos de fixtures elegibles: {fixture_plan['eligible_groups']}")
+        print(f"  Plan de fixtures: {fixture_path / 'plan.json'}")
+        if fixture_plan["eligible_groups"]:
+            for group in fixture_plan["groups"]:
+                if group["decision"] == "review_for_archival":
+                    print(f"    {group['source']}")
+            answer = input(f"Escriba {CONFIRM_FIXTURES} (Enter omite): ").strip()
+            if answer == CONFIRM_FIXTURES:
+                receipt = archive_fixtures(fixture_path, fixture_identity, answer, progress=progress)
+                progress.finish()
+                print(f"  Fixtures trasladados: {receipt['files_moved']}")
+                print(f"  Comprobante: {fixture_path / 'receipt.json'}")
         heading("[ETAPA 4] REORGANIZACIÓN DE RESULTADOS")
         from lithiumscope.results.organization.migration import plan_result_migration
         from lithiumscope.results.organization.relocation import CONFIRM_RELOCATION, apply_result_migration
