@@ -47,10 +47,14 @@ def _load_receipts(root, receipts, baseline_digest):
             groups = receipt["mappings"]
             if any(g not in plan["groups"] for g in groups):
                 raise ValueError("Unplanned relocation in receipt")
-        elif kind == "log_retirement":
-            groups = [g for g in plan["groups"] if g["destination"] in receipt["retired_groups"]]
         else:
-            groups = [g for g in plan["groups"] if g["destination"] in receipt["sealed_groups"]]
+            field = "retired_groups" if kind == "log_retirement" else "sealed_groups"
+            destinations = receipt[field]
+            if not isinstance(destinations, list) or any(not isinstance(p, str) for p in destinations):
+                raise ValueError("Invalid log receipt destinations")
+            groups = [g for g in plan["groups"] if g["destination"] in destinations]
+            if len(groups) != len(destinations) or len(set(destinations)) != len(destinations):
+                raise ValueError("Unknown or duplicate log receipt destination")
         for group in groups:
             for row in group["files"]:
                 verified_file(root, row["destination"], row["sha256"], size=row["size_bytes"])
@@ -139,7 +143,7 @@ def verify_maintenance(audit, receipts=(), root=PROJECT_ROOT, *, progress=None):
     report = {"schema_version": 1, "scope": "post_maintenance_integrity_comparison",
               "baseline_audit": Path(audit).relative_to(root).as_posix(),
               "baseline_manifest_sha256": baseline_digest, "state": "blocked" if blocked else (
-                  "partial" if missing or issues or unverified else "complete"),
+                  "partial" if missing or issues or scan_errors or unverified else "complete"),
               "operations": operations, "stable_baseline_files": len(stable),
               "relocated_files_verified": len(mappings), "copied_logs_verified": len(copies),
               "critical_input_count": len(critical), "critical_inputs_verified": protected_count,
