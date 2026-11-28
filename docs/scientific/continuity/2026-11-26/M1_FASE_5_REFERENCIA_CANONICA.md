@@ -1,0 +1,53 @@
+# M1 — fase 5: candidato de referencia canónico (28/11/2026)
+
+Aprobación del usuario: cerrar 4B, consolidar metodologías, auditar familias, integrar únicamente mejoras elegibles al flujo habitual y ejecutar finalmente entrenamiento M1 desde el menú. No autoriza promoción, merge ni modificación de datos o M2.
+
+## 5.1. Cierre y consolidación
+
+4B completa, sin candidato integrado elegible. Mantener 3420 filas, 244 grupos, 33 predictores, SHA256 del combinado 94e78b2662b002184bcfd550be0aacc522f5eec73283d0c12f75be29599bcc94. Conservar los folds espaciales congelados. 3263 filas académicas, protocolo separado. No reabrir los 340 ajustes del cierre de datos ni las campañas de pérdida, stacking, síntesis o recuperación.
+
+| Componente | Disposición |
+|---|---|
+| Preparación estable, paridad sin Li, CV espacial anidada, trazas, evidencia y recursos | Conservar y verificar en el flujo ordinario |
+| 33 predictores canónicos; RF squared error, HGB squared error, CatBoost RMSE | Controles/familias admisibles; no congelar ganador por TEST |
+| ILR, ablación categórica, indicadores y combinación | No integrar: cierre de datos rechazó nuevas transformaciones |
+| Nuevas muestras, expansión D4, transferencia H/I, síntesis | No incorporar: cero nuevas filas aprobadas |
+| HGB/Ridge y fallback 4B | Evidencia experimental; guarda espacial fallida, no integrar como candidato |
+| Políticas de pérdida alternativas, correcciones y mezclas sin guardas | No añadir al entrenamiento por resultados descriptivos |
+| Tratamientos históricos ya integrados en refinement_v1 | Auditar alcance y compatibilidad; no confundir con nuevas extensiones. Cualquier restricción del perfil exige configuración versionada y pruebas. |
+
+## 5.2. Auditoría comparativa inicial de familias
+
+Fuentes: RESULTADOS.md, M1_EXPANSION.md, M1_AUDITORIA_ENTRENAMIENTO.md, M1_CIERRE_CIENTIFICO_DATOS_20261128.md, M1_RECUPERACION_ESPACIAL.md. Comparación descriptiva de TEST espacial reutilizado; no selección interna nueva.
+
+| Brazo | RMSE global ppm | RMSE medio | MAE global | R² global | Disposición |
+|---|---:|---:|---:|---:|---|
+| SVM release |159.846300|87.448705|16.320391|.042980|Referencia publicada |
+| RF histórico guardado |152.302214|82.310168|15.303595|.131184|Conservar como candidato anterior |
+| RF reciente canónico (350 árboles) |141.510029|84.118111|15.900032|.249950|Control reciente, no modelo persistido por cierre |
+| RF fijo 4B (500 árboles) |141.744032|83.977091|15.848573|.247468|Control diagnóstico |
+| HGB canónico |150.269621|109.262477|17.969185|.154219|Control; no afirmar mejora integral |
+| Ridge con respaldo primario |138.786905|87.341437|16.910435|.278539|No elegible |
+| CatBoost B histórico balanceado |144.328269|80.800935|16.079038|.219778|Diagnóstico; revisar contrato |
+| CatBoost H (D4 peso .10) |111.579554|68.506516|14.910078|.533679|Mejor exploratorio espacial, no elegible |
+| HGB H (D4 peso .10) |129.832405|74.593312|14.554447|.368633|Diagnóstico, no elegible |
+
+CatBoost H empleó extensión experimental ponderada; no trasladar sus datos o política al conjunto congelado. IC95 agrupado de delta RMSE H-B [-59.994947, 8.432960]; no demuestra superioridad independiente. RF reciente mejora error global pero empeora RMSE medio y MAE frente al RF histórico: tampoco es ganador automático. El protocolo académico conserva HGB combinado 7.074911/.631231 como contraste histórico enriquecido; su entrada no es el contrato canónico y no alcanza RMSE OASIS 5.361. SVM, XGB y TabNet siguen siendo familias registradas, sin evidencia nueva que justifique excluirlas por TEST. No mezclar resultados académicos y espaciales para ordenar familias.
+
+Inspección de código vigente: config/model_1.yaml registra seis familias, CV 5x5 espacial, semilla 42, sin fallback aleatorio, perfil refinement_v1, 20 trials salvo TabNet 8 y CatBoost 12; Optuna minimiza RMSE medio interno, con poda y checkpoints. factory.py construye pipeline por familia; RF y CatBoost disponibles con pérdidas canónicas. treatment_policy.py permite copias raras de TRAIN y transformaciones/ablaciones específicas; no utiliza automáticamente D4. No equivale al cierre experimental de datos. competition.winner_rule usa menor RMSE medio exterior, con development_gate respecto de baselines TRAIN. Se debe verificar selector, persistencia, activación y rutas de menú antes de intervenir: una victoria por RMSE no implica cumplir guardas contra referencias archivadas.
+
+## 5.3. Diseño de selección y contrato de entrenamiento
+
+No proclamar ganador a partir de la tabla histórica. Mantener RF como referencia de continuidad y CatBoost como familia competidora; conservar las restantes familias en la auditoría y justificar cualquier exclusión del flujo. Antes de entrenar, verificar que el menú 1 (Entrenar modelos) -> M1 usa el contrato congelado y no adquiere/reconstruye datos ni activa automáticamente el ganador. Reutilizar funciones canónicas y evidencias compatibles, no duplicar pipeline.
+
+- Congelar la selección de metodología y el presupuesto antes de ejecución; documentar perfil y parámetros. No introducir tratamientos nuevos por métricas TEST.
+- Auditar/ajustar selección exclusivamente con TRAIN interior. TEST exterior evalúa el procedimiento elegido, no decide parámetros o política por fold. Mantener protocolos separados.
+- Conservar guardas del plan original: RMSE medio/global, MAE, cola >40, extremos >696, estabilidad y sesgo frente a controles pertinentes; explicitar cada comparación. Si no hay elegibilidad, documentar bloqueo; no relajar retrospectivamente.
+- Revisar identidad/hash, particiones y paridad sin Li antes de fit. Ningún candidato reemplaza el release ni el RF anterior. Persistencia separada con identidad y manifiesto; probar carga y paridad, sin activar.
+- Fase 6 se reserva para fine-tuning especializado después de una referencia reproducible; no repetir búsqueda histórica por defecto.
+
+## 5.4. Ejecución local
+
+Pendiente auditar código del selector, persistencia y menú, cerrar contrato, implementar ajustes necesarios y probarlos. Solo entonces ejecutar menú 1 -> M1 en el entorno del usuario. No hay comando nuevo autorizado para ejecutar ahora; no utilizar 2 (predicción). La aprobación del plan no es certificación de un candidato.
+
+Estado: 5.1 cerrada, 5.2 auditoría documental/inspección inicial realizada, 5.3 pendiente revisión del flujo efectivo y congelación, 5.4 bloqueada hasta implementación/validación. Fases 6–7 pendientes. No se ha realizado ningún fit nuevo ni cambiado código productivo.
