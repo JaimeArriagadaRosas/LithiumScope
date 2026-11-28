@@ -130,3 +130,16 @@ def _execute_verified(verified, device):
                               else RunState.PARTIAL, failure_type=type(exc).__name__)
             raise
     return directory
+
+
+def run_development_campaign(device):
+    """Future full development campaign; both protocols must be authorized."""
+    from lithiumscope.model_1.fine_tuning.academic.protocol import academic_contract
+    if not POLICY.contract()["execution_authorized"] or not academic_contract()["execution_authorized"]:
+        raise RuntimeError("Development campaign execution is not authorized")
+    from lithiumscope.model_1.fine_tuning.academic.pipeline import execute_verified_academic
+    from lithiumscope.model_1.fine_tuning.finalization import consolidate_development
+    verified = verify_preflight()
+    spatial = _execute_verified(verified, device)
+    academic = execute_verified_academic(verified, device)
+    return consolidate_development(PROJECT_ROOT, spatial, academic)

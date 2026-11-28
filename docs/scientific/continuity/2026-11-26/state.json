@@ -1247,7 +1247,7 @@
       "model_1": {
         "milestone": "B",
         "scientific_phase": "6.7",
-        "status": "spatial_robustness_and_development_nomination_implemented_pending_validation_and_academic_consolidation"
+        "status": "initial_full_development_campaign_implemented_pending_focused_tests_and_real_preflight"
       }
     },
     "milestones": {
@@ -1454,6 +1454,16 @@
         "physical_tolerance_certified": false,
         "production_fits": 0,
         "execution_authorized": false
+      },
+      "consolidation": {
+        "state": "implemented_pending_validation",
+        "independent_academic_summary": true,
+        "development_nominee_only": true,
+        "fit_authorized": false,
+        "production_fits": 0,
+        "maximum_inner_fits": 2550,
+        "maximum_outer_fits": 35,
+        "maximum_robustness_fits": 50
       }
     }
   }

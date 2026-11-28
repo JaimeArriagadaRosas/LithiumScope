@@ -30,3 +30,9 @@ def test_comparison_requires_all_evidence_tables(tmp_path):
     with pytest.raises(ValueError, match="Incomplete"):
         publish_comparison(tmp_path, sheets, gate, {}, {})
     assert not (tmp_path / "manifest.json").exists()
+
+
+def test_complete_campaign_remains_gated(monkeypatch):
+    monkeypatch.setattr(pipeline, "verify_preflight", lambda: pytest.fail("Unexpected preparation"))
+    with pytest.raises(RuntimeError, match="not authorized"):
+        pipeline.run_development_campaign(None)
