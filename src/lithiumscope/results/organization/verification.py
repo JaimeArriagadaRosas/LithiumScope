@@ -83,7 +83,19 @@ def verify_maintenance(audit, receipts=(), root=PROJECT_ROOT, *, progress=None):
     root = Path(root).resolve(strict=True)
     before, graph, baseline_digest = _load_audit(root, audit)
     _, critical = _preflight_protection(root, before)
-    operations, mappings, copies = _load_receipts(root, receipts, baseline_digest)
+    operations, mappings, copies = [], {}, []
+    for kind, directory in receipts:
+        try:
+            entries, moved, copied = _load_receipts(root, [(kind, directory)], baseline_digest)
+            if mappings.keys() & moved.keys():
+                raise ValueError("Multiple relocation mappings for one original")
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            operations.append({"kind": kind, "path": Path(directory).name,
+                               "state": "blocked_receipt_unverified", "reason": type(exc).__name__})
+        else:
+            operations.extend(entries)
+            mappings.update(moved)
+            copies.extend(copied)
     live, scan_errors, known = scan(root, progress=progress)
     index = {r["path"]: r for r in live}
     edges, missing, issues, _ = discover(root, live)
