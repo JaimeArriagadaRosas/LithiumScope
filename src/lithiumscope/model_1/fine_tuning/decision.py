@@ -49,9 +49,10 @@ def decide_development(prepared, reference, previous_tables, results, config,
             raise ValueError("Incomplete candidate robustness evidence")
         for fold in fold_ids:
             _stress_keys(physical.loc[physical.fold.eq(fold)].to_dict("records"), fold)
-        finite = physical[["rmse_ppm", "mae_ppm", "rmse_delta_ppm", "mae_delta_ppm",
-                           "mean_prediction_shift_ppm"]].apply(pd.to_numeric, errors="coerce") if "rmse_ppm" in physical else None
-        physical_complete = bool(physical.status.eq("ok").all() and finite is not None
+        metric_columns = ["rmse_ppm", "mae_ppm", "rmse_delta_ppm", "mae_delta_ppm",
+                          "mean_prediction_shift_ppm"]
+        finite = physical.reindex(columns=metric_columns).apply(pd.to_numeric, errors="coerce")
+        physical_complete = bool(physical.status.eq("ok").all()
                                  and np.isfinite(finite.to_numpy()).all())
         reproducible = bool(move.reproduces_original.eq(True).all())
         base_pass = bool(base.scientific_candidate_eligible.iloc[0])
