@@ -1538,7 +1538,7 @@
     },
     "log_migration": {
       "stage": "E3.1",
-      "state": "post_copy_retirement_review_implemented_pending_local_validation",
+      "state": "verified_log_retirement_implemented_pending_local_validation",
       "source_audit": "audit_20261128T195633Z_d1caf7ec",
       "copy_authorized": false,
       "deletion_authorized": false,
@@ -1546,7 +1546,8 @@
       "activity_marker_policy": "diagnose_pid_and_creation_time_preserve_marker_and_block_group",
       "packaging_deferred": true,
       "copy_confirmation": "COPIAR LOGS",
-      "retirement": "fresh_inventory_verified_review_only"
+      "retirement": "explicit_confirm_after_post_copy_inventory_and_live_reference_review",
+      "retirement_confirmation": "RETIRAR LOGS COPIADOS"
     },
     "historical_archive": {
       "state": "H1_H7_initial_selection_workflow_implemented_pending_local_validation",

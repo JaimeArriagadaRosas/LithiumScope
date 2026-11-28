@@ -177,5 +177,11 @@ def discover(root, rows):
                 if isinstance(item, dict) and isinstance(item.get("destination"), str):
                     link(name, _relative(item["destination"], root, name, index),
                          "historical_recovery", str(item.get("sha256", "")))
+        if (isinstance(record, dict) and name.startswith("logs/sessions/imported_")
+                and len(Path(name).parts) == 4 and path.name == "manifest.json"
+                and record.get("scope") == "historical_log_import"):
+            # Source identities in a sealed import are provenance, not required live files.
+            # The actual archived outputs remain hash-verified through the ordinary walker.
+            record = {k: v for k, v in record.items() if k not in {"source_group", "source_to_copy"}}
         walk(record, name)
     return edges, missing, issues, records

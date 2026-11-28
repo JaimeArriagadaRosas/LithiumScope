@@ -56,11 +56,20 @@ def run() -> None:
         progress.finish()
         migration_summary(migration_plan, migration_path)
         from lithiumscope.results.packaging.log_retirement import plan_log_retirement
-        retirement_path, retirement_plan, _ = plan_log_retirement(directory, progress=progress)
+        retirement_path, retirement_plan, retirement_identity = plan_log_retirement(directory, progress=progress)
         progress.finish()
         print(f"  Importaciones previas revisadas: {retirement_plan['groups_reviewed']}")
         print(f"  Grupos para revisión de retirada: {retirement_plan['groups_for_manual_retirement_review']}")
         print(f"  Plan de retirada (sin borrado): {retirement_path / 'plan.json'}")
+        if retirement_plan["groups_for_manual_retirement_review"]:
+            from lithiumscope.results.packaging.log_retirement import CONFIRM_RETIREMENT, apply_log_retirement
+            print("Retire únicamente originales de logs ya copiados y revisados; cierre otros procesos.")
+            answer = input(f"Escriba {CONFIRM_RETIREMENT} (Enter omite): ").strip()
+            if answer == CONFIRM_RETIREMENT:
+                receipt = apply_log_retirement(retirement_path, retirement_identity, answer, progress=progress)
+                progress.finish()
+                print(f"  Originales de logs retirados: {receipt['files_removed']}")
+                print(f"  Comprobante: {retirement_path / 'retirement_receipt.json'}")
         if migration_plan["copy_preview_groups"]:
             from lithiumscope.core.reproducibility import canonical_json_hash
             from lithiumscope.results.packaging.log_copy import CONFIRM_COPY, apply_log_copy

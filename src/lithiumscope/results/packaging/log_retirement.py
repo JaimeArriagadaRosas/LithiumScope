@@ -1,7 +1,8 @@
-"""Post-copy review only: verified archival copies do not authorize source deletion."""
+"""Review and explicitly authorize retirement of verified obsolete log originals."""
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from uuid import uuid4
 
@@ -9,7 +10,9 @@ from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.core.reproducibility import canonical_json_hash
 from lithiumscope.results.atomic_exports import write_json
 from lithiumscope.results.packaging.cache_cleanup import _load_audit, _preflight_protection
-from lithiumscope.results.packaging.cache_policy import safe_path, verified_file
+from lithiumscope.results.packaging.cache_policy import safe_path, verified_file, assert_idle
+from lithiumscope.results.packaging.inventory import scan
+from lithiumscope.results.packaging.provenance import discover
 from lithiumscope.results.packaging.inventory import git_tracked, reparse
 from lithiumscope.results.packaging.log_migration import _related, _under, _group, _target, _validate_group
 
@@ -67,7 +70,7 @@ def _verify_import(root, index, relative):
     return source, originals, manifest
 
 
-def plan_log_retirement(audit, root=PROJECT_ROOT, *, progress=None):
+def build_retirement_plan(audit, root=PROJECT_ROOT, *, progress=None):
     root = Path(root).resolve(strict=True)
     rows, graph, audit_hash = _load_audit(root, audit)
     protected, critical = _preflight_protection(root, rows)
@@ -119,7 +122,139 @@ def plan_log_retirement(audit, root=PROJECT_ROOT, *, progress=None):
             "groups_for_manual_retirement_review": sum(g["decision"] == "review_for_retirement" for g in review),
             "deletion_authorized": False, "files_removed": 0,
             "limitations": "Detected graph is not exhaustive. Dynamic or opaque references require review."}
+    return plan
+
+
+def plan_log_retirement(audit, root=PROJECT_ROOT, *, progress=None):
+    root = Path(root).resolve(strict=True)
+    plan = build_retirement_plan(audit, root, progress=progress)
     output = safe_path(root, "results/packaging/migrations/log_retirement_" + uuid4().hex)
     output.mkdir(parents=True, exist_ok=False)
     write_json(output / "plan.json", plan)
     return output, plan, canonical_json_hash(plan)
+
+
+CONFIRM_RETIREMENT = "RETIRAR LOGS COPIADOS"
+
+
+def _live_references(root, graph, group, rows):
+    source, destination = group["source"], group["destination"]
+    members = {r["source"] for r in group["files"]}
+    if any(_related(issue["path"], source) or _related(issue["path"], destination)
+           for issue in graph["issues"]):
+        raise ValueError("Current source or copy scan incomplete")
+    for edge in graph["edges"]:
+        if not _related(edge["target"], source) or _under(edge["owner"], source):
+            continue
+        if (edge["owner"] == destination + "/manifest.json"
+                and edge["kind"] in {"matching_hash", "path_reference"}
+                and edge["target"] in members | {source}):
+            continue
+        raise ValueError("Current reference to original: " + source)
+    # Detect explicit references in current producers, not just JSON manifests.
+    # A dynamic reference is not excluded by this check; operator confirmation is required.
+    for row in rows:
+        relative = row["path"]
+        if not relative.startswith(("src/", "scripts/", "config/")) or not relative.endswith((".py", ".yaml", ".yml", ".json", ".toml")):
+            continue
+        if row["hash_state"] != "verified":
+            raise ValueError("Unverified producer prevents retirement")
+        text = verified_file(root, relative, row["sha256"]).read_text(encoding="utf-8-sig")
+        normalized = text.replace("\\", "/").casefold()
+        if source.casefold() in normalized or any(path.casefold() in normalized for path in members):
+            raise ValueError("Producer contains original path: " + relative)
+
+
+def _event(journal, payload):
+    journal.write(json.dumps(payload, ensure_ascii=False) + "\n")
+    journal.flush()
+    os.fsync(journal.fileno())
+
+
+def apply_log_retirement(directory, expected_identity, confirmation, root=PROJECT_ROOT, *, progress=None):
+    if confirmation != CONFIRM_RETIREMENT:
+        raise ValueError("Explicit retirement confirmation required")
+    root = Path(root).resolve(strict=True)
+    relative = Path(directory).relative_to(root).as_posix()
+    if (Path(relative).parent.as_posix() != "results/packaging/migrations"
+            or not Path(relative).name.startswith("log_retirement_")):
+        raise ValueError("Unexpected retirement plan directory")
+    directory = safe_path(root, relative)
+    plan = json.loads(safe_path(root, relative + "/plan.json").read_text(encoding="utf-8"))
+    if (canonical_json_hash(plan) != expected_identity or plan["deletion_authorized"] is not False
+            or plan["scope"] != "historical_log_retirement_review_only"):
+        raise ValueError("Retirement plan changed")
+    assert_idle(root)
+    fresh = build_retirement_plan(safe_path(root, plan["audit"]), root)
+    if fresh != plan:
+        raise ValueError("Retirement eligibility changed")
+    groups = [g for g in plan["groups"] if g["decision"] == "review_for_retirement"]
+    if not groups:
+        raise ValueError("No reviewed originals eligible")
+    live, scan_errors, known = scan(root)
+    if not known or scan_errors:
+        raise ValueError("Current inventory incomplete")
+    edges, _, issues, _ = discover(root, live)
+    graph = {"edges": edges, "issues": issues}
+    index = {row["path"]: {**row, "tracked": str(row["tracked"])} for row in live}
+    for group in groups:
+        source, originals, manifest = _verify_import(root, index, group["destination"])
+        if source != group["source"] or manifest["source_to_copy"] != group["files"]:
+            raise ValueError("Current source membership changed")
+        if any(row["tracked"] != "False" for row in originals):
+            raise ValueError("Source now tracked")
+        _live_references(root, graph, group, live)
+    total = sum(len(g["files"]) for g in groups)
+    removed, released, retired = 0, 0, []
+    state, protected_ok = "interrupted", False
+    with (directory / "retirement_journal.jsonl").open("x", encoding="utf-8") as journal:
+        try:
+            for group in groups:
+                assert_idle(root)
+                for row in group["files"]:
+                    original = verified_file(root, row["source"], row["sha256"], size=row["size_bytes"],
+                                             mtime=row["mtime_ns"], single_link=True)
+                    verified_file(root, row["destination"], row["sha256"], size=row["size_bytes"], single_link=True)
+                    _event(journal, {"state": "intent", "source": row["source"], "copy": row["destination"],
+                                     "sha256": row["sha256"]})
+                    original.unlink()
+                    removed += 1
+                    released += row["size_bytes"]
+                    _event(journal, {"state": "retired", "source": row["source"], "copy": row["destination"]})
+                    if progress:
+                        progress("log_retirement", removed, total, "Originales retirados con copia verificada")
+                # Remove only now-empty ancestors under the explicit old root.
+                directories = set()
+                for row in group["files"]:
+                    for path in Path(row["source"]).parents:
+                        relative_dir = path.as_posix()
+                        if relative_dir == ".test_logs" or relative_dir.startswith(".test_logs/") or relative_dir == "logs/preboot":
+                            directories.add(relative_dir)
+                tracked, known = git_tracked(root)
+                if not known:
+                    raise ValueError("Git inventory unavailable after retirement")
+                for name in sorted(directories, key=lambda p: (-len(Path(p).parts), p)):
+                    if any(_related(t, name) for t in tracked if t):
+                        continue
+                    path = safe_path(root, name)
+                    try:
+                        path.rmdir()
+                    except OSError:
+                        pass
+                retired.append(group["destination"])
+            state = "complete"
+        finally:
+            try:
+                for path, digest in plan["critical_inputs"].items():
+                    verified_file(root, path, digest)
+                for group in groups:
+                    for row in group["files"]:
+                        verified_file(root, row["destination"], row["sha256"], size=row["size_bytes"])
+                protected_ok = True
+            except (OSError, ValueError):
+                state = "blocked_protected_input_changed"
+            receipt = {"state": state, "plan_sha256": expected_identity, "files_removed": removed,
+                       "bytes_removed": released, "retired_groups": retired, "protected_inputs_verified": protected_ok,
+                       "scientific_files_removed": 0, "fits": 0}
+            write_json(directory / "retirement_receipt.json", receipt)
+    return receipt
