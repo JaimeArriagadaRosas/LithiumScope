@@ -99,3 +99,12 @@ La preparación histórica reside en results/packaging/history/; no hay módulos
 ### Eliminación de la vía de empaquetado crudo
 
 Se retira la función temporal package(..., private_backup=True) y su verificador de ZIP crudo. No quedan disponibles como alternativa al flujo H3–H7. Se conserva el restaurador de releases originales por su función independiente. El script de preparación solo valida la selección explícita y delega a history/*.py, con ZIP exclusivamente en --finalize --stage ... --apply. Los documentos anteriores describen decisiones históricas, no una interfaz vigente.
+
+
+## Revisión estática adicional E3.4 y H3–H7
+
+- La CLI registra operaciones antes de aplicar cambios y detiene mutaciones posteriores ante comprobantes distintos de complete. Ante interrupción intenta un diagnóstico posterior; no constituye rollback automático.
+- La verificación de cierre conserva diagnósticos de comprobantes inválidos y bloquea el resultado. Los journals y comprobantes originales deben conservarse para reconciliación manual.
+- La organización histórica acepta rutas relativas al workspace, comprueba ancestros sin resolver enlaces previamente y exige igualdad de hashes para archivos declarados unchanged_verified.
+- La reutilización de ZIP histórico exige comprobante completo, tamaño y checksum verificados, restauración aislada y reverificación de fuentes y dependencias. Directorios incompletos requieren revisión manual; no se sobrescriben.
+- Regresión: tests/reliability/storage/test_maintenance_interruption_contract.py. Código y tests incorporados; ejecución local pendiente. No se autoriza fine-tuning, borrado científico, publicación ni E4/E5.
