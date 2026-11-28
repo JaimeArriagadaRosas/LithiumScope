@@ -63,3 +63,37 @@ def test_extrapolation_selects_only_on_disjoint_inner_groups(monkeypatch):
     assert all(len(rows) == 6 for rows in calls)
     assert protocol.extrapolation_contract()["max_inner_fits"] == 150
     assert protocol.extrapolation_contract()["execution_authorized"] is False
+
+
+def test_extrapolation_checkpoint_prevents_duplicate_fits(tmp_path, monkeypatch):
+    x = chemical_frame(np.arange(1., 13.))
+    y = x[CHEMICAL_COLUMNS[0]] * 2.
+    groups = pd.Series(np.repeat(["a", "b", "c", "d"], 3))
+    assignment = np.repeat([1, 2], 6)
+    reference = pd.DataFrame({"row_position": np.arange(12), "spatial_group": groups,
+                              "Li_icpms_real": y, "outer_fold": assignment})
+    splits = [(np.flatnonzero(assignment != i), np.flatnonzero(assignment == i)) for i in (1, 2)]
+    data = SimpleNamespace(x=x, y=y, groups=groups, outer_splits=splits,
+                           validation_strategy="group_kfold_spatial")
+    policy = replace(POLICY, outer_folds=2, inner_folds=2)
+    calls = []
+    real_fit = protocol.fit_chemical_ridge
+
+    def fit(*args):
+        calls.append(list(args[0].index))
+        return real_fit(*args)
+
+    monkeypatch.setattr(protocol, "fit_chemical_ridge", fit)
+    monkeypatch.setattr(protocol, "evaluation_identity", lambda *a, **k: "test-identity")
+    root = tmp_path / "checkpoints"
+    result, trials, support = protocol.evaluate_extrapolation(data, reference, root, policy=policy)
+    assert len(calls) == 26
+    assert len(trials) == 24 and len(support) == 12
+    cached, _, _ = protocol.evaluate_extrapolation(data, reference, root, policy=policy)
+    assert len(calls) == 26
+    np.testing.assert_array_equal(result.predictions, cached.predictions)
+    assert cached.fold_table.resumed.all()
+    (root / protocol.VARIANT / "fold_01.json").write_text("{}")
+    with pytest.raises(ValueError, match="Unresolved"):
+        protocol.evaluate_extrapolation(data, reference, root, policy=policy)
+    assert len(calls) == 26
