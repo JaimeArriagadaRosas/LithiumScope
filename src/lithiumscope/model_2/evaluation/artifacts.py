@@ -3,6 +3,16 @@ from pathlib import Path
 import pandas as pd
 
 
+def _identified(frame, algorithm):
+    data = frame.copy()
+    if "algorithm" in data:
+        if not data["algorithm"].eq(algorithm).all():
+            raise ValueError("Inconsistent algorithm identity in workbook")
+    else:
+        data.insert(0, "algorithm", algorithm)
+    return data
+
+
 def competition_workbook_sheets(
     ranking: pd.DataFrame,
     results: dict[str, object],
@@ -14,15 +24,22 @@ def competition_workbook_sheets(
         "ranking": ranking,
         "baseline_folds": baseline[1],
     }
+    folds, predictions = [], []
     for algorithm, result in results.items():
-        sheets[f"folds_{algorithm}"[:31]] = result.fold_table
-        sheets[f"pred_{algorithm}"[:31]] = pd.DataFrame(
+        if len(result.probabilities) != len(y):
+            raise ValueError("Prediction and label lengths differ")
+        folds.append(_identified(result.fold_table, algorithm))
+        predictions.append(_identified(pd.DataFrame(
             {
+                "row_position": range(len(y)),
                 "y_true": y.to_numpy(),
                 "prospectivity_score": result.probabilities,
                 "predicted_class_0_5": (result.probabilities >= 0.5).astype(int),
             }
-        )
+        ), algorithm))
+    if folds:
+        sheets["folds"] = pd.concat(folds, ignore_index=True, sort=False)
+        sheets["predictions"] = pd.concat(predictions, ignore_index=True, sort=False)
     if evidence_dir is not None:
         for filename,sheet in (
             ("old_release_protocol_comparison_706.csv","release_706"),

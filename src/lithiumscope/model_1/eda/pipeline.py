@@ -7,6 +7,7 @@ from lithiumscope.core.config import load_config
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.core.logging.session import get_logger
 from lithiumscope.core.paths import RESULTS_DIR
+from lithiumscope.results.organization.layout import model_result_root, source_reference
 from lithiumscope.model_1.preparation.training_data import prepare_training_data
 from lithiumscope.model_1.validation.spatial import materialize_regression_splits
 from lithiumscope.core.scientific.fold_profiles import fold_profiles
@@ -43,7 +44,7 @@ def run_eda(path: Path, *, output_root: Path | None = None, prepared=None, confi
             splits, strategy = prepared.outer_splits, prepared.validation_strategy
         if splits is not None:
             protocol = fold_protocol(prepared.x, prepared.y, prepared.groups, splits, strategy=strategy)
-    root = output_root if output_root is not None else RESULTS_DIR / "model_1" / "eda"
+    root = output_root if output_root is not None else model_result_root(RESULTS_DIR, "model_1", "eda")
     key = signature("model_1", path, cfg, prepared.frame, protocol=protocol)
     cached = find_compatible(root, key)
     if cached:
@@ -74,7 +75,7 @@ def run_eda(path: Path, *, output_root: Path | None = None, prepared=None, confi
             spatial_rows.to_csv(tables / "outer_spatial_nearest.csv", index=False)
             fold_state = strategy
         result = complete_run(directory, signature_value=key, details={
-            "model_group": "model_1", "source_path": str(path), "source_sha256": file_sha256(path),
+            "model_group": "model_1", **source_reference(path), "source_sha256": file_sha256(path),
             "tabular_source": prepared.raw_frame.attrs.get("tabular_source", {}),
             "rows_raw": len(prepared.raw_frame), "rows_prepared": len(prepared.frame),
             "features": len(cols), "numeric_features": prepared.schema.numeric,

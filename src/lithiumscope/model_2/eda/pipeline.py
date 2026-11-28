@@ -9,6 +9,7 @@ from lithiumscope.core.config import load_config
 from lithiumscope.core.logging.session import get_logger
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.core.paths import RESULTS_DIR
+from lithiumscope.results.organization.layout import model_result_root, source_reference
 from lithiumscope.model_2.preparation.training_data import load_model_2_training_frame
 from lithiumscope.model_2.eda.quality import patch_quality
 from lithiumscope.core.scientific.fold_profiles import fold_profiles
@@ -52,7 +53,7 @@ def run_eda(path: Path, *, output_root: Path | None = None, frame=None, config=N
             combined[name] = qa[name].to_numpy()
     if "source_cohort" in combined and "source_cohort" not in metadata:
         metadata.append("source_cohort")
-    root = output_root if output_root is not None else RESULTS_DIR / "model_2" / "eda"
+    root = output_root if output_root is not None else model_result_root(RESULTS_DIR, "model_2", "eda")
     validation = cfg.get("validation", {})
     folds, protocol, fold_state = scientific_folds, None, "not_available"
     eligibility = qa["train_eligible"].to_numpy(bool) if "train_eligible" in qa else None
@@ -101,7 +102,7 @@ def run_eda(path: Path, *, output_root: Path | None = None, frame=None, config=N
         render_profiles(directory/"figures",combined,target,calculated)
         print(calculated["cohort_summary"].to_string(index=False))
         completed = complete_run(directory, signature_value=key, details={
-            "model_group": "model_2", "source_path": str(path), "source_sha256": file_sha256(path),
+            "model_group": "model_2", **source_reference(path), "source_sha256": file_sha256(path),
             "rows_raw": len(manifest), "rows_prepared": len(frame), "features": len(features),
             "feature_names": features, "effective_config": cfg,
             "quality_audit": qa_audit, "fold_profile_state": fold_state, "development_protocol": protocol,

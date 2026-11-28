@@ -20,6 +20,9 @@ def test_m1_eda_reuses_preparation_and_audits_exclusions(tmp_path):
     dest = tmp_path / "results"
     result = run_m1(data, output_root=dest)
     manifest = json.loads((result / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["source_path"] is None
+    assert manifest["source_name"] == "samples.csv"
+    assert manifest["source_scope"] == "external"
     assert manifest["rows_raw"] == 5
     assert manifest["rows_prepared"] == 3
     assert manifest["scope"] == "descriptive_full_dataset"
@@ -52,6 +55,9 @@ def test_m2_eda_preserves_manifest_identity_and_reports_quality(tmp_path, monkey
     }))
     result = run_m2(manifest_path, output_root=tmp_path / "results")
     record = json.loads((result / "manifest.json").read_text(encoding="utf-8"))
+    assert record["source_path"] is None
+    assert record["source_name"] == "manifest.csv"
+    assert record["source_scope"] == "external"
     assert record["rows_prepared"] == 2
     assert record["features"] == 1
     assert record["training_reusable"] is False

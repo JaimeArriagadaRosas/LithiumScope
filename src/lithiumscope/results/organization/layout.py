@@ -1,6 +1,8 @@
 """Canonical producer paths and logical identities of existing results."""
 from pathlib import Path, PurePosixPath
 
+from lithiumscope.core.paths import PROJECT_ROOT, project_relative_path
+
 MODELS = {"model_1", "model_2"}
 AREAS = {"eda", "runs", "fine_tuning", "experiments", "validation"}
 SHARED = {"predictions", "tests", "diagnostics", "packaging", "release_candidates"}
@@ -49,3 +51,17 @@ def classify_result(relative):
         return physical, physical, scope, "canonical"
     physical = "/".join(parts[:3])
     return physical, physical, scope, "review_unknown_area"
+
+
+def source_reference(path, *, root=PROJECT_ROOT):
+    """Record a relocatable input reference; external inputs are identified by name/hash.
+
+    A basename is descriptive only, never interpreted as an actual workspace path.
+    The caller retains the separately computed content digest.
+    """
+    path = Path(path).resolve()
+    try:
+        relative = project_relative_path(path, root)
+    except ValueError:
+        return {"source_path": None, "source_name": path.name, "source_scope": "external"}
+    return {"source_path": relative, "source_name": path.name, "source_scope": "workspace"}

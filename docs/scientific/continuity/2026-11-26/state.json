@@ -1594,6 +1594,13 @@
       "report": "results/packaging/migrations/closure_<id>/verification.json",
       "fine_tuning_authorized": false,
       "final_packaging_authorized": false
+    },
+    "producer_review": {
+      "stage": "E3.3",
+      "state": "eda_source_portability_and_m2_workbook_consolidation_implemented_pending_local_validation",
+      "frozen_eda_modified": false,
+      "scientific_calculations_modified": false,
+      "remaining": "review additional producers and accumulated maintenance contracts"
     }
   }
 }

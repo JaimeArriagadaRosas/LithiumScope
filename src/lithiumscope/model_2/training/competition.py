@@ -175,6 +175,7 @@ def run_model_2_competition(
         export_workbook(
             context.exports / "model_2_results.xlsx",
             competition_workbook_sheets(ranking, results, y, baseline, context.tables),
+            include_index=True,
         )
         build_dashboard(context.root, "LithiumScope — Modelo 2")
         context.tracker.set_state(

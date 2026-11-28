@@ -167,4 +167,20 @@ def test_excel_export_includes_scientific_comparison_when_present(tmp_path):
     assert "release_706" in sheets
     assert "scientific_strata" in sheets
     assert "ranking" in sheets
-    assert "pred_catboost" in sheets
+    assert "pred_catboost" not in sheets
+    assert sheets["predictions"]["algorithm"].tolist() == ["catboost", "catboost"]
+    assert sheets["predictions"]["row_position"].tolist() == [0, 1]
+    assert sheets["folds"]["algorithm"].tolist() == ["catboost"]
+
+
+def test_workbook_combines_algorithms_without_losing_rows():
+    from types import SimpleNamespace
+    result = SimpleNamespace(fold_table=pd.DataFrame({"fold": [1, 2], "roc_auc": [.6, .7]}),
+                             probabilities=np.asarray([.2, .8]))
+    sheets = competition_workbook_sheets(pd.DataFrame({"algorithm": ["rf", "svm"]}),
+                                         {"rf": result, "svm": result}, pd.Series([0, 1]),
+                                         (None, pd.DataFrame({"fold": [1]})))
+    assert sheets["folds"]["algorithm"].tolist() == ["rf", "rf", "svm", "svm"]
+    assert sheets["predictions"]["row_position"].tolist() == [0, 1, 0, 1]
+    assert sheets["predictions"]["prospectivity_score"].tolist() == [.2, .8, .2, .8]
+    assert "baseline_folds" in sheets

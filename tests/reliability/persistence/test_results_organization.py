@@ -36,3 +36,14 @@ def test_audit_catalog_preserves_physical_results(tmp_path):
     assert not legacy["physical_move_authorized"]
     assert layout["files_moved"] == 0 and path.exists()
     assert report["result_groups"] == 2
+
+
+def test_source_reference_never_persists_external_absolute_path(tmp_path):
+    from lithiumscope.results.organization.layout import source_reference
+    root = tmp_path / "project"
+    source = root / "data" / "samples.csv"
+    assert source_reference(source, root=root) == {"source_path": "data/samples.csv",
+        "source_name": "samples.csv", "source_scope": "workspace"}
+    outside = tmp_path / "external" / "samples.csv"
+    assert source_reference(outside, root=root) == {"source_path": None,
+        "source_name": "samples.csv", "source_scope": "external"}
