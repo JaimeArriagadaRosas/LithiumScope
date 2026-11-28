@@ -31,6 +31,8 @@ def run() -> None:
     print("  05 Verificación integral                    [DISPONIBLE]")
     progress = MaintenanceProgress()
     receipts = []
+    directory = None
+    closure_attempted = False
     try:
         heading("[ETAPA 1] INVENTARIO Y DIAGNÓSTICO")
         directory, report = run_audit(progress=progress)
@@ -47,9 +49,9 @@ def run() -> None:
             if answer == CONFIRMATION:
                 heading("[ETAPA 2] EJECUCIÓN Y VERIFICACIÓN")
                 progress("check", None, None, "Verificación previa de seguridad")
+                receipts.append(("cache", output))
                 receipt = apply_cache_cleanup(output, identity, answer, progress=progress)
                 progress.finish()
-                receipts.append(("cache", output))
                 _require_complete(receipt, output)
                 receipt_summary(receipt, output)
             else:
@@ -74,9 +76,9 @@ def run() -> None:
             print("Retire únicamente originales de logs ya copiados y revisados; cierre otros procesos.")
             answer = input(f"Escriba {CONFIRM_RETIREMENT} (Enter omite): ").strip()
             if answer == CONFIRM_RETIREMENT:
+                receipts.append(("log_retirement", retirement_path))
                 receipt = apply_log_retirement(retirement_path, retirement_identity, answer, progress=progress)
                 progress.finish()
-                receipts.append(("log_retirement", retirement_path))
                 _require_complete(receipt, retirement_path)
                 print(f"  Originales de logs retirados: {receipt['files_removed']}")
                 print(f"  Comprobante: {retirement_path / 'retirement_receipt.json'}")
@@ -86,11 +88,11 @@ def run() -> None:
             answer = input(f"Escriba {CONFIRM_COPY} para copiar sin borrar originales (Enter omite): ").strip()
             if answer == CONFIRM_COPY:
                 heading("[ETAPA 3] COPIA Y VERIFICACIÓN")
+                receipts.append(("log_copy", migration_path))
                 receipt = apply_log_copy(migration_path, canonical_json_hash(migration_plan), answer,
                                          progress=progress)
                 progress.finish()
                 from lithiumscope.cli.results.packaging_display import copy_summary
-                receipts.append(("log_copy", migration_path))
                 _require_complete(receipt, migration_path)
                 copy_summary(receipt, migration_path)
             else:
@@ -105,9 +107,9 @@ def run() -> None:
                     print(f"    {group['source']}")
             answer = input(f"Escriba {CONFIRM_FIXTURES} (Enter omite): ").strip()
             if answer == CONFIRM_FIXTURES:
+                receipts.append(("fixtures", fixture_path))
                 receipt = archive_fixtures(fixture_path, fixture_identity, answer, progress=progress)
                 progress.finish()
-                receipts.append(("fixtures", fixture_path))
                 _require_complete(receipt, fixture_path)
                 print(f"  Fixtures trasladados: {receipt['files_moved']}")
                 print(f"  Comprobante: {fixture_path / 'receipt.json'}")
@@ -125,9 +127,9 @@ def run() -> None:
                     print(f"    {group['source']} -> {group['destination']}")
             answer = input(f"Escriba {CONFIRM_RELOCATION} (Enter omite): ").strip()
             if answer == CONFIRM_RELOCATION:
+                receipts.append(("results", result_path))
                 receipt = apply_result_migration(result_path, result_identity, answer, progress=progress)
                 progress.finish()
-                receipts.append(("results", result_path))
                 _require_complete(receipt, result_path)
                 print(f"  Archivos trasladados: {receipt['files_moved']}")
                 print(f"  Comprobante: {result_path / 'receipt.json'}")
@@ -135,6 +137,7 @@ def run() -> None:
         from lithiumscope.results.organization.verification import verify_maintenance
         from lithiumscope.cli.results.packaging_display import closure_summary
         progress("closure_start", None, None, "Validación de comprobantes e inventario posterior")
+        closure_attempted = True
         closure_path, closure = verify_maintenance(directory, receipts, progress=progress)
         progress.finish(success=closure["state"] != "blocked")
         closure_summary(closure, closure_path)
@@ -146,6 +149,18 @@ def run() -> None:
         print("[CANCELADO] Revise los journals y comprobantes de cualquier operación iniciada.")
     finally:
         progress.finish(success=False)
+        if directory is not None and receipts and not closure_attempted:
+            try:
+                from lithiumscope.results.organization.verification import verify_maintenance
+                from lithiumscope.cli.results.packaging_display import closure_summary
+                heading("[CIERRE DE DIAGNÓSTICO] OPERACIÓN INTERRUMPIDA")
+                closure_path, closure = verify_maintenance(directory, receipts, progress=progress)
+                progress.finish(success=False)
+                closure_summary(closure, closure_path)
+            except (OSError, ValueError, RuntimeError, KeyError, TypeError, EOFError, KeyboardInterrupt) as exc:
+                progress.finish(success=False)
+                print(f"[BLOQUEADO] No se pudo completar el diagnóstico: {exc}")
+                print("Conserve el inventario inicial, los journals y los comprobantes.")
     seconds = int(monotonic() - started)
     print(f"\nDuración total (incluye confirmación): {seconds // 60:02d}:{seconds % 60:02d}")
     print("\nFine-tuning y empaquetado definitivo aplazados hasta validar el mantenimiento.")
