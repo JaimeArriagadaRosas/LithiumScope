@@ -1587,6 +1587,13 @@
       "fixture_archive": "implemented_pending_local_validation",
       "fixture_confirmation": "ARCHIVAR FIXTURES",
       "fixture_publication_authorized": false
+    },
+    "maintenance_verification": {
+      "stage": "E3.4",
+      "state": "post_maintenance_integrity_comparison_implemented_pending_local_validation",
+      "report": "results/packaging/migrations/closure_<id>/verification.json",
+      "fine_tuning_authorized": false,
+      "final_packaging_authorized": false
     }
   }
 }

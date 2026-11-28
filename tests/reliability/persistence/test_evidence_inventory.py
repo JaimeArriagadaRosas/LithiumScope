@@ -81,6 +81,12 @@ def test_packaging_diagnostic_dispatch(monkeypatch, tmp_path, capsys):
     from lithiumscope.results.organization import fixtures
     monkeypatch.setattr(fixtures, "plan_fixtures", lambda *a, **k: (
         tmp_path, {"eligible_groups": 0, "groups": []}, "test"))
+    from lithiumscope.results.organization import verification
+    monkeypatch.setattr(verification, "verify_maintenance", lambda *a, **k: (tmp_path, {
+        "state": "complete", "stable_baseline_files": 0, "critical_inputs_verified": 0,
+        "critical_input_count": 0, "relocated_files_verified": 0, "copied_logs_verified": 0,
+        "unexpected_changes": [], "remaining_dependencies": 0, "new_unresolved_dependencies": [],
+        "new_inventory_or_record_issues": []}))
     packaging_command.run()
     assert "No se eliminaron" in capsys.readouterr().out
 
@@ -146,12 +152,18 @@ def test_packaging_flow_has_no_submenu(monkeypatch, tmp_path, capsys):
     from lithiumscope.results.organization import fixtures
     monkeypatch.setattr(fixtures, "plan_fixtures", lambda *a, **k: (
         tmp_path, {"eligible_groups": 0, "groups": []}, "test"))
+    from lithiumscope.results.organization import verification
+    monkeypatch.setattr(verification, "verify_maintenance", lambda *a, **k: (tmp_path, {
+        "state": "complete", "stable_baseline_files": 0, "critical_inputs_verified": 0,
+        "critical_input_count": 0, "relocated_files_verified": 0, "copied_logs_verified": 0,
+        "unexpected_changes": [], "remaining_dependencies": 0, "new_unresolved_dependencies": [],
+        "new_inventory_or_record_issues": []}))
     packaging_command.run()
     assert calls == ["clear", "audit"]
     output = capsys.readouterr().out
     assert "[ETAPA 1]" in output
     assert "No se eliminaron" in output
-    assert "pendientes de implementación" in output
+    assert "[ETAPA 5]" in output
 
 
 def test_storage_diagnosis_includes_unknown_roots_caches_and_empty_logs(tmp_path):

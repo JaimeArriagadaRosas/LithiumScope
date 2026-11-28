@@ -13,7 +13,7 @@ def number(value):
 
 def state_label(value):
     return {"complete": "COMPLETO", "partial": "PARCIAL — requiere revisión",
-            "interrupted": "INTERRUMPIDO", "blocked_protected_input_changed": "BLOQUEADO — integridad"}.get(value, value)
+            "interrupted": "INTERRUMPIDO", "blocked": "BLOQUEADO", "blocked_protected_input_changed": "BLOQUEADO — integridad"}.get(value, value)
 
 
 def mb(value):
@@ -141,3 +141,16 @@ def copy_summary(receipt, output):
     print(f"  Entradas protegidas     : {'OK' if receipt['protected_inputs_verified'] else 'ERROR'}")
     print("  Originales eliminados  : 0")
     print(f"  Comprobante             : {output / 'copy_receipt.json'}")
+
+
+def closure_summary(report, directory):
+    print(f"  Estado                  : {state_label(report['state'])}")
+    print(f"  Archivos comparados     : {number(report['stable_baseline_files'])}")
+    print(f"  Entradas críticas       : {report['critical_inputs_verified']}/{report['critical_input_count']}")
+    print(f"  Traslados verificados    : {number(report['relocated_files_verified'])}")
+    print(f"  Copias de logs          : {number(report['copied_logs_verified'])}")
+    print(f"  Cambios inesperados     : {len(report['unexpected_changes'])}")
+    print(f"  Dependencias pendientes : {report['remaining_dependencies']}")
+    print(f"  Dependencias nuevas     : {len(report['new_unresolved_dependencies'])}")
+    print(f"  Incidencias nuevas      : {len(report['new_inventory_or_record_issues'])}")
+    print(f"  Informe                 : {directory / 'verification.json'}")

@@ -23,8 +23,9 @@ def run() -> None:
     print("  02 Limpieza regenerable y directorios residuales")
     print("  03 Dependencias y duplicados                [DIAGNÓSTICO]")
     print("  04 Reorganización de logs y results         [VISTA PREVIA]")
-    print("  05 Verificación integral                    [PENDIENTE]")
+    print("  05 Verificación integral                    [DISPONIBLE]")
     progress = MaintenanceProgress()
+    receipts = []
     try:
         heading("[ETAPA 1] INVENTARIO Y DIAGNÓSTICO")
         directory, report = run_audit(progress=progress)
@@ -43,6 +44,7 @@ def run() -> None:
                 progress("check", None, None, "Verificación previa de seguridad")
                 receipt = apply_cache_cleanup(output, identity, answer, progress=progress)
                 progress.finish()
+                receipts.append(("cache", output))
                 receipt_summary(receipt, output)
             else:
                 print("[CANCELADO] No se eliminaron archivos ni directorios.")
@@ -68,6 +70,7 @@ def run() -> None:
             if answer == CONFIRM_RETIREMENT:
                 receipt = apply_log_retirement(retirement_path, retirement_identity, answer, progress=progress)
                 progress.finish()
+                receipts.append(("log_retirement", retirement_path))
                 print(f"  Originales de logs retirados: {receipt['files_removed']}")
                 print(f"  Comprobante: {retirement_path / 'retirement_receipt.json'}")
         if migration_plan["copy_preview_groups"]:
@@ -80,6 +83,7 @@ def run() -> None:
                                          progress=progress)
                 progress.finish()
                 from lithiumscope.cli.results.packaging_display import copy_summary
+                receipts.append(("log_copy", migration_path))
                 copy_summary(receipt, migration_path)
             else:
                 print("[OMITIDO] No se copiaron registros históricos.")
@@ -95,6 +99,7 @@ def run() -> None:
             if answer == CONFIRM_FIXTURES:
                 receipt = archive_fixtures(fixture_path, fixture_identity, answer, progress=progress)
                 progress.finish()
+                receipts.append(("fixtures", fixture_path))
                 print(f"  Fixtures trasladados: {receipt['files_moved']}")
                 print(f"  Comprobante: {fixture_path / 'receipt.json'}")
         heading("[ETAPA 4] REORGANIZACIÓN DE RESULTADOS")
@@ -113,8 +118,16 @@ def run() -> None:
             if answer == CONFIRM_RELOCATION:
                 receipt = apply_result_migration(result_path, result_identity, answer, progress=progress)
                 progress.finish()
+                receipts.append(("results", result_path))
                 print(f"  Archivos trasladados: {receipt['files_moved']}")
                 print(f"  Comprobante: {result_path / 'receipt.json'}")
+        heading("[ETAPA 5] VERIFICACIÓN INTEGRAL")
+        from lithiumscope.results.organization.verification import verify_maintenance
+        from lithiumscope.cli.results.packaging_display import closure_summary
+        progress("closure_start", None, None, "Validación de comprobantes e inventario posterior")
+        closure_path, closure = verify_maintenance(directory, receipts, progress=progress)
+        progress.finish(success=closure["state"] != "blocked")
+        closure_summary(closure, closure_path)
     except (OSError, ValueError, RuntimeError, KeyError) as exc:
         progress.finish(success=False)
         print(f"[BLOQUEADO] Mantenimiento: {exc}")
@@ -125,4 +138,4 @@ def run() -> None:
         progress.finish(success=False)
     seconds = int(monotonic() - started)
     print(f"\nDuración total (incluye confirmación): {seconds // 60:02d}:{seconds % 60:02d}")
-    print("\nReorganización de logs/results: pendientes de implementación. Empaquetado aplazado.")
+    print("\nFine-tuning y empaquetado definitivo aplazados hasta validar el mantenimiento.")
