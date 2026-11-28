@@ -128,3 +128,79 @@ purga, aliases, guardas y selección interior; ejecutar además la
 validación integral 5 > 3 > 1. No se ejecutaron aquí contra datos
 locales ni se certificó una mejora predictiva. La fase arquitectónica
 final y el cierre científico definitivo siguen pendientes de resultados.
+
+
+## 6. Resultados locales verificados — 28/11/2026
+
+Ejecución `closure_20261128T134024_875554Z_1299b8ff`, manifiesto
+SHA256 `31ebe1d061e702f8c7b1d97409c00e4f6c9cb267981f44d24944109759f69bc9`.
+Firma `76924383a5e11fd3675c9dc0e33ef4dc0dce5f6f65509f8cc93539387a4aef23`.
+ZIP íntegro, 13/13 hashes coincidentes, 100/100 ajustes nuevos correctos,
+240 ajustes anteriores reutilizados. Se verificaron 58.140 predicciones
+nuevas, 44.460 exteriores consolidadas (incluidas las selecciones
+interiores) y ausencia de claves duplicadas en ambos conjuntos.
+RMSE, MAE y sesgo recalculados desde predicciones coinciden con
+los ajustes exportados dentro del error de redondeo; RMSE y MAE
+consolidados también coinciden. No equivale a repetir el entrenamiento.
+
+| Brazo | RMSE global | R² | MAE | Guardas interiores | Victorias exteriores RMSE | Guardas exteriores |
+|---|---:|---:|---:|---:|---:|---|
+| RF control | 141.510029 | .249950 | 15.900032 | referencia | referencia | referencia |
+| RF sin categorías | 141.115685 | .254125 | 15.844923 | 1/5 | 4/5 | no |
+| RF ILR | 140.338706 | .262316 | 15.689388 | 0/5 | 3/5 | no |
+| RF ILR sin categorías | 140.225753 | .263503 | 15.727552 | 0/5 | 3/5 | sí |
+| SVM control | 161.996907 | .017055 | 17.142175 | referencia | referencia | referencia |
+| SVM ILR | 162.197661 | .014618 | 17.400265 | 0/5 | 1/5 | no |
+
+La combinación RF ILR sin categorías mejora descriptivamente RMSE
+0.91%, pero falla MAE y magnitud de sesgo de cola en los cinco folds
+interiores. No se selecciona por TEST. La selección interior final
+RF conserva referencia en cuatro folds y sin categorías en el tercero;
+SVM conserva referencia en todos. Ningún brazo nuevo cumple el criterio
+de integración. Mantener los 33 predictores canónicos; no incorporar
+ILR, ablación, indicadores ni combinación en producción.
+
+### Sensibilidad bibliográfica
+
+110 IDs GEOROC recuperados, 221 registros de aliases adicionales en
+catálogo (331 registros, no publicaciones distintas). 2513/3420 filas
+canónicas con propuesta recuperada, 3189 con alguna referencia, 231
+desconocidas. Cero IDs marcados conflictivos en esta consolidación;
+las identidades siguen sin certificarse. Se excluyen coincidencias
+conocidas solo de TRAIN, sin cambiar TEST ni los folds originales.
+5/5 folds viables, 5550 de 13680 membresías TRAIN retenidas (40.57%);
+8130 eliminadas (59.43%). No queda coincidencia conocida en las
+membresías retenidas; 924 membresías TRAIN retenidas carecen de
+referencia. Los conteos de membresías no son muestras únicas.
+
+| Fold | TRAIN retenido / 2736 | Grupos | Cola TRAIN >40 | RF completo | RF purgado | ILR completo | ILR purgado |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 1101 | 91 | 121 | 19.9686 | 35.2833 | 17.5288 | 63.0321 |
+| 2 | 997 | 94 | 119 | 17.3677 | 47.9052 | 17.8677 | 45.8177 |
+| 3 | 1153 | 97 | 67 | 59.9408 | 75.4584 | 56.7508 | 98.5924 |
+| 4 | 1074 | 86 | 119 | 14.0654 | 22.5609 | 14.5822 | 61.6855 |
+| 5 | 1225 | 94 | 68 | 309.2480 | 339.1985 | 307.2702 | 337.7145 |
+
+RMSE global RF purgado 157.986325 frente a 141.510029 completo;
+ILR purgado 163.492491 frente a 140.338706 completo. El purgado
+aumenta error en todos los folds para ambos brazos. ILR supera
+al control purgado solo en folds 2 y 5. La sensibilidad combina
+reducción de volumen, cambios de composición y coincidencia conocida;
+no permite atribución causal a fuga, ni certifica independencia.
+La representación canónica y los folds originales se mantienen.
+El resultado limita las afirmaciones de generalización a publicaciones
+no observadas.
+
+### Cierre experimental y transición
+
+Se da por revisada la campaña de datos: 340 ajustes entre evaluación
+integral y cierre, sin nuevas muestras ni tratamientos admitidos.
+No se requiere integración de nuevos transformadores. Las decisiones
+de procedencia y fuentes permanecen vigentes; no se certifica el
+linaje histórico ni un holdout independiente. Los resultados locales
+son verificables, pero la suite integral de software posterior a
+las últimas modificaciones sigue pendiente. Ejecutar 5 > 3 > 1 para
+comprobarla; no repetir 5 > 3 > 3 > 1. Revisar compatibilidad de la
+recuperación espacial 4B con la cohorte y el contrato congelados antes
+de reanudar la optimización del entrenamiento. No se autoriza promoción,
+cambio productivo, entrenamiento automático ni modificación de M2.

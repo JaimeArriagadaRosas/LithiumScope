@@ -687,7 +687,7 @@
     },
     "final_eda_data_refinement": {
       "date": "2026-11-28",
-      "state": "bounded_data_closure_implemented_pending_local_results",
+      "state": "data_experimentation_closed_reviewed_canonical_retained_software_validation_pending",
       "document": "M1_REFINAMIENTO_FINAL_EDA_DATOS_20261128.md",
       "source_run": "eda_20261128T100117_090336Z_db98fe5f",
       "canonical_source_sha256": "94e78b2662b002184bcfd550be0aacc522f5eec73283d0c12f75be29599bcc94",
@@ -700,10 +700,10 @@
       "phases": {
         "functional_eda": "local_eda_verified_full_software_suite_pending",
         "quality_control": "reviewed_no_measurement_proposals_legacy_provenance_uncertified",
-        "identity_spatial": "bibliographic_sensitivity_implemented_pending_local_execution",
+        "identity_spatial": "bibliographic_sensitivity_completed_reviewed_limitation_retained",
         "eda_expansion": "local_eda_verified",
-        "conditional_treatments": "240_fit_evaluation_complete_final_closure_implemented",
-        "validation_closure": "pending_final_local_results_and_integration_decision"
+        "conditional_treatments": "340_fits_reviewed_no_new_treatment_admitted",
+        "validation_closure": "experimental_closure_verified_software_validation_pending"
       },
       "new_rows_approved": 0,
       "implementation_authorized_now": true,
@@ -726,7 +726,6 @@
         "fernandez_turiel_2020"
       ],
       "next_local": [
-        "5 > 3 > 3 > 1",
         "5 > 3 > 1"
       ],
       "latest_local_run": {
@@ -743,9 +742,8 @@
         "model_fits": 0
       },
       "pending_decisions": [
-        "review_final_closure_evidence",
-        "approve_family_specific_contracts_if_supported",
-        "validate_training_inference_parity_before_training"
+        "validate_complete_software_suite",
+        "review_4b_compatibility_with_frozen_canonical_contract_before_execution"
       ],
       "preparation": {
         "document": "M1_PREPARACION_FINAL_20261128.md",
@@ -846,20 +844,45 @@
         }
       },
       "data_closure": {
-        "state": "implemented_pending_local_execution",
+        "state": "completed_reviewed_canonical_retained",
         "document": "M1_CIERRE_CIENTIFICO_DATOS_20261128.md",
         "implementation_head": "3c8ea611e98eddc8e9bfd5eb57896f85913a6b1b",
         "archived_fits": 240,
         "planned_spatial_fits": 90,
         "maximum_publication_fits": 10,
         "budget": 100,
-        "new_fits_executed": 0,
+        "new_fits_executed": 100,
         "source_unchanged": true,
         "publication_identity_certified": false,
         "legacy_lineage_certified": false,
         "integration_authorized": false,
         "training_4b_authorized": false,
-        "promotion": false
+        "promotion": false,
+        "run_id": "closure_20261128T134024_875554Z_1299b8ff",
+        "manifest_sha256": "31ebe1d061e702f8c7b1d97409c00e4f6c9cb267981f44d24944109759f69bc9",
+        "signature": "76924383a5e11fd3675c9dc0e33ef4dc0dce5f6f65509f8cc93539387a4aef23",
+        "artifact_hashes_verified": 13,
+        "new_fits_successful": 100,
+        "new_fits_failed": 0,
+        "total_reviewed_fits": 340,
+        "publication_folds_viable": 5,
+        "publication_recovered_cohort_rows": 2513,
+        "publication_known_rows": 3189,
+        "publication_unknown_rows": 231,
+        "publication_train_retained": [
+          1101,
+          997,
+          1153,
+          1074,
+          1225
+        ],
+        "publication_retention_fraction": 0.4057017543859649,
+        "publication_purged_rf_rmse": 157.98632506226028,
+        "publication_purged_ilr_rmse": 163.49249085249085,
+        "retained_treatment": "reference",
+        "new_treatments_approved": 0,
+        "integration_required": false,
+        "software_validation_pending": true
       }
     }
   },
