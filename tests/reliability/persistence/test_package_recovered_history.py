@@ -25,10 +25,10 @@ def test_archive_is_verified_and_restore_compatible(tmp_path):
     archive, plan = package(tmp_path, map_relative="docs/restore_map.json")
     assert archive is None and plan["file_count"] == 1
     assert not (tmp_path / "results/packaging").exists()
-    archive, plan = package(tmp_path, map_relative="docs/restore_map.json", apply=True)
+    archive, plan = package(tmp_path, map_relative="docs/restore_map.json", apply=True, private_backup=True)
     verify_archive(archive, mapping, plan)
     assert source.exists()
-    assert package(tmp_path, map_relative="docs/restore_map.json", apply=True)[0] == archive
+    assert package(tmp_path, map_relative="docs/restore_map.json", apply=True, private_backup=True)[0] == archive
     restored = tmp_path / "restored"
     restored.mkdir()
     assert restore(archive, restored, mapping=mapping, apply=True)[0]["state"] == "restored"
@@ -43,5 +43,12 @@ def test_changed_source_blocks_archive(tmp_path):
     source, _ = make_map(tmp_path)
     source.write_bytes(b"changed")
     with pytest.raises(ValueError, match="Changed"):
+        package(tmp_path, map_relative="docs/restore_map.json", apply=True, private_backup=True)
+    assert not (tmp_path / "results/packaging").exists()
+
+
+def test_raw_archive_requires_explicit_private_backup(tmp_path):
+    make_map(tmp_path)
+    with pytest.raises(ValueError, match="portability"):
         package(tmp_path, map_relative="docs/restore_map.json", apply=True)
     assert not (tmp_path / "results/packaging").exists()

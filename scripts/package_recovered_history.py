@@ -1,8 +1,4 @@
-"""Temporary private archive of explicitly recovered historical evidence.
-
-Preview by default. Preserve original bytes and workspace paths. Never remove
-sources, rewrite scientific manifests or publish a GitHub release.
-"""
+"""Temporary historical evidence preparation; the final ZIP is gated on portability."""
 from __future__ import annotations
 
 import argparse
@@ -69,7 +65,9 @@ def verify_archive(archive, mapping, plan):
                 raise ValueError("Archive checksum mismatch: " + name)
 
 
-def package(root=ROOT, *, map_relative=MAP, apply=False):
+def package(root=ROOT, *, map_relative=MAP, apply=False, private_backup=False):
+    if apply and not private_backup:
+        raise ValueError("Historical packaging blocked pending portability and hash reconciliation")
     root = Path(root).resolve(strict=True)
     mapping, map_digest, rows = _mapping(root, map_relative)
     plan = {"schema_version": 1, "scope": "explicit_recovered_history_private_backup",
@@ -123,18 +121,27 @@ def package(root=ROOT, *, map_relative=MAP, apply=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--apply", action="store_true", help="Create and verify the private archive")
+    parser.add_argument("--apply", action="store_true", help="Stage portable derivatives only, not a ZIP")
     parser.add_argument("--map", default=MAP, help="Explicit reviewed workspace-relative recovery map")
+    parser.add_argument("--old-root", action="append", default=[], help="Explicit historical workspace root")
     args = parser.parse_args()
-    archive, plan = package(map_relative=args.map, apply=args.apply)
-    print(f"Archivos históricos verificados: {plan['file_count']}")
-    print(f"Tamaño original: {plan['source_bytes'] / 1e6:.2f} MB")
-    for row in plan["files"]:
-        print("  ", row["path"])
-    if archive:
-        print("ZIP privado verificado:", archive)
+    from lithiumscope.results.packaging.historical_portability import prepare_history
+    root = ROOT.resolve()
+    _, digest, rows = _mapping(root, args.map)
+    directory, report = prepare_history(root, rows, map_digest=digest, old_roots=args.old_root,
+                                        apply=args.apply)
+    verified_file(root, args.map, digest)
+    print(f"Archivos recuperados verificados: {report['source_count']}")
+    for state, count in sorted(report["counts"].items()):
+        print(f"  {state}: {count}")
+    for row in report["files"]:
+        if row["state"] in {"blocked", "manual_privacy_review"}:
+            print("  [REVISAR]", row["source"], ", ".join(row["findings"]))
+    if directory:
+        print("Informe:", directory / "portability_report.json")
     else:
-        print("Vista previa; añada --apply para crear el ZIP.")
+        print("Vista previa; añada --apply para preparar copias corregidas.")
+    print("ZIP definitivo bloqueado hasta reconciliar hashes y verificar restauración.")
     print("Originales conservados. Publicación y borrado no autorizados.")
 
 
