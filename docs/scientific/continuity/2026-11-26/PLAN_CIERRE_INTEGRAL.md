@@ -6,8 +6,8 @@ Este plan coordina el cierre del software, M1 y M2. No renumera las fases cient�
 
 | Hito | Alcance | Estado al 28/11 |
 |---|---|---|
-| A | Preparación del software y evidencias | En curso: diagnóstico implementado; validación e inventario local pendientes |
-| B | Cierre científico M1 | Fase 5.4: competencia local en curso según usuario, resultado aún no recibido; fase 6 pendiente |
+| A | Preparación del software y evidencias | En curso: E1 ejecutada, E2 parcialmente validada, E3 implementada pendiente de validación local |
+| B | Cierre científico M1 | Refinamiento implementado pendiente de validación; preflight real 101 entradas verificadas; ejecución bloqueada durante mantenimiento |
 | C | Refinamiento integral M2 | Pendiente, después de cerrar M1, en rama de trabajo propia |
 | D | Cierre integral y release definitivo | Bloqueado hasta cierre de M1 y M2 |
 
@@ -17,9 +17,9 @@ A y B se pueden preparar en paralelo, sin intervenir el entrenamiento que está 
 
 | Etapa interna | Alcance | Estado |
 |---|---|---|
-| E1 | Diagnóstico, inventario, dependencias y privacidad | Implementada, pruebas e inventario local pendientes |
-| E2 | Limpieza de evidencias obsoletas, plan explícito y respaldo verificado | Pendiente de E1 y aprobación |
-| E3 | Organización de evidencias conservadas y corrección de productores de logs/resultados, portabilidad y migración histórica verificable | Pendiente de E2; diseño definitivo a partir del inventario |
+| E1 | Diagnóstico, inventario, dependencias y privacidad | Implementada y ejecutada; reauditoría pendiente |
+| E2 | Limpieza de evidencias obsoletas, plan explícito y respaldo verificado | Limpieza de caché ejecutada; revisión de dependencias y duplicados pendiente de reauditoría |
+| E3 | Organización de evidencias conservadas y corrección de productores de logs/resultados, portabilidad y migración histórica verificable | E3.1–E3.4 implementadas; revisión estática final y validación local pendientes |
 | E4 | Empaquetado definitivo (modelos, evidencia científica y antecedentes) | Diferida hasta cierre de M1 y M2 |
 | E5 | Verificación de paquetes, integridad, privacidad y restauración | Diferida hasta E4 |
 
@@ -41,4 +41,4 @@ Una vez cerrados ambos modelos: validación de inferencia individual e integrada
 
 En cada intervención de desarrollo informar: hito general, fase científica o etapa interna pertinente, estado real (pendiente, implementado, validado, bloqueado, cerrado), evidencia que lo justifica, limitaciones y siguiente paso. Si hay trabajo paralelo, mostrar ambas líneas. No marcar implementado como validado ni confundir avance de código con resultado local. Actualizar state.json y documentos al cambiar de etapa; mantener CI automática exclusiva de main y commits de trabajo con [skip ci].
 
-Siguiente acción: tras finalizar la competencia M1, conservar sus evidencias, cambiar a feat/m1-fine-tuning, ejecutar validación integral desde opción 5 y luego 3 → 6; revisar ambos resultados antes de limpieza o definición científica de fine-tuning. No se han recibido ni verificado estos resultados aún.
+Siguiente acción vigente: completar revisión estática de E3.1–E3.4 y H3–H7; después validar localmente los contratos focalizados y ejecutar 3 → 6 bajo confirmaciones explícitas. No iniciar fine-tuning hasta revisar el cierre de integridad. El respaldo histórico portable es una excepción privada, no E4/E5; consultar EVIDENCE_LIFECYCLE.md y state.json. No se ha validado localmente el HEAD actual.
