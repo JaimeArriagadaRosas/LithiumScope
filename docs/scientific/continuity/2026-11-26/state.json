@@ -1246,8 +1246,8 @@
       },
       "model_1": {
         "milestone": "B",
-        "scientific_phase": "6.3_6.5",
-        "status": "orchestrator_and_preflight_menu_implemented_execution_gated_pending_local_validation"
+        "scientific_phase": "6.4",
+        "status": "chemical_extrapolation_research_primitive_implemented_pending_evidence_gates_and_local_validation"
       }
     },
     "milestones": {
@@ -1401,6 +1401,18 @@
         "production_fits": 0,
         "manifest": true,
         "full_cohort_fit": false
+      },
+      "extrapolation": {
+        "state": "initial_implementation",
+        "variant": "chemical_ridge__extrapolation_v1",
+        "profiles": 6,
+        "max_inner_fits": 150,
+        "max_outer_fits": 5,
+        "chemical_predictors": 22,
+        "production_fits": 0,
+        "execution_authorized": false,
+        "guards_integration": "pending",
+        "prior_ridge_fallback_reopened": false
       }
     }
   }

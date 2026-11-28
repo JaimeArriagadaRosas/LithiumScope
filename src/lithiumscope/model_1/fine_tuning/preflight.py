@@ -59,10 +59,12 @@ def verify_preflight():
             space = local_space(family, get_algorithm(family).module.optuna_space, center)
             if space(FixedTrial(center)) != center:
                 raise ValueError("Center differs from declared local space")
+    from lithiumscope.model_1.fine_tuning.extrapolation.protocol import extrapolation_contract
     reader.verify()
     report = {"schema_version": 1, "state": "complete", "source_run": SOURCE_RUN,
               "source_sha256": source_hash, "code_signature": _scientific_code_fingerprint("model_1"),
-              "policy": POLICY.contract(), "centers": centers, "inputs": reader.hashes,
+              "policy": POLICY.contract(), "extrapolation": extrapolation_contract(),
+              "centers": centers, "inputs": reader.hashes,
               "phase5_preflight": evidence, "rows": len(prepared.y),
               "features": len(prepared.x.columns), "groups": int(prepared.groups.nunique()),
               "fits": 0, "promotion": False, "partition_changed": False}
