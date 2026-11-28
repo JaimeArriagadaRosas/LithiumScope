@@ -1,4 +1,4 @@
-"""Read-only consultation; candidate administration is not part of this menu."""
+"""Consultation and explicit evidence maintenance dispatch; no promotion."""
 from __future__ import annotations
 
 import json
@@ -100,9 +100,13 @@ def run() -> bool | None:
     print("3. Métricas y estado de los modelos")
     print("4. Resultados del análisis exploratorio")
     print("5. Resultados de tests y simulaciones")
+    print("6. Empaquetado y limpieza")
     print("0. Volver")
-    choice = choose("Seleccione una opción [0-5]: ", set("012345"))
+    choice = choose("Seleccione una opción [0-6]: ", set("0123456"))
     if choice == "0":
         return False
+    if choice == "6":
+        from lithiumscope.cli import packaging_command
+        return packaging_command.run()
     actions = {"1": _pdf, "2": _excel, "3": _models, "4": _eda, "5": _tests}
     actions[choice]()

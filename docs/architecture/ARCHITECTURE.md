@@ -116,3 +116,8 @@ Estas son **pautas de diseño**, no una certificación formal de los cinco princ
 Los tests y el pipeline de integración continua verifican contratos, regresiones, compatibilidad de plataforma y propiedades científicas implementadas. Se prueban Python 3.11–3.13, Windows y Ubuntu; la batería automatizada no sustituye una auditoría científica independiente.
 
 **Límites de interpretación:** M1 puede extrapolar fuera del dominio de entrenamiento; M2 estima prioridad exploratoria, no depósitos certificados. El entrenamiento sobre fuentes heterogéneas, firmas espectrales redundantes y cercanía espacial entre muestras requieren protocolos explícitos. Las bitácoras históricas se mantienen en `docs/models/` y `docs/scientific/` con su fecha y contexto, sin reescritura retrospectiva.
+
+
+## Extensión aprobada (rama feat/m1-fine-tuning)
+
+[Arquitectura de fine-tuning M1](M1_FINE_TUNING.md). Menú 2 → 1 entrenamiento; 2 → 2 fine-tuning; 3 → 6 empaquetado y limpieza. La ejecución científica y las operaciones destructivas quedan bloqueadas hasta revisar las evidencias.

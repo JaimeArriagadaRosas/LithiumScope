@@ -46,3 +46,12 @@ def test_latest_test_summary_ignores_invalid_json(tmp_path):
     broken.mkdir()
     (broken / "summary.json").write_text("{")
     assert evidence.latest_record(tmp_path, "summary.json")[1]["run_id"] == "run"
+
+
+def test_packaging_menu_dispatch_is_explicit(monkeypatch):
+    from lithiumscope.cli import packaging_command
+    monkeypatch.setattr(results_command, "choose", lambda *_: "6")
+    calls = []
+    monkeypatch.setattr(packaging_command, "run", lambda: calls.append("packaging"))
+    results_command.run()
+    assert calls == ["packaging"]

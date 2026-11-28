@@ -1,0 +1,25 @@
+# Ciclo de vida de evidencias y empaquetado
+
+Diseño aprobado. Menú 3 → 6: 1 diagnóstico; 2 limpieza; 3 evidencia final; 4 antecedentes históricos; 5 verificar paquetes; 0 volver. Primero diagnóstico local; las demás operaciones bloqueadas hasta revisar inventario y aprobar política. No mover ni borrar archivos, no publicar releases, no iniciar fits.
+
+## Arquitectura prevista
+
+`results/packaging/`: inventory.py (descubrir archivos); provenance.py (relaciones y hashes); classification.py (relevancia); retention.py (plan); cleanup.py (aplicar plan sellado y autorizado); bundles.py (ZIP); verification.py (integridad/restauración); __init__.py. CLI packaging_command.py delega. Reusar core/paths, core/hashing, core/logging/retention, results/evidence, atomic_exports, release y distribution. No duplicar el instalador ni cambiar el bundle existente. Mantener límites 300 líneas/20 módulos.
+
+Inventario dinámico: data/raw, interim, processed; models; results (runs, eda, generalization, simulations, tests, release_candidates); logs/sessions; docs, config. Reconstruir vínculos run_id, session_id, rutas, hashes, manifest, active_models, restore_map y registros históricos; identificar ausentes y conflictos. Conservar versiones finales, evidencia que fundamenta decisiones, negativos científicos relevantes, dependencias activas y recuperadas, archivos tracked y desconocidos. No borrar por antigüedad ni solo por igualdad de hash (las rutas pueden ser contractuales). Los datos de terceros se inventarían pero no se redistribuyen automáticamente.
+
+## Política
+
+Última ejecución integral válida de tests y la más reciente aunque haya fallado; proteger perfiles no equivalentes, ejecuciones activas, referencias históricas y registros vinculados. Los resultados obsoletos pueden proponerse para limpieza, no los módulos fuente tests/. No borrar resultados parciales/resumibles, pesos activos, datos fuente ni checkpoints necesarios. Antes de borrar: plan explícito con hashes, respaldo verificado, revalidación de identidad y actividad, autorización y comprobación posterior. Ante incertidumbre, conservar. La limpieza de releases remotos no está autorizada.
+
+## Diagnóstico inicial
+
+results/packaging/audits/<audit_id>/ con manifest.json, inventory.csv, dependencies.json, duplicates.csv, missing_artifacts.csv, retention_plan.json, cleanup_plan.json, audit_report.md. El informe identifica alcance, cobertura de hashes, estado de lectura y límites; no es una autorización de borrado. Rutas relativas a PROJECT_ROOT y soporte de LITHIUMSCOPE_HOME. No escanear fuera de raíz ni seguir enlaces/reparse points. No publicar logs privados.
+
+## Paquetes futuros
+
+- *-artifacts.zip: bundle instalable M1/M2 y contrato de opción 4, sin cambiarlo.
+- *-scientific-evidence.zip: fuente/identidad autorizada, EDA, entrenamiento, fine-tuning, validación, software_validation, demostración y documentación.
+- *-development-history.zip: investigaciones, descartes, procedencia histórica, recuperados, releases anteriores y decisiones.
+
+Cada ZIP: manifiesto, inventario, hashes SHA256, procedencia, commit, run_id y comprobación de restauración. Separar paquete público de backup privado, filtrar secretos y derechos de datos, preservar hashes originales; las copias sanitizadas tienen identidad propia. No eliminar releases anteriores antes de verificar recuperación. La nueva generación de logs se diseña después del inventario y limpieza, sin migrar nada durante el diagnóstico.

@@ -111,7 +111,7 @@ def _run_impl() -> None:
         )
 
 
-def run() -> bool | None:
+def _run_training() -> bool | None:
     # The context creates a unique directory and closes handlers before cleanup.
     with training_session("interactive") as directory:
         result = _run_impl()
@@ -124,3 +124,22 @@ def run() -> bool | None:
         except EOFError:
             pass
     return result
+
+
+def run() -> bool | None:
+    """Dispatch without creating a training session for menu navigation."""
+    from lithiumscope.cli import fine_tuning_command
+    from lithiumscope.cli.display import clear_screen
+
+    while True:
+        print("\nENTRENAR MODELOS")
+        print("1. Entrenamiento")
+        print("2. Fine-tuning")
+        print("0. Volver")
+        choice = choose("Seleccione una opción [0-2]: ", set("012"))
+        if choice == "0":
+            return False
+        clear_screen()
+        result = _run_training() if choice == "1" else fine_tuning_command.run()
+        if result is not False:
+            return result

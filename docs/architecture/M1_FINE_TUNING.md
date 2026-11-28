@@ -1,0 +1,46 @@
+# M1 — arquitectura aprobada de fine-tuning (fase 6)
+
+Estado: diseño aprobado; ejecución científica bloqueada hasta revisar la competencia de fase 5, sus métricas y la referencia persistida. Rama feat/m1-fine-tuning. No modificar la rama de entrenamiento en curso ni M2. CI automática exclusiva de main. No promoción de modelos.
+
+## Responsabilidades
+
+El módulo independiente `model_1/fine_tuning/` concentra política de optimización especializada, no duplica estimadores, preparación, evaluación, logging ni persistencia. Reutiliza training/factory.py, training/algorithms/, training/optimization/optimizer.py, training/preprocessing/, validation/, evaluation/, diagnostics/, core/execution/, core/logging/, resources/, persistence/ y results/. El código productivo no depende de experiments/. Configuración propia propuesta config/model_1_fine_tuning.yaml (no alterar el YAML congelado de M1; integrar defaults del wheel al implementar).
+
+| Archivo previsto | Responsabilidad |
+|---|---|
+| __init__.py | Paquete |
+| pipeline.py | Orquestar etapas y resultados |
+| contracts.py | Identidad, presupuesto, configuración congelada |
+| reference.py | Verificar candidato, OOF, manifiestos y hashes |
+| diagnosis.py | Debilidades, residuos, sensibilidad, evidencia TRAIN |
+| search_space.py | Rangos focalizados por familia |
+| objective.py | Objetivo y restricciones internas |
+| optimization.py | Búsqueda jerárquica, checkpoints, convergencia |
+| spatial_protocol.py | Evaluación espacial anidada |
+| academic_protocol.py | Protocolo académico separado |
+| comparison.py | Comparación pareada y guardas existentes |
+| finalization.py | Fit final y persistencia versionada |
+| evidence.py | Trazabilidad específica, exportaciones compartidas |
+
+13 módulos previstos, 13–17 si se justifica; máximo 300 líneas y 20 archivos Python por directorio. No crear stubs vacíos de funcionalidades que aún no tienen contrato.
+
+## Estrategias y criterios
+
+TPE/Optuna, espacios locales y jerárquicos, análisis de importancia y sensibilidad, poda, early stopping donde proceda, objetivos múltiples o restricciones declaradas, estabilidad por semillas y reanudación. No ampliar presupuesto ni determinar rangos antes de revisar la fase 5. RF: profundidad, hojas, árboles y max_features; CatBoost: iteraciones, profundidad, tasa y L2; HGB: hojas, iteraciones, L2; XGB: profundidad, subsampling, L1/L2 y tasa; SVM: C, gamma, epsilon; TabNet: arquitectura, atención, regularización, épocas. Las familias no se duplican. En modelos clásicos, el refinamiento es un nuevo ajuste.
+
+Congelar fuente SHA, 3420 filas, 33 predictores, 244 grupos, cinco folds exteriores y cinco interiores; las búsquedas usan solo TRAIN interior. El TEST ya consultado es desarrollo retrospectivo, no evidencia independiente. No inicializar una búsqueda interior con parámetros seleccionados usando su TEST; los históricos pueden orientar hipótesis generales, no introducir fuga de información. Comparar RMSE medio/global, MAE, sesgo, estabilidad, cola >40 ppm y extremos >696 ppm; preservar las guardas aprobadas. Protocolo académico de 3263 filas separado (KFold 5, seed42), nueva selección interna sin reutilizar los parámetros espaciales ni los pesos ajustados a todo el conjunto; objetivo RMSE medio <5.361 y R² medio >.499. No declarar superioridad independiente sin holdout externo. No reabrir D4, ILR, síntesis o fallback descartados sin nueva justificación.
+
+Etapas: diagnóstico del candidato; diseño y congelación; búsqueda; comparación espacial y académica; ajuste final si elegible; verificación de carga/paridad y persistencia sin activar. Si no mejora, conservar referencia anterior. Si fase 5 no produce candidato, revisar bloqueo y definir explícitamente la referencia antes de ejecutar fase 6. El release mejor elegible y el objetivo académico son decisiones separadas; fase 7 valida antes de promoción.
+
+## Menú
+
+2 → 1 → 1/2/3 = entrenamiento ordinario M1/M2/ambos; 2 → 2 → 1/2/3 = fine-tuning. Los tres accesos se muestran, pero permanecen bloqueados hasta implementar su flujo; M2 y ambos corresponden a otra rama. Navegación no crea logs de entrenamiento. No se cambia preparación, algoritmos, fuentes ni modelos activos en esta etapa.
+
+## Orden
+
+1. Documentar y separar menús.
+2. Implementar diagnóstico de evidencias 3 → 6 → 1 (solo lectura de entradas).
+3. Revisar inventario real y competencia en curso.
+4. Aprobar limpieza; reorganizar generación futura de logs/resultados.
+5. Diseñar y ejecutar búsqueda focalizada con estadísticas reales.
+6. Validar, preservar candidato y empaquetar.

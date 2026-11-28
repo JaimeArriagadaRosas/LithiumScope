@@ -46,3 +46,8 @@ El flujo de publicación debe ser explícito: selección científica, manifests,
 - [Versionado](../models/VERSIONING.md)
 - [Predicción integrada](../models/PREDICTION_WORKFLOWS.md)
 - [Reproducibilidad](REPRODUCIBILITY.md)
+
+
+## Extensión aprobada (rama feat/m1-fine-tuning)
+
+[Ciclo de vida de evidencias y diagnóstico](EVIDENCE_LIFECYCLE.md). Menú 2 → 1 entrenamiento; 2 → 2 fine-tuning; 3 → 6 empaquetado y limpieza. La ejecución científica y las operaciones destructivas quedan bloqueadas hasta revisar las evidencias.

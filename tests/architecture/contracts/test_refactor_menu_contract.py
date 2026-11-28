@@ -64,7 +64,7 @@ def test_cancelled_training_removes_only_new_session(monkeypatch, tmp_path, caps
     monkeypatch.setattr(train_command, "_run_impl", lambda: False)
     prompts = []
     monkeypatch.setattr("builtins.input", lambda prompt: prompts.append(prompt) or "")
-    assert train_command.run() is False
+    assert train_command._run_training() is False
     assert not new.exists()
     assert (old / "evidence").read_text() == "keep"
     assert prompts == ["Se ha limpiado el registro de entrenamiento. Presione ENTER para continuar"]
@@ -95,3 +95,31 @@ def test_release_local_option_is_next_number(monkeypatch,capsys):
     monkeypatch.setattr(model_release_command,"_local_install",lambda:"local")
     assert model_release_command.run()=="local"
     assert "5. Instalar ZIP oficial local" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("option,target", [("1", "training"), ("2", "fine_tuning")])
+def test_training_operation_dispatch(monkeypatch, option, target):
+    from lithiumscope.cli import fine_tuning_command
+    calls = []
+    monkeypatch.setattr(train_command, "choose", lambda *_: option)
+    monkeypatch.setattr(train_command, "_run_training", lambda: calls.append("training"))
+    monkeypatch.setattr(fine_tuning_command, "run", lambda: calls.append("fine_tuning"))
+    train_command.run()
+    assert calls == [target]
+
+
+def test_training_parent_cancel_creates_no_session(monkeypatch):
+    monkeypatch.setattr(train_command, "choose", lambda *_: "0")
+    monkeypatch.setattr(train_command, "training_session",
+                        lambda *_: pytest.fail("Navigation must not create training logs"))
+    assert train_command.run() is False
+
+
+@pytest.mark.parametrize("choice", ["1", "2", "3", "0"])
+def test_pending_fine_tuning_never_dispatches_training(monkeypatch, choice, capsys):
+    from lithiumscope.cli import fine_tuning_command
+    monkeypatch.setattr(fine_tuning_command, "choose", lambda *_: choice)
+    outcome = fine_tuning_command.run()
+    assert (outcome is False) == (choice == "0")
+    if choice != "0":
+        assert "[PENDIENTE]" in capsys.readouterr().out
