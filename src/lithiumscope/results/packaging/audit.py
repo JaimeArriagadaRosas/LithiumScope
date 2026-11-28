@@ -18,6 +18,7 @@ from lithiumscope.results.packaging.storage_diagnosis import diagnose_storage
 from lithiumscope.results.packaging.cli_inventory import diagnose_cli_references
 from lithiumscope.results.packaging.dependency_review import review_dependencies
 from lithiumscope.results.packaging.duplicate_review import review_duplicates
+from lithiumscope.results.organization.inventory import organize_inventory
 
 
 def _csv(path, rows, fields):
@@ -51,6 +52,8 @@ def run_audit(root=PROJECT_ROOT, *, max_hash_bytes=HASH_LIMIT, progress=None):
     stage("review", "Clasificación de dependencias y duplicados")
     dependency_review = review_dependencies(root, rows, missing)
     duplicate_review = review_duplicates(rows, dup, edges, issues)
+    stage("results_layout", "Organización lógica de resultados")
+    result_layout = organize_inventory(rows, edges, issues)
     stage("storage", "Diagnóstico de carpetas y sesiones")
     storage = diagnose_storage(root, rows, edges)
     stage("cli", "Referencias de la consola")
@@ -80,6 +83,8 @@ def run_audit(root=PROJECT_ROOT, *, max_hash_bytes=HASH_LIMIT, progress=None):
               "dependency_review_counts": dependency_review["counts"],
               "duplicate_review_categories": duplicate_review["categories"],
               "duplicate_authorized_delete_bytes": 0,
+              "result_groups": result_layout["group_count"],
+              "result_layout_counts": result_layout["layout_counts"],
               "scan_or_record_issues": len(issues), "duplicate_groups": len(dup),
               "review_test_runs": len(proposals), "review_bytes": sum(row["bytes"] for row in proposals),
               "cleanup_authorized": False, "files_deleted": 0, "fits": 0,
@@ -102,6 +107,7 @@ def run_audit(root=PROJECT_ROOT, *, max_hash_bytes=HASH_LIMIT, progress=None):
     write_json(destination / "dependencies.json", {"edges": edges, "issues": issues})
     write_json(destination / "dependency_review.json", dependency_review)
     write_json(destination / "duplicate_review.json", duplicate_review)
+    write_json(destination / "results_layout.json", result_layout)
     write_json(destination / "retention_plan.json", {"test_runs": retention,
                "policy": "preserve latest and latest valid; protect linked or uncertain evidence"})
     write_json(destination / "cleanup_plan.json", {"authorized": False, "delete": [],

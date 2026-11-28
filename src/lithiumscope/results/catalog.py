@@ -6,6 +6,7 @@ from pathlib import Path
 import pandas as pd
 
 from lithiumscope.core.paths import RESULTS_DIR
+from lithiumscope.results.organization.layout import model_result_root
 from lithiumscope.persistence.active_models import active_model_path
 
 
@@ -23,7 +24,7 @@ def load_run_record(run_dir: Path) -> dict:
 
 
 def run_catalog(model_group: str) -> pd.DataFrame:
-    directory = RESULTS_DIR / model_group / "runs"
+    directory = model_result_root(RESULTS_DIR, model_group, "runs")
     if not directory.exists():
         return pd.DataFrame()
 

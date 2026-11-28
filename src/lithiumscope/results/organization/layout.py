@@ -1,0 +1,51 @@
+"""Canonical producer paths and logical identities of existing results."""
+from pathlib import Path, PurePosixPath
+
+MODELS = {"model_1", "model_2"}
+AREAS = {"eda", "runs", "fine_tuning", "experiments", "validation"}
+SHARED = {"predictions", "tests", "diagnostics", "packaging", "release_candidates"}
+MODEL_EXPERIMENTS = {"candidate_audit", "candidate_eda", "expansion", "final_data_closure",
+                     "final_data_preparation", "final_treatment_evaluation", "source_catalog"}
+
+
+def model_result_root(root, model, area):
+    if model not in MODELS or area not in AREAS:
+        raise ValueError("Unknown model result area")
+    return Path(root) / model / area
+
+
+def classify_result(relative):
+    """Return logical group, physical group, category and layout disposition."""
+    parts = PurePosixPath(relative).parts
+    if len(parts) < 3 or parts[0] != "results":
+        raise ValueError("Expected result artifact")
+    scope = parts[1]
+    if scope in MODELS and len(parts) >= 4:
+        area = parts[2]
+        physical = "/".join(parts[:4]) if len(parts) >= 5 else "/".join(parts[:3])
+        if area in AREAS:
+            return physical, physical, area, "canonical"
+        if area in MODEL_EXPERIMENTS:
+            logical = "/".join(("results", scope, "experiments", *PurePosixPath(physical).parts[2:]))
+            return logical, physical, "experiments", "historical_contract"
+        return physical, physical, area, "review_model_area"
+    if scope == "generalization":
+        study = parts[2]
+        model = next((m for m in sorted(MODELS) if study == m or study.startswith(m + "_")), None)
+        physical = "/".join(parts[:4]) if len(parts) >= 5 else "/".join(parts[:3])
+        if model:
+            logical = "/".join(("results", model, "experiments", "generalization",
+                                *PurePosixPath(physical).parts[2:]))
+            return logical, physical, "experiments", "historical_contract"
+        return physical, physical, "experiments", "review_unknown_study"
+    if scope == "scientific_simulations":
+        study = parts[2]
+        physical = "/".join(parts[:3])
+        if study.startswith(("m2_", "sentinel_methodology", "leakage_safe_m2")):
+            return "results/model_2/experiments/" + study, physical, "experiments", "historical_contract"
+        return physical, physical, "experiments", "review_shared_study"
+    if scope in SHARED:
+        physical = "/".join(parts[:3])
+        return physical, physical, scope, "canonical"
+    physical = "/".join(parts[:3])
+    return physical, physical, scope, "review_unknown_area"

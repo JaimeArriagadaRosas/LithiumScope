@@ -9,6 +9,7 @@ import shutil
 from lithiumscope.core.execution.tracker import ExperimentTracker
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.core.paths import CONFIG_DIR, RESULTS_DIR, project_relative_path
+from lithiumscope.results.organization.layout import model_result_root
 from lithiumscope.core.execution.resume import find_compatible_run
 
 
@@ -71,7 +72,7 @@ class RunContext:
             )
 
         run_id = _new_run_id()
-        root = RESULTS_DIR / model_group / "runs" / run_id
+        root = model_result_root(RESULTS_DIR, model_group, "runs") / run_id
         figures = root / "figures"
         tables = root / "tables"
         exports = root / "exports"

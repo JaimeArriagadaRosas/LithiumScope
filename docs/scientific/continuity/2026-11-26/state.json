@@ -1570,6 +1570,18 @@
       "actual_archive_created": false,
       "finalize_cli": "--finalize <organized> --stage <portable> --apply",
       "standalone_training_reproduction_claimed": false
+    },
+    "results_organization": {
+      "stage": "E3.2",
+      "state": "logical_catalog_and_canonical_run_paths_implemented_pending_local_validation",
+      "source_audit": "audit_20261128T195633Z_d1caf7ec",
+      "result_files": 4213,
+      "result_bytes": 746138297,
+      "historical_study_files": 1905,
+      "historical_study_bytes": 382142252,
+      "incoming_historical_links": 110,
+      "physical_move_authorized": false,
+      "files_moved": 0
     }
   }
 }

@@ -5,11 +5,12 @@ from pathlib import Path
 import webbrowser
 
 from lithiumscope.core.paths import RESULTS_DIR
+from lithiumscope.results.organization.layout import model_result_root
 from lithiumscope.results.dashboard import open_dashboard
 
 
 def list_runs(model_group: str) -> list[Path]:
-    directory = RESULTS_DIR / model_group / "runs"
+    directory = model_result_root(RESULTS_DIR, model_group, "runs")
     if not directory.exists():
         return []
     return sorted((path for path in directory.iterdir() if path.is_dir()), reverse=True)

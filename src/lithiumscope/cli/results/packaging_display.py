@@ -84,6 +84,10 @@ def audit_summary(report, directory):
     print(f"  Duplicados exactos      : {report.get('duplicate_groups', 'N/D')}")
     if "duplicate_review_categories" in report:
         print("  Duplicados autorizados para eliminación: ninguno")
+    if "result_groups" in report:
+        print(f"  Conjuntos de resultados : {number(report['result_groups'])}")
+        for layout, count in sorted(report["result_layout_counts"].items()):
+            print(f"    {layout:32s} {number(count)}")
     print(f"  Evidencias              : {directory}")
     print("No se eliminaron ni movieron archivos de entrada.")
 
