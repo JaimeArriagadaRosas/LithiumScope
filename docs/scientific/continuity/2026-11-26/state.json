@@ -1285,7 +1285,8 @@
       "final_bundles": "deferred_until_both_models",
       "logging_layout": "approved_initial_session_operation_index_implemented_pending_validation",
       "remaining_logging": "retention_historical_migration_worker_layout_privacy_and_local_validation_pending",
-      "preboot_and_test_runner": "operation_layout_implemented_pending_validation"
+      "preboot_and_test_runner": "operation_layout_implemented_pending_validation",
+      "cli_reference_inventory": "implemented_in_E1_pending_local_execution"
     }
   }
 }

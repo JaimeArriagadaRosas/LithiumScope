@@ -174,3 +174,18 @@ def test_full_menu_validation_profile_is_recognized():
     assert _profile(record) == "full_coverage_preflight"
     assert _profile({**record, "arguments": ["-q", "tests/functional/cli"]}) is None
     assert _profile({**record, "details": {"collection": {"full_suite_verified": False}}}) is None
+
+
+def test_cli_reference_inventory_finds_imports_relative_paths_and_entrypoints(tmp_path):
+    _write(tmp_path, "src/lithiumscope/cli/prompts.py", "def choose(): pass\n")
+    _write(tmp_path, "src/lithiumscope/cli/menu.py", "from . import prompts\n")
+    _write(tmp_path, "tests/functional/probe.py", "from lithiumscope.cli import (\n    prompts,\n)\n")
+    _write(tmp_path, "pyproject.toml", '[project.scripts]\nprobe = "lithiumscope.cli.menu:main"\n')
+    output, _ = run_audit(tmp_path)
+    evidence = json.loads((output / "cli_references.json").read_text())
+    assert evidence["relocation_authorized"] is False
+    assert {"prompts", "menu"} <= set(evidence["modules"])
+    found = {(item["path"], item["module"]) for item in evidence["findings"]}
+    assert ("src/lithiumscope/cli/menu.py", "prompts") in found
+    assert ("tests/functional/probe.py", "prompts") in found
+    assert ("pyproject.toml", "menu") in found

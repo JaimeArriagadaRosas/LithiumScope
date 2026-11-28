@@ -15,6 +15,7 @@ from lithiumscope.results.packaging.provenance import discover
 from lithiumscope.results.packaging.classification import classify, duplicates
 from lithiumscope.results.packaging.privacy_audit import screen_inventory
 from lithiumscope.results.packaging.storage_diagnosis import diagnose_storage
+from lithiumscope.results.packaging.cli_inventory import diagnose_cli_references
 
 
 def _csv(path, rows, fields):
@@ -38,6 +39,7 @@ def run_audit(root=PROJECT_ROOT, *, max_hash_bytes=HASH_LIMIT):
     retention = classify(rows, edges, records, tracked_known=tracked_known, issues=issues)
     dup = duplicates(rows)
     storage = diagnose_storage(root, rows, edges)
+    cli = diagnose_cli_references(root, rows)
     privacy_findings, privacy_summary = screen_inventory(root, rows)
     audit_id = datetime.now(timezone.utc).strftime("audit_%Y%m%dT%H%M%SZ_") + uuid4().hex[:8]
     destination = base / audit_id
@@ -60,6 +62,8 @@ def run_audit(root=PROJECT_ROOT, *, max_hash_bytes=HASH_LIMIT):
               "review_test_runs": len(proposals), "review_bytes": sum(row["bytes"] for row in proposals),
               "cleanup_authorized": False, "files_deleted": 0, "fits": 0,
               "log_sessions": storage["session_count"],
+              "cli_reference_findings": len(cli["findings"]),
+              "cli_reference_scan_issues": len(cli["issues"]),
               "privacy_files_with_findings": privacy_summary["files_with_findings"],
               "privacy_source_files_with_findings": privacy_summary["source_files_with_findings"],
               "privacy_publication_authorized": False}
@@ -72,6 +76,7 @@ def run_audit(root=PROJECT_ROOT, *, max_hash_bytes=HASH_LIMIT):
          ["path", "kind", "count", "first_line", "location"])
     write_json(destination / "privacy_summary.json", privacy_summary)
     write_json(destination / "storage_diagnosis.json", storage)
+    write_json(destination / "cli_references.json", cli)
     write_json(destination / "dependencies.json", {"edges": edges, "issues": issues})
     write_json(destination / "retention_plan.json", {"test_runs": retention,
                "policy": "preserve latest and latest valid; protect linked or uncertain evidence"})
@@ -83,6 +88,7 @@ def run_audit(root=PROJECT_ROOT, *, max_hash_bytes=HASH_LIMIT):
              f"Grupos duplicados exactos: {len(dup)}",
              f"Tests antiguos para revisión: {len(proposals)}",
              f"Sesiones de log inventariadas: {storage['session_count']}",
+             f"Referencias CLI para revisión: {len(cli['findings'])}",
              f"Archivos con posibles datos privados: {privacy_summary['files_with_findings']}",
              "", "No se borraron ni movieron entradas. Hash limitado por tamaño; "
              "un hash ausente no demuestra igualdad. Las referencias detectadas no son un grafo exhaustivo; "
