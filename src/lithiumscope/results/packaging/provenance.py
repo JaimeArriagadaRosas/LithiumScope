@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from fnmatch import fnmatchcase
 import json
 from pathlib import Path
 import re
@@ -38,6 +39,33 @@ def _relative(value, root, owner, index):
     return None
 
 
+_IMPORT_DIAGNOSTIC = re.compile(
+    r"^(?:scripts|src)/[^:\r\n]+\.py:\d+:\s+"
+    r"lithiumscope(?:\.[A-Za-z_]\w*)+\s+->\s+lithiumscope(?:\.[A-Za-z_]\w*)+$"
+)
+
+
+def _candidate_hash_metadata(owner, name):
+    return (owner.startswith("results/model_1/candidate_audit/") and name in
+            {"candidate_sha256", "manifest_sha256"}) or (
+                owner.startswith("results/model_1/expansion/") and name in
+                {"view_sha256", "manifest_sha256"})
+
+
+def _is_import_diagnostic(owner, value):
+    return (owner.startswith("results/tests/") and owner.endswith("/summary.json")
+            and _IMPORT_DIAGNOSTIC.fullmatch(value.replace("\\", "/")) is not None)
+
+
+def _pattern_matches(target, index):
+    # Match a basename pattern within its explicit directory; no recursive glob or IO.
+    path = Path(target)
+    if any(c in path.parent.as_posix() for c in "*?[") or not any(c in path.name for c in "*?["):
+        return []
+    return sorted(name for name, row in index.items() if Path(name).parent == path.parent
+                  and fnmatchcase(Path(name).name, path.name) and row["hash_state"] == "verified")
+
+
 def discover(root, rows):
     """Collect explicit paths, artifact-map hashes, run/session identities and recovery map."""
     root = Path(root).resolve()
@@ -72,7 +100,7 @@ def discover(root, rows):
             missing.append(edge)
 
     directories = {p.as_posix() for name in index for p in Path(name).parents}
-    def walk(value, owner, field=""):
+    def walk(value, owner, field="", in_config=False):
         if isinstance(value, dict):
             if field in {"outputs", "artifacts", "files", "inputs"}:
                 for name, digest in value.items():
@@ -81,12 +109,20 @@ def discover(root, rows):
                         if (target is None and not Path(name).is_absolute() and not re.match(r"^[A-Za-z]:", name)
                                 and not name.startswith(("\\", "/")) and ".." not in Path(name.replace("\\", "/")).parts):
                             target = (Path(owner).parent / name).as_posix()
-                        link(owner, target, "artifact_hash", digest.lower())
+                        if _candidate_hash_metadata(owner, name) and target not in index:
+                            matches = [path for path in by_hash.get(digest.lower(), []) if path != owner]
+                            if matches:
+                                for path in matches:
+                                    link(owner, path, "matching_hash", digest.lower())
+                            else:
+                                link(owner, target, "metadata_hash_reference", digest.lower())
+                        else:
+                            link(owner, target, "artifact_hash", digest.lower())
             for key, child in value.items():
-                walk(child, owner, str(key))
+                walk(child, owner, str(key), in_config or key == "effective_config")
         elif isinstance(value, list):
             for child in value:
-                walk(child, owner, field)
+                walk(child, owner, field, in_config)
         elif isinstance(value, str):
             if field.endswith("_sha256") and SHA.fullmatch(value):
                 for target in by_hash.get(value.lower(), []):
@@ -99,8 +135,17 @@ def discover(root, rows):
                         link(owner, target, "identity_match")
             elif "/" in value or "\\" in value:
                 target = _relative(value, root, owner, index)
-                if target and target != owner:
-                    link(owner, target, "path_reference")
+                if target and target != owner and not _is_import_diagnostic(owner, value):
+                    kind = "configuration_reference" if in_config else "path_reference"
+                    if any(c in target for c in "*?["):
+                        matches = _pattern_matches(target, index)
+                        if matches:
+                            for match in matches:
+                                link(owner, match, "pattern_match")
+                        else:
+                            link(owner, target, "unresolved_pattern")
+                    else:
+                        link(owner, target, kind)
 
     for row in rows:
         name = row["path"]
@@ -115,7 +160,11 @@ def discover(root, rows):
                 raise ValueError("changed")
             record = json.loads(path.read_text(encoding="utf-8-sig"))
             if not isinstance(record, dict):
-                raise ValueError("not_object")
+                # Historical scientific_folds.json may be a top-level array of fold records.
+                # Keep invalid structures as issues; never rewrite the original evidence.
+                if not (path.name == "scientific_folds.json" and isinstance(record, list)
+                        and record and all(isinstance(item, dict) for item in record)):
+                    raise ValueError("unsupported_record_structure")
             if file_sha256(path) != row["sha256"]:
                 raise ValueError("changed")
         except (OSError, ValueError, UnicodeError):

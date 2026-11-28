@@ -11,6 +11,11 @@ def number(value):
     return f"{value:,}".replace(",", ".")
 
 
+def state_label(value):
+    return {"complete": "COMPLETO", "partial": "PARCIAL — requiere revisión",
+            "interrupted": "INTERRUMPIDO", "blocked_protected_input_changed": "BLOQUEADO — integridad"}.get(value, value)
+
+
 def mb(value):
     return f"{value / 1e6:,.2f}".replace(",", "_").replace(".", ",").replace("_", ".") + " MB"
 
@@ -36,7 +41,7 @@ class MaintenanceProgress:
         if total is not None and done is not None:
             fraction = done / total if total else 1.
             filled = min(20, int(fraction * 20))
-            count = f"[{'#' * filled}{'-' * (20 - filled)}] {count}/{number(total)} {fraction:.1%}"
+            count = f"[{'#' * filled}{'-' * (20 - filled)}] {count}/{number(total)} {format(fraction, '.1%').replace('.', ',')}"
         self.last = f"{detail} | {count} | {elapsed // 60:02d}:{elapsed % 60:02d}" if count else detail
         self.spinner.update(self.last)
         if not self.terminal and (now - self.updated >= 2 or (total is not None and done == total)):
@@ -60,10 +65,15 @@ def heading(title):
 
 
 def audit_summary(report, directory):
-    print(f"  Estado                  : {report['state']}")
+    print(f"  Estado                  : {state_label(report['state'])}")
     print(f"  Archivos inventariados  : {number(report['files'])}")
     print(f"  Vínculos detectados     : {number(report['dependency_links'])}")
     print(f"  Dependencias pendientes : {report.get('unresolved_dependencies', 'N/D')}")
+    for kind, count in sorted(report.get("unresolved_by_kind", {}).items()):
+        label = {"configuration_reference": "Rutas de configuración", "path_reference": "Rutas explícitas",
+                 "unresolved_pattern": "Patrones sin coincidencia", "artifact_hash": "Artefactos con hash",
+                 "metadata_hash_reference": "Identidades hash"}.get(kind, kind)
+        print(f"    {label:28s} {number(count)}")
     print(f"  Duplicados exactos      : {report.get('duplicate_groups', 'N/D')}")
     print(f"  Evidencias              : {directory}")
     print("No se eliminaron ni movieron archivos de entrada.")
@@ -84,7 +94,7 @@ def plan_summary(plan, output):
 
 def receipt_summary(receipt, output):
     heading("RESUMEN DE LIMPIEZA")
-    print(f"  Estado                  : {receipt['state']}")
+    print(f"  Estado                  : {state_label(receipt['state'])}")
     print(f"  Archivos eliminados     : {number(receipt['files_removed'])}")
     print(f"  Espacio recuperado      : {mb(receipt['bytes_removed'])}")
     print(f"  Archivos omitidos       : {number(receipt['files_skipped'])}")

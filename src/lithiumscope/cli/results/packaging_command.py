@@ -1,6 +1,8 @@
 """Single maintenance flow; packaging is deferred until both models finish."""
 from __future__ import annotations
 
+from time import monotonic
+
 from lithiumscope.cli.display import clear_screen
 from lithiumscope.cli.results.packaging_display import (
     MaintenanceProgress, heading, audit_summary, plan_summary, receipt_summary,
@@ -13,6 +15,7 @@ def run() -> None:
         CONFIRMATION, plan_cache_cleanup, apply_cache_cleanup,
     )
 
+    started = monotonic()
     clear_screen()
     heading("LITHIUMSCOPE | EMPAQUETADO Y LIMPIEZA")
     print("Modo: limpieza y organización | Empaquetado: aplazado")
@@ -53,4 +56,6 @@ def run() -> None:
         print("[CANCELADO] Revise el comprobante si se inició la limpieza.")
     finally:
         progress.finish(success=False)
+    seconds = int(monotonic() - started)
+    print(f"\nDuración total (incluye confirmación): {seconds // 60:02d}:{seconds % 60:02d}")
     print("\nReorganización de logs/results: pendientes de implementación. Empaquetado aplazado.")

@@ -1482,7 +1482,7 @@
     },
     "cache_cleanup": {
       "stage": "E2.1",
-      "status": "cache_cleanup_locally_validated_console_and_empty_directory_pruning_implemented_pending_tests",
+      "status": "cache_and_residual_directories_validated_dependency_semantics_implemented_pending_local_validation",
       "source_audit": "audit_20261128T191940Z_5904b2e9",
       "files_inventoried": 14801,
       "preflight_inputs_verified": 101,
@@ -1496,7 +1496,30 @@
         "critical_inputs_verified": 102,
         "scientific_files_removed": 0
       },
-      "packaging_deferred": true
+      "packaging_deferred": true,
+      "second_receipt": {
+        "files_removed": 2290,
+        "bytes_removed": 51801259,
+        "directories_removed": 932,
+        "files_skipped": 0,
+        "directories_skipped": 0,
+        "critical_inputs_verified": 102,
+        "scientific_files_removed": 0
+      },
+      "dependency_audit": {
+        "audit": "audit_20261128T195633Z_d1caf7ec",
+        "verified_output_hashes": 11,
+        "missing": 60,
+        "georoc_patterns": 12,
+        "candidate_metadata_hashes": 8,
+        "historical_import_diagnostics": 6,
+        "m2_configuration_references_to_review": 34,
+        "m2_distinct_paths": 9,
+        "record_issues": 2,
+        "duplicate_groups": 565,
+        "theoretical_duplicate_bytes": 147636070,
+        "duplicate_cleanup_authorized": false
+      }
     }
   }
 }

@@ -70,6 +70,8 @@ def run_audit(root=PROJECT_ROOT, *, max_hash_bytes=HASH_LIMIT, progress=None):
               "hash_states": counts, "max_hash_bytes": max_hash_bytes,
               "tracked_inventory_known": tracked_known, "roots": root_counts,
               "dependency_links": len(edges), "unresolved_dependencies": len(missing),
+              "unresolved_by_kind": dict(Counter(row["kind"] for row in missing)),
+              "resolved_patterns": sum(row["kind"] == "pattern_match" for row in edges),
               "scan_or_record_issues": len(issues), "duplicate_groups": len(dup),
               "review_test_runs": len(proposals), "review_bytes": sum(row["bytes"] for row in proposals),
               "cleanup_authorized": False, "files_deleted": 0, "fits": 0,

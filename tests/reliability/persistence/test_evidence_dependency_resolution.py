@@ -1,0 +1,62 @@
+"""Regression coverage for reference semantics; no historical evidence mutation."""
+import json
+
+from lithiumscope.core.hashing import file_sha256
+from lithiumscope.results.packaging.audit import run_audit
+
+
+def put(root, name, data):
+    path = root / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data) if isinstance(data, (dict, list)) else data, encoding="utf-8")
+    return path
+
+
+def dependencies(root):
+    directory, report = run_audit(root)
+    graph = json.loads((directory / "dependencies.json").read_text())
+    return graph["edges"], graph["issues"], report
+
+
+def test_candidate_digest_is_not_a_filename(tmp_path):
+    file = put(tmp_path, "results/model_1/candidate_eda/one/tables/candidate_view.csv", "x,y\n1,2\n")
+    digest = file_sha256(file)
+    owner = "results/model_1/candidate_audit/run/manifest.json"
+    put(tmp_path, owner, {"artifacts": {"candidate_sha256": digest, "manifest_sha256": "0" * 64,
+                                      "actually_missing.csv": "1" * 64}})
+    edges, _, report = dependencies(tmp_path)
+    assert any(e["target"] == file.relative_to(tmp_path).as_posix() and e["status"] == "verified" for e in edges)
+    assert not any(e["target"].endswith("/candidate_sha256") for e in edges)
+    assert report["unresolved_by_kind"] == {"metadata_hash_reference": 1, "artifact_hash": 1}
+
+
+def test_glob_expands_only_verified_direct_children(tmp_path):
+    put(tmp_path, "data/raw/model_1/georoc/a.csv", "x")
+    put(tmp_path, "data/raw/model_1/georoc/sub/b.csv", "y")
+    put(tmp_path, "results/model_1/eda/run/manifest.json",
+        {"effective_config": {"source": "data/raw/model_1/georoc/*.csv",
+                              "other": "data/raw/model_1/other/*.csv"}})
+    edges, _, report = dependencies(tmp_path)
+    assert [e["target"] for e in edges if e["kind"] == "pattern_match"] == ["data/raw/model_1/georoc/a.csv"]
+    assert report["unresolved_by_kind"] == {"unresolved_pattern": 1}
+
+
+def test_historical_diagnostics_not_paths_and_config_absence_remains_visible(tmp_path):
+    owner = "results/tests/run/summary.json"
+    put(tmp_path, owner, {"details": {"errors": [
+        "src/lithiumscope/a.py:17: lithiumscope.datasets.validation.paths -> lithiumscope.datasets.management.paths",
+        "data/required.csv"]}})
+    put(tmp_path, "results/model_2/eda/run/manifest.json",
+        {"effective_config": {"training": {"partial_manifest": "data/model_2/optional.csv"}},
+         "source_path": "data/model_2/required.csv"})
+    edges, _, report = dependencies(tmp_path)
+    assert not any(" -> " in e["target"] for e in edges)
+    assert report["unresolved_by_kind"] == {"path_reference": 2, "configuration_reference": 1}
+
+
+def test_scientific_fold_list_supported_without_rewriting(tmp_path):
+    path = put(tmp_path, "results/model_2/runs/run/manifests/scientific_folds.json", [{"fold": 1}])
+    before = file_sha256(path)
+    _, issues, _ = dependencies(tmp_path)
+    assert not any(e["path"] == path.relative_to(tmp_path).as_posix() for e in issues)
+    assert file_sha256(path) == before
