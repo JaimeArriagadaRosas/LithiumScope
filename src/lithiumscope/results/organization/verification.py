@@ -36,6 +36,8 @@ def _load_receipts(root, receipts, baseline_digest):
         receipt_path = safe_path(root, relative + "/" + _RECEIPTS[kind])
         plan = json.loads(plan_path.read_text(encoding="utf-8"))
         receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+        if not isinstance(plan, dict) or not isinstance(receipt, dict):
+            raise ValueError("Invalid maintenance plan or receipt structure")
         if (plan["audit_manifest_sha256"] != baseline_digest
                 or receipt["plan_sha256"] != canonical_json_hash(plan)):
             raise ValueError("Maintenance receipt does not match baseline")
@@ -49,6 +51,8 @@ def _load_receipts(root, receipts, baseline_digest):
                     or receipt.get("files_skipped") != 0 or receipt.get("directories_skipped") != 0):
                 raise ValueError("Incomplete cache receipt declared complete")
             continue
+        if not isinstance(plan.get("groups"), list) or any(not isinstance(g, dict) for g in plan["groups"]):
+            raise ValueError("Invalid planned groups")
         if kind in {"fixtures", "results"}:
             groups = receipt["mappings"]
             if not isinstance(groups, list) or any(g not in plan["groups"] for g in groups):
@@ -78,7 +82,7 @@ def _load_receipts(root, receipts, baseline_digest):
             for row in group["files"]:
                 verified_file(root, row["destination"], row["sha256"], size=row["size_bytes"])
                 if kind == "log_copy":
-                    copies.append(row["destination"])
+                    copies.append(row)
                 else:
                     if row["source"] in mappings:
                         raise ValueError("Multiple relocation mappings for one original")
@@ -102,18 +106,23 @@ def _stable(row):
         ".pytest_tmp/", ".test_logs/", "logs/preboot/")))
 
 
-def verify_maintenance(audit, receipts=(), root=PROJECT_ROOT, *, progress=None):
+def verify_maintenance(audit, receipts=(), root=PROJECT_ROOT, *, progress=None, interrupted=False):
     root = Path(root).resolve(strict=True)
     before, graph, baseline_digest = _load_audit(root, audit)
     protection_error = None
     try:
         _, critical = _preflight_protection(root, before, verify_live=False)
-    except (OSError, ValueError, KeyError, TypeError) as exc:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
         critical = {}
         protection_error = type(exc).__name__
     operations, mappings, copies = [], {}, []
+    seen_receipts = set()
     for kind, directory in receipts:
         try:
+            receipt_key = (kind, str(directory))
+            if receipt_key in seen_receipts:
+                raise ValueError("Duplicate maintenance receipt")
+            seen_receipts.add(receipt_key)
             entries, moved, copied = _load_receipts(root, [(kind, directory)], baseline_digest)
             if mappings.keys() & moved.keys():
                 raise ValueError("Multiple relocation mappings for one original")
@@ -140,6 +149,22 @@ def verify_maintenance(audit, receipts=(), root=PROJECT_ROOT, *, progress=None):
             findings.append({"path": source, "reason": "relocation_not_bound_to_baseline"})
         if source in index:
             findings.append({"path": source, "reason": "relocated_source_still_present"})
+    for item in copies:
+        old = before_index.get(item["source"])
+        if (not old or old["sha256"] != item["sha256"]
+                or int(old["size_bytes"]) != item["size_bytes"]):
+            findings.append({"path": item["source"], "reason": "copy_not_bound_to_baseline"})
+    if len({item["destination"] for item in copies}) != len(copies):
+        findings.append({"path": "logs/sessions/", "reason": "duplicate_copy_destination"})
+    allowed_new = {item["destination"] for item in mappings.values()}
+    for item in mappings.values():
+        if item["source"].startswith(".pytest_tmp/") and item["destination"].startswith(
+                "results/tests/historical_fixtures/"):
+            folder = item["destination"].split("/original/", 1)[0]
+            allowed_new.add(folder + "/fixture_archive.json")
+    for path in sorted(index.keys() - before_index.keys() - allowed_new):
+        if _stable(index[path]):
+            findings.append({"path": path, "reason": "unexpected_new_file"})
     stable = [r for r in before if _stable(r)]
     for i, row in enumerate(stable, 1):
         path = row["path"]
@@ -165,13 +190,13 @@ def verify_maintenance(audit, receipts=(), root=PROJECT_ROOT, *, progress=None):
     new_missing = [e for e in missing if _edge_key(e) not in previous_missing]
     prior_issues = {(i["path"], i["reason"]) for i in graph["issues"]}
     new_issues = [i for i in scan_errors + issues if (i["path"], i["reason"]) not in prior_issues]
-    blocked = bool(findings or new_missing or new_issues or not known or
+    blocked = bool(interrupted or findings or new_missing or new_issues or not known or
                    any(op["state"] not in {"complete"} for op in operations))
     report = {"schema_version": 1, "scope": "post_maintenance_integrity_comparison",
               "baseline_audit": Path(audit).relative_to(root).as_posix(),
               "baseline_manifest_sha256": baseline_digest, "state": "blocked" if blocked else (
                   "partial" if missing or issues or scan_errors or unverified else "complete"),
-              "operations": operations, "stable_baseline_files": len(stable),
+              "flow_interrupted": interrupted, "operations": operations, "stable_baseline_files": len(stable),
               "relocated_files_verified": len(mappings), "copied_logs_verified": len(copies),
               "critical_inventory_verified": protection_error is None,
               "critical_input_count": len(critical), "critical_inputs_verified": protected_count,

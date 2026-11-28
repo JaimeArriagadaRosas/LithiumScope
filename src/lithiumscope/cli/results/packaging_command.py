@@ -141,7 +141,7 @@ def run() -> None:
         closure_path, closure = verify_maintenance(directory, receipts, progress=progress)
         progress.finish(success=closure["state"] != "blocked")
         closure_summary(closure, closure_path)
-    except (OSError, ValueError, RuntimeError, KeyError) as exc:
+    except (OSError, ValueError, RuntimeError, KeyError, TypeError, AttributeError) as exc:
         progress.finish(success=False)
         print(f"[BLOQUEADO] Mantenimiento: {exc}")
     except (EOFError, KeyboardInterrupt):
@@ -149,15 +149,16 @@ def run() -> None:
         print("[CANCELADO] Revise los journals y comprobantes de cualquier operación iniciada.")
     finally:
         progress.finish(success=False)
-        if directory is not None and receipts and not closure_attempted:
+        if directory is not None and not closure_attempted:
             try:
                 from lithiumscope.results.organization.verification import verify_maintenance
                 from lithiumscope.cli.results.packaging_display import closure_summary
                 heading("[CIERRE DE DIAGNÓSTICO] OPERACIÓN INTERRUMPIDA")
-                closure_path, closure = verify_maintenance(directory, receipts, progress=progress)
+                closure_path, closure = verify_maintenance(directory, receipts, progress=progress,
+                                                           interrupted=True)
                 progress.finish(success=False)
                 closure_summary(closure, closure_path)
-            except (OSError, ValueError, RuntimeError, KeyError, TypeError, EOFError, KeyboardInterrupt) as exc:
+            except (OSError, ValueError, RuntimeError, KeyError, TypeError, AttributeError, EOFError, KeyboardInterrupt) as exc:
                 progress.finish(success=False)
                 print(f"[BLOQUEADO] No se pudo completar el diagnóstico: {exc}")
                 print("Conserve el inventario inicial, los journals y los comprobantes.")

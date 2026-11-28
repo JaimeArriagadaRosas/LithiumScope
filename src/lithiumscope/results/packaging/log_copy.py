@@ -10,7 +10,7 @@ from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.core.reproducibility import canonical_json_hash
 from lithiumscope.results.atomic_exports import write_json
 from lithiumscope.results.packaging.cache_policy import assert_idle, safe_path, verified_file
-from lithiumscope.results.packaging.log_migration import build_log_plan
+from lithiumscope.results.packaging.log_migration import build_log_plan, _validate_group
 
 CONFIRM_COPY = "COPIAR LOGS"
 
@@ -99,6 +99,8 @@ def apply_log_copy(directory, expected_identity, confirmation, root=PROJECT_ROOT
         try:
             for group in old_groups:
                 assert_idle(root)
+                _validate_group(root, group["source"], [
+                    {**row, "path": row["source"]} for row in group["files"]])
                 _record(journal, state="group_intent", source=group["source"], destination=group["destination"])
                 target = safe_path(root, group["destination"])
                 target.mkdir(parents=True, exist_ok=False)
@@ -110,6 +112,8 @@ def apply_log_copy(directory, expected_identity, confirmation, root=PROJECT_ROOT
                     _record(journal, state="file_verified", destination=row["destination"], sha256=row["sha256"])
                     if progress:
                         progress("log_copy", copied, plan["copy_preview_files"], "Copias verificadas")
+                _validate_group(root, group["source"], [
+                    {**row, "path": row["source"]} for row in group["files"]])
                 _seal_group(root, group, expected_identity)
                 sealed.append(group["destination"])
                 _record(journal, state="group_sealed", destination=group["destination"])

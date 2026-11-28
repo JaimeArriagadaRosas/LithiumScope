@@ -22,6 +22,10 @@ def test_self_contained_group_relocated_without_byte_changes(tmp_path, monkeypat
     assert receipt["state"] == "complete" and receipt["files_moved"] == 1
     assert not original.exists()
     assert (tmp_path / plan["groups"][0]["files"][0]["destination"]).read_text() == "rmse,r2\n1.0,0.5\n"
+    from lithiumscope.results.organization.verification import verify_maintenance
+    _, closure = verify_maintenance(audit, [("results", output)], root=tmp_path)
+    assert closure["state"] == "complete"
+    assert closure["relocated_files_verified"] == 1
 
 
 def test_current_producer_blocks_physical_migration(tmp_path):

@@ -146,7 +146,12 @@ def copy_summary(receipt, output):
 def closure_summary(report, directory):
     print(f"  Estado                  : {state_label(report['state'])}")
     print(f"  Archivos comparados     : {number(report['stable_baseline_files'])}")
-    print(f"  Entradas críticas       : {report['critical_inputs_verified']}/{report['critical_input_count']}")
+    if report.get("flow_interrupted"):
+        print("  Flujo de mantenimiento  : INTERRUMPIDO")
+    if not report.get("critical_inventory_verified", True):
+        print("  Entradas críticas       : INVENTARIO NO VERIFICADO")
+    else:
+        print(f"  Entradas críticas       : {report['critical_inputs_verified']}/{report['critical_input_count']}")
     print(f"  Traslados verificados    : {number(report['relocated_files_verified'])}")
     print(f"  Copias de logs          : {number(report['copied_logs_verified'])}")
     print(f"  Cambios inesperados     : {len(report['unexpected_changes'])}")

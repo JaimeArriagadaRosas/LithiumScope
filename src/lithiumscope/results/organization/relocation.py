@@ -72,9 +72,8 @@ def apply_result_migration(directory, identity, confirmation, root=PROJECT_ROOT,
                 # Directory rename preserves the complete group and its bytes. No recursive deletion.
                 source.rename(destination)
                 try:
-                    for item in group["files"]:
-                        verified_file(root, item["destination"], item["sha256"], size=item["size_bytes"],
-                                      mtime=item["mtime_ns"], single_link=True)
+                    _validate_group(root, group["destination"], [
+                        {**item, "path": item["destination"]} for item in group["files"]])
                 except (OSError, ValueError, KeyboardInterrupt):
                     if not source.exists() and not source.is_symlink():
                         destination.rename(source)

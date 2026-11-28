@@ -125,9 +125,8 @@ def archive_fixtures(directory, identity, confirmation, root=PROJECT_ROOT, *, pr
                 _record(journal, "intent", group)
                 original.rename(target)
                 try:
-                    for row in group["files"]:
-                        verified_file(root, row["destination"], row["sha256"], size=row["size_bytes"],
-                                      mtime=row["mtime_ns"], single_link=True)
+                    _validate_group(root, target.relative_to(root).as_posix(), [
+                        {**row, "path": row["destination"]} for row in group["files"]])
                     # Source identities are provenance, not paths to live fixture inputs.
                     write_json(container / "fixture_archive.json", {"schema_version": 1,
                                "scope": "private_historical_test_fixture", "original_group": group["source"],

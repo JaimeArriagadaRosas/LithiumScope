@@ -21,6 +21,10 @@ def test_fixture_archive_preserves_bytes_and_requires_confirmation(tmp_path, mon
     assert receipt["files_moved"] == 1 and receipt["scientific_files_deleted"] == 0
     assert not original.exists()
     assert (tmp_path / plan["groups"][0]["files"][0]["destination"]).read_text() == "x,y\n1,2\n"
+    from lithiumscope.results.organization.verification import verify_maintenance
+    _, closure = verify_maintenance(audit, [("fixtures", output)], root=tmp_path)
+    assert closure["state"] == "complete"
+    assert closure["relocated_files_verified"] == 1
 
 
 def test_fixture_with_external_reference_is_not_archived(tmp_path):

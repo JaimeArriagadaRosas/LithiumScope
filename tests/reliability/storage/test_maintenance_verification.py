@@ -78,3 +78,24 @@ def test_root_entrypoint_changes_are_detected(tmp_path):
     _, report = verify_maintenance(audit, root=tmp_path)
     assert report["state"] == "blocked"
     assert {"path": "main.py", "reason": "unexpected_content_change"} in report["unexpected_changes"]
+
+
+def test_interrupted_flow_is_blocked_even_if_all_baseline_files_match(tmp_path):
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    audit, _ = run_audit(tmp_path)
+    _, report = verify_maintenance(audit, root=tmp_path, interrupted=True)
+    assert report["state"] == "blocked"
+    assert report["flow_interrupted"] is True
+    assert not report["unexpected_changes"]
+
+
+def test_unplanned_scientific_addition_blocks_closure(tmp_path):
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    audit, _ = run_audit(tmp_path)
+    added = tmp_path / "results/model_1/runs/new/table.csv"
+    added.parent.mkdir(parents=True)
+    added.write_text("x\n1\n")
+    _, report = verify_maintenance(audit, root=tmp_path)
+    assert report["state"] == "blocked"
+    assert {"path": added.relative_to(tmp_path).as_posix(),
+            "reason": "unexpected_new_file"} in report["unexpected_changes"]

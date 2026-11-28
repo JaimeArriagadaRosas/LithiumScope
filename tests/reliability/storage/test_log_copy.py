@@ -49,3 +49,31 @@ def test_changed_group_blocks_copy(tmp_path, monkeypatch):
         log_copy.apply_log_copy(output, canonical_json_hash(plan), log_copy.CONFIRM_COPY, tmp_path)
     assert source.exists()
     assert not (tmp_path / plan["groups"][0]["destination"]).exists()
+
+
+def test_log_copy_rechecks_membership_before_copy(tmp_path, monkeypatch):
+    import subprocess
+    from lithiumscope.core.reproducibility import canonical_json_hash
+    from lithiumscope.results.packaging.audit import run_audit
+    from lithiumscope.results.packaging.log_migration import plan_log_migration
+    from lithiumscope.results.packaging import log_copy
+
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    source = tmp_path / ".test_logs/pid_123/session.log"
+    source.parent.mkdir(parents=True)
+    source.write_text("old log")
+    audit, _ = run_audit(tmp_path)
+    output, plan = plan_log_migration(audit, tmp_path)
+    calls = 0
+
+    def idle(root):
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            (source.parent / "unexpected.log").write_text("new log")
+
+    monkeypatch.setattr(log_copy, "assert_idle", idle)
+    with pytest.raises(ValueError, match="Source group differs"):
+        log_copy.apply_log_copy(output, canonical_json_hash(plan), log_copy.CONFIRM_COPY, tmp_path)
+    assert source.exists()
+    assert not (tmp_path / plan["groups"][0]["destination"]).exists()
