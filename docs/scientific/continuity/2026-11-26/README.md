@@ -134,3 +134,6 @@ Las restauraciones, suite, comparación y auditoría de candidatos ya se ejecuta
 
 
 **Arquitectura de almacenamiento aprobada:** [STORAGE_ARCHITECTURE.md](../../../operations/STORAGE_ARCHITECTURE.md). A/E1: inventario ampliado a raíces antiguas, cachés y directorios desconocidos; incluye diagnóstico de sesiones. Centralización inicial de caché implementada, pruebas pendientes. Reorganización CLI aprobada pero pendiente de verificar imports; limpieza y migración pendientes del diagnóstico local. B/5.4 sigue en curso según último reporte. Sin ejecución de workflows ni modificación de la rama de entrenamiento.
+
+
+**A/E3.3 — layout de logging aprobado:** nuevas sesiones y operaciones con manifiestos, índice reconstruible, errors.log bajo sesión, y recursos por operación. A/E3.2: cierre con maintenance.json y temporales propios; migración histórica, retención E2, preboot y runner de tests pendientes. Pruebas locales pendientes. A/E1 y B/5.4 permanecen abiertos.

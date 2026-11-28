@@ -9,7 +9,7 @@ import threading
 import time
 from typing import Callable
 
-from lithiumscope.core.logging.session import finalize_logging, get_logger
+from lithiumscope.core.logging.session import finalize_logging, get_logger, active_session_directory
 
 logger = get_logger("runtime.shutdown")
 
@@ -28,6 +28,7 @@ class GracefulShutdownManager:
         self._installed = False
         self._finalized = False
         self._windows_handler = None
+        self._reason = "normal"
 
     @property
     def requested(self) -> bool:
@@ -110,6 +111,7 @@ class GracefulShutdownManager:
             if self._requested.is_set():
                 return
             self._requested.set()
+            self._reason = reason
         logger.info("Shutdown requested reason=%s exit_code=%d", reason, exit_code)
         if reason != "normal":
             print(f"\nCerrando LithiumScope de forma segura ({reason})...")
@@ -130,6 +132,16 @@ class GracefulShutdownManager:
         if not self._requested.is_set():
             self.request_shutdown("normal", 0)
         self._stop_children()
+        directory = active_session_directory()
+        if directory is not None:
+            try:
+                from lithiumscope.runtime.maintenance import maintain_session
+                with self._lock:
+                    stopped = all(child.poll() is not None for child in self._children)
+                report = maintain_session(directory, children_stopped=stopped, reason=self._reason)
+                logger.info("SESSION_MAINTENANCE state=%s", report["state"])
+            except Exception:
+                logger.exception("Session maintenance failed")
         logger.info("LithiumScope runtime finalized")
         finalize_logging()
 

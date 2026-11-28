@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-import tempfile
+from lithiumscope.runtime.cache_manager import managed_temporary_directory
 
 from lithiumscope.cli.prompts import choose
 from lithiumscope.core.paths import MODELS_DIR
@@ -148,10 +148,7 @@ def run() -> None:
     from lithiumscope.core.logging.session import run_log,get_logger
     with run_log("installation","versioned_model"):
         get_logger("distribution.installation").info("Authorized release installation: %s",release.tag_name)
-        with tempfile.TemporaryDirectory(
-            prefix=".release_download_",
-            dir=MODELS_DIR,
-        ) as temporary:
+        with managed_temporary_directory(prefix="release-download-") as temporary:
             destination = (
                 Path(temporary)
                 / release.asset_name

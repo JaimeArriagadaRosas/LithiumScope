@@ -4,8 +4,18 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import json
 import logging
+from pathlib import Path
+
+from lithiumscope.core.paths import project_relative_path
 
 from lithiumscope.core.logging.context import operation_id, operation_category, scientific_context, unique_id
+
+
+def _source_reference(record):
+    try:
+        return project_relative_path(record.pathname)
+    except (OSError, ValueError):
+        return f"external/{Path(record.pathname).name}"
 
 
 class StructuredFormatter(logging.Formatter):
@@ -18,7 +28,7 @@ class StructuredFormatter(logging.Formatter):
             "timestamp_utc": datetime.fromtimestamp(record.created, tz=timezone.utc).isoformat(),
             "session_id": self.session_id, "operation_id": operation_id.get(),
             "operation_category": operation_category.get(), "level": record.levelname,
-            "logger": record.name, "module": record.module, "file": record.pathname,
+            "logger": record.name, "module": record.module, "file": _source_reference(record),
             "function": record.funcName, "line": record.lineno, "pid": record.process,
             "thread": record.thread, "message": record.getMessage(),
         }

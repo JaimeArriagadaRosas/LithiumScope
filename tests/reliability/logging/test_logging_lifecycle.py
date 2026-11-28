@@ -39,3 +39,30 @@ def test_error_log_is_created_on_first_error(tmp_path):
     assert len(errors) == 1
     assert errors[0].stat().st_size > 0
     assert "boom" in errors[0].read_text(encoding="utf-8")
+
+
+def test_owned_temporary_cleanup_and_maintenance_report(tmp_path):
+    import json
+    from lithiumscope.runtime.cache_manager import managed_temporary_directory
+    from lithiumscope.runtime.maintenance import maintain_session
+
+    cache = tmp_path / ".cache"
+    unrelated = cache / "historical"
+    unrelated.mkdir(parents=True)
+    (unrelated / "keep.txt").write_text("preserve")
+    session = tmp_path / "logs" / "sessions" / "session"
+    session.mkdir(parents=True)
+    with managed_temporary_directory(root=cache) as path:
+        (path / "temporary.txt").write_text("scratch")
+        assert path.is_dir()
+    assert not path.exists()
+    report = maintain_session(session, children_stopped=True, reason="normal")
+    assert report["state"] == "completed"
+    assert report["scientific_artifacts_deleted"] == 0
+    assert (unrelated / "keep.txt").read_text() == "preserve"
+    assert json.loads((session / "maintenance.json").read_text()) == report
+
+
+def test_maintenance_skips_if_children_remain_active(tmp_path):
+    from lithiumscope.runtime.maintenance import maintain_session
+    assert maintain_session(tmp_path, children_stopped=False, reason="signal:SIGINT")["state"] == "skipped_children_active"

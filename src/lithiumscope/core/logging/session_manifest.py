@@ -32,7 +32,8 @@ def close_session(directory: Path, *, warnings: dict, errors: int) -> None:
         operations.append(item.relative_to(directory).as_posix())
     record.update(state="closed", ended_at_utc=utc_now(), warnings=warnings,
                   errors=errors, operations=operations,
-                  errors_log="errors.log" if (directory / "errors.log").is_file() else None)
+                  errors_log="errors.log" if (directory / "errors.log").is_file() else None,
+                  maintenance="maintenance.json" if (directory / "maintenance.json").is_file() else None)
     write_json(path, record)
 
 

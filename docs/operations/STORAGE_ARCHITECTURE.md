@@ -8,9 +8,9 @@ Raíz dinámica `.cache/` ignorada por Git, separada de .venv. Subdirectorios py
 
 ## Logs: conservar las sesiones
 
-La raíz final debe contener sessions/ y .gitkeep, no errores, preboot, prediction ni training paralelos. Los productores vigentes examinados ya escriben dentro de sessions. La captura local indica 158 sesiones, tres directorios vacíos y un preboot histórico; falta comprobarlos mediante inventario. E1 ahora reporta storage_diagnosis.json, incluyendo directorios vacíos, marcadores activos, dependencias detectadas y clasificación de raíz. No elimina nada. E2 revisará rutas antiguas, preservará archivo preboot si aporta evidencia y eliminará directorios vacíos autorizados. No mover sesiones completas por razones estéticas. Mantener el contrato interno vigente.
+La raíz final debe contener sessions/, index.json y .gitkeep, no errores, preboot, prediction ni training paralelos. Los productores vigentes examinados ya escriben dentro de sessions. La captura local indica 158 sesiones, tres directorios vacíos y un preboot histórico; falta comprobarlos mediante inventario. E1 ahora reporta storage_diagnosis.json, incluyendo directorios vacíos, marcadores activos, dependencias detectadas y clasificación de raíz. No elimina nada. E2 revisará rutas antiguas, preservará archivo preboot si aporta evidencia y eliminará directorios vacíos autorizados. No mover sesiones completas por razones estéticas. Mantener identidades y trazabilidad, con el nuevo contrato interno aprobado.
 
-Extender session.py, retention.py, operations.py, formatters.py y training.py sin crear catálogos redundantes. El cierre normal y Ctrl+C deben liberar recursos, sellar estados y cerrar manejadores antes de limpiar temporales que les pertenezcan; no eliminar checkpoints, resultados, logs científicos ni sesiones activas. Retención ordinaria y de errores se conservará como criterio configurable; la política definitiva de sesiones reemplazadas exige inventario, referencias, respaldo y autorización. La limpieza profunda se realiza por la opción 3 → 6, no al cerrar la aplicación. No se ha añadido todavía limpieza histórica ni mantenimiento automático nuevo.
+Extender session.py, retention.py, operations.py, formatters.py y training.py; catalog.py y session_manifest.py son las únicas nuevas responsabilidades de logging para índice y manifiestos. El cierre normal y Ctrl+C deben liberar recursos, sellar estados y cerrar manejadores antes de limpiar temporales que les pertenezcan; no eliminar checkpoints, resultados, logs científicos ni sesiones activas. Retención ordinaria y de errores se conservará como criterio configurable; la política definitiva de sesiones reemplazadas exige inventario, referencias, respaldo y autorización. La limpieza profunda se realiza por la opción 3 → 6, no al cerrar la aplicación. Se incorpora mantenimiento de temporales propios, no limpieza histórica automática. La retención automática por antigüedad al iniciar queda suspendida hasta revisar el inventario E1; la función de retención se conserva para revisión E2.
 
 ## Results y Excel
 
@@ -39,3 +39,22 @@ No publicar rutas privadas, secretos ni datos sin derechos. No eliminar releases
 ## Próximo paso
 
 Completar entrenamiento actual y conservar sus evidencias. Cambiar a la rama de trabajo, validar software (opción 5), ejecutar 3 → 6 y revisar inventario real. Continuar en iteraciones pequeñas: E2, E3, cierre M1 y M2; después E4/E5. No se han ejecutado pruebas locales de esta ampliación.
+
+
+## A/E3.3 — layout de logs aprobado e implementación inicial
+
+```text
+logs/
+├── sessions/<session_id>/
+│   ├── session.json
+│   ├── session.log
+│   ├── errors.log (si hay errores)
+│   ├── operations/<operation_id>/
+│   │   ├── operation.json
+│   │   ├── operation.log
+│   │   └── resources.jsonl (si hay monitorización)
+│   └── maintenance.json (cierre de aplicación)
+└── index.json
+```
+
+Operaciones de entrenamiento conservan además console.log, status.json y runs.json (si hay ejecuciones), y un vínculo de identidad entre operación padre y competiciones. Workers y procesos de tests mantienen subdirectorios aislados; preboot y runner oficial aún requieren adaptación al layout común, sin perder sus evidencias. El índice es reconstruible, con escritura atómica y exclusión entre escritores; un lock huérfano puede dejarlo desactualizado y requiere revisión. El estado closed no implica éxito científico. Se cambia el campo file de logging a referencia portable; mensajes libres y tracebacks siguen sujetos a diagnóstico de privacidad. El cierre de la aplicación registra maintenance.json y limpia exclusivamente temporales registrados por el proceso actual, incluidos los nuevos temporales de descarga de releases; no limpia cachés históricas, sesiones ni resultados. E1/E2 siguen pendientes de inventario y autorización, E3.3 parcialmente implementada y sin pruebas locales. La migración de logs antiguos queda pendiente.

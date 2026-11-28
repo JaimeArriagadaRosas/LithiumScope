@@ -63,5 +63,8 @@ def run_log(category: str, name: str):
         handler.close()
         operation_category.reset(token_category)
         operation_id.reset(token_id)
-        operation_record(directory, identity, session_id, category, name, started,
-                         state=state, duration=time.monotonic() - start, parent_id=parent_id)
+        try:
+            operation_record(directory, identity, session_id, category, name, started,
+                             state=state, duration=time.monotonic() - start, parent_id=parent_id)
+        except OSError:
+            logger.exception("Unable to finalize operation manifest id=%s", identity)

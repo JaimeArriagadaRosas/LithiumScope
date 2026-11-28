@@ -138,6 +138,11 @@ def configure_logging() -> logging.Logger:
         return root
 
 
+def active_session_directory() -> Path | None:
+    """Inspect current logging ownership without creating a new session."""
+    return _SESSION_DIR if _CONFIGURED and _OWNER_PID == os.getpid() else None
+
+
 def current_session_directory() -> Path:
     configure_logging()
     assert _SESSION_DIR is not None
