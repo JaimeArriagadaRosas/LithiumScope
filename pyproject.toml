@@ -74,7 +74,7 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src", "."]
-addopts = "--basetemp=.pytest_tmp"
+cache_dir = ".cache/pytest/cache"
 markers = [
   "architecture: tests classified by architecture purpose",
   "functional: tests classified by functional purpose",
@@ -93,6 +93,7 @@ markers = [
 ]
 
 [tool.ruff]
+cache-dir = ".cache/ruff"
 line-length = 120
 target-version = "py311"
 

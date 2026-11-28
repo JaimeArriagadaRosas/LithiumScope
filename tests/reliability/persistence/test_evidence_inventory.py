@@ -145,3 +145,17 @@ def test_storage_diagnosis_includes_unknown_roots_caches_and_empty_logs(tmp_path
     assert report["log_sessions"] == 2
     assert storage["cleanup_authorized"] is False
     assert (tmp_path / "logs/errors").is_dir()
+
+
+def test_cache_defaults_respect_explicit_environment(monkeypatch, tmp_path):
+    import os
+    import sys
+    from lithiumscope.runtime.cache_manager import configure_runtime_cache
+    monkeypatch.setattr(sys, 'pycache_prefix', None)
+    monkeypatch.delenv('PYTHONPYCACHEPREFIX', raising=False)
+    monkeypatch.setenv('MPLCONFIGDIR', 'external-config')
+    monkeypatch.delenv('RUFF_CACHE_DIR', raising=False)
+    configure_runtime_cache(tmp_path)
+    assert sys.pycache_prefix == str(tmp_path / 'python')
+    assert os.environ['MPLCONFIGDIR'] == 'external-config'
+    assert os.environ['RUFF_CACHE_DIR'] == str(tmp_path / 'ruff')

@@ -11,7 +11,7 @@ import threading
 import warnings
 
 from lithiumscope.core.config import load_config
-from lithiumscope.core.paths import CONFIG_DIR, LOGS_DIR, PROJECT_ROOT
+from lithiumscope.core.paths import CONFIG_DIR, LOGS_DIR, PROJECT_ROOT, CACHE_DIR
 from lithiumscope.core.logging.context import unique_id
 from lithiumscope.core.logging.formatters import ConciseConsoleFormatter, StructuredFormatter
 from lithiumscope.core.logging.handlers import CoordinatedConsoleHandler, LazyRotatingFileHandler, flush_handlers, teardown_handlers
@@ -48,7 +48,7 @@ def _log_root() -> Path:
     if override:
         return Path(override)
     if "pytest" in sys.modules:
-        return PROJECT_ROOT / ".test_logs" / f"pid_{os.getpid()}"
+        return CACHE_DIR / "test_logs" / f"pid_{os.getpid()}"
     return LOGS_DIR
 
 

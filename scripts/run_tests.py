@@ -121,6 +121,10 @@ def run(args: list[str]) -> int:
     env["LITHIUMSCOPE_TEST_SESSION_ID"] = session_id
     env["LITHIUMSCOPE_PYTEST_PROGRESS"] = str(progress_file)
     env["LITHIUMSCOPE_SESSION_DIR"] = str(parent)
+    cache = ROOT / ".cache"
+    env["PYTHONPYCACHEPREFIX"] = str(cache / "python")
+    env["MPLCONFIGDIR"] = str(cache / "matplotlib")
+    env["RUFF_CACHE_DIR"] = str(cache / "ruff")
     if coverage:
         env["COVERAGE_FILE"] = str(results / ".coverage")
         args += ["--cov=lithiumscope", f"--cov-report=xml:{results / 'coverage.xml'}", "--cov-report=term-missing"]
@@ -152,7 +156,9 @@ def run(args: list[str]) -> int:
             if not json_output:
                 print(f"  [{architecture['state']}] Arquitectura de tests: {architecture['modules']} módulos", flush=True)
             event("preflight_finished", checks=checks)
-        with tempfile.TemporaryDirectory(prefix="pytest-", dir=results) as tmp:
+        temporary_root = cache / "pytest" / "temporary"
+        temporary_root.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="pytest-", dir=temporary_root) as tmp:
             command = [sys.executable, "-m", "pytest", "-p", "scripts.pytest_progress", *args,
                        "--basetemp", tmp, "--junitxml", str(report)]
             code = monitor(command, cwd=ROOT, env=env, log=logs / "pytest.log",

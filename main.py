@@ -14,6 +14,8 @@ if str(SRC) not in sys.path:
 os.environ["MPLBACKEND"] = "Agg"
 
 def launch():
+    from lithiumscope.runtime.cache_manager import configure_runtime_cache
+    configure_runtime_cache()
     from lithiumscope.runtime.dependencies import ensure_runtime_dependencies
 
     # Repair declared runtime dependencies before importing the rest of the app.

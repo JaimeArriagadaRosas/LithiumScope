@@ -49,6 +49,7 @@ MODELS_DIR = PROJECT_ROOT / "models"
 RESULTS_DIR = PROJECT_ROOT / "results"
 LOGS_DIR = PROJECT_ROOT / "logs"
 CONFIG_DIR = PROJECT_ROOT / "config"
+CACHE_DIR = PROJECT_ROOT / ".cache"
 
 RUNTIME_DIRECTORIES = (
     DATA_DIR / "raw" / "model_1",

@@ -61,6 +61,8 @@ def main() -> int:
 
 def run_cli() -> int:
     """Installed console entry point uses the same lifecycle as main.py."""
+    from lithiumscope.runtime.cache_manager import configure_runtime_cache
     from lithiumscope.runtime.lifecycle import run_application
 
+    configure_runtime_cache()
     return run_application(main)
