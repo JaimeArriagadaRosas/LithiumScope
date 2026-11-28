@@ -43,4 +43,6 @@ Etapas: diagnóstico del candidato; diseño y congelación; búsqueda; comparaci
 3. Revisar inventario real y competencia en curso.
 4. Aprobar limpieza; reorganizar generación futura de logs/resultados.
 5. Diseñar y ejecutar búsqueda focalizada con estadísticas reales.
-6. Validar, preservar candidato y empaquetar.
+6. Validar y preservar el candidato definitivo de M1; congelar su evidencia.
+7. Abrir rama propia para el refinamiento integral de M2 (EDA, datos, metodología, entrenamiento, fine-tuning y validación).
+8. Solo tras el cierre de ambos modelos, reanudar E4/E5 del empaquetado definitivo y la validación integrada. Ver [plan de cierre integral](../scientific/continuity/2026-11-26/PLAN_CIERRE_INTEGRAL.md).

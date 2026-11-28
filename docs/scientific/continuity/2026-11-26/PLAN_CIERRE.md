@@ -1,5 +1,7 @@
 # Plan de cierre aprobado — 26 de noviembre de 2026
 
+> **Precisión vigente del 28/11:** [PLAN_CIERRE_INTEGRAL.md](PLAN_CIERRE_INTEGRAL.md) coordina los hitos posteriores. Este documento preserva el plan histórico; el empaquetado definitivo exige cierre científico de M1 y M2, no solo M1.
+
 > Actualización aprobada 26/11: consultar [CIERRE_EXPERIMENTAL.md](CIERRE_EXPERIMENTAL.md) para el estado vigente. Fases 3 y 4 cerradas por decisión de conservar los RF actuales sin nuevo ajuste; fases 5 y 6 pendientes de evidencia final. Se conserva el plan original como registro de criterios.
 
 ## Fase 0. Preservar la evidencia

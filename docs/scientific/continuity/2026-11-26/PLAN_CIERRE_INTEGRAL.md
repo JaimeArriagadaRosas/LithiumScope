@@ -1,0 +1,44 @@
+# Plan vigente de cierre integral — precisión aprobada el 28/11/2026
+
+Este plan coordina el cierre del software, M1 y M2. No renumera las fases científicas históricas de M1 ni reemplaza sus contratos, presupuestos o guardas. Los planes anteriores quedan como antecedentes. El empaquetado definitivo y release final requieren ambos modelos definitivos y validación integrada; el cierre de M1 no autoriza publicarlos.
+
+## Hitos generales y estado actual
+
+| Hito | Alcance | Estado al 28/11 |
+|---|---|---|
+| A | Preparación del software y evidencias | En curso: diagnóstico implementado; validación e inventario local pendientes |
+| B | Cierre científico M1 | Fase 5.4: competencia local en curso según usuario, resultado aún no recibido; fase 6 pendiente |
+| C | Refinamiento integral M2 | Pendiente, después de cerrar M1, en rama de trabajo propia |
+| D | Cierre integral y release definitivo | Bloqueado hasta cierre de M1 y M2 |
+
+A y B se pueden preparar en paralelo, sin intervenir el entrenamiento que está ejecutándose. No cambiar el checkout activo mientras entrena. M1 y M2 mantienen sus propias fases y métricas; no confundir los números del flujo de empaquetado con las fases científicas.
+
+## Hito A: flujo 3 → 6 (único, sin submenú)
+
+| Etapa interna | Alcance | Estado |
+|---|---|---|
+| E1 | Diagnóstico, inventario, dependencias y privacidad | Implementada, pruebas e inventario local pendientes |
+| E2 | Limpieza de evidencias obsoletas, plan explícito y respaldo verificado | Pendiente de E1 y aprobación |
+| E3 | Organización de evidencias conservadas y corrección de productores de logs/resultados, portabilidad y migración histórica verificable | Pendiente de E2; diseño definitivo a partir del inventario |
+| E4 | Empaquetado definitivo (modelos, evidencia científica y antecedentes) | Diferida hasta cierre de M1 y M2 |
+| E5 | Verificación de paquetes, integridad, privacidad y restauración | Diferida hasta E4 |
+
+Al completar E3 se pausa la ampliación del flujo. Puede seguir utilizándose el mantenimiento ya validado, protegiendo las referencias científicas, las nuevas ejecuciones y los originales con contratos de integridad. No producir el empaquetado definitivo durante el trabajo de M1 o M2. No eliminar releases anteriores sin decisión explícita. El script temporal de saneamiento se retira solo tras verificar la migración; no se usa para alterar evidencia congelada.
+
+## Hito B: M1
+
+Conservar evidencia de la competencia de fase 5.4 y evaluar su resultado. Revisar las métricas, guardas, OOF, errores y parámetros antes de congelar el diseño de fase 6. Realizar fine-tuning focalizado y validación científica/funcional de fase 7; preservar el mejor candidato elegible, sin reemplazar un modelo superior por uno peor. Objetivo académico: superar RMSE medio 5.361 ppm y R² medio 0.499 bajo protocolo comparable; no confundir este objetivo con la elegibilidad de release ni afirmar validación externa inexistente. Si el objetivo no se logra, documentar limitaciones y seleccionar solo un candidato científicamente elegible. Cerrar y congelar identidad, modelo y evidencia de M1 antes de abrir el trabajo de M2. No publicar el release integral en este punto.
+
+## Hito C: M2
+
+Crear rama propia tras cierre de M1, sin modificar su identidad congelada. Auditar estado de referencia, metodología, EDA, fuentes, preparación, calidad, representatividad, particiones y riesgos de leakage; revisar tratamientos y experimentos, integrar los aceptados, ejecutar entrenamiento general, fine-tuning especializado y validación/selección definitiva. Aplicar el mismo rigor, no las mismas técnicas de regresión: clasificación y prospectividad espacial requieren sus propios endpoints, métricas, calibración, validación y comparadores. Reutilizar infraestructura común; plan y presupuesto científicos se concretarán con evidencia de M2. M2 actual no se declara definitivo por anticipado.
+
+## Hito D: cierre integral
+
+Una vez cerrados ambos modelos: validación de inferencia individual e integrada, demostración, validación integral de software, reanudación de E4 y E5, revisión de paquetes instalables y de evidencia final e histórica, hashes y restauración en otro entorno, privacidad y derechos de redistribución. Publicación solo con aprobación explícita. El release final contiene M1 y M2 seleccionados y verificados, cada uno con su propia procedencia.
+
+## Disciplina de seguimiento
+
+En cada intervención de desarrollo informar: hito general, fase científica o etapa interna pertinente, estado real (pendiente, implementado, validado, bloqueado, cerrado), evidencia que lo justifica, limitaciones y siguiente paso. Si hay trabajo paralelo, mostrar ambas líneas. No marcar implementado como validado ni confundir avance de código con resultado local. Actualizar state.json y documentos al cambiar de etapa; mantener CI automática exclusiva de main y commits de trabajo con [skip ci].
+
+Siguiente acción: tras finalizar la competencia M1, conservar sus evidencias, cambiar a feat/m1-fine-tuning, ejecutar validación integral desde opción 5 y luego 3 → 6; revisar ambos resultados antes de limpieza o definición científica de fine-tuning. No se han recibido ni verificado estos resultados aún.

@@ -1,6 +1,6 @@
 # Ciclo de vida de evidencias y empaquetado
 
-Diseño aprobado y aclarado: menú 3 → 6 ejecuta un único flujo secuencial, sin submenú. Actualmente solo se ejecuta la primera etapa (diagnóstico local). En futuras iteraciones se ampliará el mismo flujo con limpieza controlada, empaquetado de evidencia final e histórica y verificación de paquetes; no se añadirán opciones separadas. Las operaciones posteriores requieren revisar el inventario, aprobar la política y aplicar las guardas correspondientes. No mover ni borrar archivos, no publicar releases, no iniciar fits.
+Diseño aprobado y aclarado: menú 3 → 6 ejecuta un único flujo secuencial, sin submenú. Actualmente solo se ejecuta la primera etapa (diagnóstico local). En futuras iteraciones se ampliará el mismo flujo con E2 limpieza controlada y E3 organización de evidencias y productores de logs/resultados. Al cerrar E3 se pausa la ampliación hasta que M1 y M2 estén definitivamente seleccionados y validados. Solo en el cierre integral se incorporan E4 empaquetado definitivo (evidencia final e histórica) y E5 verificación de paquetes. No se añadirán opciones separadas. Las operaciones posteriores requieren revisar el inventario, aprobar la política y aplicar las guardas correspondientes. No mover ni borrar archivos, no publicar releases, no iniciar fits.
 
 ## Arquitectura prevista
 
@@ -39,3 +39,8 @@ El diagnóstico 3 → 6 genera privacy_findings.csv y privacy_summary.json: dete
 Script temporal scripts/sanitize_historical_evidence.py: usar solo después de diagnóstico y revisión de un CSV de selección con path, sha256, hash_state. Vista previa por defecto; --apply crea derivados independientes en results/packaging/migrations, nunca cambia originales. --old-root acepta raíces históricas explícitas. Los hashes de originales y copias se registran; no cambia los contratos hash internos ni certifica restauración. Las rutas desconocidas, binarios y hallazgos restantes requieren revisión manual. No ejecutar automáticamente ni borrar el script hasta completar y verificar la migración. El futuro empaquetado público debe tener guardas de privacidad y coherencia de manifiestos; la limpieza de históricos y publicación siguen bloqueadas.
 
 El inventario incluye también src/ y scripts/ para localizar literales privados, además de config/. Excluye auditorías, migraciones previas y cachés Python. La detección de contenido es heurística: ejemplos, expresiones de detección y referencias externas legítimas requieren revisión. No se ejecuta ninguna limpieza de código ni se afirma ausencia de rutas privadas antes del inventario local.
+
+
+## Dependencia del cierre integral
+
+El empaquetado definitivo no pertenece al cierre de M1. E4/E5 permanecen diferidas hasta finalizar el refinamiento integral de M2 en una rama posterior y verificar ambos modelos. La infraestructura de E1–E3 se reutiliza durante todo el trabajo. Consultar [plan vigente de cierre integral](../scientific/continuity/2026-11-26/PLAN_CIERRE_INTEGRAL.md). Estado actual: E1 implementada, pendiente validación y diagnóstico local; E2 y E3 pendientes; E4/E5 bloqueadas por cierre de ambos modelos.

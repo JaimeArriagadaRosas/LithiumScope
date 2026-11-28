@@ -809,7 +809,9 @@
           "local_inventory_pending": true,
           "execution": "single_sequential_flow",
           "current_stage": "diagnosis",
-          "submenu": false
+          "submenu": false,
+          "pause_after_stage": "organization",
+          "final_packaging_requires_both_models": true
         },
         "focused_tests_executed": false,
         "workflows_on_working_branch": false
@@ -1231,5 +1233,43 @@
       "consumer_migration": "direct_consumers_reviewed_partial_repository_scan_pending"
     },
     "compatibility_policy": "remove_pure_legacy_shims_preserve_functional_contracts"
+  },
+  "integral_closeout": {
+    "schema_version": 1,
+    "document": "docs/scientific/continuity/2026-11-26/PLAN_CIERRE_INTEGRAL.md",
+    "approved_date": "2026-11-28",
+    "current_parallel_tracks": {
+      "software": {
+        "milestone": "A",
+        "stage": "E1",
+        "status": "implemented_pending_local_validation_and_inventory"
+      },
+      "model_1": {
+        "milestone": "B",
+        "scientific_phase": "5.4",
+        "status": "local_training_in_progress_reported_by_user_results_pending"
+      }
+    },
+    "milestones": {
+      "A": "in_progress",
+      "B": "in_progress",
+      "C": "pending_m1_closure",
+      "D": "blocked_pending_both_models"
+    },
+    "evidence_stages": {
+      "E1": "implemented_pending_local_validation_and_inventory",
+      "E2": "pending_inventory_and_approval",
+      "E3": "pending_cleanup_and_inventory",
+      "E4": "deferred_until_m1_and_m2_final",
+      "E5": "deferred_until_E4"
+    },
+    "pause_evidence_flow_after": "E3",
+    "final_packaging_authorized": false,
+    "release_authorized": false,
+    "model_1_final_verified": false,
+    "model_2_final_verified": false,
+    "model_2_next_branch_required": true,
+    "progress_reporting": "each_intervention_milestone_phase_state_evidence_limitations_next_step",
+    "next_action": "preserve_m1_training_evidence_then_switch_branch_run_software_validation_option_5_then_evidence_diagnosis_3_6"
   }
 }

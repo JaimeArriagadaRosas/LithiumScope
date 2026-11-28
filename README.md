@@ -134,3 +134,5 @@ Permanecen abiertos problemas científicos como la procedencia definitiva del da
 - 3 → 6: empaquetado y limpieza; flujo único, actualmente diagnóstico, sin submenú.
 
 Ver [arquitectura fine-tuning](docs/architecture/M1_FINE_TUNING.md) y [ciclo de evidencias](docs/operations/EVIDENCE_LIFECYCLE.md).
+
+El flujo 3 → 6 se ampliará hasta organizar evidencias (E3); el empaquetado definitivo y su verificación quedan diferidos hasta el cierre de M1 y M2. Consultar [plan vigente de cierre integral](docs/scientific/continuity/2026-11-26/PLAN_CIERRE_INTEGRAL.md).
