@@ -1,3 +1,5 @@
+import pytest
+
 import json
 
 from lithiumscope.core.hashing import file_sha256
@@ -44,3 +46,40 @@ def test_missing_external_and_unbound_changed_hash_block(tmp_path):
     assert "external_missing_or_hash_conflict" in report["blocker_counts"]
     assert "unbound_hash_matches_modified_historical_artifact" in report["blocker_counts"]
     assert not report["package_authorized"]
+
+
+def test_historical_derivative_reproduces_path_and_identity_changes(tmp_path):
+    source = put(tmp_path, "results/model_1/runs/old/run.json", {
+        "source_path": "D:/old/LithiumScope/data/raw/samples.csv", "username": "old-user",
+        "rmse": 1.25, "r2": 0.51})
+    external = tmp_path / "data/raw/samples.csv"
+    external.parent.mkdir(parents=True)
+    external.write_text("x\n1\n")
+    stage, _ = prepare_history(tmp_path, [source], map_digest="a"*64,
+                               old_roots=["D:/old/LithiumScope"], apply=True)
+    _, report = reconcile_history(tmp_path, stage, [source], map_digest="a"*64)
+    assert not report["blockers"]
+
+
+@pytest.mark.parametrize("suffix,original,modified", [
+    (".json", '{"hostname": "old-machine", "rmse": 1.25}',
+     '{"hostname": null, "rmse": 0.1}'),
+    (".csv", 'source_path,actual,predicted\nD:/old/LithiumScope/data/raw/samples.csv,10,9.12345\n',
+     'source_path,actual,predicted\ndata/raw/samples.csv,10,0.1\n'),
+])
+def test_staged_scientific_values_cannot_change_even_with_rewritten_report(tmp_path, suffix, original, modified):
+    relative = "results/model_1/runs/old/table" + suffix
+    path = tmp_path / relative
+    path.parent.mkdir(parents=True)
+    path.write_text(original, encoding="utf-8")
+    rows = [{"path": relative, "sha256": file_sha256(path)}]
+    stage, _ = prepare_history(tmp_path, rows, map_digest="a"*64,
+                               old_roots=["D:/old/LithiumScope"], apply=True)
+    target = stage / "copies" / relative
+    target.write_text(modified, encoding="utf-8")
+    report_path = stage / "portability_report.json"
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    report["files"][0]["portable_sha256"] = file_sha256(target)
+    report_path.write_text(json.dumps(report), encoding="utf-8")
+    with pytest.raises(ValueError, match="permitted transformations"):
+        reconcile_history(tmp_path, stage, rows, map_digest="a"*64)

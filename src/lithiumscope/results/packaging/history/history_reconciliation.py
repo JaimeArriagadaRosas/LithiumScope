@@ -14,7 +14,7 @@ from uuid import uuid4
 
 from lithiumscope.results.atomic_exports import write_json
 from lithiumscope.results.packaging.cache_policy import safe_path, verified_file
-from lithiumscope.results.packaging.history.historical_portability import _unique_object
+from lithiumscope.results.packaging.history.historical_portability import _unique_object, verify_derivative
 from lithiumscope.results.packaging.privacy_audit import LIMIT, inspect_text
 from lithiumscope.core.reproducibility import canonical_json_hash
 
@@ -83,14 +83,20 @@ def _load_stage(root, stage, source_rows, map_digest):
         raise ValueError("Incomplete portability stage or changed recovery map")
     expected = {r["path"]: r["sha256"] for r in source_rows}
     items = report["files"]
-    if len(items) != len(expected) or {r["source"]: r["original_sha256"] for r in items} != expected:
+    if (report["source_count"] != len(expected) or len(items) != len(expected)
+            or {r["source"]: r["original_sha256"] for r in items} != expected):
         raise ValueError("Historical selection differs")
     payload = {}
     for item in items:
         path = item["source"]
         if item["state"] not in {"portable_derivative", "unchanged_verified"} or item["findings"]:
             raise ValueError("Blocked historical file")
-        verified_file(root, path, expected[path])
+        original = verified_file(root, path, expected[path])
+        if original.stat().st_size > LIMIT:
+            raise ValueError("Historical original exceeds inspection limit")
+        original_bytes = original.read_bytes()
+        if _digest(original_bytes) != expected[path]:
+            raise ValueError("Historical original changed")
         if item["state"] == "unchanged_verified" and item["portable_sha256"] != expected[path]:
             raise ValueError("Unchanged historical file has a different checksum")
         staged = verified_file(root, relative + "/copies/" + path, item["portable_sha256"])
@@ -102,6 +108,7 @@ def _load_stage(root, stage, source_rows, map_digest):
         raw_text = payload[path].decode("utf-16" if payload[path].startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8-sig")
         if inspect_text(raw_text):
             raise ValueError("Staged text contains privacy findings")
+        verify_derivative(original_bytes, payload[path], Path(path).suffix.lower(), root, item)
     return payload, report, _digest(raw)
 
 

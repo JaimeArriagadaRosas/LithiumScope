@@ -49,3 +49,11 @@ def test_csv_path_columns_keep_scientific_values(tmp_path):
     text = (out / "copies" / row["path"]).read_text()
     assert "data/raw/a.csv,10,9.12345" in text
     assert file_sha256(tmp_path / row["path"]) == row["sha256"]
+
+
+def test_unknown_absolute_structured_path_blocks_even_outside_known_privacy_roots(tmp_path):
+    row = source(tmp_path, "results/model_1/runs/old/run.json",
+                 json.dumps({"source_path": "/custom_storage/private/input.csv", "rmse": 1.25}))
+    _, report = prepare_history(tmp_path, [row], map_digest="b"*64)
+    assert report["counts"] == {"manual_privacy_review": 1}
+    assert "unrecognized_absolute_path" in report["files"][0]["findings"]

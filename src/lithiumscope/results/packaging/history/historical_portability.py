@@ -85,6 +85,13 @@ def _json_value(value, roots, workspace, changes, references):
     return _portable_value(value, roots, workspace, changes, references)
 
 
+def _absolute_path(value):
+    if not isinstance(value, str):
+        return False
+    value = value.strip().replace("\\", "/")
+    return PurePosixPath(value).is_absolute() or PureWindowsPath(value).is_absolute()
+
+
 def _transform(raw, suffix, roots, workspace):
     encoding = "utf-16" if raw.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8-sig"
     text = raw.decode(encoding)
@@ -127,11 +134,75 @@ def _transform(raw, suffix, roots, workspace):
             elif isinstance(item, str):
                 yield from inspect_text(item)
         hits += list(inspect_values(portable))
+        def scalars(item):
+            if isinstance(item, dict):
+                for key, child in item.items():
+                    yield key
+                    yield from scalars(child)
+            elif isinstance(item, list):
+                for child in item:
+                    yield from scalars(child)
+            elif isinstance(item, str):
+                yield item
+        if any(_absolute_path(value) for value in scalars(portable)):
+            hits.append({"kind": "unrecognized_absolute_path"})
+    elif any(_absolute_path(cell) for row in rows for cell in row):
+        hits.append({"kind": "unrecognized_absolute_path"})
     return (rendered.encode("utf-8") if changes else raw), dict(changes), references, sorted({h["kind"] for h in hits})
+
+
+def verify_derivative(original, staged, suffix, workspace, record):
+    """Reproduce only authorized path/identity transformations from original bytes.
+
+    Infer historical roots from observed path substitutions rather than persisting
+    private roots. This checks scientific value preservation, not report authenticity.
+    """
+    def decode(raw):
+        encoding = "utf-16" if raw.startswith((b"\\xff\\xfe", b"\\xfe\\xff")) else "utf-8-sig"
+        return raw.decode(encoding)
+
+    def parse(raw):
+        text = decode(raw)
+        if suffix == ".json":
+            return json.loads(text, object_pairs_hook=_unique_object)
+        if suffix == ".csv":
+            return list(csv.reader(io.StringIO(text, newline=""), strict=True))
+        raise ValueError("Unsupported historical format")
+
+    roots = set()
+
+    def infer(before, after):
+        if isinstance(before, dict) and isinstance(after, dict):
+            for (old_key, old_value), (new_key, new_value) in zip(
+                    before.items(), after.items(), strict=True):
+                infer(old_key, new_key)
+                infer(old_value, new_value)
+        elif isinstance(before, list) and isinstance(after, list):
+            for old_value, new_value in zip(before, after, strict=True):
+                infer(old_value, new_value)
+        elif isinstance(before, str) and isinstance(after, str) and before != after:
+            if not _absolute_path(before):
+                return
+            normalized = before.replace("\\", "/")
+            if after == ".":
+                roots.add(normalized)
+            elif after and normalized.endswith("/" + after):
+                roots.add(normalized[:-(len(after) + 1)])
+
+    infer(parse(original), parse(staged))
+    rebuilt, changes, references, findings = _transform(
+        original, suffix, _known_roots(workspace, roots), workspace)
+    if (rebuilt != staged or changes != record["changes"] or findings
+            or set(references) != set(record["references"])
+            or any(state not in {"present", "missing"} for state in record["references"].values())
+            or record["state"] != ("portable_derivative" if changes else "unchanged_verified")):
+        raise ValueError("Historical derivative differs from permitted transformations")
 
 
 def prepare_history(root, rows, *, map_digest, old_roots=(), apply=False, progress=None):
     root = Path(root).resolve(strict=True)
+    if not rows:
+        raise ValueError("Empty historical selection")
     roots = _known_roots(root, old_roots)
     records, payloads = [], []
     seen = set()

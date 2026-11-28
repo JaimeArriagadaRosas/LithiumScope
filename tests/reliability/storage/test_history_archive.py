@@ -59,3 +59,18 @@ def test_changed_external_prevents_archive(tmp_path):
     with pytest.raises(ValueError):
         finalize_history(tmp_path, stage, organized, rows, map_digest="a"*64, apply=True)
     assert not (tmp_path / "results/packaging/historical").exists()
+
+
+def test_incomplete_existing_archive_is_not_overwritten(tmp_path):
+    from lithiumscope.core.reproducibility import canonical_json_hash
+
+    rows, stage, organized, _ = stages(tmp_path)
+    _, manifest, _ = finalize_history(tmp_path, stage, organized, rows, map_digest="a"*64)
+    directory = tmp_path / "results/packaging/historical" / ("portable_" + canonical_json_hash(manifest)[:20])
+    directory.mkdir(parents=True)
+    unfinished = directory / ".building_previous.zip"
+    unfinished.write_bytes(b"interrupted")
+    with pytest.raises(ValueError, match="Incomplete historical archive"):
+        finalize_history(tmp_path, stage, organized, rows, map_digest="a"*64, apply=True)
+    assert unfinished.read_bytes() == b"interrupted"
+    assert not (directory / "development-history.zip").exists()

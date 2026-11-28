@@ -12,6 +12,7 @@ ROOTS = ("data", "models", "results", "logs", "docs", "config", "src", "scripts"
 CACHE_ROOTS = (".cache", ".pytest_cache", ".pytest_tmp", ".ruff_cache", ".test_logs", "__pycache__")
 SKIP_ROOTS = {".git", ".venv", "venv", "node_modules", ".idea", ".vscode"}
 HASH_LIMIT = 64 * 1024 * 1024
+EXCLUDED = {"results/packaging/audits", "results/packaging/migrations", "results/packaging/historical"}
 _SOURCE_SUFFIXES = {".py", ".json", ".yaml", ".yml", ".toml", ".md", ".sh", ".ps1", ".bat", ".cmd"}
 _ROOT_SOURCE_SUFFIXES = _SOURCE_SUFFIXES - {".md"}
 
@@ -22,7 +23,6 @@ def operational_source(relative):
     if len(path.parts) == 1:
         return not path.name.startswith(".") and path.suffix.lower() in _ROOT_SOURCE_SUFFIXES
     return path.parts[0] in {"src", "scripts", "config", "tests"} and path.suffix.lower() in _SOURCE_SUFFIXES
-EXCLUDED = {"results/packaging/audits", "results/packaging/migrations", "results/packaging/historical"}
 
 
 def reparse(path):
