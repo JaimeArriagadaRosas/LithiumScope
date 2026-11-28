@@ -7,6 +7,7 @@ import numpy as np
 
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.core.paths import PROJECT_ROOT
+from lithiumscope.core.reproducibility import canonical_json_hash
 from lithiumscope.model_1.fine_tuning.contracts import FAMILIES, POLICY, SOURCE_RUN
 from lithiumscope.model_1.fine_tuning.parameter_recovery import inspect_parameters
 from lithiumscope.model_1.fine_tuning.reference import load_competition
@@ -21,6 +22,21 @@ class VerifiedRefinement:
     previous_tables: dict
     config: dict
     report: dict
+    academic: object = None
+
+
+def refinement_code_signature():
+    """Bind new refinement modules without invalidating legacy phase-5 signatures."""
+    from lithiumscope.core.run_resume import _scientific_code_fingerprint
+    package = PROJECT_ROOT / "src/lithiumscope"
+    paths = list((package / "model_1/fine_tuning").rglob("*.py"))
+    paths += [package / "experiments/model_1/protocols/cohorts.py",
+              package / "experiments/model_1/studies/expansion/academic_bridge.py",
+              package / "results/reference_benchmarks.py",
+              package / "results/excel_exporter.py", package / "results/atomic_exports.py"]
+    return canonical_json_hash({"base": _scientific_code_fingerprint("model_1"),
+                                "refinement": {p.relative_to(package).as_posix(): file_sha256(p)
+                                               for p in sorted(paths)}})
 
 
 def verify_preflight():
@@ -30,8 +46,6 @@ def verify_preflight():
     from lithiumscope.model_1.training.execution.reference_preflight import prepare_reference_phase
     from lithiumscope.model_1.training.factory import get_algorithm
     from lithiumscope.model_1.validation.reference_checkpoint import REFERENCES
-    from lithiumscope.core.run_resume import _scientific_code_fingerprint
-
     root = PROJECT_ROOT.resolve()
     reader, record, reference, _, _, tables = load_competition(root, SOURCE_RUN)
     recovery = inspect_parameters(root)
@@ -60,12 +74,16 @@ def verify_preflight():
             if space(FixedTrial(center)) != center:
                 raise ValueError("Center differs from declared local space")
     from lithiumscope.model_1.fine_tuning.extrapolation.protocol import extrapolation_contract
+    from lithiumscope.model_1.fine_tuning.academic.protocol import prepare_academic
+    academic = prepare_academic(root, source, prepared)
+    for name, digest in academic.report["inputs"].items():
+        reader.checked(root / name, digest)
     reader.verify()
     report = {"schema_version": 1, "state": "complete", "source_run": SOURCE_RUN,
-              "source_sha256": source_hash, "code_signature": _scientific_code_fingerprint("model_1"),
+              "source_sha256": source_hash, "code_signature": refinement_code_signature(),
               "policy": POLICY.contract(), "extrapolation": extrapolation_contract(),
-              "centers": centers, "inputs": reader.hashes,
+              "centers": centers, "inputs": reader.hashes, "academic": academic.report,
               "phase5_preflight": evidence, "rows": len(prepared.y),
               "features": len(prepared.x.columns), "groups": int(prepared.groups.nunique()),
               "fits": 0, "promotion": False, "partition_changed": False}
-    return VerifiedRefinement(prepared, reference, tables, config, report)
+    return VerifiedRefinement(prepared, reference, tables, config, report, academic)
