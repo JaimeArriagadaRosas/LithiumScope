@@ -63,6 +63,7 @@ def finalize_winner(baseline, config, context, dataset_manifest, device, failed,
         export_workbook(
             context.exports / "model_1_results.xlsx",
             competition_workbook_sheets(prepared, ranking, results, baseline),
+        include_index=True,
         )
         build_dashboard(context.root, "LithiumScope — Modelo 1")
         context.tracker.set_state(
@@ -237,6 +238,7 @@ def finalize_winner(baseline, config, context, dataset_manifest, device, failed,
     export_workbook(
         context.exports / "model_1_results.xlsx",
         competition_workbook_sheets(prepared, ranking, results, baseline),
+        include_index=True,
     )
     (context.exports / "winner.txt").write_text(
         (

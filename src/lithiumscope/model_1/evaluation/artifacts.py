@@ -110,7 +110,21 @@ def save_algorithm_artifacts(prepared, cv_result, run_context) -> dict[str, Path
             **save_algorithm_figures(prepared, cv_result, run_context)}
 
 
+def _identified(frame, variant_id, result):
+    """Keep original table columns; add unambiguous comparison identity."""
+    data = frame.copy()
+    for name, value in (("variant_id", variant_id), ("base_algorithm", result.algorithm)):
+        if name in data:
+            if not data[name].eq(value).all():
+                raise ValueError(f"Inconsistent {name} in workbook table")
+        else:
+            data.insert(0, name, value)
+    return data
+
+
 def competition_workbook_sheets(prepared, ranking: pd.DataFrame, results: dict[str, tuple], baseline) -> dict[str, pd.DataFrame]:
+    from lithiumscope.model_1.evaluation.oof_evidence import regression_oof_table
+
     sheets = {
         "ranking": ranking,
         "pipeline": prepared.audit.to_frame(),
@@ -119,14 +133,22 @@ def competition_workbook_sheets(prepared, ranking: pd.DataFrame, results: dict[s
         "baseline_folds": baseline[1],
         "baseline_oof": baseline[2],
     }
-    eligible=set(ranking.loc[eligible_rows(ranking),"algorithm"].astype(str))
-    for algorithm, (result, algorithm_prepared) in results.items():
-        if algorithm not in eligible:
+    eligible = set(ranking.loc[eligible_rows(ranking), "algorithm"].astype(str))
+    tables = {"folds": [], "predictions": [], "robustness": [], "final_parameters": []}
+    for variant_id, (result, algorithm_prepared) in results.items():
+        if variant_id not in eligible:
             continue
-        sheets[f"folds_{algorithm}"[:31]] = result.fold_table
+        tables["folds"].append(_identified(result.fold_table, variant_id, result))
         if result.robustness_table is not None and not result.robustness_table.empty:
-            sheets[f"stress_{algorithm}"[:31]]=result.robustness_table
-        from lithiumscope.model_1.evaluation.oof_evidence import regression_oof_table
-        sheets[f"pred_{algorithm}"[:31]] = regression_oof_table(algorithm_prepared,result.predictions,result.outer_splits).rename(
-            columns={"Li_icpms_real":"Li_real","Li_icpms_predicted":"Li_pred"})
+            tables["robustness"].append(_identified(result.robustness_table, variant_id, result))
+        predictions = regression_oof_table(algorithm_prepared, result.predictions, result.outer_splits)
+        tables["predictions"].append(_identified(predictions, variant_id, result))
+        # A report view only: keep exact parameter/checkpoint records in the original artifacts.
+        params = pd.DataFrame([{"parameter": name, "value_json": json.dumps(value, default=str)}
+                               for name, value in sorted(result.final_params.items())],
+                              columns=["parameter", "value_json"])
+        tables["final_parameters"].append(_identified(params, variant_id, result))
+    for name, frames in tables.items():
+        if frames:
+            sheets[name] = pd.concat(frames, ignore_index=True, sort=False)
     return sheets

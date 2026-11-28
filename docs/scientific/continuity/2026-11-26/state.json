@@ -1280,7 +1280,7 @@
       "legacy_log_cleanup": "pending_E1_review",
       "shutdown_maintenance": "initial_owned_temporaries_and_report_implemented_pending_validation",
       "results_layout": "approved_pending_E3",
-      "excel_consolidation": "approved_pending_E3",
+      "excel_consolidation": "initial_m1_and_shared_atomic_writer_implemented_pending_validation",
       "historical_migration": "pending_E2_E3",
       "final_bundles": "deferred_until_both_models",
       "logging_layout": "approved_initial_session_operation_index_implemented_pending_validation",
