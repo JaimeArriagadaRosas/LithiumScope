@@ -93,7 +93,7 @@ La selección inicial de 14 registros se clasifica en cinco conjuntos: dos runs 
 
 ### Organización de módulos temporales y tests
 
-La preparación histórica reside en results/packaging/history/; no hay módulos puente. Las pruebas de mantenimiento se ubican en tests/reliability/storage y las de refinamiento M1 en tests/scientific/refinement. La estructura conserva exactamente dos niveles de responsabilidad bajo tests y nombres únicos. Las instrucciones antiguas de ejecución focalizada que mencionen las rutas anteriores quedan sustituidas por estos destinos. No ejecutar pruebas hasta completar revisión estática.
+La preparación histórica reside en results/packaging/history/; no hay módulos puente. Las pruebas de mantenimiento se ubican en tests/reliability/storage y las de refinamiento M1 en tests/scientific/refinement. La estructura conserva exactamente dos niveles de responsabilidad bajo tests y nombres únicos. Las instrucciones antiguas de ejecución focalizada que mencionen las rutas anteriores quedan sustituidas por estos destinos. La revisión estática focalizada ha concluido; ejecutar los contratos locales en el orden de la sección vigente de validación al final.
 
 
 ### Eliminación de la vía de empaquetado crudo
@@ -108,3 +108,24 @@ Se retira la función temporal package(..., private_backup=True) y su verificado
 - La organización histórica acepta rutas relativas al workspace, comprueba ancestros sin resolver enlaces previamente y exige igualdad de hashes para archivos declarados unchanged_verified.
 - La reutilización de ZIP histórico exige comprobante completo, tamaño y checksum verificados, restauración aislada y reverificación de fuentes y dependencias. Directorios incompletos requieren revisión manual; no se sobrescriben.
 - Regresión: tests/reliability/storage/test_maintenance_interruption_contract.py. Código y tests incorporados; ejecución local pendiente. No se autoriza fine-tuning, borrado científico, publicación ni E4/E5.
+
+
+## Validación local vigente — después de la revisión estática focalizada
+
+El bloque de mantenimiento 7ddd291, db5010f y 912519d refuerza inventario de productores, contratos de pertenencia de grupos, cierre por interrupciones y derivación H3 desde originales. Se comprueba que las transformaciones de portabilidad preserven valores científicos incluso si un informe de etapa fue reescrito; las raíces históricas se infieren solo para reproducir la derivación, sin persistir rutas privadas. Esto no acredita autenticidad criptográfica del informe ni certificación exhaustiva de privacidad. Los originales se conservan. No se ha ejecutado el paquete histórico real.
+
+Se incorporaron 36 casos de regresión desde el inicio de la revisión de interrupciones, incluidos 20 en test_maintenance_interruption_contract.py; dos casos anteriores se extendieron para comprobar cierre de traslado. No se han ejecutado. El intento de clonar un checkout aislado no pudo resolver el host de GitHub; no se activó CI para sustituir esta validación.
+
+1. Desde el checkout local, confirmar que no hay entrenamiento activo ni cambios propios que deban preservarse. `git status --short`; cambiar a feat/m1-fine-tuning y `git pull --ff-only`. Verificar el HEAD.
+2. Ejecutar comprobaciones y pruebas focalizadas con el entorno local habitual:
+
+```powershell
+python -m ruff check src tests main.py
+python scripts/check_code_size.py --check
+python -m pytest tests/reliability/storage tests/reliability/logging tests/architecture/contracts/test_portable_artifact_paths.py tests/architecture/contracts/test_refactor_menu_contract.py tests/scientific/eda/test_eda_protocol.py -q
+python -m pytest tests/scientific/refinement -k "m1_refinement or m1_academic_refinement or m1_chemical_extrapolation or m1_fold_diagnosis" -q
+```
+
+3. Si las pruebas pasan, iniciar la aplicación y recorrer 3 → 6. Primera pasada: omitir todas las confirmaciones de mutación, conservar inventario, planes y verification.json. Revisar candidatos, incidencias nuevas, entradas críticas, marcadores y referencias. Solo después autorizar individualmente las operaciones aplicables (LIMPIAR CACHE, COPIAR LOGS, RETIRAR LOGS COPIADOS, ARCHIVAR FIXTURES, REORGANIZAR RESULTADOS). Las copias nuevas requieren una auditoría posterior antes de retirar originales. Un estado partial por incidencias históricas no implica autorización automática; un blocked exige detenerse y revisar journals/comprobantes.
+4. H3: `python -m scripts.package_recovered_history` en vista previa; si faltan raíces históricas, proporcionar solo raíces antiguas conocidas mediante --old-root. Con revisión satisfactoria, repetir añadiendo --apply. H4–H5: `python -m scripts.package_recovered_history --organize <directorio_portable>` y, solo tras revisar ausencia de bloqueos, --apply. H6–H7: `python -m scripts.package_recovered_history --finalize <directorio_organizado> --stage <directorio_portable>`; revisar restauración y dependencias externas; --apply únicamente con autorización del paquete privado. No retirar originales.
+5. Revisar resultados de mantenimiento y recuperación histórica; validar software de forma integral con la opción 5 del menú correspondiente antes del cierre. Después, si se autoriza, 2 → 2 → 1 solo para preflight M1. Ninguna ejecución de fine-tuning, publicación, E4/E5 o modificación M2 queda autorizada por este documento.

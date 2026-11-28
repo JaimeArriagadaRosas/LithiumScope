@@ -44,3 +44,13 @@ def test_source_literals_are_included_in_inventory(tmp_path):
     output, report = run_audit(tmp_path)
     assert report["privacy_source_files_with_findings"] == 1
     assert "src/lithiumscope/example.py" in (output / "privacy_findings.csv").read_text()
+
+
+def test_root_launch_script_is_screened_as_source(tmp_path):
+    file = tmp_path / "launch.ps1"
+    file.write_text('python D:/Private/clone/main.py\n', encoding="utf-8")
+    output, report = run_audit(tmp_path)
+    assert report["privacy_source_files_with_findings"] == 1
+    findings = (output / "privacy_findings.csv").read_text()
+    assert "launch.ps1" in findings
+    assert "D:/Private" not in findings

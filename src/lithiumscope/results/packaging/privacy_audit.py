@@ -7,11 +7,12 @@ import re
 from zipfile import ZipFile
 
 from lithiumscope.core.hashing import file_sha256
-from lithiumscope.results.packaging.inventory import reparse
+from lithiumscope.results.packaging.inventory import reparse, operational_source
 
 LIMIT = 16 * 1024 * 1024
 TEXT = {".json", ".jsonl", ".yaml", ".yml", ".csv", ".tsv", ".txt", ".log", ".md",
-        ".html", ".xml", ".py", ".toml", ".ini", ".cff", ".svg", ".css", ".js"}
+        ".html", ".xml", ".py", ".toml", ".ini", ".cff", ".svg", ".css", ".js",
+        ".sh", ".ps1", ".bat", ".cmd"}
 ZIP = {".zip", ".xlsx", ".docx", ".pptx"}
 RULES = {
     "windows_absolute": re.compile(r"(?<![\w])(?:[a-zA-Z]:[\\/]+)[^\s\"'<>]+"),
@@ -120,7 +121,7 @@ def screen_inventory(root, rows):
         statuses.append({"path": safe, "state": state, "findings": len(hits)})
         row["privacy_state"] = "findings" if hits else state
     summary = {"scope": "bounded_heuristic_screen_not_certification",
-               "source_files_with_findings": len({r["path"] for r in findings if r["path"].startswith(("src/", "scripts/", "config/"))}),
+               "source_files_with_findings": len({r["path"] for r in findings if operational_source(r["path"]) and not r["path"].startswith("tests/")}),
                "files": len(statuses), "files_with_findings": sum(bool(r["findings"]) for r in statuses),
                "states": dict(Counter(r["state"] for r in statuses)),
                "finding_categories": dict(Counter(r["kind"] for r in findings)),

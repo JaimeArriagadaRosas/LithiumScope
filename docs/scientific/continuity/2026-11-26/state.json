@@ -1241,13 +1241,13 @@
     "current_parallel_tracks": {
       "software": {
         "milestone": "A",
-        "stage": "E1.3",
-        "status": "inventory_received_partial_and_focused_tests_passed_full_suite_pending"
+        "stage": "E3.4",
+        "status": "targeted_static_review_complete_local_validation_pending"
       },
       "model_1": {
         "milestone": "B",
         "scientific_phase": "6.7_implementation_audit",
-        "status": "focused_validation_requested_before_execution_authorization"
+        "status": "refinement_implemented_execution_blocked_until_maintenance_review"
       }
     },
     "milestones": {
@@ -1257,9 +1257,9 @@
       "D": "blocked_pending_both_models"
     },
     "evidence_stages": {
-      "E1": "implemented_pending_local_validation_and_inventory",
-      "E2": "pending_inventory_and_approval",
-      "E3": "pending_cleanup_and_inventory",
+      "E1": "executed_previous_inventory_new_scope_reaudit_pending",
+      "E2": "cache_cleanup_partially_validated_dependency_review_pending_reaudit",
+      "E3": "implementation_and_targeted_static_review_complete_local_validation_pending",
       "E4": "deferred_until_m1_and_m2_final",
       "E5": "deferred_until_E4"
     },
@@ -1270,7 +1270,7 @@
     "model_2_final_verified": false,
     "model_2_next_branch_required": true,
     "progress_reporting": "each_intervention_milestone_phase_state_evidence_limitations_next_step",
-    "next_action": "preserve_m1_training_evidence_then_switch_branch_run_software_validation_option_5_then_evidence_diagnosis_3_6",
+    "next_action": "local_focused_validation_then_menu_3_6_preview_and_review_then_historical_H3_H7_review_then_m1_preflight_if_authorized",
     "storage_architecture": {
       "document": "docs/operations/STORAGE_ARCHITECTURE.md",
       "approved": true,
@@ -1577,11 +1577,14 @@
         "commits": [
           "23a0ce5",
           "e5db443",
-          "c1f60d6"
+          "c1f60d6",
+          "db5010f"
         ],
         "duplicate_map_keys_rejected": true,
         "workspace_relative_stages": true,
-        "unchanged_identity_checked": true
+        "unchanged_identity_checked": true,
+        "derivation_from_originals_rechecked": true,
+        "unknown_absolute_paths_blocked": true
       }
     },
     "results_organization": {
@@ -1614,29 +1617,69 @@
           "6548cef",
           "590bd19",
           "0d7c557",
-          "dc37c2c"
+          "dc37c2c",
+          "7ddd291",
+          "912519d"
         ],
         "interruption_diagnostic": true,
         "automatic_rollback": false,
         "invalid_receipts_block_closure": true,
-        "critical_input_failures_reported": true
+        "critical_input_failures_reported": true,
+        "flow_interruption_blocks_closure": true,
+        "unplanned_stable_additions_detected": true,
+        "complete_receipt_counts_checked": true
       },
       "regression_tests": {
         "path": "tests/reliability/storage/test_maintenance_interruption_contract.py",
-        "cases": 17,
-        "executed": false
+        "cases": 20,
+        "executed": false,
+        "accumulated_new_cases": 36,
+        "existing_cases_extended": 2
       }
     },
     "producer_review": {
       "stage": "E3.3",
-      "state": "eda_source_portability_and_m2_workbook_consolidation_implemented_pending_local_validation",
+      "state": "targeted_producer_review_complete_local_validation_pending",
       "frozen_eda_modified": false,
       "scientific_calculations_modified": false,
-      "remaining": "final review of maintenance transactions, portable reports and local execution instructions",
-      "architecture_review": "direct_python_module_limits_corrected_pending_local_validation",
+      "remaining": "validate current workspace and real producers/consumers, review dynamically resolved dependencies before confirming mutations",
+      "architecture_review": "repository_tree_structure_verified_no_direct_module_count_or_test_depth_or_duplicate_name_violations",
       "historical_package": "lithiumscope.results.packaging.history",
       "storage_tests": "tests/reliability/storage",
-      "refinement_tests": "tests/scientific/refinement"
+      "refinement_tests": "tests/scientific/refinement",
+      "reviewed_producers": [
+        "model_1/eda/pipeline.py",
+        "model_2/eda/pipeline.py",
+        "results/eda_artifacts.py",
+        "core/logging/session_manifest.py",
+        "runtime/preboot_save_report.py",
+        "reporting/workbook.py"
+      ],
+      "root_entrypoints_inventoried": true
+    },
+    "current_branch": "feat/m1-fine-tuning",
+    "local_validation": {
+      "state": "pending",
+      "reason": "isolated_clone_unavailable_dns_resolution",
+      "commands": [
+        "python -m ruff check src tests main.py",
+        "python scripts/check_code_size.py --check",
+        "python -m pytest tests/reliability/storage tests/reliability/logging tests/architecture/contracts/test_portable_artifact_paths.py tests/architecture/contracts/test_refactor_menu_contract.py tests/scientific/eda/test_eda_protocol.py -q",
+        "python -m pytest tests/scientific/refinement -k \"m1_refinement or m1_academic_refinement or m1_chemical_extrapolation or m1_fold_diagnosis\" -q"
+      ],
+      "menu_preview": "3/6; skip all mutation confirmations until local preview reviewed",
+      "historical_preview": "python -m scripts.package_recovered_history",
+      "fine_tuning_authorized": false,
+      "workflows_manual_dispatch": false
+    },
+    "static_architecture_tree": {
+      "test_modules": 330,
+      "storage_test_modules": 18,
+      "direct_module_count_violations": 0,
+      "test_depth_violations": 0,
+      "duplicate_test_filenames": 0,
+      "full_suite_executed": false,
+      "source_size_full_check_executed": false
     }
   }
 }

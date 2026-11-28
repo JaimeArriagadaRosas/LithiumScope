@@ -1,6 +1,6 @@
 # Organización aprobada del almacenamiento, logging, caché y CLI — 28/11/2026
 
-Estado A/E1: ampliación del inventario implementada; pruebas e inventario local pendientes. A/E3: centralización inicial de caché implementada, sin migrar datos históricos. B/5.4: entrenamiento M1 en curso según último reporte del usuario. No intervenir checkout activo, workflows ni M2. E4 y E5 diferidas hasta cierre científico de ambos modelos.
+Estado vigente: A/E1 ejecutada con alcance anterior, nueva auditoría pendiente; A/E2 limpieza de caché parcialmente validada; A/E3.1–E3.4 implementadas y revisión estática focalizada completada, pendientes de validación local. H3–H7 implementadas, sin ZIP real generado. B: refinamiento M1 implementado, ejecución bloqueada hasta revisar mantenimiento. No intervenir un checkout activo, workflows ni M2. E4 y E5 diferidas hasta cierre científico de ambos modelos. Las secciones cronológicas siguientes conservan el estado histórico de cada intervención.
 
 ## Caché
 
@@ -124,3 +124,12 @@ Los nuevos EDA de M1/M2 usan model_result_root para el destino canónico y sourc
 ### Control de estructura de E3.3
 
 Se corrige exceso de módulos directos en results/packaging, tests/reliability/persistence y tests/scientific/evaluation. El trabajo histórico se separa como subpaquete history, y las pruebas se clasifican en responsabilidades storage y refinement dentro de las categorías existentes, respetando la profundidad de scripts/test_reporting/architecture.py. Se actualizan referencias explícitas de los catálogos canónicos cuando corresponde. Sin shims; no se ejecutaron pruebas.
+
+
+### Cierre de revisión estática focalizada de E3
+
+Se revisaron productores de EDA M1/M2, manifiestos de EDA, workbook compartido, sesiones/operaciones y reporte de preboot, así como inventario y consumidores de reubicación. Se incorporan archivos operativos directos de la raíz, incluyendo main.py y scripts de lanzamiento; no se incluye automáticamente .env. El análisis estático no cubre todas las rutas dinámicas ni contenido externo.
+
+Las operaciones de copia, retirada y traslado revalidan pertenencia completa antes de actuar, protección Git cuando corresponde y hashes de destino. La verificación de cierre rechaza comprobantes incompletos, inconsistentes y no ligados al inventario; detecta adiciones estables inesperadas y no declara completo un flujo interrumpido. Un rollback inmediato es best-effort, no una transacción durable frente a terminación abrupta.
+
+El árbol Git del bloque 912519d contiene 330 módulos test_*.py, 18 módulos directos de storage, ninguna carpeta src/tests con más de 20 módulos Python directos, ningún nombre test_*.py duplicado y ninguna profundidad incorrecta. Los módulos modificados fueron comprobados por conteo estático de líneas; el comprobador global, Ruff y pytest quedan pendientes. CI mantiene push exclusivo a main; commits de trabajo con [skip ci]. No se ejecutaron entrenamientos, migraciones ni empaquetado real.

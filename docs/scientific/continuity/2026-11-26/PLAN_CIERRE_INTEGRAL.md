@@ -11,7 +11,7 @@ Este plan coordina el cierre del software, M1 y M2. No renumera las fases cient�
 | C | Refinamiento integral M2 | Pendiente, después de cerrar M1, en rama de trabajo propia |
 | D | Cierre integral y release definitivo | Bloqueado hasta cierre de M1 y M2 |
 
-A y B se pueden preparar en paralelo, sin intervenir el entrenamiento que está ejecutándose. No cambiar el checkout activo mientras entrena. M1 y M2 mantienen sus propias fases y métricas; no confundir los números del flujo de empaquetado con las fases científicas.
+A y B se pueden preparar en paralelo. No cambiar el checkout si hay un entrenamiento activo; no iniciar nuevos entrenamientos hasta revisar el mantenimiento. M1 y M2 mantienen sus propias fases y métricas; no confundir los números del flujo de empaquetado con las fases científicas.
 
 ## Hito A: flujo 3 → 6 (único, sin submenú)
 
@@ -19,7 +19,7 @@ A y B se pueden preparar en paralelo, sin intervenir el entrenamiento que está 
 |---|---|---|
 | E1 | Diagnóstico, inventario, dependencias y privacidad | Implementada y ejecutada; reauditoría pendiente |
 | E2 | Limpieza de evidencias obsoletas, plan explícito y respaldo verificado | Limpieza de caché ejecutada; revisión de dependencias y duplicados pendiente de reauditoría |
-| E3 | Organización de evidencias conservadas y corrección de productores de logs/resultados, portabilidad y migración histórica verificable | E3.1–E3.4 implementadas; revisión estática final y validación local pendientes |
+| E3 | Organización de evidencias conservadas y corrección de productores de logs/resultados, portabilidad y migración histórica verificable | E3.1–E3.4 implementadas y revisión estática focalizada completada; validación local pendiente |
 | E4 | Empaquetado definitivo (modelos, evidencia científica y antecedentes) | Diferida hasta cierre de M1 y M2 |
 | E5 | Verificación de paquetes, integridad, privacidad y restauración | Diferida hasta E4 |
 
@@ -41,4 +41,4 @@ Una vez cerrados ambos modelos: validación de inferencia individual e integrada
 
 En cada intervención de desarrollo informar: hito general, fase científica o etapa interna pertinente, estado real (pendiente, implementado, validado, bloqueado, cerrado), evidencia que lo justifica, limitaciones y siguiente paso. Si hay trabajo paralelo, mostrar ambas líneas. No marcar implementado como validado ni confundir avance de código con resultado local. Actualizar state.json y documentos al cambiar de etapa; mantener CI automática exclusiva de main y commits de trabajo con [skip ci].
 
-Siguiente acción vigente: completar revisión estática de E3.1–E3.4 y H3–H7; después validar localmente los contratos focalizados y ejecutar 3 → 6 bajo confirmaciones explícitas. No iniciar fine-tuning hasta revisar el cierre de integridad. El respaldo histórico portable es una excepción privada, no E4/E5; consultar EVIDENCE_LIFECYCLE.md y state.json. No se ha validado localmente el HEAD actual.
+Siguiente acción vigente: validar localmente los contratos de almacenamiento, logging, arquitectura, EDA y refinamiento M1 según EVIDENCE_LIFECYCLE.md; después ejecutar 3 → 6 sin confirmar mutaciones en la primera pasada y revisar el inventario/cierre antes de aplicar cambios explícitos. H3–H7 requiere revisar el mapa y derivados reales, sin afirmar restauración hasta ejecutarla. No iniciar fine-tuning hasta revisar el cierre de integridad y autorizar su ejecución. El respaldo histórico portable es una excepción privada, no E4/E5. No se ha validado localmente el HEAD actual.

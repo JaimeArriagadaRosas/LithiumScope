@@ -126,7 +126,7 @@ def verify_maintenance(audit, receipts=(), root=PROJECT_ROOT, *, progress=None, 
             entries, moved, copied = _load_receipts(root, [(kind, directory)], baseline_digest)
             if mappings.keys() & moved.keys():
                 raise ValueError("Multiple relocation mappings for one original")
-        except (OSError, ValueError, KeyError, TypeError) as exc:
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
             operations.append({"kind": kind, "path": Path(directory).name,
                                "state": "blocked_receipt_unverified", "reason": type(exc).__name__})
         else:
