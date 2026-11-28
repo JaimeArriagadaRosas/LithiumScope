@@ -31,7 +31,7 @@ def _relative(value, root, owner, index):
             return None
     if re.match(r"^[A-Za-z]:/", raw) or ".." in path.parts or not path.parts:
         return None
-    if path.parts[0] in ROOTS:
+    if path.parts[0] in ROOTS or path.parts[0] in {".test_logs", ".pytest_tmp"}:
         return path.as_posix()
     local = (Path(owner).parent / path).as_posix()
     if local in index:

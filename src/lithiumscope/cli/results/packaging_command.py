@@ -55,6 +55,12 @@ def run() -> None:
         migration_path, migration_plan = plan_log_migration(directory, progress=progress)
         progress.finish()
         migration_summary(migration_plan, migration_path)
+        from lithiumscope.results.packaging.log_retirement import plan_log_retirement
+        retirement_path, retirement_plan, _ = plan_log_retirement(directory, progress=progress)
+        progress.finish()
+        print(f"  Importaciones previas revisadas: {retirement_plan['groups_reviewed']}")
+        print(f"  Grupos para revisión de retirada: {retirement_plan['groups_for_manual_retirement_review']}")
+        print(f"  Plan de retirada (sin borrado): {retirement_path / 'plan.json'}")
         if migration_plan["copy_preview_groups"]:
             from lithiumscope.core.reproducibility import canonical_json_hash
             from lithiumscope.results.packaging.log_copy import CONFIRM_COPY, apply_log_copy
