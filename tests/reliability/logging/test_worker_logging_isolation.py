@@ -33,7 +33,7 @@ finalize_logging()
         selected=[r for r in events if r["message"]=="worker-event"]
         assert len(selected)==1
         assert selected[0]["session_id"]=="parent" and selected[0]["fold"]==2 and selected[0]["trial"]==3
-        error=path.parent/"errors/errors.log"
+        error=path.parent/"errors.log"
         assert [json.loads(s)["error_id"] for s in error.read_text().splitlines()]==[selected[0]["error_id"]]
         rows.extend(selected)
     assert {r["algorithm"] for r in rows}=={"a","b"}

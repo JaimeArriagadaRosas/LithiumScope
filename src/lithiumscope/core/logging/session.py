@@ -15,7 +15,8 @@ from lithiumscope.core.paths import CONFIG_DIR, LOGS_DIR, CACHE_DIR
 from lithiumscope.core.logging.context import unique_id
 from lithiumscope.core.logging.formatters import ConciseConsoleFormatter, StructuredFormatter
 from lithiumscope.core.logging.handlers import CoordinatedConsoleHandler, LazyRotatingFileHandler, flush_handlers, teardown_handlers
-from lithiumscope.core.logging.retention import cleanup_expired_logs
+from lithiumscope.core.logging.session_manifest import start_session, close_session
+from lithiumscope.core.logging.catalog import rebuild_index
 
 _LOCK = threading.RLock()
 _WARNING_LOCK = threading.RLock()
@@ -94,8 +95,6 @@ def configure_logging() -> logging.Logger:
         console_level = getattr(logging, str(cfg.get("console_level", "ERROR")).upper(), logging.ERROR)
         max_bytes = int(cfg.get("max_bytes", 5 * 1024 * 1024))
         backups = int(cfg.get("backup_count", 5))
-        retention = int(cfg.get("retention_days", 14))
-        error_retention = int(cfg.get("error_retention_days", 30))
         _SESSION_ID, _SESSION_DIR = _new_session()
         _SESSION_DIR.mkdir(parents=True, exist_ok=False)
         process_start = None
@@ -105,12 +104,11 @@ def configure_logging() -> logging.Logger:
         except (ImportError, OSError):
             pass
         (_SESSION_DIR / ".active.json").write_text(json.dumps({"pid": os.getpid(), "process_start": process_start}), encoding="utf-8")
-        if os.environ.get("LITHIUMSCOPE_WORKER_SESSION_DIR") or _FORK_PARENT or (os.environ.get("LITHIUMSCOPE_SESSION_DIR") and not os.environ.get("LITHIUMSCOPE_LOG_DIR")):
-            removed = 0
-        else:
-            removed = cleanup_expired_logs(_log_root(), retention, error_retention)
+        start_session(_SESSION_DIR, _SESSION_ID, worker=_SESSION_DIR.parent.name != "sessions")
+        # Historical retention is deferred until the evidence inventory is reviewed.
+        removed = 0
         _CURRENT_SESSION_LOG = _SESSION_DIR / "session.log"
-        _CURRENT_ERROR_LOG = _SESSION_DIR / "errors" / "errors.log"
+        _CURRENT_ERROR_LOG = _SESSION_DIR / "errors.log"
         root.setLevel(logging.DEBUG)
         root.propagate = False
         formatter = StructuredFormatter(_SESSION_ID)
@@ -228,7 +226,13 @@ def finalize_logging() -> None:
         flush_handlers(root)
         teardown_handlers(root)
         if _SESSION_DIR:
-            (_SESSION_DIR / ".active.json").unlink(missing_ok=True)
+            try:
+                close_session(_SESSION_DIR, warnings=summary, errors=error_count())
+                (_SESSION_DIR / ".active.json").unlink(missing_ok=True)
+                if _SESSION_DIR.parent.name == "sessions":
+                    rebuild_index(_SESSION_DIR.parent.parent)
+            except (OSError, ValueError, KeyError):
+                print("Aviso: no se pudo cerrar el manifiesto o actualizar el índice de logs.", file=sys.stderr)
         _CONFIGURED = False
         if _WARNING_CAPTURE_INSTALLED:
             warnings.showwarning = _ORIGINAL_SHOWWARNING

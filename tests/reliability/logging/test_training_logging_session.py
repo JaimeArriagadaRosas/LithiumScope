@@ -14,7 +14,7 @@ def test_training_session_records_console_and_success(tmp_path, monkeypatch, cap
     status = json.loads((path / "status.json").read_text(encoding="utf-8"))
     assert status["state"] == "completed"
     assert "fold complete" in (path / "console.log").read_text(encoding="utf-8")
-    assert (path / "events.log").exists()
+    assert (path / "operation.log").exists()
 
 
 def test_training_session_preserves_failure(tmp_path, monkeypatch):

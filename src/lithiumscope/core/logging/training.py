@@ -105,7 +105,7 @@ def training_session(choice: str) -> Iterator[Path]:
     configure_logging()
     identity = unique_id("training")
     parent = current_session_directory() if LOGS_DIR == paths.LOGS_DIR else LOGS_DIR / "sessions" / unique_id("session")
-    directory = parent / "training" / identity
+    directory = parent / "operations" / identity
     directory.mkdir(parents=True, exist_ok=False)
     started = datetime.now(timezone.utc).isoformat()
     logger = logging.getLogger("lithiumscope")
@@ -121,13 +121,22 @@ def training_session(choice: str) -> Iterator[Path]:
             "started_at_utc": started,
             "updated_at_utc": datetime.now(timezone.utc).isoformat(),
             "console_log": "console.log",
-            "events_log": "events.log",
+            "events_log": "operation.log",
             "log_paths_relative_to": "training_session",
             **extra,
         }, indent=2, ensure_ascii=False), encoding="utf-8")
         tmp.replace(status_file)
+        from lithiumscope.results.atomic_exports import write_json
+        write_json(directory / "operation.json", {
+            "schema_version": 1, "session_id": parent.name, "operation_id": identity,
+            "category": "training", "name": "interactive_training", "state": state,
+            "started_at_utc": started, "status": "status.json",
+            "operation_log": "operation.log", "console_log": "console.log",
+            "runs": "runs.json" if (directory / "runs.json").is_file() else None,
+            "paths_relative_to": "operation_directory",
+        })
 
-    handler = logging.FileHandler(directory / "events.log", encoding="utf-8")
+    handler = logging.FileHandler(directory / "operation.log", encoding="utf-8")
     handler.setLevel(logging.DEBUG)
     handler.setFormatter(StructuredFormatter(current_session_id() if LOGS_DIR == paths.LOGS_DIR else parent.name))
     handler.addFilter(lambda record: active_training_dir() == directory)
@@ -139,7 +148,7 @@ def training_session(choice: str) -> Iterator[Path]:
         stderr = _MirrorStream(sys.stderr, output)
         try:
             with redirect_stdout(stdout), redirect_stderr(stderr):
-                print(f"Registro de entrenamiento: {directory.relative_to(LOGS_DIR.parent).as_posix()}")
+                print(f"Registro de entrenamiento: {directory.relative_to(parent).as_posix()}")
                 logger.info("TRAINING_SESSION_BEGIN choice=%s session=%s", choice, identity)
                 yield directory
                 states = training_run_states(directory)

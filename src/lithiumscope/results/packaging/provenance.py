@@ -16,7 +16,8 @@ RECORDS = {"run.json", "manifest.json", "summary.json", "status.json", "runs.jso
            "restore_map.json", "dataset_manifest.json", "config_manifest.json",
            "prediction_manifest.json", "experiment_manifest.json", "closure_manifest.json",
            "registration.json", "reservation.json", "candidate_status.json",
-           "final_fit_contract.json", "phase5_reference_preflight.json", "state.json"}
+           "final_fit_contract.json", "phase5_reference_preflight.json", "state.json",
+           "session.json", "operation.json", "maintenance.json"}
 
 
 def _relative(value, root, owner, index):
@@ -46,7 +47,7 @@ def discover(root, rows):
         if row["sha256"]:
             by_hash[row["sha256"]].append(row["path"])
         path = Path(row["path"])
-        if path.name in {"run.json", "manifest.json", "summary.json", "status.json"}:
+        if path.name in {"run.json", "manifest.json", "summary.json", "status.json", "session.json", "operation.json"}:
             by_identity[path.parent.name].add(path.parent.as_posix())
     edges, missing, issues, records = [], [], [], {}
     seen = set()
@@ -92,7 +93,7 @@ def discover(root, rows):
                     if target != owner:
                         link(owner, target, "matching_hash", value.lower())
             elif field in {"run_id", "session_id", "eda_run_id", "reference_run", "reference_run_id",
-                           "pilot_id", "parent_run_id", "training_run_id"}:
+                           "pilot_id", "parent_run_id", "training_run_id", "operation_id", "parent_operation_id"}:
                 for target in sorted(by_identity.get(value, [])):
                     if not owner.startswith(target + "/"):
                         link(owner, target, "identity_match")

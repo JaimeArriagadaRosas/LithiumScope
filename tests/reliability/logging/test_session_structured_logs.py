@@ -33,7 +33,7 @@ finalize_logging()
     session = sessions[0]
     general = [json.loads(line) for line in (session / "session.log").read_text(encoding="utf-8").splitlines()]
     assert {row["session_id"] for row in general} == {session.name}
-    operations = list((session / "prediction").glob("*.log"))
+    operations = list((session / "operations").glob("*/operation.log"))
     assert len(operations) == 2
     for path in operations:
         rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
@@ -41,7 +41,13 @@ finalize_logging()
         assert len(ids) == 1 and None not in ids
         messages = [r["message"] for r in rows]
         assert sum(any("message-" + name in m for m in messages) for name in ("alpha", "beta")) == 1
-        assert path.with_suffix(".resources.jsonl").is_file()
+        assert (path.parent / "resources.jsonl").is_file()
+        manifest = json.loads((path.parent / "operation.json").read_text())
+        assert manifest["state"] == "completed" and manifest["operation_id"] in ids
+    metadata = json.loads((session / "session.json").read_text())
+    assert metadata["state"] == "closed" and len(metadata["operations"]) == 2
+    index = json.loads((tmp_path / "index.json").read_text())
+    assert index["sessions"][0]["path"] == f"sessions/{session.name}"
 
 
 def test_retention_preserves_training_session_evidence(tmp_path):
