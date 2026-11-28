@@ -55,6 +55,19 @@ def run() -> None:
         migration_path, migration_plan = plan_log_migration(directory, progress=progress)
         progress.finish()
         migration_summary(migration_plan, migration_path)
+        if migration_plan["copy_preview_groups"]:
+            from lithiumscope.core.reproducibility import canonical_json_hash
+            from lithiumscope.results.packaging.log_copy import CONFIRM_COPY, apply_log_copy
+            answer = input(f"Escriba {CONFIRM_COPY} para copiar sin borrar originales (Enter omite): ").strip()
+            if answer == CONFIRM_COPY:
+                heading("[ETAPA 3] COPIA Y VERIFICACIÓN")
+                receipt = apply_log_copy(migration_path, canonical_json_hash(migration_plan), answer,
+                                         progress=progress)
+                progress.finish()
+                from lithiumscope.cli.results.packaging_display import copy_summary
+                copy_summary(receipt, migration_path)
+            else:
+                print("[OMITIDO] No se copiaron registros históricos.")
     except (OSError, ValueError, RuntimeError, KeyError) as exc:
         progress.finish(success=False)
         print(f"[BLOQUEADO] Mantenimiento: {exc}")

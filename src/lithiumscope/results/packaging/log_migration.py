@@ -12,6 +12,7 @@ from lithiumscope.results.atomic_exports import write_json
 from lithiumscope.results.packaging.cache_cleanup import _load_audit, _preflight_protection
 from lithiumscope.results.packaging.cache_policy import safe_path, verified_file
 from lithiumscope.results.packaging.inventory import git_tracked, reparse
+from lithiumscope.results.packaging.activity_review import inspect_marker
 
 
 def _group(path):
@@ -68,7 +69,7 @@ def _validate_group(root, group, members):
                       mtime=int(row["mtime_ns"]), single_link=True)
 
 
-def plan_log_migration(audit, root=PROJECT_ROOT, *, progress=None):
+def build_log_plan(audit, root=PROJECT_ROOT, *, progress=None):
     root = Path(root).resolve(strict=True)
     rows, graph, audit_hash = _load_audit(root, audit)
     tracked, known = git_tracked(root)
@@ -90,7 +91,9 @@ def plan_log_migration(audit, root=PROJECT_ROOT, *, progress=None):
             reasons.append("git_tracked")
         if any(_related(path, source) for path in protected):
             reasons.append("preflight_protected")
-        if any(PurePosixPath(row["path"]).name == ".active.json" for row in members):
+        markers = [inspect_marker(root, row) for row in members
+                   if PurePosixPath(row["path"]).name == ".active.json"]
+        if markers:
             reasons.append("activity_marker_requires_reconciliation")
         if any(_related(issue["path"], source) for issue in graph["issues"]):
             reasons.append("inventory_or_record_issue")
@@ -119,7 +122,7 @@ def plan_log_migration(audit, root=PROJECT_ROOT, *, progress=None):
                   "mtime_ns": int(row["mtime_ns"])} for row in members]
         groups.append({"source": source, "role": role, "destination": destination,
                        "files": files, "bytes": sum(r["size_bytes"] for r in files),
-                       "external_references": external, "blockers": reasons,
+                       "external_references": external, "activity_markers": markers, "blockers": reasons,
                        "decision": "blocked" if reasons else (
                            "review_fixture_retention" if role == "historical_fixture" else "ready_for_copy_preview")})
         if progress:
@@ -133,6 +136,12 @@ def plan_log_migration(audit, root=PROJECT_ROOT, *, progress=None):
             "blocked_groups": sum(g["decision"] == "blocked" for g in groups),
             "fixture_review_groups": sum(g["decision"] == "review_fixture_retention" for g in groups),
             "copy_authorized": False, "deletion_authorized": False, "files_moved": 0, "fits": 0}
+    return plan
+
+
+def plan_log_migration(audit, root=PROJECT_ROOT, *, progress=None):
+    root = Path(root).resolve(strict=True)
+    plan = build_log_plan(audit, root, progress=progress)
     output = safe_path(root, "results/packaging/migrations/log_preview_" + uuid4().hex)
     output.mkdir(parents=True, exist_ok=False)
     write_json(output / "plan.json", plan)

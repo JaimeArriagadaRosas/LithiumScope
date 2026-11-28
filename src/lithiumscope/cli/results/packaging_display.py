@@ -125,3 +125,15 @@ def migration_summary(plan, output):
     print(f"  Fixtures para revisión  : {number(plan['fixture_review_groups'])}")
     print(f"  Plan                    : {output / 'plan.json'}")
     print("  Solo diagnóstico: no se copiaron, movieron ni eliminaron originales.")
+
+
+def copy_summary(receipt, output):
+    heading("RESUMEN DE IMPORTACIÓN HISTÓRICA")
+    print(f"  Estado                  : {state_label(receipt['state'])}")
+    print(f"  Archivos copiados       : {number(receipt['files_copied'])}")
+    print(f"  Tamaño copiado          : {mb(receipt['bytes_copied'])}")
+    print(f"  Conjuntos sellados      : {len(receipt['sealed_groups'])}")
+    print(f"  Índice actualizado      : {'OK' if receipt['index_updated'] else 'PENDIENTE'}")
+    print(f"  Entradas protegidas     : {'OK' if receipt['protected_inputs_verified'] else 'ERROR'}")
+    print("  Originales eliminados  : 0")
+    print(f"  Comprobante             : {output / 'copy_receipt.json'}")

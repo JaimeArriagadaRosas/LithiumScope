@@ -32,6 +32,9 @@ def cleanup_expired_logs(root: Path, retention_days: int, error_retention_days: 
     for session in (root / "sessions").glob("*"):
         if not session.is_dir() or session.is_symlink():
             continue
+        if session.name.startswith("imported_"):
+            protected.add(session)
+            continue
         if any(_active(marker) for marker in session.rglob(".active.json")):
             protected.add(session)
         # Scientific run links and statuses are evidence, not disposable logs.
