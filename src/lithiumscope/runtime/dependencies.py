@@ -38,12 +38,17 @@ IMAGERY_DEPENDENCIES = {
     "Pillow": "PIL",
     "Rasterio": "rasterio",
     "pystac-client": "pystac_client",
+    "fsspec": "fsspec",
+    "aiohttp": "aiohttp",
+    "tifffile": "tifffile",
+    "imagecodecs": "imagecodecs",
 }
 
 DEV_DEPENDENCIES = {
     "pytest": "pytest",
     "pytest-cov": "pytest_cov",
     "ruff": "ruff",
+    "pypdf": "pypdf",
 }
 
 

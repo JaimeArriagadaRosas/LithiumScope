@@ -1,7 +1,7 @@
 """Read-only physical-line audit for repository-owned modules.
 
 python -m lithiumscope.tools.inspection.code_size [--strict] [--json PATH]
-Do not enable strict CI until legacy responsibilities have been separated.
+The repository CI enforces a separate strict Git-tracked 300-line contract.
 """
 from __future__ import annotations
 
@@ -20,6 +20,12 @@ ROOTS = ("src", "tests", "scripts")
 
 def scan(root: Path, *, maximum: int = 300) -> list[dict]:
     findings = []
+    for filename in ("main.py", "setup.py"):
+        path = root / filename
+        if path.is_file():
+            lines = len(path.read_text(encoding="utf-8").splitlines())
+            if lines > maximum:
+                findings.append({"path": filename, "lines": lines, "excess": lines - maximum})
     for name in ROOTS:
         base = root / name
         if not base.exists():

@@ -43,3 +43,23 @@ def test_protected_artifact_change_is_not_certified():
     before = {"state": "OK", "inventory": {"model": {"state": "OK", "sha256": "a"}}}
     after = {"state": "OK", "inventory": {"model": {"state": "OK", "sha256": "b"}}}
     assert software_checks.compare_artifacts(before, after)["changed_paths"] == ["model"]
+
+
+def test_code_size_has_no_exception_and_includes_root_entrypoints(tmp_path):
+    import subprocess
+
+    from scripts.check_code_size import code_size_audit
+
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    for name in ("main.py", "setup.py", "src/example.py", "tests/example.py"):
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("# line\n" * (300 if name == "main.py" else 301), encoding="utf-8")
+    config = tmp_path / "config/code_size_legacy_exceptions.json"
+    config.parent.mkdir()
+    config.write_text('{"setup.py": 999, "src/example.py": 999}', encoding="utf-8")
+    subprocess.run(["git", "add", "."], cwd=tmp_path, check=True)
+    inventory, violations = code_size_audit(tmp_path)
+    assert len(inventory) == 4
+    assert set(violations) == {"setup.py: 301 > 300", "src/example.py: 301 > 300",
+                               "tests/example.py: 301 > 300"}

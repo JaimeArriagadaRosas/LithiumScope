@@ -229,3 +229,26 @@ def test_preboot_preserves_placeholders(tmp_path, monkeypatch):
     monkeypatch.setattr(preboot, "DATA_DIR", tmp_path)
     assert preboot.cleanup_gitkeep_placeholders() == 0
     assert p.exists()
+
+
+def test_dependency_inventory_matches_declared_requirements():
+    from pathlib import Path
+    import re
+    import tomllib
+
+    root = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
+    project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+
+    def names(requirements):
+        return {re.match(r"^[A-Za-z0-9_.-]+", value).group().lower() for value in requirements}
+
+    def mapped(mapping):
+        aliases = {"pytorch": "torch", "pytorch tabnet": "pytorch-tabnet"}
+        return {aliases.get(name.lower(), name.lower()) for name in mapping}
+
+    extras = project["optional-dependencies"]
+    assert mapped(dependencies.CORE_DEPENDENCIES) == names(project["dependencies"])
+    assert mapped(dependencies.ML_DEPENDENCIES) == names(extras["ml"])
+    assert mapped(dependencies.IMAGERY_DEPENDENCIES) == names(extras["imagery"])
+    assert mapped(dependencies.DEV_DEPENDENCIES) == (
+        names(extras["dev"]) - names(extras["ml"]) - names(extras["imagery"]))
