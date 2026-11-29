@@ -16,8 +16,11 @@ def _run_m1():
 
         device = detect_device(prefer_gpu=False)
         device_summary(device)
+        from lithiumscope.cli.training.refinement_console import compact_refinement_console
+
         with run_log("training", "model_1_development_campaign"):
-            directory = run_development_campaign(device, confirmed=True)
+            with compact_refinement_console():
+                directory = run_development_campaign(device, confirmed=True)
         print(f"[OK] Evidencia de desarrollo M1 verificada: {directory}")
         print("Revise la evidencia consolidada antes de seleccionar un candidato.")
     except (OSError, ValueError, RuntimeError, KeyError, ImportError, AssertionError, TypeError) as exc:
