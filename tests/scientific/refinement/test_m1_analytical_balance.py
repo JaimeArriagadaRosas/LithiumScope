@@ -87,5 +87,7 @@ def test_primary_methods_reject_invalid_or_ambiguous_metadata(conflict):
         methods = pd.concat([methods, methods.iloc[[6]]], ignore_index=True)
     else:
         methods.iloc[4, 2] = "TECHNIQUE"
-    with pytest.raises(ValueError, match="primary method"):
+    expected = ("Missing or ambiguous primary method headers" if conflict == "duplicate_header"
+                else "Primary method metadata mismatch: SiO2")
+    with pytest.raises(ValueError, match=f"^{expected}$"):
         validate_primary_methods(methods)

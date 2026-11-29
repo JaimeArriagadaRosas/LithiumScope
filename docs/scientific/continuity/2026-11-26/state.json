@@ -2322,7 +2322,7 @@
         "historical_contracts_preserved": true,
         "new_training_identity_required": true,
         "analytical_balance": {
-          "state": "reader_fix_pending_local_revalidation",
+          "state": "test_expectation_fix_pending_local_revalidation",
           "commit": "bf2f419895310d8867af2bb50747fce5b40a584b",
           "entrypoint": "lithiumscope.model_1.diagnostics.primary_qc",
           "document": "M1_QC_BASE_ANALITICA_20261129.md",
@@ -2347,6 +2347,15 @@
             "matched_rows": 20,
             "component_or_balance_conflicts_above_tolerance": 0,
             "censored_mgo_historical_zero": 9
+          },
+          "last_test_commit": "4119c8205d04e075ad5853864ca09fc1ce17dea7",
+          "last_local_tests": {
+            "passed": 9,
+            "failed": 2,
+            "total": 11,
+            "seconds": 2.4,
+            "failure_cause": "case_sensitive_regex_in_test_expectation",
+            "validator_rejected_invalid_methods": true
           }
         }
       }
