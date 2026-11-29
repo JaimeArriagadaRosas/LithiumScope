@@ -5,6 +5,8 @@ M1_RELOCATIONS = {'results/model_1/candidate_eda': 'results/model_1/experiments/
 
 def canonical_reference(relative: str) -> str:
     """Translate only a registered prefix, preserving artifact identity."""
+    if relative in SPLIT_ARTIFACT_RELOCATIONS:
+        return SPLIT_ARTIFACT_RELOCATIONS[relative]
     for previous, current in {**M1_RELOCATIONS, **GENERALIZATION_RELOCATIONS, **SIMULATION_RELOCATIONS, **TEST_RELOCATIONS}.items():
         if relative == previous or relative.startswith(previous + "/"):
             return current + relative[len(previous):]
@@ -96,4 +98,61 @@ TEST_RELOCATIONS = {
     'results/tests/20261128T123002Z_a597e295fabf497ea0cd62a421390fcd': 'results/tests/validation/runs/20261128T123002Z_a597e295fabf497ea0cd62a421390fcd',
     'results/tests/20261128T134658Z_0a32faa25b9846d48e6a50237ae8b5d6': 'results/tests/validation/runs/20261128T134658Z_0a32faa25b9846d48e6a50237ae8b5d6',
     'results/tests/20261128T173441Z_b2118ece784b4d349a15f3ff779b6318': 'results/tests/validation/runs/20261128T173441Z_b2118ece784b4d349a15f3ff779b6318',
+}
+
+
+# Exact paths of split executions retained by the verified storage migration.
+# Never infer a relocation for unregistered runs or missing sibling artifacts.
+SPLIT_ARTIFACT_RELOCATIONS = {
+    'results/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/inputs/demonstration_cases.csv': 'results/model_1/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/inputs/demonstration_cases.csv',
+    'results/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/model_1/predictions.csv': 'results/model_1/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/tables/predictions.csv',
+    'results/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/model_2/predictions.csv': 'results/model_2/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/tables/predictions.csv',
+    'results/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/cross_model/joined_cases.csv': 'results/model_1/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/joint/cross_model/joined_cases.csv',
+    'results/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/cross_model/correlations.csv': 'results/model_1/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/joint/cross_model/correlations.csv',
+    'results/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/cross_model/concordance.csv': 'results/model_1/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/joint/cross_model/concordance.csv',
+    'results/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/training_vs_external.csv': 'results/model_1/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/joint/training_vs_external.csv',
+    'results/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/evaluation.xlsx': 'results/model_1/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/joint/evaluation.xlsx',
+    'results/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/report.pdf': 'results/model_1/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/joint/report.pdf',
+    'results/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/interpretation.txt': 'results/model_1/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/joint/interpretation.txt',
+    'results/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/cross_model/figures/maps/sample_locations.png': 'results/model_1/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/joint/cross_model/figures/maps/sample_locations.png',
+    'results/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/cross_model/figures/maps/model_results_map.png': 'results/model_1/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/joint/cross_model/figures/maps/model_results_map.png',
+    'results/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/cross_model/figures/model_1_vs_model_2_score.png': 'results/model_1/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/joint/cross_model/figures/model_1_vs_model_2_score.png',
+    'results/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/cross_model/figures/model_1_vs_model_2_ood.png': 'results/model_1/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/joint/cross_model/figures/model_1_vs_model_2_ood.png',
+    'results/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/cross_model/figures/li_real_vs_model_1.png': 'results/model_1/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/figures/li_real_vs_model_1.png',
+    'results/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/cross_model/figures/model_1_absolute_error_by_case.png': 'results/model_1/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/figures/model_1_absolute_error_by_case.png',
+    'results/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/cross_model/figures/model_1_ood_by_case.png': 'results/model_1/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/figures/model_1_ood_by_case.png',
+    'results/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/cross_model/figures/eda_model_1_feature_missingness.png': 'results/model_1/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/figures/eda_model_1_feature_missingness.png',
+    'results/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/cross_model/figures/eda_model_1_lithium_distribution.png': 'results/model_1/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/figures/eda_model_1_lithium_distribution.png',
+    'results/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/cross_model/figures/eda_model_1_lithium_distribution_log.png': 'results/model_1/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/figures/eda_model_1_lithium_distribution_log.png',
+    'results/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/cross_model/figures/eda_model_1_sample_locations.png': 'results/model_1/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/figures/eda_model_1_sample_locations.png',
+    'results/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/cross_model/figures/eda_model_1_target_correlations.png': 'results/model_1/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/figures/eda_model_1_target_correlations.png',
+    'results/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/cross_model/figures/eda_model_1_target_tails_by_source.png': 'results/model_1/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/figures/eda_model_1_target_tails_by_source.png',
+    'results/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/cross_model/figures/research_georoc_andean_202609_coordinates.png': 'results/model_1/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/figures/research_georoc_andean_202609_coordinates.png',
+    'results/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/cross_model/figures/research_georoc_andean_202609_lithium_distribution.png': 'results/model_1/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/figures/research_georoc_andean_202609_lithium_distribution.png',
+    'results/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/cross_model/figures/research_georoc_felsic_rocks_coordinates.png': 'results/model_1/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/figures/research_georoc_felsic_rocks_coordinates.png',
+    'results/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/cross_model/figures/research_georoc_felsic_rocks_lithium_distribution.png': 'results/model_1/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/figures/research_georoc_felsic_rocks_lithium_distribution.png',
+    'results/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/cross_model/figures/sentinel_inputs.png': 'results/model_2/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/figures/sentinel_inputs.png',
+    'results/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/cross_model/figures/li_real_vs_model_2_score.png': 'results/model_2/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/figures/li_real_vs_model_2_score.png',
+    'results/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/cross_model/figures/model_2_score_by_case.png': 'results/model_2/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/figures/model_2_score_by_case.png',
+    'results/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/cross_model/figures/model_2_ood_by_case.png': 'results/model_2/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/figures/model_2_ood_by_case.png',
+    'results/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/cross_model/figures/eda_model_2_feature_missingness.png': 'results/model_2/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/figures/eda_model_2_feature_missingness.png',
+    'results/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/cross_model/figures/eda_model_2_lithium_distribution.png': 'results/model_2/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/figures/eda_model_2_lithium_distribution.png',
+    'results/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/cross_model/figures/eda_model_2_lithium_distribution_log.png': 'results/model_2/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/figures/eda_model_2_lithium_distribution_log.png',
+    'results/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/cross_model/figures/eda_model_2_sample_locations.png': 'results/model_2/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/figures/eda_model_2_sample_locations.png',
+    'results/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/cross_model/figures/eda_model_2_scene_cloud_vs_local_validity.png': 'results/model_2/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/figures/eda_model_2_scene_cloud_vs_local_validity.png',
+    'results/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/cross_model/figures/eda_model_2_target_correlations.png': 'results/model_2/predictions/demonstration_20261126_112915_m0300_b46807c2fcda/figures/eda_model_2_target_correlations.png',
+    'results/scientific_simulations/sim_20261125T184350_257311Z_cf432f7c/model_1/release/single/scenario_metrics.csv': 'results/model_1/experiments/robustness/sim_20261125T184350_257311Z_cf432f7c/release/single/scenario_metrics.csv',
+    'results/scientific_simulations/sim_20261125T184350_257311Z_cf432f7c/model_1/release/batch/batch_m1.csv': 'results/model_1/experiments/robustness/sim_20261125T184350_257311Z_cf432f7c/release/batch/batch_m1.csv',
+    'results/scientific_simulations/sim_20261125T184350_257311Z_cf432f7c/model_1/release/batch/summary.json': 'results/model_1/experiments/robustness/sim_20261125T184350_257311Z_cf432f7c/release/batch/summary.json',
+    'results/scientific_simulations/sim_20261125T184350_257311Z_cf432f7c/model_1/candidate/single/scenario_metrics.csv': 'results/model_1/experiments/robustness/sim_20261125T184350_257311Z_cf432f7c/candidate/single/scenario_metrics.csv',
+    'results/scientific_simulations/sim_20261125T184350_257311Z_cf432f7c/model_1/candidate/batch/batch_m1.csv': 'results/model_1/experiments/robustness/sim_20261125T184350_257311Z_cf432f7c/candidate/batch/batch_m1.csv',
+    'results/scientific_simulations/sim_20261125T184350_257311Z_cf432f7c/model_1/candidate/batch/summary.json': 'results/model_1/experiments/robustness/sim_20261125T184350_257311Z_cf432f7c/candidate/batch/summary.json',
+    'results/scientific_simulations/sim_20261125T184350_257311Z_cf432f7c/model_1/paired_stress.csv': 'results/model_1/experiments/robustness/sim_20261125T184350_257311Z_cf432f7c/paired_stress.csv',
+    'results/scientific_simulations/version_comparisons/20261126T141852_5f6cc5d4/model_1/comparison.json': 'results/model_1/validation/version_comparisons/20261126T141852_5f6cc5d4/comparison.json',
+    'results/scientific_simulations/sim_20261125T184350_257311Z_cf432f7c/model_2/release/descriptor_stress.csv': 'results/model_2/experiments/robustness/sim_20261125T184350_257311Z_cf432f7c/release/descriptor_stress.csv',
+    'results/scientific_simulations/sim_20261125T184350_257311Z_cf432f7c/model_2/release/descriptor_summary/summary.json': 'results/model_2/experiments/robustness/sim_20261125T184350_257311Z_cf432f7c/release/descriptor_summary/summary.json',
+    'results/scientific_simulations/sim_20261125T184350_257311Z_cf432f7c/model_2/candidate/descriptor_stress.csv': 'results/model_2/experiments/robustness/sim_20261125T184350_257311Z_cf432f7c/candidate/descriptor_stress.csv',
+    'results/scientific_simulations/sim_20261125T184350_257311Z_cf432f7c/model_2/candidate/descriptor_summary/summary.json': 'results/model_2/experiments/robustness/sim_20261125T184350_257311Z_cf432f7c/candidate/descriptor_summary/summary.json',
+    'results/scientific_simulations/sim_20261125T184350_257311Z_cf432f7c/model_2/paired_descriptor_summary.csv': 'results/model_2/experiments/robustness/sim_20261125T184350_257311Z_cf432f7c/paired_descriptor_summary.csv',
+    'results/scientific_simulations/version_comparisons/20261126T141852_5f6cc5d4/model_2/comparison.json': 'results/model_2/validation/version_comparisons/20261126T141852_5f6cc5d4/comparison.json',
 }
