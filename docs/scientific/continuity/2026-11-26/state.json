@@ -1754,7 +1754,7 @@
     "branch": "feat/m1-fine-tuning",
     "baseline_commit": "d76e6e97aa3a9d56c8f6848c5369c5c672316842",
     "hito_A": {
-      "state": "reorganized_local_integral_validation_pending",
+      "state": "maintenance_integrity_verified_dependency_review_pending",
       "critical_inputs_verified_before_push": 102,
       "focused_tests_before_push": 44,
       "integral_validation_pending": true,
@@ -1795,6 +1795,31 @@
         },
         "corrections_tested": false,
         "production_code_changed": false
+      },
+      "latest_validation_followup": {
+        "reported_by_user": true,
+        "failures": 0,
+        "full_report_supplied": false,
+        "exact_counts_confirmed": false
+      },
+      "maintenance": {
+        "state": "partial",
+        "closure": "results/packaging/migrations/closure_b7758ee6cba64be19701a3e65d8dfe5b/verification.json",
+        "closure_sha256": "1b16a0bfb8d6088dee9c49272292cc32d104e3c098848f9c565404fc09a24a97",
+        "audit": "results/packaging/audits/audit_20261129T120828Z_a1dbe7ff",
+        "critical_inputs_verified": 102,
+        "critical_input_count": 102,
+        "stable_files": 6554,
+        "unexpected_changes": 0,
+        "new_unresolved_dependencies": 0,
+        "new_issues": 0,
+        "remaining_dependencies": 88,
+        "unresolved_requires_review": 62,
+        "cache_files_removed": 4567,
+        "directories_removed": 715,
+        "scientific_files_removed": 0,
+        "layout_review_groups": 4,
+        "fine_tuning_authorized": false
       }
     },
     "historical": {
@@ -1820,7 +1845,7 @@
       "phase_5_4": "partial_six_evaluated_zero_eligible_no_repeat_authorized",
       "source_run": "training_20261128_113054_m0300_84bb154a",
       "parameter_recovery_inputs_verified_before_push": 46,
-      "phase_6": "implemented_execution_not_authorized_preflight_pending",
+      "phase_6": "preflight_complete_execution_authorization_pending_dependency_review",
       "phase_7": "pending",
       "fits_authorized": false,
       "promotion_authorized": false,
@@ -1870,10 +1895,35 @@
           "total_max": 2635
         },
         "local_refinement_tests_passed": 37
+      },
+      "preflight": {
+        "state": "complete",
+        "path": "results/model_1/fine_tuning/preflight_ef79235640c5a09e/preflight.json",
+        "sha256": "f09c17bea64836a32e932b961c9942dfcd9403d282009dd308217326d45678ec",
+        "source_run": "training_20261128_113054_m0300_84bb154a",
+        "code_signature": "e82de9233274cdfe5fc1bc8bb0212b5063f9d184be4fa082d5dac32a4ae69f00",
+        "inputs": 101,
+        "rows": 3420,
+        "features": 33,
+        "groups": 244,
+        "academic_rows": 3263,
+        "academic_folds": 5,
+        "academic_train_test_disjoint_within_fold": true,
+        "academic_inputs_match_shared_preflight": true,
+        "fits": 0,
+        "partition_changed": false,
+        "promotion": false,
+        "execution_authorized": false
+      },
+      "menu_fix": {
+        "code_commit": "57a0429cff63e4445ecab3ad0436b98a1a9b7b15",
+        "tests_commit": "0c73fd84de5221f1c5db6286da9209f237cfd221",
+        "cases": 4,
+        "local_tests_executed": false
       }
     },
     "hito_C": "pending_after_m1",
     "hito_D": "deferred_until_both_models_closed",
-    "next": "pull_fixture_corrections_validate_three_affected_modules_then_full_integral_validation_before_maintenance"
+    "next": "review_existing_dependency_review_missing_artifacts_and_results_layout_before_authorizing_phase6; confirm new menu regressions locally"
   }
 }
