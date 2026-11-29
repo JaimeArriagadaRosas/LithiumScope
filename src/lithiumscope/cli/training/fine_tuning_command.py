@@ -1,6 +1,7 @@
 """Fine-tuning menu; no implicit execution before scientific authorization."""
 from __future__ import annotations
 
+from lithiumscope.cli.display import clear_screen
 from lithiumscope.cli.prompts import choose
 
 
@@ -13,6 +14,7 @@ def run() -> bool | None:
     choice = choose("Seleccione fine-tuning [0-3]: ", set("0123"))
     if choice == "0":
         return False
+    clear_screen()
     if choice == "1":
         from lithiumscope.core.logging.session import run_log, get_logger
         try:
