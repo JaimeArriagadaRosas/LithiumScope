@@ -99,3 +99,7 @@ Diagnóstico y política de revisión implementados en bf2f419; 20 muestras cote
 ### B11 — deduplicación verificada y riesgo de solapamiento
 
 8bfd0e7: 10 pruebas aprobadas, dos ejecuciones idénticas y seis hashes verificados; Mamani 1779/1779, siete no representadas. GEOROC: 2986/2986 equivalentes, 13 distintas no representadas con Li. Entre fuentes 417 pares por nombre, 279 pares en cohorte y nueve pares cruzan folds históricos; requiere revisión de independencia y política de agrupación antes de nuevo entrenamiento. Diagnóstico source_overlap implementado pendiente de validación local; no eliminar/recuperar ni reasignar folds. Ver [reconciliación](M1_DEDUPLICACION_RECONCILIACION_20261129.md).
+
+### B11 — solapamiento ejecutado y clasificación litológica candidata
+
+ca9696f: 2/2 pruebas y diagnóstico review_complete tras configurar PYTHONPATH; faltan archivos para hashes. 9fa6695: taxonomía opt-in reported_lithology_v1; 135 cambios en cohorte GEOROC (128 other recuperados y siete pyroxenite mal agrupadas como pyroclastic), other 134→6, unknown 430 intactas, Mamani sin cambios. Contrato histórico por defecto intacto. Pendiente pruebas y diagnóstico lithology_review local; después CSV, consolidación común QC/censura/identidad/categorías, consumidores y nueva evaluación. Ver [B11](M1_AUDITORIA_CICLO_DATOS_B11_20261129.md). No entrenar ni activar política.

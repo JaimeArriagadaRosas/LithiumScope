@@ -2053,7 +2053,7 @@
     },
     "hito_C": "pending_after_m1",
     "hito_D": "deferred_until_both_models_closed",
-    "next": "verify_source_overlap_diagnostic_then_version_lithology_rules_and_resolve_grouping_policy",
+    "next": "verify_lithology_candidate_and_source_overlap_artifacts_then_review_csv_reading",
     "configuration_audit": {
       "date": "2026-11-29",
       "source_commit": "035de6ead2e60790b365f5baee3c59d25ca8bf1b",
@@ -2110,9 +2110,10 @@
       "historical_blocker": "remote_quota",
       "configuration_scientific_changes_blocker": "campaign_sealed; new_scientific_identity_requires_review",
       "next_decision_inputs": [
-        "source_overlap_local_report",
+        "source_overlap_artifacts",
+        "lithology_review_local_report",
         "identity_and_grouping_policy",
-        "versioned_category_csv_contract",
+        "versioned_csv_contract",
         "common_qc_and_censoring_policy",
         "configuration_consumer_audit"
       ]
@@ -2389,7 +2390,7 @@
           ]
         },
         "source_overlap": {
-          "state": "direct_review_complete_diagnostic_pending_local_validation",
+          "state": "local_console_review_complete_artifacts_pending",
           "harmonized_rows": 2999,
           "historical_georoc_equivalent": 2986,
           "georoc_unrepresented_with_target": 13,
@@ -2401,7 +2402,30 @@
           "what_if_group_count": 239,
           "physical_identity_certified": false,
           "training_authorized": false,
-          "entrypoint": "lithiumscope.model_1.diagnostics.source_overlap"
+          "entrypoint": "lithiumscope.model_1.diagnostics.source_overlap",
+          "validated_commit": "ca9696f3a4bb49ccd568059461412659e6a7c59c",
+          "tests_passed": 2,
+          "run_id": "audit_415008648a2b4f618ce255a974b56df2",
+          "import_path_verified": true,
+          "artifact_hashes_verified": false,
+          "independence_policy_pending": true
+        },
+        "lithology": {
+          "state": "opt_in_taxonomy_implemented_pending_local_validation",
+          "implementation_commit": "9fa66958d52a4a5dca9dc9db93dbebe4787299ef",
+          "policy": "reported_lithology_v1",
+          "entrypoint": "lithiumscope.model_1.diagnostics.lithology_review",
+          "prepared_rows": 3420,
+          "georoc_rows": 2744,
+          "changed_prepared_rows": 135,
+          "georoc_other_before": 134,
+          "georoc_other_after": 6,
+          "georoc_unknown": 430,
+          "pyroxenite_previously_pyroclastic": 7,
+          "mamani_changed": 0,
+          "production_changed": false,
+          "training_authorized": false,
+          "common_policy_binding_pending": true
         }
       }
     }
