@@ -75,3 +75,7 @@ Commit 3226365: 1561 casos, 1557 aprobados, 0 fallos/errores, 4 omitidos, 9/9 co
 ### Validación del candidato y auditoría integral de datos
 
 8b18a86: candidato 10ba552ad7e7fa580968319b9483070fffc43c8a278e13e029256bcb896d46a5 generado localmente, cero fits, producción intacta, nueve pruebas focalizadas aprobadas (1.03 s). Falta revisar manifiesto y auditoría del candidato y tabla primaria Macusani; no repetir comandos ya ejecutados. B11 (propuesta registrada): auditar linaje de cada campo a través de adquisición, armonización, integración, preparación, EDA y matriz TRAIN/TEST, distinguiendo ausencia original de pérdida introducida por el software y agregando regresiones de conservación. M1 primero, M2 en su hito. Ver [restauración y lecciones de auditoría](M1_GEOROC_RESTAURACION_Y_FUENTES_20261129.md). No activar candidato ni entrenar hasta revisar evidencia y contrato.
+
+### Verificación de los cinco archivos del candidato
+
+Candidato 10ba552ad7e7fa580968319b9483070fffc43c8a278e13e029256bcb896d46a5: identidad y cuatro hashes verificados. 4765 filas conservadas, 111 de 114 columnas originales idénticas; solo tres metadatos restaurados, 17 campos de trazabilidad añadidos. 2982 coincidencias verificadas contra el export filtrado, cuatro ambiguas sin asignar, 118 códigos de citas utilizados resueltos en 899 entradas. Restauración candidata verificada; B07 espera Excel Macusani y B11 sigue abierto. No activar candidato ni reentrenar. Ver [verificación](M1_GEOROC_RESTAURACION_Y_FUENTES_20261129.md).

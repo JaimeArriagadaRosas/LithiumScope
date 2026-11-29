@@ -2053,7 +2053,7 @@
     },
     "hito_C": "pending_after_m1",
     "hito_D": "deferred_until_both_models_closed",
-    "next": "review_generated_metadata_candidate_manifest_and_macusani_primary_table_then_audit_full_m1_data_lifecycle_before_ablations",
+    "next": "review_macusani_primary_table_and_complete_m1_data_lifecycle_audit_before_ablations",
     "configuration_audit": {
       "date": "2026-11-29",
       "source_commit": "035de6ead2e60790b365f5baee3c59d25ca8bf1b",
@@ -2110,7 +2110,6 @@
       "historical_blocker": "remote_quota",
       "configuration_scientific_changes_blocker": "campaign_sealed; new_scientific_identity_requires_review",
       "next_decision_inputs": [
-        "metadata_candidate_manifest_and_audit",
         "macusani_primary_table_3778",
         "data_lifecycle_audit",
         "configuration_consumer_audit"
@@ -2248,7 +2247,7 @@
         }
       },
       "metadata_candidate": {
-        "state": "generated_local_focused_tests_passed_pending_manifest_review",
+        "state": "verified_candidate_not_active",
         "entrypoint": "lithiumscope.datasets.management.sources.georoc_metadata_candidate",
         "root": "results/dataset_candidates/m1_metadata",
         "frozen_source_changed": false,
@@ -2259,8 +2258,23 @@
         "focused_tests_seconds": 1.03,
         "fits": 0,
         "production_changed": false,
-        "manifest_received": false,
-        "metadata_audit_received": false
+        "manifest_received": true,
+        "metadata_audit_received": true,
+        "verified_artifact_hashes": 4,
+        "identity_hash_verified": true,
+        "rows": 4765,
+        "unchanged_original_columns": 111,
+        "original_columns": 114,
+        "added_lineage_columns": 17,
+        "unique_matches": 2982,
+        "ambiguous_unassigned": 4,
+        "verified_raw_positions": 2982,
+        "verified_used_citation_codes": 118,
+        "bibliography_entries": 899,
+        "prepared_georoc_rows": 2744,
+        "prepared_georoc_rock_type_restored": 2314,
+        "prepared_georoc_location_and_reference_restored": 2740,
+        "scientific_quality_certified": false
       },
       "data_lifecycle_audit": {
         "id": "B11",
