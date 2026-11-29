@@ -20,7 +20,8 @@ from lithiumscope.model_1.preparation.missing_values import find_age_column, nor
 from lithiumscope.model_1.preparation.quality_control import apply_quality_control
 from lithiumscope.model_1.preparation.target_filtering import filter_target
 from lithiumscope.model_1.preparation.category_cleaning import clean_categories
-from lithiumscope.model_1.preparation.policy import resolve_preparation_policy
+from lithiumscope.model_1.preparation.policy import ANALYTICAL_POLICY, resolve_preparation_policy
+from lithiumscope.datasets.validation.chemistry.primary_overlay import BALANCE_COLUMN, QC_POLICY
 from lithiumscope.model_1.preparation.feature_engineering import add_geochemical_features
 from lithiumscope.model_1.training.preprocessing.tabular import FeatureSchema, select_feature_schema, DERIVED
 from lithiumscope.model_1.validation.spatial import (
@@ -60,6 +61,14 @@ def prepare_training_data(path: Path, model_family: str = "common", *,
         if csv_policy is not None and csv_policy != policy.csv_policy:
             raise ValueError("CSV policy conflicts with M1 preparation policy")
         csv_policy = policy.csv_policy
+    if preparation_policy == ANALYTICAL_POLICY:
+        from lithiumscope.datasets.management.snapshots import verify_snapshot
+        snapshot = verify_snapshot(Path(path).parent)
+        if (Path(path).name != "dataset.csv" or snapshot["identity"]["policy"].get("qc_policy") != QC_POLICY
+                or snapshot["data_sha256"] != audit.dataset_sha256
+                or snapshot["identity"]["sources"].get("metadata") != "7bee44de5c8e247d248e17eab1cfd2e2caab4bff63e2a7b8dc50c1c50a31cfd5"
+                or snapshot["identity"]["sources"].get("workbook") != "ee8a26efb260015035930bc5199e4f94fd078b8dabccfd839aaeec9305ba1666"):
+            raise ValueError("Reviewed analytical snapshot required")
     frame = load_data(path) if csv_policy is None else load_data(path, csv_policy=csv_policy)
     raw_frame = frame.copy()
     audit.capture("01_load_data", frame)
@@ -108,7 +117,7 @@ def prepare_training_data(path: Path, model_family: str = "common", *,
 
     frame = apply_quality_control(
         frame,
-        candidates=list(data_cfg["quality_column_candidates"]),
+        candidates=[BALANCE_COLUMN] if preparation_policy == ANALYTICAL_POLICY else list(data_cfg["quality_column_candidates"]),
         minimum=float(data_cfg["quality_min"]),
         maximum=float(data_cfg["quality_max"]),
     )
