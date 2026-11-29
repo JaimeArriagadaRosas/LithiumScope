@@ -2053,7 +2053,7 @@
     },
     "hito_C": "pending_after_m1",
     "hito_D": "deferred_until_both_models_closed",
-    "next": "verify_analytical_candidate_then_consolidate_identity_grouping_and_consumers",
+    "next": "verify_grouping_candidate_then_audit_consumers_persistence_and_signatures",
     "configuration_audit": {
       "date": "2026-11-29",
       "source_commit": "035de6ead2e60790b365f5baee3c59d25ca8bf1b",
@@ -2110,8 +2110,9 @@
       "historical_blocker": "remote_quota",
       "configuration_scientific_changes_blocker": "campaign_sealed; new_scientific_identity_requires_review",
       "next_decision_inputs": [
-        "analytical_policy_local_report",
-        "identity_and_grouping_policy",
+        "analytical_snapshot_manifest",
+        "grouping_policy_local_report",
+        "publication_and_identity_policy",
         "configuration_consumer_audit",
         "new_training_authorization"
       ]
@@ -2480,7 +2481,7 @@
           "artifact_hashes_verified": 2,
           "mapping_rows_verified": 3420,
           "analytical_candidate": {
-            "state": "implemented_pending_local_validation",
+            "state": "diagnostic_verified_snapshot_manifest_pending",
             "implementation_commit": "8e6bc63a347f68d0159e0027db681dc0a1d83ab6",
             "policy": "m1_reviewed_analytical_v1",
             "qc_policy": "reviewed_inclusive_quantified_v1",
@@ -2499,7 +2500,46 @@
             "expected_retained_censored": 7,
             "research_only": true,
             "training_authorized": false,
-            "production_changed": false
+            "production_changed": false,
+            "validated_commit": "5fd2a9fe8ea1ac69420ba4301781e1f3c43f045e",
+            "run_id": "audit_c77f33f581ea450aa366fefc784e387a",
+            "tests_passed": 23,
+            "checks_passed": 12,
+            "diagnostic_hashes_verified": 4,
+            "candidate_version": "157dac1f029576df2a803971fb6dd4d76dbb4d13ee8e3eb60666610af97b0736",
+            "candidate_data_sha256": "093462406df09844711222144de8bb1c2d06fcc32f31957961d3246b5a7f5c82",
+            "prepared_rows": 3423,
+            "predictors": 33,
+            "groups": 244,
+            "added_rows": [
+              3749,
+              3750,
+              3751
+            ],
+            "removed_rows": [],
+            "changed_common_predictors": [
+              "MgO",
+              "Mg_Number"
+            ],
+            "snapshot_manifest_received": false
+          },
+          "grouping_candidate": {
+            "state": "implemented_pending_local_validation",
+            "implementation_commit": "9f8e90cb5b0c48a3275521b65d5ee9a9f257f3a7",
+            "policy": "m1_grouped_analytical_v1",
+            "grouping_policy": "spatial_cross_source_name_v1",
+            "entrypoint": "lithiumscope.model_1.diagnostics.grouping_policy_review",
+            "expected_spatial_groups": 244,
+            "expected_candidate_groups": 239,
+            "expected_name_pairs": 279,
+            "expected_changed_group_labels": 157,
+            "expected_largest_group": 400,
+            "publication_stress_groups": 47,
+            "publication_stress_largest_group": 1584,
+            "physical_identity_certified": false,
+            "publication_independence_certified": false,
+            "research_only": true,
+            "training_authorized": false
           }
         }
       }

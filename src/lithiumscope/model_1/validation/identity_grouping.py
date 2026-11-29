@@ -29,7 +29,7 @@ def name_links(raw, groups):
     buckets = {}
     for i, row in frame.iterrows():
         source = row.source_dataset
-        if source not in ("GEOROC", "Mamani09 bootstrap"):
+        if pd.isna(source) or source not in ("GEOROC", "Mamani09 bootstrap"):
             continue
         geo = source == "GEOROC"
         label = _name(row.source_sample if geo else row.Sample, georoc=geo)
@@ -69,7 +69,7 @@ def publication_sensitivity(raw, groups):
     pubs = {}
     frame = raw.loc[groups.index, ["source_dataset", "source_publication"]]
     for i, row in frame.iterrows():
-        if row.source_dataset == "GEOROC":
+        if pd.notna(row.source_dataset) and row.source_dataset == "GEOROC":
             for code in set(re.findall(r"\[(\d+)\]", str(row.source_publication))):
                 pubs.setdefault(code, []).append(i)
     links = []

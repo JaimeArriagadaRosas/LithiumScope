@@ -131,3 +131,23 @@ python -m lithiumscope.model_1.diagnostics.analytical_policy_review
 ```
 
 Enviar carpeta de ejecución results/model_1/diagnostics/analytical_policy_review/audit_<id> y manifest.json del nuevo candidato, sin necesidad de enviar dataset.csv por ahora. Siguiente fase: independencia/grupos y consumidores. Sin workflows ni merge.
+
+
+## Consolidación analítica verificada; agrupación conservadora candidata
+
+5fd2a9f: 23 pruebas aprobadas y 12 comprobaciones; 4/4 hashes del diagnóstico audit_c77f33f581ea450aa366fefc784e387a. 3423 filas, 33 predictores, 244 grupos espaciales, tres recuperadas (3749–3751), ninguna retirada. Nueve MgO con bdl sin límite ni sustitución, siete retenidos; solo MgO y Mg_Number cambian entre filas comunes; paridad determinística. Ver M1_QC_BASE_ANALITICA_20261129.md. Manifiesto del snapshot y primary_decisions.json de su raíz todavía pendientes de recepción; diagnóstico recibido y verificado, no repetirlo. Dataset candidato según informe local: 157dac1f029576df2a803971fb6dd4d76dbb4d13ee8e3eb60666610af97b0736, SHA-256 093462406df09844711222144de8bb1c2d06fcc32f31957961d3246b5a7f5c82.
+
+9f8e90c: política opt-in m1_grouped_analytical_v1, conserva toda preparación analítica anterior y añade spatial_cross_source_name_v1. Unión transitiva de grupos espaciales completos cuando existen nombres reportados coincidentes entre GEOROC y Mamani (normalizar espacios extremos, prefijo GEOROC s y mayúsculas; sin imputar nombres ausentes ni usar Li, química o resultados TEST). No elimina observaciones ni certifica identidad física; todas las coincidencias se consideran restricciones conservadoras para evitar separarlas, incluso cuando coordenadas o Li difieren. No modifica configuración, snapshot previo, grupos históricos ni artefactos entrenables. Research-only y guarda existente para impedir ajuste. Si no hay grupos espaciales completos, falla sin fallback aleatorio.
+
+Cálculo descriptivo directo sobre candidato metadata-only, grupos históricos y tres nuevas posiciones en mismas celdas: 279 pares preparados, nueve cruzan grupos espaciales, 244→239 grupos y 157 filas cambian etiqueta de grupo (representante lexicográfico determinista), mayor grupo 294→400. No se usa el objetivo para definir vínculos. Siete nombres numéricos genéricos (1–7) aparecen dentro de una sola fuente en grupos distintos; no se fusionan automáticamente solo por nombre. La revisión de identidad por publicación, réplicas, aliases y muestras omitidas permanece abierta. Sensibilidad adicional con los códigos bibliográficos GEOROC: 110 códigos, 54 abarcan varios grupos después de unión por nombre; unión indiscriminada por código llevaría a 47 grupos, mayor componente 1584/3423. Es una prueba de estrés, no una partición aprobada ni holdout independiente; falta concordancia bibliográfica Mamani–GEOROC y protocolo específico por publicación/depósito. No adoptar unión masiva por publicación sin evaluar viabilidad y definir objetivo de generalización. El hecho de que grupos no crucen folds no garantiza independencia física ni bibliográfica.
+
+Diagnóstico grouping_policy_review sobre el snapshot analítico exacto, diez comprobaciones, cinco nuevas pruebas (incluye invariancia a Li, orden, unión transitiva, fallo sin grupos y bloqueo research-only), dry-run GroupKFold 5×5 sin usar y ni persistir particiones entrenables, tamaños de folds y ausencia de intersección de grupos en el ensayo. Evidencia: group_mapping.csv, name_links.csv, publication_sensitivity.csv, report.json, manifest.json. Pending ejecución local. Siguiente intervención: inventario/verificación de consumidores, persistencia de esquema, firmas y cachés, rutas de entrenamiento/fine-tuning/inferencia/EDA, política de independencia por publicación y admisión de datos aún abierta. Mantener bloqueados fits hasta autorización expresa.
+
+```cmd
+git pull --ff-only
+set "PYTHONPATH=%CD%\src;%CD%"
+python -m pytest tests/scientific/data_quality/test_m1_identity_grouping.py tests/scientific/refinement/test_m1_analytical_policy.py tests/scientific/refinement/test_m1_preparation_policy.py -q
+python -m lithiumscope.model_1.diagnostics.grouping_policy_review
+```
+
+Enviar carpeta results/model_1/diagnostics/grouping_policy_review/audit_<id> y manifest.json y primary_decisions.json de results/dataset_candidates/m1_analytical/157dac1f029576df2a803971fb6dd4d76dbb4d13ee8e3eb60666610af97b0736. No repetir diagnóstico analítico ni enviar archivos históricos.

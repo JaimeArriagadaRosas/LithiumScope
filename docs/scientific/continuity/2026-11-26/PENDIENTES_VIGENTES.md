@@ -115,3 +115,7 @@ ca9696f: 2/2 pruebas y diagnóstico review_complete tras configurar PYTHONPATH; 
 ### B11 — consolidación fase 1 y candidato analítico
 
 5dbe85b: 26 pruebas, 13 comprobaciones, dos hashes y 3420/3420 correspondencias litológicas; cuatro hashes de solapamiento también verificados. 8e6bc63: m1_reviewed_analytical_v1, snapshot separado, balance inclusivo únicamente en registros cuantificados reconciliados, tres posibles recuperaciones, dos censuradas excluidas, nueve marcadores MgO restaurados sin límite inventado. Esperado 3423 filas, 33 predictores, sin ajuste. Pendiente siete pruebas y diagnóstico local, identidad/agrupación, consumidores y firmas, admisión/autorización. Sin alterar activos.
+
+### B11 — candidato analítico verificado y agrupación conservadora
+
+5fd2a9f: 23 pruebas, 12 comprobaciones y cuatro hashes de diagnóstico correctos, 3423 filas y 33 predictores; tres recuperadas, nueve marcadores censurados, solo MgO y Mg_Number cambian entre comunes. Manifiesto del snapshot pendiente. 9f8e90c: agrupación candidata opt-in por coincidencia de nombre entre fuentes, 244→239 grupos esperado, 279 vínculos, 157 cambios de etiqueta; sensibilidad GEOROC por código 47 grupos, mayor 1584, no adoptar automáticamente. Pruebas y diagnóstico local pendientes. No certificar independencia ni autorizar fits. Consumidores, firmas, persistencia, publicación/depósito y admisión pendientes.
