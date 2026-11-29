@@ -108,3 +108,63 @@ def test_maintenance_rejects_conflicting_relocated_digests(tmp_path):
              "sha256": file_sha256(report), "mtime_ns": str(report.stat().st_mtime_ns)}]
     with pytest.raises(ValueError, match="Conflicting digests"):
         _preflight_protection(tmp_path, rows, verify_live=False)
+
+
+def test_split_historical_paths_resolve_only_registered_artifacts(tmp_path):
+    from lithiumscope.results.organization.relocations import (
+        SPLIT_ARTIFACT_RELOCATIONS, canonical_reference,
+    )
+    from lithiumscope.results.packaging.provenance import discover
+
+    assert len(SPLIT_ARTIFACT_RELOCATIONS) == 51
+    assert len(set(SPLIT_ARTIFACT_RELOCATIONS.values())) == 51
+    payloads = {}
+    rows = []
+    for previous, current in SPLIT_ARTIFACT_RELOCATIONS.items():
+        assert canonical_reference(previous) == current
+        payload = put(tmp_path, current, "historical payload")
+        digest = file_sha256(payload)
+        payloads[previous] = digest
+        rows.append({"path": current, "sha256": digest, "hash_state": "verified",
+                     "size_bytes": payload.stat().st_size})
+    unknown = "results/predictions/unregistered_run/model_1/predictions.csv"
+    assert canonical_reference(unknown) == unknown
+    owner = "docs/scientific/continuity/state.json"
+    source = put(tmp_path, owner, {"inputs": {**payloads, unknown: "0" * 64}})
+    before = file_sha256(source)
+    rows.append({"path": owner, "sha256": before, "hash_state": "verified",
+                 "size_bytes": source.stat().st_size})
+    # Some payloads are themselves manifest-like JSON; scope to the owner's references.
+    edges, missing, _, _ = discover(tmp_path, rows)
+    assert {e["target"] for e in edges if e["owner"] == owner and e["status"] == "verified"} == (
+        set(SPLIT_ARTIFACT_RELOCATIONS.values()))
+    assert [e["target"] for e in missing if e["owner"] == owner] == [unknown]
+    assert file_sha256(source) == before
+
+    rows[0]["sha256"] = "1" * 64
+    _, missing, _, _ = discover(tmp_path, rows)
+    assert any(e["target"] == rows[0]["path"] and e["status"] == "hash_mismatch" for e in missing)
+
+
+def test_historical_disabled_m2_routes_classify_without_claiming_availability(tmp_path):
+    from lithiumscope.results.packaging.dependency_review import review_dependencies
+
+    old_cohort = "results/scientific_simulations/m2_rededge_v4_20261113/cohort_783"
+    old_expansion = ("results/scientific_simulations/vnext_20261106/"
+                     "georoc_source_validation/georoc_B_screened_sites.csv")
+    config = put(tmp_path, "config/model_2.yaml",
+                 "training:\n  frozen_expected_rows: 706\n  expansion:\n    enabled: false\n"
+                 "    source_audit_path: results/experiments/integrated/vnext_20261106/"
+                 "georoc_source_validation/georoc_B_screened_sites.csv\n"
+                 "  spectral_v4:\n    expanded_783: "
+                 "results/model_2/experiments/representation/rededge_v4/cohort_783\n")
+    rows = [{"path": "config/model_2.yaml", "hash_state": "verified", "sha256": file_sha256(config)}]
+    missing = [{"owner": "results/model_2/eda/old/manifest.json", "target": target,
+                "kind": "configuration_reference", "status": "missing", "expected_sha256": ""}
+               for target in (old_cohort, old_expansion, "data/required.csv")]
+    report = review_dependencies(tmp_path, rows, missing)
+    assert report["counts"] == {"alternate_783_cohort_unavailable": 1,
+                                "current_expansion_disabled": 1, "unresolved_requires_review": 1}
+    assert report["resolved_by_classification"] == 0
+    assert all(not row["historical_availability_verified"] and not row["deletion_authorized"]
+               for row in report["references"])
