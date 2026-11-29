@@ -19,6 +19,12 @@ def duplicate_evidence(frame: pd.DataFrame, *, coordinate_decimals: int) -> tupl
     unresolved = []
     events = []
     for index, row in frame.iterrows():
+        source = row.get("source_dataset")
+        if pd.isna(source) or str(source).strip().casefold() in {"", "unknown", "none", "nan", "n/a", "na"}:
+            unresolved.append(int(index))
+            continue
+        source_file = row.get("source_file")
+        file_scope = None if pd.isna(source_file) else str(source_file).strip() or None
         ids = {str(row[name]).strip() for name in identifiers if pd.notna(row[name]) and str(row[name]).strip()}
         try:
             lon, lat, li = (float(row[name]) for name in ("Longitude", "Latitude", "Li_icpms"))
@@ -28,7 +34,7 @@ def duplicate_evidence(frame: pd.DataFrame, *, coordinate_decimals: int) -> tupl
         if len(ids) != 1 or not all(np.isfinite([lon, lat, li])) or not (-180 <= lon <= 180 and -90 <= lat <= 90 and li >= 0):
             unresolved.append(int(index))
             continue
-        key = (next(iter(ids)), round(lon, coordinate_decimals), round(lat, coordinate_decimals))
+        key = (str(source).strip(), file_scope, next(iter(ids)), round(lon, coordinate_decimals), round(lat, coordinate_decimals))
         groups.setdefault(key, []).append(int(index))
     for indices in groups.values():
         if len(indices) < 2:
@@ -50,5 +56,6 @@ def duplicate_evidence(frame: pd.DataFrame, *, coordinate_decimals: int) -> tupl
         "identifier_candidates": identifiers,
         "unresolved_rows_retained": unresolved,
         "events": events,
-        "rule": "complete identity, exact coordinates, identical substantive measurements; retain conflicts",
+        "rule": "known same source and file scope, complete identity, exact coordinates, identical substantive measurements; retain conflicts",
+        "cross_source_auto_deduplication": False,
     }

@@ -44,6 +44,7 @@ def test_merge_harmonized_sources_records_deduplication():
     first = pd.DataFrame(
         [
             {
+                "source_dataset": "GEOROC",
                 "source_sample": "A",
                 "Longitude": -70.0,
                 "Latitude": -20.0,
@@ -61,10 +62,11 @@ def test_merge_harmonized_sources_records_deduplication():
     assert audit["duplicates_removed"] == 1
 
 
-def test_merge_coalesces_identifiers_across_sources():
+def test_merge_preserves_unverified_cross_source_matches():
     mamani = pd.DataFrame(
         [
             {
+                "source_dataset": "Mamani09 bootstrap",
                 "Sample": "A-1",
                 "Longitude": -70.0,
                 "Latitude": -20.0,
@@ -75,6 +77,7 @@ def test_merge_coalesces_identifiers_across_sources():
     georoc = pd.DataFrame(
         [
             {
+                "source_dataset": "GEOROC",
                 "source_sample": "A-1",
                 "Longitude": -70.0,
                 "Latitude": -20.0,
@@ -87,5 +90,6 @@ def test_merge_coalesces_identifiers_across_sources():
         [mamani, georoc]
     )
 
-    assert len(merged) == 1
-    assert audit["duplicates_removed"] == 1
+    assert len(merged) == 2
+    assert audit["duplicates_removed"] == 0
+    assert audit["cross_source_auto_deduplication"] is False
