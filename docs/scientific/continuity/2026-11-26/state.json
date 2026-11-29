@@ -1077,10 +1077,11 @@
     "frozen_for_current_branch": true
   },
   "next": [
-    "execute_local_menu_2_1_spatial_competition_once",
-    "review_full_run_and_candidate_integrity_before_retry",
-    "if_eligible_evaluate_selected_methodology_in_separate_academic_protocol",
-    "close_phase5_or_document_blockage_before_phase6"
+    "validate_software_integrally_after_pull",
+    "run_menu_3_6_and_review_critical_input_and_maintenance_closure",
+    "run_M1_preflight_without_fits_and_review_phase5_evidence",
+    "approve_phase6_development_execution_separately",
+    "verify_manual_historical_snapshot_when_remote_quota_returns"
   ],
   "independent_external_holdout": false,
   "main_merge_authorized": false,
@@ -1242,12 +1243,12 @@
       "software": {
         "milestone": "A",
         "stage": "E3.4",
-        "status": "focused_tests_and_preview_passed_automatic_policy_pending_validation"
+        "status": "physical_reorganization_completed_integral_revalidation_pending"
       },
       "model_1": {
         "milestone": "B",
         "scientific_phase": "6.7_implementation_audit",
-        "status": "refinement_implemented_execution_blocked_until_maintenance_review"
+        "status": "phase5_partial_evidence_preserved_preflight_and_execution_authorization_pending"
       }
     },
     "milestones": {
@@ -1257,9 +1258,9 @@
       "D": "blocked_pending_both_models"
     },
     "evidence_stages": {
-      "E1": "reaudit_completed_partial_historical_dependencies",
-      "E2": "cache_cleanup_partially_validated_dependency_review_pending_reaudit",
-      "E3": "focused_tests_and_nonmutating_preview_passed_actual_operations_pending",
+      "E1": "executed_reaudit_pending_after_reorganization",
+      "E2": "local_cleanup_completed_reaudit_pending",
+      "E3": "physical_reorganization_completed_integral_validation_pending",
       "E4": "deferred_until_m1_and_m2_final",
       "E5": "deferred_until_E4"
     },
@@ -1270,7 +1271,7 @@
     "model_2_final_verified": false,
     "model_2_next_branch_required": true,
     "progress_reporting": "each_intervention_milestone_phase_state_evidence_limitations_next_step",
-    "next_action": "validate_noninteractive_policy_then_run_menu_3_6_automatic_conservative_and_review_receipts",
+    "next_action": "validate_relocated_preflight_protection_and_software_then_menu_3_6_and_M1_preflight",
     "storage_architecture": {
       "document": "docs/operations/STORAGE_ARCHITECTURE.md",
       "approved": true,
@@ -1298,7 +1299,9 @@
       "dataset_sha256": "94e78b2662b002184bcfd550be0aacc522f5eec73283d0c12f75be29599bcc94",
       "rows": 3420,
       "groups": 244,
-      "full_evidence_audit": "pending_full_run_and_session_artifacts"
+      "full_evidence_audit": "pending_full_run_and_session_artifacts",
+      "parameter_recovery_verified_inputs": 46,
+      "repeat_authorized": false
     },
     "latest_software_validation": {
       "run_id": "20261128T173441Z_b2118ece784b4d349a15f3ff779b6318",
@@ -1550,7 +1553,7 @@
       "retirement_confirmation": "RETIRAR LOGS COPIADOS"
     },
     "historical_archive": {
-      "state": "H1_H7_initial_selection_workflow_implemented_pending_local_validation",
+      "state": "portable_14_verified_manual_snapshot_pending_verification",
       "default_recovery_map_entries": 14,
       "scope": "explicit_recovered_release_history_only",
       "originals_retained": true,
@@ -1563,12 +1566,12 @@
       "screened_without_findings": 11,
       "all_release_material_identified": false,
       "package_authorized": false,
-      "internal_hash_contracts_reconciled": false,
-      "restoration_verified": false,
-      "remaining": "validate locally, correct real historical blockers, expand reviewed recovery scope if needed",
+      "internal_hash_contracts_reconciled": true,
+      "restoration_verified": true,
+      "remaining": "verify_manual_snapshot_receipt_and_member_hashes_when_remote_quota_returns_then_retire_temporary_tools",
       "layout": "workspace/project_relative_original_paths_with_model_category_run_index",
       "default_recovery_groups": 5,
-      "actual_archive_created": false,
+      "actual_archive_created": true,
       "finalize_cli": "--finalize <organized> --stage <portable> --apply",
       "standalone_training_reproduction_claimed": false,
       "raw_backup_entrypoint_removed": true,
@@ -1585,6 +1588,16 @@
         "unchanged_identity_checked": true,
         "derivation_from_originals_rechecked": true,
         "unknown_absolute_paths_blocked": true
+      },
+      "manual_snapshot": {
+        "state": "verification_pending_remote_quota",
+        "selected_occurrences": 17260,
+        "selected_bytes": 1106411667,
+        "last_observed_processed": 16000,
+        "archive": "results/packaging/historical/manual_<id>/development-history.zip",
+        "receipt_required": true,
+        "originals_retained": true,
+        "publication_authorized": false
       }
     },
     "results_organization": {
@@ -1745,7 +1758,14 @@
       "critical_inputs_verified_before_push": 102,
       "focused_tests_before_push": 44,
       "integral_validation_pending": true,
-      "maintenance_reaudit_pending": true
+      "maintenance_reaudit_pending": true,
+      "relocated_preflight_protection": {
+        "state": "implemented_pending_local_regression",
+        "code_commit": "7f3209fc70f99dbc1105041f4a6924b316f73636",
+        "test_commit": "1796431c79fde429bdb18c3c413ecc618ace4dda",
+        "cases": 2,
+        "original_manifests_modified": false
+      }
     },
     "historical": {
       "portable_selection": {
@@ -1767,13 +1787,15 @@
       "temporary_tools_retirement": "deferred_until_manual_verification"
     },
     "hito_B": {
-      "phase_5_4": "partial_reference_review_pending",
+      "phase_5_4": "partial_six_evaluated_zero_eligible_no_repeat_authorized",
       "source_run": "training_20261128_113054_m0300_84bb154a",
       "parameter_recovery_inputs_verified_before_push": 46,
       "phase_6": "implemented_execution_not_authorized_preflight_pending",
       "phase_7": "pending",
       "fits_authorized": false,
-      "promotion_authorized": false
+      "promotion_authorized": false,
+      "relative_winner": "random_forest__identity",
+      "reference_review": "complete local evidence and gate to review; preserve prior approved references, no promotion"
     },
     "hito_C": "pending_after_m1",
     "hito_D": "deferred_until_both_models_closed",
