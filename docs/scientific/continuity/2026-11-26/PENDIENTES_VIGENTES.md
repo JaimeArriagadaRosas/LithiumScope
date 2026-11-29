@@ -107,3 +107,7 @@ ca9696f: 2/2 pruebas y diagnóstico review_complete tras configurar PYTHONPATH; 
 ### B11 — litología verificada y lectura CSV
 
 3b9f34a: 20 pruebas, seis comprobaciones, cuatro hashes verificados; 135 cambios litológicos, 2983 mapeadas, 430 desconocidas, siete ambiguas. Política opt-in aún no activa. Lectura whole_file_v1 implementada sin modificar default, diagnóstico comparativo y tres pruebas pendientes local. Advertencia de tipos mixtos asociada a Cs_icpms; revisar paridad y memoria antes de activar. Falta evidencia source_overlap y decisión de independencia, QC/censura, consolidación y consumidores. No entrenar.
+
+### B11 — CSV verificado y consolidación incremental
+
+ a5a928f: 4 pruebas, 21 comprobaciones y 3 hashes aprobados; pandas 3.0.6, 402 cambios de tipo Cs_icpms sin cambio de valores, cero avisos whole_file_v1. d9bac64: política opt-in m1_reported_metadata_v1 vincula CSV y litología con esquema e inferencia, research-only y guarda de preprocesador. Diagnóstico integrado y cinco pruebas nuevas pendientes de validación local. QC/censura por fuente, identidad y agrupación, consumidores/serialización/caché y artefactos de solapamiento aún pendientes. No entrenar.

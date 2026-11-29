@@ -35,3 +35,11 @@ def test_policy_schema_roundtrip_and_inference():
     assert new.Rock_type.tolist() == ["plutonic", "ultramafic", "unknown"]
     assert old.Rock_type.tolist() == ["other", "pyroclastic", "unknown"]
     assert new.SiO2.tolist() == old.SiO2.tolist()
+
+
+def test_research_policy_cannot_build_estimator_preprocessor():
+    from lithiumscope.model_1.training.preprocessing.tabular import build_preprocessor
+
+    schema = FeatureSchema(["SiO2"], ["Rock_type"], 2, preparation_policy=CANDIDATE_POLICY)
+    with pytest.raises(ValueError, match="Research-only preparation policy"):
+        build_preprocessor(schema, "random_forest")

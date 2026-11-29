@@ -95,3 +95,21 @@ python -m lithiumscope.model_1.diagnostics.csv_policy_review
 ```
 
 Enviar results/model_1/diagnostics/csv_policy_review/audit_<id> y la carpeta source_overlap/audit_415008648a2b4f618ce255a974b56df2 aún pendiente. Sin nuevas campañas.
+
+
+## Lectura CSV verificada y primera consolidación del contrato común
+
+a5a928f: 4/4 pruebas aprobadas (3.36 s), audit_fc29f1ba701a480ca23c70929290171e, 21/21 comprobaciones, 3/3 hashes de artefactos verificados. Reporte SHA-256 85d576b9cd3c8aa478657ae7868b12f7f5b6ee9701dd2fec2fb01377df4eed2c. Perfil de congelado 114 campos sin diferencias; candidato 131 campos, exclusivamente Cs_icpms con 402 cambios de tipo object→str, cero cambios de representación textual y faltantes. Confirmación local pandas 3.0.6. Cero DtypeWarning en whole_file_v1, X/y/grupos, exclusiones, evidencia de censura, esquema y paridad determinística intactos; referencia histórica reproducida. No repetir diagnóstico. Los hashes del diagnóstico source_overlap siguen pendientes porque no se recibieron sus artefactos.
+
+Primera fase de consolidación (d9bac64): contrato explícito m1_reported_metadata_v1 en preparation/policy.py. Vincula whole_file_v1 y reported_lithology_v1 en prepare_training_data mediante argumento opt-in; conserva la preparación versión 2 y registra el nombre de política en FeatureSchema. prepare_prediction_data resuelve la misma clasificación a partir del esquema. No activa configuración ni altera QC, censura, agrupación espacial o datasets. No utilizar para entrenar: research_only y bloqueo de construcción de preprocesador aprendido en build_preprocessor; esta guarda focalizada no certifica todos los consumidores. No incorpora cambios analíticos de Macusani, no recupera filas omitidas, no resuelve identidad física. La selección de CSV de inferencia a partir de archivos, serializadores específicos, restauración de modelos, EDA, cachés/firmas y demás consumidores deben auditarse antes de activación; el campo opcional nuevo del dataclass podría cambiar firmas o serializaciones incluso con valor None, revisar regresión y compatibilidad de artefactos históricos. La prueba roundtrip JSON directa del esquema no sustituye la verificación de persistencia real. No crear snapshots entrenables ni ajustar estimadores.
+
+Diagnóstico preparation_policy_review: compara flujo real opt-in con candidato metadata-only de lectura estable, coteja matriz histórica y mapeo previamente revisado, exclusiones, censura, selección de lector, esquema y paridad de inferencia; 13 comprobaciones. Cinco pruebas focalizadas (incluidos casos parametrizados y guarda research-only). Validación de integración en entorno Windows pendiente. Ejecutar:
+
+```cmd
+git pull --ff-only
+set "PYTHONPATH=%CD%\src;%CD%"
+python -m pytest tests/scientific/refinement/test_m1_preparation_policy.py tests/scientific/refinement/test_m1_lithology_review.py tests/scientific/refinement/test_m1_csv_policy.py -q
+python -m lithiumscope.model_1.diagnostics.preparation_policy_review
+```
+
+Enviar results/model_1/diagnostics/preparation_policy_review/audit_<id> y source_overlap/audit_415008648a2b4f618ce255a974b56df2. Siguiente fase: definir QC por base analítica y censura con evidencia por muestra, identidad/agrupación conservadora, verificación de consumidores y firmas; nueva identidad y autorización explícita antes de cualquier ajuste. No activar política, no workflows ni promoción.

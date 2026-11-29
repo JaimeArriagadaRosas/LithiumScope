@@ -2053,7 +2053,7 @@
     },
     "hito_C": "pending_after_m1",
     "hito_D": "deferred_until_both_models_closed",
-    "next": "verify_csv_policy_and_source_overlap_artifacts_then_consolidate_common_m1_preparation_contract",
+    "next": "verify_integrated_preparation_binding_then_resolve_analytical_qc_censoring_and_identity_grouping",
     "configuration_audit": {
       "date": "2026-11-29",
       "source_commit": "035de6ead2e60790b365f5baee3c59d25ca8bf1b",
@@ -2111,7 +2111,7 @@
       "configuration_scientific_changes_blocker": "campaign_sealed; new_scientific_identity_requires_review",
       "next_decision_inputs": [
         "source_overlap_artifacts",
-        "csv_policy_local_report",
+        "integrated_preparation_local_report",
         "identity_and_grouping_policy",
         "common_qc_and_censoring_policy",
         "configuration_consumer_audit"
@@ -2435,7 +2435,7 @@
           "ambiguous_label": 7
         },
         "csv_policy": {
-          "state": "opt_in_whole_file_reader_implemented_pending_local_validation",
+          "state": "verified_candidate_common_binding_pending",
           "policy": "whole_file_v1",
           "historical_default": "legacy_chunked",
           "entrypoint": "lithiumscope.model_1.diagnostics.csv_policy_review",
@@ -2445,7 +2445,34 @@
           "raw_missingness_changes": 0,
           "production_changed": false,
           "training_authorized": false,
-          "common_policy_binding_pending": true
+          "common_policy_binding_pending": true,
+          "validated_commit": "a5a928f50a87fb6c9b343477e35a308764cb8255",
+          "run_id": "audit_fc29f1ba701a480ca23c70929290171e",
+          "tests_passed": 4,
+          "checks_passed": 21,
+          "artifact_hashes_verified": 3,
+          "local_pandas": "3.0.6",
+          "candidate_cell_type_changes": 402,
+          "candidate_changed_columns": [
+            "Cs_icpms"
+          ],
+          "text_representation_changes": 0,
+          "whole_file_dtype_warnings": 0
+        },
+        "common_preparation": {
+          "state": "csv_lithology_binding_implemented_pending_local_validation",
+          "implementation_commit": "d9bac642738d52d9b57a45948d3f94b32ebbfdbb",
+          "policy": "m1_reported_metadata_v1",
+          "entrypoint": "lithiumscope.model_1.diagnostics.preparation_policy_review",
+          "research_only": true,
+          "csv_policy": "whole_file_v1",
+          "rock_policy": "reported_lithology_v1",
+          "qc_policy": "historical_anhydrous_bounds",
+          "censoring_policy": "historical_v2",
+          "grouping_policy": "historical_spatial",
+          "training_authorized": false,
+          "production_changed": false,
+          "consumer_and_signature_audit_pending": true
         }
       }
     }
