@@ -119,3 +119,7 @@ ca9696f: 2/2 pruebas y diagnóstico review_complete tras configurar PYTHONPATH; 
 ### B11 — candidato analítico verificado y agrupación conservadora
 
 5fd2a9f: 23 pruebas, 12 comprobaciones y cuatro hashes de diagnóstico correctos, 3423 filas y 33 predictores; tres recuperadas, nueve marcadores censurados, solo MgO y Mg_Number cambian entre comunes. Manifiesto del snapshot pendiente. 9f8e90c: agrupación candidata opt-in por coincidencia de nombre entre fuentes, 244→239 grupos esperado, 279 vínculos, 157 cambios de etiqueta; sensibilidad GEOROC por código 47 grupos, mayor 1584, no adoptar automáticamente. Pruebas y diagnóstico local pendientes. No certificar independencia ni autorizar fits. Consumidores, firmas, persistencia, publicación/depósito y admisión pendientes.
+
+### B11 — agrupación verificada y consumidores (primera fase)
+
+9ce5e22: 17 pruebas, diez comprobaciones, cuatro hashes, 3423 filas, 239 grupos, 279 vínculos agrupados y dry-run 5×5 equilibrado. d7aae96: ablaciones preservan preparation_policy, guardas comunes bloquean políticas y hashes research-only en preprocesador, competencia y preflight. Diez pruebas focalizadas pendientes. Inventario inicial identifica contratos incompletos de firmas/EDA/snapshots y otros consumidores; falta manifiesto original del candidato analítico. No certificar independencia ni ejecutar ajustes. Ver [B11](M1_AUDITORIA_CICLO_DATOS_B11_20261129.md).

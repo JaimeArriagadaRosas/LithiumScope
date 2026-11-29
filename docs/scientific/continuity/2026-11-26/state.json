@@ -2053,7 +2053,7 @@
     },
     "hito_C": "pending_after_m1",
     "hito_D": "deferred_until_both_models_closed",
-    "next": "verify_grouping_candidate_then_audit_consumers_persistence_and_signatures",
+    "next": "verify_consumer_boundary_tests_then_complete_policy_identity_and_experiment_plan",
     "configuration_audit": {
       "date": "2026-11-29",
       "source_commit": "035de6ead2e60790b365f5baee3c59d25ca8bf1b",
@@ -2111,9 +2111,10 @@
       "configuration_scientific_changes_blocker": "campaign_sealed; new_scientific_identity_requires_review",
       "next_decision_inputs": [
         "analytical_snapshot_manifest",
-        "grouping_policy_local_report",
+        "consumer_boundary_tests",
+        "policy_identity_and_remaining_consumers",
         "publication_and_identity_policy",
-        "configuration_consumer_audit",
+        "controlled_ablation_plan",
         "new_training_authorization"
       ]
     },
@@ -2524,7 +2525,7 @@
             "snapshot_manifest_received": false
           },
           "grouping_candidate": {
-            "state": "implemented_pending_local_validation",
+            "state": "diagnostic_verified_research_only",
             "implementation_commit": "9f8e90cb5b0c48a3275521b65d5ee9a9f257f3a7",
             "policy": "m1_grouped_analytical_v1",
             "grouping_policy": "spatial_cross_source_name_v1",
@@ -2539,6 +2540,39 @@
             "physical_identity_certified": false,
             "publication_independence_certified": false,
             "research_only": true,
+            "training_authorized": false,
+            "validated_commit": "9ce5e22de72cc93eb0d3d5bce684cd18e2148f08",
+            "run_id": "audit_2e80f44c0045457e8b968738ace02661",
+            "tests_passed": 17,
+            "checks_passed": 10,
+            "artifact_hashes_verified": 4,
+            "prepared_rows": 3423,
+            "candidate_groups": 239,
+            "name_pairs": 279,
+            "changed_group_labels": 157,
+            "largest_candidate_group": 400,
+            "nested_dry_run_feasible": true
+          },
+          "consumer_audit": {
+            "state": "first_boundary_fixes_pending_local_validation",
+            "implementation_commit": "d7aae960f1f75c404afebc65f5d9d331894d46fd",
+            "ablation_policy_preserved": true,
+            "training_boundary_guards": [
+              "build_preprocessor",
+              "run_model_1_competition",
+              "run_model_1_preflight"
+            ],
+            "focused_test_count": 10,
+            "pending": [
+              "prepared_snapshot_policy",
+              "training_signature_policy",
+              "eda_cache_policy",
+              "artifact_serialization",
+              "other_schema_constructors",
+              "configuration_consumers",
+              "file_inference",
+              "publication_independence"
+            ],
             "training_authorized": false
           }
         }
