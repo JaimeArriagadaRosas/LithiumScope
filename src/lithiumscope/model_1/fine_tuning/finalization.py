@@ -31,6 +31,28 @@ def _read_completed(reader, directory, prefix, expected):
     return folder, manifest
 
 
+def _verify_source_inputs(reader, spatial_preflight, academic_report):
+    """Recheck the shared frozen evidence, including relocated logical references."""
+    for record in (spatial_preflight, academic_report):
+        if (record.get("state") != "complete" or record.get("fits") != 0
+                or record.get("promotion") is not False
+                or not isinstance(record.get("inputs"), dict) or not record["inputs"]):
+            raise ValueError("Incomplete source preflight evidence")
+    if spatial_preflight.get("partition_changed") is not False:
+        raise ValueError("Refinement partition changed")
+    inputs = spatial_preflight["inputs"]
+    if any(inputs.get(name) != digest for name, digest in academic_report["inputs"].items()):
+        raise ValueError("Academic source inputs differ from shared preflight")
+    if spatial_preflight["source_sha256"] not in inputs.values():
+        raise ValueError("Frozen source digest is not bound to preflight")
+    for name, digest in inputs.items():
+        if (not isinstance(digest, str) or len(digest) != 64
+                or any(c not in "0123456789abcdef" for c in digest)):
+            raise ValueError("Invalid source input digest")
+        reader.checked(reader.root / name, digest)
+    reader.verify()
+
+
 def _summary(reader, spatial_run, academic_run):
     spatial, sm = _read_completed(reader, spatial_run, "spatial_", SPATIAL_OUTPUTS)
     academic, am = _read_completed(reader, academic_run, "academic_", ACADEMIC_OUTPUTS)
@@ -40,6 +62,7 @@ def _summary(reader, spatial_run, academic_run):
             or sp["academic"] != ac["academic"] or sm["contract"]["device"] != ac["device"]
             or am["direct_comparability"] is not False or am["release_eligible"] is not False):
         raise ValueError("Academic and spatial runs do not share the verified preparation")
+    _verify_source_inputs(reader, sp, ac["academic"])
     decision = reader.json(spatial / "development_decision.json", sm["outputs"]["development_decision.json"])
     if (any(decision[key] is not False for key in
             ("academic_used_for_selection", "promotion", "release_eligible", "full_cohort_fit", "independent_holdout"))
