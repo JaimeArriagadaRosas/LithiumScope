@@ -26,7 +26,10 @@ def _safe_directory(path, root):
 
 
 def prepare_refinement():
-    verified = verify_preflight()
+    return _persist_preflight(verify_preflight())
+
+
+def _persist_preflight(verified):
     root = PROJECT_ROOT.resolve()
     base = _safe_directory(root / "results/model_1/fine_tuning", root)
     identity = canonical_json_hash(verified.report)
@@ -54,8 +57,8 @@ def run_refinement(device):
     return _execute_verified(verified, device)
 
 
-def _execute_verified(verified, device):
-    if not POLICY.contract()["execution_authorized"]:
+def _execute_verified(verified, device, *, confirmed=False):
+    if confirmed is not True:
         raise RuntimeError("Phase-6 execution is not authorized")
     from lithiumscope.core.execution.tracker import ExperimentTracker
     from lithiumscope.core.states import RunState
@@ -71,7 +74,8 @@ def _execute_verified(verified, device):
 
     root = PROJECT_ROOT.resolve()
     # Normalize tuple-valued device fields before hashing and comparing persisted JSON.
-    contract = json.loads(json.dumps({"preflight": verified.report, "device": asdict(device)},
+    contract = json.loads(json.dumps({"preflight": verified.report, "device": asdict(device),
+                                     "execution_authorized": True, "authorization_scope": "development_only"},
                                      allow_nan=False))
     identity = canonical_json_hash(contract)
     directory = _safe_directory(root / "results/model_1/fine_tuning" / f"spatial_{identity[:20]}", root)
@@ -152,14 +156,22 @@ def _execute_verified(verified, device):
     return directory
 
 
-def run_development_campaign(device):
-    """Future full development campaign; both protocols must be authorized."""
-    from lithiumscope.model_1.fine_tuning.academic.protocol import academic_contract
-    if not POLICY.contract()["execution_authorized"] or not academic_contract()["execution_authorized"]:
+def run_development_campaign(device, *, confirmed=False):
+    """Execute both protocols only after explicit operator authorization and fresh preflight."""
+    if confirmed is not True:
         raise RuntimeError("Development campaign execution is not authorized")
     from lithiumscope.model_1.fine_tuning.academic.pipeline import execute_verified_academic
     from lithiumscope.model_1.fine_tuning.finalization import consolidate_development
     verified = verify_preflight()
-    spatial = _execute_verified(verified, device)
-    academic = execute_verified_academic(verified, device)
+    report = verified.report
+    if (report.get("state") != "complete" or report.get("fits") != 0
+            or report.get("promotion") is not False or report.get("partition_changed") is not False
+            or verified.academic is None or verified.academic.report != report.get("academic")
+            or verified.academic.report.get("state") != "complete"):
+        raise ValueError("Incomplete development campaign preflight")
+    _verify_inputs(report, PROJECT_ROOT.resolve())
+    _persist_preflight(verified)
+    print("[OK] Preflight M1 verificado; inicio de campaña de desarrollo.", flush=True)
+    spatial = _execute_verified(verified, device, confirmed=True)
+    academic = execute_verified_academic(verified, device, confirmed=True)
     return consolidate_development(PROJECT_ROOT, spatial, academic)
