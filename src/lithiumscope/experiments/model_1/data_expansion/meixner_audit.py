@@ -31,7 +31,7 @@ def run():
     query=rows.loc[~rows.repeat&rows.Li_ppm.notna()].copy()
     source=local_training_source("model_1")
     digest=file_sha256(source)
-    expansion=RESULTS_DIR/"model_1/expansion"/EXPANSION
+    expansion=RESULTS_DIR/"model_1/experiments/expansion"/EXPANSION
     if file_sha256(expansion/"manifest.json")!=EXPANSION_SHA:
         raise ValueError("Expansion manifest differs")
     evidence,_,_,_,links=load_evidence(expansion)
@@ -76,7 +76,7 @@ def run():
     summary["historical_name_match"]=summary.excel_row.isin(edges.loc[edges.candidate_source.eq("historical_raw"),"excel_row"])
     summary["prepared_historical_name_match"]=summary.excel_row.isin(edges.loc[
         edges.candidate_source.eq("historical_raw")&edges.candidate_position.isin(prepared.x.index.astype(str)),"excel_row"])
-    out=RESULTS_DIR/"generalization/model_1_meixner_identity_audit"/(datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")+"_"+uuid4().hex[:8])
+    out=RESULTS_DIR/"model_1/experiments/data_sources/audits/meixner_identity"/(datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")+"_"+uuid4().hex[:8])
     out.mkdir(parents=True,exist_ok=False)
     tables={"a1_inventory.csv":rows,"sample_review.csv":summary,"identity_edges.csv":edges,
             "partition_inventory.csv":pd.DataFrame(inventory)}

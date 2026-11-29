@@ -13,10 +13,13 @@ def run(groups):
     from lithiumscope.experiments.shared.robustness_evidence import find_reusable_robustness
 
     with run_log("simulations", "saved_version_comparison"):
-        path = run_version_comparison(groups=groups)
-    record = json.loads(path.read_text(encoding="utf-8"))
-    print(f"Comparaciones guardadas: {record['state']} | {path}")
-    for group, detail in record["models"].items():
+        paths = run_version_comparison(groups=groups)
+    comparison_complete = True
+    for group, path in paths.items():
+        record = json.loads(path.read_text(encoding="utf-8"))
+        print(f"Comparaciones guardadas {group}: {record['state']} | {path}")
+        comparison_complete &= record["state"] == "complete"
+        detail = record["models"][group]
         if detail["state"] != "complete":
             print(f"[PENDIENTE] {group}: {detail.get('reason', 'Evidencia no disponible')}")
     print("Las pruebas de robustez son complementarias; no reconstruyen OOF ni entrenan modelos.")
@@ -29,19 +32,19 @@ def run(groups):
             print(f"[PENDIENTE] Robustez {group}: {reason}")
             pending.append(group)
     if not pending:
-        return record["state"] == "complete"
+        return comparison_complete
     if choose("¿Autorizar ejecución de los escenarios pendientes? [s/n]: ", {"s", "n"}) != "s":
         print("Escenarios pendientes no ejecutados.")
-        return record["state"] == "complete"
+        return comparison_complete
     outcomes = []
     for group in pending:
         try:
             with run_log("simulations", "registered_" + group):
-                simulation = run_registered_simulations(groups=(group,), include_saved_oof=False)
+                simulation = run_registered_simulations(groups=(group,), include_saved_oof=False)[group]
             evidence = json.loads(simulation.read_text(encoding="utf-8"))
             print(f"Escenarios {group}: {evidence['state']} | {simulation}")
             outcomes.append(evidence["state"] == "COMPLETADO")
         except Exception as exc:
             print(f"[ERROR] Robustez {group}: {exc}")
             outcomes.append(False)
-    return record["state"] == "complete" and all(outcomes)
+    return comparison_complete and all(outcomes)

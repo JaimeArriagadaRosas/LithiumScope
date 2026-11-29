@@ -27,7 +27,7 @@ def run_diagnostics(
     root: Path = PROJECT_ROOT, dest: Path | None = None,
 ) -> dict:
     out = dest or (
-        RESULTS_DIR / "scientific_simulations" / "vnext_20261106" / "stage2_m1"
+        RESULTS_DIR / "experiments/integrated/vnext_20261106" / "stage2_m1"
     )
     paired = pd.read_csv(out / "m1_paired_oof.csv")
     groups = build_spatial_groups(paired)

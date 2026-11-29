@@ -83,7 +83,7 @@ def profile(spec, paths, receipt, base_path, *, output_root=None, availability_c
                 file_sha256(Path(georoc_ingestion_transform.__file__)),file_sha256(Path(georoc_ingestion.__file__)),
                 file_sha256(Path(georoc_raw_reader.__file__)),file_sha256(Path(research_view.__file__)),file_sha256(Path(eda_statistics.__file__))],
         "versions":{p:version(p) for p in ("pandas","numpy","matplotlib")}})
-    root=Path(output_root) if output_root else RESULTS_DIR/"model_1"/"candidate_eda"/spec.key
+    root=Path(output_root) if output_root else RESULTS_DIR/"model_1"/"experiments/data_sources/profiles"/spec.key
     cached=find_compatible(root,key)
     if cached:
         if not return_reuse:

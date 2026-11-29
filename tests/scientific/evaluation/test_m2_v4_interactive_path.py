@@ -36,16 +36,16 @@ LOCAL_V4_AVAILABLE = all(
     (PROJECT_ROOT / name).is_file()
     for name in (
         "data/processed/model_2/training_manifest.csv",
-        "results/scientific_simulations/m2_rededge_v4_20261113/cohort_706/training_v4_170.csv",
-        "results/scientific_simulations/m2_rededge_v4_20261113/cohort_706/rededge_quality.csv",
-        "results/scientific_simulations/sentinel_methodology_20261112/inventory/local_patch_inventory_783.csv",
+        "results/model_2/experiments/representation/rededge_v4/cohort_706/training_v4_170.csv",
+        "results/model_2/experiments/representation/rededge_v4/cohort_706/rededge_quality.csv",
+        "results/model_2/experiments/representation/sentinel_methodology/inventory/local_patch_inventory_783.csv",
     )
 )
 LOCAL_V4_EXPANDED_AVAILABLE = LOCAL_V4_AVAILABLE and all(
     (PROJECT_ROOT / name).is_file()
     for name in (
         "data/processed/model_2/vnext_expanded/training_manifest.csv",
-        "results/scientific_simulations/m2_rededge_v4_20261113/cohort_783/training_v4_170.csv",
+        "results/model_2/experiments/representation/rededge_v4/cohort_783/training_v4_170.csv",
     )
 )
 requires_local_v4 = pytest.mark.skipif(

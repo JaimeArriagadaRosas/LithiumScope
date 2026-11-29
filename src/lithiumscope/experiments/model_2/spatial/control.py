@@ -11,7 +11,7 @@ from lithiumscope.tools.acquisition.sentinel2.pilot import read_asset_isolated, 
 from lithiumscope.tools.acquisition.sentinel2.provider import _asset_href
 from lithiumscope.experiments.scenarios.imagery import evaluate_model_2_image
 
-BASE = Path("results/scientific_simulations")
+BASE = Path("results/model_2/experiments/robustness")
 DIRECTIONS = {"north": (1,0), "east": (0,1), "south": (-1,0), "west": (0,-1)}
 
 

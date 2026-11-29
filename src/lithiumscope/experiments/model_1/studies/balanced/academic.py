@@ -39,7 +39,7 @@ def run_academic(*,trials=20,output_root=None):
     prepared,keep,domain=cohort(source)
     x,y,groups=(v.loc[keep] for v in (prepared.x,prepared.y,prepared.groups))
     device=detect_device(prefer_gpu=False)
-    root=output_root or RESULTS_DIR/"generalization"/"model_1_oasis_like"
+    root=output_root or RESULTS_DIR/"model_1/experiments/benchmarks/oasis"
     destination=root/(datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")+"_"+uuid4().hex[:8])
     destination.mkdir(parents=True)
     manifest={"state":"running","scope":"academic_approximation_own_truncated_cohort",

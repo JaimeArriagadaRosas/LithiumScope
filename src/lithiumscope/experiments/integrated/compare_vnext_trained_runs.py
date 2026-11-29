@@ -18,12 +18,12 @@ from lithiumscope.experiments.integrated.comparison.evidence import (
 from lithiumscope.experiments.integrated.comparison.compare_m1 import compare_m1
 from lithiumscope.experiments.integrated.comparison.compare_m2 import compare_m2
 
-OUTPUT = RESULTS_DIR / "scientific_simulations" / "vnext_20261106" / "stage5_training_comparison"
+OUTPUT = RESULTS_DIR / "experiments/integrated/vnext_20261106" / "stage5_training_comparison"
 
 def run(root: Path = PROJECT_ROOT, output: Path | None = None) -> dict:
     root = Path(root).expanduser().resolve()
     output = Path(output).expanduser().resolve() if output is not None else (
-        root / "results" / "scientific_simulations" / "vnext_20261106" / "stage5_training_comparison"
+        root / "results" / "experiments/integrated/vnext_20261106" / "stage5_training_comparison"
     )
     with run_log("experiments", "saved_run_comparison"):
         return _run_comparison(root, output)

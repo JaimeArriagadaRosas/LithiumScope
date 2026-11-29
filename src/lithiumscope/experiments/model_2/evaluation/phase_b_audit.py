@@ -5,7 +5,7 @@ Example:
      --manifest data/processed/model_2/vnext_expanded/training_manifest.csv \
      --features data/processed/model_2/vnext_expanded/spectral_features.csv \
      --folds results/model_2/runs/<run>/manifests/scientific_folds.json \
-     --output results/scientific_simulations/<new-run>/phase_b_audit
+     --output results/model_2/validation/external/<new-run>/phase_b_audit
 
 It never trains a model or changes historical folds. Strict validation is opt-in.
 """

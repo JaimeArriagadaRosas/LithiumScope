@@ -120,7 +120,8 @@ def run_pytest(root: Path, logs: Path, current_commit: str | None) -> dict:
         identity = summary["run_id"]
         if not re.fullmatch(r"\d{8}T\d{6}Z_[a-f0-9]{32}", identity):
             raise ValueError("Invalid test identity")
-        directory = local_path(root, f"results/tests/{identity}")
+        from lithiumscope.results.validation_storage import find_run
+        directory = local_path(root, find_run(root, identity))
         report = test_report(root, directory / "summary.json", current_commit)
         report["breakdown"] = junit_breakdown(directory / "junit.xml")
         current = git_identity(root)

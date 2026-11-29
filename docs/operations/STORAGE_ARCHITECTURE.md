@@ -133,3 +133,66 @@ Se revisaron productores de EDA M1/M2, manifiestos de EDA, workbook compartido, 
 Las operaciones de copia, retirada y traslado revalidan pertenencia completa antes de actuar, protección Git cuando corresponde y hashes de destino. La verificación de cierre rechaza comprobantes incompletos, inconsistentes y no ligados al inventario; detecta adiciones estables inesperadas y no declara completo un flujo interrumpido. Un rollback inmediato es best-effort, no una transacción durable frente a terminación abrupta.
 
 El árbol Git del bloque 912519d contiene 330 módulos test_*.py, 18 módulos directos de storage, ninguna carpeta src/tests con más de 20 módulos Python directos, ningún nombre test_*.py duplicado y ninguna profundidad incorrecta. Los módulos modificados fueron comprobados por conteo estático de líneas; el comprobador global, Ruff y pytest quedan pendientes. CI mantiene push exclusivo a main; commits de trabajo con [skip ci]. No se ejecutaron entrenamientos, migraciones ni empaquetado real.
+
+### Diagnosticos locales: distribucion por responsabilidad
+
+Los diagnosticos compartidos se clasifican en results/diagnostics/software, resources, inference y training. Los diagnosticos exclusivos pertenecen a results/model_1/diagnostics o results/model_2/diagnostics; el EDA de linaje queda bajo results/model_1/eda/coordinate_lineage. Las importaciones pertenecen a results/packaging/imports y los logs de consola a logs/sessions. Salud y desarrollo publican atomicamente latest; un error se registra en last_failed sin sustituir el informe vigente. Las rutas originales en documentos historicos conservan su procedencia; el mapeo y hashes constan en results/packaging/migrations/diagnostics_reorganization_b3a0d54e0211483190c59930e9bf7e45/receipt.json. Las auditorias cientificas con --output explicito deben usar su destino canonico y no sobrescribir evidencia congelada automaticamente. No se modifican metricas ni se ejecutan ajustes durante la migracion.
+
+### Evaluacion de candidatos entrenados
+
+Las comparaciones de candidatos se guardan por modelo bajo results/model_1/validation/candidates o results/model_2/validation/candidates, con un manifiesto evaluation.json y predicciones por ejecucion. No se crean carpetas sin candidatos evaluables. El coordinador CLI candidate_admin evaluate permite --model model_1 o --model model_2; sin seleccion evalua ambos de forma separada. La demostracion sigue siendo comparativa y no autoriza promocion. release_candidates conserva exclusivamente la responsabilidad de empaquetado/publicacion conjunta. Los candidatos de datos (candidate_audit, candidate_eda) no se modifican en esta intervencion.
+
+### Retencion local de resultados M1
+
+Se conserva la ultima EDA completa por cohorte y fuente, junto con ejecuciones anteriores referenciadas por entrenamiento, preparacion, auditorias o contratos. Los indices derivados del EDA M1 se ubican en results/model_1/eda/index. Los intentos fallidos y catalogos parciales se retiran solo si hay sustituto verificado y no hay referencias activas. Los resultados de fine-tuning y las referencias congeladas no se modifican. La auditoria de candidatos de datos se genera en results/model_1/experiments/data_sources/screening.
+
+### Predicciones por modelo
+
+Cada prediccion se publica en results/model_1/predictions/<run_id> o results/model_2/predictions/<run_id>. La ejecucion integrada comparte run_id, con evidencia conjunta unica en joint del M1; ambos manifiestos identifican el par. El informe y bundle reconstruyen una vista temporal verificada. La demostracion es un modo. El cache espectral M2 se guarda en .cache/model_2/spectral_v4. Las rutas de archivos historicos externos permanecen como contratos de lectura explicitos.
+
+### Arquitectura M1: fuentes y preparacion
+
+- results/model_1/candidate_eda -> results/model_1/experiments/data_sources/profiles
+- results/model_1/source_catalog -> results/model_1/experiments/data_sources/catalog
+- results/model_1/expansion -> results/model_1/experiments/expansion
+- results/model_1/final_data_preparation -> results/model_1/data_preparation/preparation
+- results/model_1/final_treatment_evaluation -> results/model_1/data_preparation/evaluation
+- results/model_1/final_data_closure -> results/model_1/data_preparation/closure
+
+Los manifiestos congelados conservan su identidad logica y se resuelven a la ubicacion canonica. La verificacion acepta exclusivamente los hashes originales o la revision exacta de rutas. No se crean carpetas legacy ni se modifican metricas.
+
+### Verificacion EDA y preparacion por modelo
+
+Cada modelo publica sus informes en eda/verification o data_preparation/verification; la verificacion combinada historica se guarda en data_preparation/verification/combined. Se mantiene latest_complete y, cuando corresponde, latest_incomplete sin sobreescribir el informe completo. Una nueva ejecucion completa retira el informe incompleto anterior. El menu coordinador muestra cada ruta. No se crea results/eda_verification.
+
+### Estudios de generalizacion por responsabilidad
+
+Los productores y consumidores utilizan el espacio experiments del modelo propietario. Se mantienen las identidades de estudios y los manifiestos congelados. El mapa de ubicaciones canonicas esta en results/organization/relocations.py. No se crea una raiz results/generalization. Las ejecuciones comparables se retiran solo previa comprobacion de sustitucion y dependencias.
+
+### Simulaciones: evidencia espectral M2
+
+- results/scientific_simulations/m2_rededge_v4_20261113 -> results/model_2/experiments/representation/rededge_v4
+- results/scientific_simulations/sentinel_methodology_20261112 -> results/model_2/experiments/representation/sentinel_methodology
+- results/scientific_simulations/m2_phase_a_20261111 -> results/model_2/diagnostics/training/phase_a
+- results/scientific_simulations/m2_phase_d_20261112 -> results/model_2/validation/external/physical_labels
+
+Los parches y metadatos originales se conservan byte a byte; no se clasifican como cache descartable. Los manifiestos congelados conservan sus referencias historicas.
+
+### Simulaciones: evidencia integrada y validacion externa
+
+- results/scientific_simulations/academic_evidence -> results/experiments/integrated/academic_evidence
+- results/scientific_simulations/final_scope_closure -> results/experiments/integrated/scope_closure
+- results/scientific_simulations/external_geochemistry_audit -> results/model_2/validation/external/geochemistry
+- results/scientific_simulations/leakage_safe_m2 -> results/model_2/validation/leakage_control
+
+Los 17 archivos previamente rastreados mantienen su visibilidad mediante excepciones exactas de .gitignore; no se ha modificado el indice de Git.
+
+### Comparaciones, robustez y tratamientos
+
+La ejecucion de ambos modelos utiliza un identificador comun y manifiestos independientes en validation/version_comparisons y experiments/robustness. Los informes de tratamientos apuntan a los archivos originales por ruta relativa y SHA256, sin copiar tablas. Los registros parciales no sustituyen la ultima verificacion completa.
+
+Los destinos de campanas historicas no disponibles tambien se actualizaron, sin recrear datos ni ejecutar adquisiciones. La campana integrada vnext conserva su jerarquia bajo experiments/integrated/vnext_20261106. No se garantiza disponibilidad de sus insumos archivados.
+
+### Resultados de tests y retencion
+
+Los resultados de la suite completa se guardan en results/tests/validation/runs y los focalizados en results/tests/focused/runs. Los indices no duplican evidencia. Los resultados se vinculan con su sesion y huella del codigo local; un pytest aprobado no implica una validacion integral aprobada. Los resultados previos sustituidos se retiran con recibos de resumen y hashes, manteniendo los logs. Las referencias activas protegen la evidencia. Baseline y historical_fixtures permanecen sellados mientras subsista su contexto historico.

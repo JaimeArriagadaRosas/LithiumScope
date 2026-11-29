@@ -19,7 +19,7 @@ def _sha(path: Path) -> str:
 def compile_report(root: Path) -> Path:
     from lithiumscope.persistence.load_model import load_latest_model
 
-    output = root / "results" / "scientific_simulations" / "academic_evidence"
+    output = root / "results" / "experiments/integrated/academic_evidence"
     output.mkdir(parents=True, exist_ok=True)
     bundle, model_file = load_latest_model("model_2")
     model_file = Path(model_file)
@@ -30,11 +30,11 @@ def compile_report(root: Path) -> Path:
     key = _sha(model_file)[:12] + "-" + _sha(cfg_path)[:12]
     run_id = f"academic-evidence-{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}-{key}"
     sources = {
-        "historical_2023_2025": root / "results/scientific_simulations/batch_m2/batch_m2.csv",
-        "seasonal_and_shift_2025": root / "results/scientific_simulations/campaign_2025/batch/batch_m2.csv",
-        "same_scene_spatial_pilot": root / "results/scientific_simulations/controlled_spatial/spatial_robustness.csv",
-        "verified_east_pairs": root / "results/scientific_simulations/controlled_spatial/all_verified_east_pairs.csv",
-        "m1_stress": root / "results/scientific_simulations/batch_m1/batch_m1.csv",
+        "historical_2023_2025": root / "results/model_2/experiments/robustness/batch_m2/batch_m2.csv",
+        "seasonal_and_shift_2025": root / "results/model_2/experiments/robustness/campaign_2025/batch/batch_m2.csv",
+        "same_scene_spatial_pilot": root / "results/model_2/experiments/robustness/controlled_spatial/spatial_robustness.csv",
+        "verified_east_pairs": root / "results/model_2/experiments/robustness/controlled_spatial/all_verified_east_pairs.csv",
+        "m1_stress": root / "results/model_1/experiments/robustness/batch_m1/batch_m1.csv",
     }
     records = []
     trace = {}

@@ -28,7 +28,7 @@ def stage(number, title):
 
 def _run_directory(root):
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S_%fZ")
-    directory = root / "model_1/final_data_preparation" / f"preparation_{stamp}_{uuid4().hex[:8]}"
+    directory = root / "model_1/data_preparation/preparation" / f"preparation_{stamp}_{uuid4().hex[:8]}"
     directory.mkdir(parents=True,exist_ok=False)
     return directory
 
@@ -57,7 +57,7 @@ def run(source, *, root=None, research_root=None):
         print(f"    Cohorte: {len(x)} filas | {len(numeric)+len(categorical)} variables | {groups.nunique()} grupos")
         print(f"    Fuentes con evidencia íntegra: {len(profiles)}/6")
         stage(2,"Decisiones de fuentes adicionales")
-        decisions = apply_decisions(profiles,issues,root/"model_1/source_catalog")
+        decisions = apply_decisions(profiles,issues,root/"model_1/experiments/data_sources/catalog")
         write_json(directory/"source_decisions.json",decisions)
         for row in decisions:
             print(f"    {row['source']:<30} {row['state']}")

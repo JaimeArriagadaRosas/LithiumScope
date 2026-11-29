@@ -74,11 +74,11 @@ def required_historical_paths() -> tuple[Path, ...]:
     ]
     v4 = Path("results/model_2/runs") / M2_RUNS[-1] / "tables"
     paths.extend([
-        Path("results/scientific_simulations/vnext_20261106/stage5_training_comparison/m1_paired_comparison.json"),
+        Path("results/experiments/integrated/vnext_20261106/stage5_training_comparison/m1_paired_comparison.json"),
         v4 / "old_release_protocol_comparison_706.csv",
         v4 / "old_release_protocol_intervals_706.csv",
         v4 / "competition_ranking.csv",
-        Path("results/scientific_simulations/m2_rededge_v4_20261113/cohort_706/spectral_identity_summary.json"),
+        Path("results/model_2/experiments/representation/rededge_v4/cohort_706/spectral_identity_summary.json"),
     ])
     return tuple(paths)
 
@@ -116,7 +116,7 @@ def _historical_evidence(m1_identity: dict, m2_identity: dict,
     m1 = [_selection_row("model_1", run_id, root) for run_id in M1_RUNS]
     m2 = [_selection_row("model_2", run_id, root) for run_id in M2_RUNS]
     paired = _read_json(
-        root / "results/scientific_simulations/vnext_20261106"
+        root / "results/experiments/integrated/vnext_20261106"
         / "stage5_training_comparison/m1_paired_comparison.json"
     )
     v4_dir = root / "results/model_2/runs" / M2_RUNS[-1] / "tables"
@@ -131,7 +131,7 @@ def _historical_evidence(m1_identity: dict, m2_identity: dict,
     if len(selected_ci) != 1:
         raise ValueError("M2 bootstrap confidence intervals are missing")
     spectral = _read_json(
-        root / "results/scientific_simulations/m2_rededge_v4_20261113"
+        root / "results/model_2/experiments/representation/rededge_v4"
         / "cohort_706/spectral_identity_summary.json"
     )
     v4_ranking = pd.read_csv(v4_dir / "competition_ranking.csv")

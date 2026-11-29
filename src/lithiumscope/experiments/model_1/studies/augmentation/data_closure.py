@@ -61,9 +61,9 @@ def transfer_weights(historical_y,candidate_y,tail_only=False):
 
 
 def load_candidates(digest):
-    root=RESULTS_DIR/"generalization/model_1_directed_transfer_preflight"/PREFLIGHT
+    root=RESULTS_DIR/"model_1/experiments/data_sources/audits/transfer_preflight"/PREFLIGHT
     m,_=verified_run(root,"directed_transfer_preflight",PREFLIGHT_SHA)
-    chen=RESULTS_DIR/"generalization/model_1_chen_overlap_audit"/CHEN_RUN
+    chen=RESULTS_DIR/"model_1/experiments/data_sources/audits/chen_overlap"/CHEN_RUN
     cm,_=verified_run(chen,"chen_overlap_screen",CHEN_MANIFEST)
     if m["source_sha256"]!=digest or cm["source_sha256"]!=digest or m["chen_manifest_sha256"]!=CHEN_MANIFEST:
         raise ValueError("Source identity differs")
@@ -103,7 +103,7 @@ def candidate_features(rows,x,measured):
 
 
 def archived_smoter(x,pilot,digest):
-    root=RESULTS_DIR/"generalization/model_1_enriched_augmentation"/AUGMENTATION
+    root=RESULTS_DIR/"model_1/experiments/augmentation/enriched"/AUGMENTATION
     if file_sha256(root/"manifest.json")!=AUGMENTATION_SHA:
         raise ValueError("Synthetic experiment manifest differs")
     m=read(root/"manifest.json")
@@ -131,7 +131,7 @@ def run(allow_unverified_metadata=False):
     if len(x)!=3263 or len(x.columns)!=33 or len(prepared.x)!=3420:
         raise ValueError("Frozen cohort differs")
     splits=list(KFold(5,shuffle=True,random_state=SEED).split(x))
-    pilot,_=check_pilot(RESULTS_DIR/"generalization/model_1_oasis_like"/PILOT,x,y,groups,splits,digest,domain)
+    pilot,_=check_pilot(RESULTS_DIR/"model_1/experiments/benchmarks/oasis"/PILOT,x,y,groups,splits,digest,domain)
     a,archive_features=load_reference(x,pilot,digest)
     b=archived_smoter(x,pilot,digest)
     r,m=load_recovery(prepared,digest)
@@ -147,7 +147,7 @@ def run(allow_unverified_metadata=False):
     for name in categorical:
         cx[name]=cx[name].astype(object).where(cx[name].notna(),np.nan)
     cy=rows.Li_icpms.astype(float)
-    out=RESULTS_DIR/"generalization/model_1_data_closure"/(
+    out=RESULTS_DIR/"model_1/experiments/augmentation/closure"/(
         datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")+"_"+uuid4().hex[:8])
     out.mkdir(parents=True,exist_ok=False)
     manifest={"state":"running","scope":"fixed_academic_development_data_closure",

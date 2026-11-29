@@ -36,7 +36,7 @@ def test_label_and_group_never_used_as_features():
 @pytest.mark.m2
 @pytest.mark.training
 def test_cv_artifact_has_no_external_accuracy_claim():
-    report = Path("results/scientific_simulations/leakage_safe_m2/experiment_manifest.json")
+    report = Path("results/model_2/validation/leakage_control/experiment_manifest.json")
     if report.is_file():
         data = json.loads(report.read_text(encoding="utf-8"))
         assert data["rows"] == 706

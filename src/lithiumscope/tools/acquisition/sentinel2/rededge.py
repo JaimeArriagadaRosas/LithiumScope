@@ -24,7 +24,7 @@ from lithiumscope.model_2.preparation.features.rededge import (
 
 STAC = "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items"
 SCENE_CACHE = (
-    PROJECT_ROOT / "results/scientific_simulations/sentinel_methodology_20261112" / "inventory/stac_item_cache"
+    PROJECT_ROOT / "results/model_2/experiments/representation/sentinel_methodology" / "inventory/stac_item_cache"
 )
 
 
@@ -36,7 +36,7 @@ def scene_item(scene_id: str, *, cache: Path = SCENE_CACHE, allow_network: bool 
     if "/" in scene_id or "\\" in scene_id or not scene_id:
         raise ValueError("Invalid STAC scene identifier")
     path = cache / (scene_id + ".json")
-    extra = PROJECT_ROOT / "results/scientific_simulations/m2_rededge_v4_20261113/stac_cache"
+    extra = PROJECT_ROOT / "results/model_2/experiments/representation/rededge_v4/stac_cache"
     target = extra / (scene_id + ".json")
     if path.is_file():
         item = json.loads(path.read_text(encoding="utf-8"))

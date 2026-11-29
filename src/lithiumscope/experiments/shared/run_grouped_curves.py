@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from uuid import uuid4
 
 from lithiumscope.core.paths import RESULTS_DIR
+from lithiumscope.results.organization.layout import diagnostic_result_root
 from lithiumscope.resources.detection.device import detect_device
 from lithiumscope.experiments.shared.curve_suite import run_curve_suite
 
@@ -20,7 +21,7 @@ def main():
     parser.add_argument("--execute", action="store_true", help="Fit diagnostic curves; never save a model.")
     parser.add_argument("--prefer-gpu", action="store_true")
     args = parser.parse_args()
-    run = RESULTS_DIR / "diagnostics" / "grouped_learning_curves" / (
+    run = diagnostic_result_root(RESULTS_DIR, "training", "learning_curves", "executions", args.model) / (
         datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "_" + uuid4().hex[:12])
     if args.model == "model_1":
         inputs = regression_inputs()

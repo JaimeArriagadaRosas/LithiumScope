@@ -174,3 +174,24 @@ def test_integral_treatment_dispatch_uses_final_m1_and_full_existing_m2(monkeypa
     monkeypatch.setattr(lab,"choose",lambda *_: (_ for _ in ()).throw(AssertionError("extra prompt")))
     assert lab._treatment_experiments(groups=("model_1","model_2"))
     assert calls==[("new_m1","model_1"),("model_2","model_2",{"all_families":True})]
+
+
+def test_verification_is_model_owned_and_preserves_latest_complete(tmp_path):
+    from lithiumscope.cli.eda_verification import write_verification
+
+    records = {"M1": {"state": "COMPLETADO"}, "M2": {"state": "PARCIAL"}}
+    paths = write_verification("PARCIAL", records, root=tmp_path, scope="descriptive_eda_only")
+    assert paths["model_1"] == tmp_path / "model_1/eda/verification/latest_complete.json"
+    assert paths["model_2"] == tmp_path / "model_2/eda/verification/latest_incomplete.json"
+    assert set(json.loads(paths["model_1"].read_text())["models"]) == {"model_1"}
+    original = paths["model_1"].read_bytes()
+    failed = write_verification("ERROR", {"M1": {"state": "ERROR"}}, root=tmp_path,
+                                scope="descriptive_eda_only")
+    assert failed["model_1"].is_file() and paths["model_1"].read_bytes() == original
+    write_verification("COMPLETADO", {"M1": {"state": "COMPLETADO"}}, root=tmp_path,
+                       scope="descriptive_eda_only")
+    assert not failed["model_1"].exists()
+    assert not (tmp_path / "eda_verification").exists()
+    prep = write_verification("COMPLETADO", {"model_2": {"state": "complete"}}, root=tmp_path,
+                              scope="train_only_data_preparation")
+    assert prep["model_2"] == tmp_path / "model_2/data_preparation/verification/latest_complete.json"

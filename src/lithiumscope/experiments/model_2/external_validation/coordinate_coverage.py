@@ -18,7 +18,7 @@ from lithiumscope.model_2.data.sample_source import load_georeferenced_li_sample
 
 
 DEFAULT_OUT = (
-    RESULTS_DIR / "scientific_simulations" / "vnext_20261106" / "stage4_evidence"
+    RESULTS_DIR / "experiments/integrated/vnext_20261106" / "stage4_evidence"
 )
 
 
@@ -58,7 +58,7 @@ def coordinate_half_extent_m(frame: pd.DataFrame) -> pd.Series:
 def run_candidate_audit(
     root: Path=PROJECT_ROOT, out: Path=DEFAULT_OUT,
 ) -> dict:
-    b_file=root/"results/scientific_simulations/vnext_20261106/stage2_m1/feot_combined_experiment_only.csv"
+    b_file=root/"results/experiments/integrated/vnext_20261106/stage2_m1/feot_combined_experiment_only.csv"
     old_file=root/"data/processed/model_1/training_combined.csv"
     manifest_file=root/"data/processed/model_2/training_manifest.csv"
     frame=pd.read_csv(b_file,low_memory=False)

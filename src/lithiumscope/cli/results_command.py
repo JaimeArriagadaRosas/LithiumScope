@@ -73,7 +73,9 @@ def _eda() -> None:
 
 
 def _tests() -> None:
-    item = latest_record(RESULTS_DIR / "tests", "summary.json")
+    from lithiumscope.results.validation_storage import latest_summary, read_summary
+    summary_path = latest_summary(RESULTS_DIR.parent)
+    item = (summary_path, read_summary(summary_path)) if summary_path else None
     if item:
         path, record = item
         print("TESTS")
@@ -85,11 +87,14 @@ def _tests() -> None:
                 print(f"{name}: {evidence}")
     else:
         print("Tests: N/D — no hay resumen registrado.")
-    root = RESULTS_DIR / "scientific_simulations"
-    for name in ("manifest.json", "experiment_manifest.json", "closure_manifest.json"):
-        item = latest_record(root, name)
-        if item:
-            print(f"Simulación registrada: {item[0]}")
+    for group in ("model_1", "model_2"):
+        for area in ("experiments/robustness", "validation/version_comparisons"):
+            item = latest_record(RESULTS_DIR / group / area, "manifest.json")
+            if item:
+                print(f"Simulacion registrada {group}: {item[0]}")
+    item = latest_record(RESULTS_DIR / "experiments/integrated/scope_closure", "closure_manifest.json")
+    if item:
+        print(f"Cierre cientifico: {item[0]}")
     print("No se ejecutaron nuevos tests ni simulaciones.")
 
 

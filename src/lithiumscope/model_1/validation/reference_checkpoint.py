@@ -60,7 +60,7 @@ def align_references(table, y, groups, splits):
 
 def verify_prepared_snapshot(prepared, manifest, *, root, data_root):
     checkpoint = manifest["data_closure_checkpoint"]
-    folder = Path(root) / "model_1/final_data_preparation" / "preparation_20261128T124459_687884Z_45f50894"
+    folder = Path(root) / "model_1/data_preparation/preparation" / "preparation_20261128T124459_687884Z_45f50894"
     preparation = json.loads(_checked(folder / "manifest.json",
                                       checkpoint["preparation_manifest_sha256"]).read_text(encoding="utf-8"))
     identity = preparation["prepared_identity"]
@@ -110,7 +110,7 @@ def verify_inference_parity(prepared):
 def load_reference_checkpoint(source, prepared, *, root=RESULTS_DIR, data_root=DATA_DIR):
     """Fail closed before fitting if reviewed source, archive or live partition differs."""
     _checked(Path(source), SOURCE_SHA)
-    folder = Path(root) / "generalization/model_1_integral_spatial_recovery" / RUN
+    folder = Path(root) / "model_1/experiments/integration/spatial_recovery" / RUN
     path = _checked(folder / "manifest.json", MANIFEST_SHA)
     manifest = json.loads(path.read_text(encoding="utf-8"))
     if (manifest["state"] != "complete" or manifest["source_sha256"] != SOURCE_SHA

@@ -17,7 +17,7 @@ def figure(path, color):
 def evidence_fixture(root):
     folder = root / "results/model_1/eda/run_a"
     digest = figure(folder / "one.png", "blue")
-    research = root / "results/model_1/candidate_eda/source_a/run_b"
+    research = root / "results/model_1/experiments/data_sources/profiles/source_a/run_b"
     digest_research = figure(research / "two.png", "green")
     return folder, {
         "state": "CURRENT_SELECTION_EVIDENCE",

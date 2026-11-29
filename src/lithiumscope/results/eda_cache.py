@@ -32,7 +32,8 @@ def key_for(group,source):
 
 
 def index_path(group,key):
-    return RESULTS_DIR/group/"eda_index"/(key+".json")
+    directory = RESULTS_DIR / group / "eda" / "index" if group == "model_1" else RESULTS_DIR / group / "eda_index"
+    return directory / (key + ".json")
 
 
 def lookup(group,source):

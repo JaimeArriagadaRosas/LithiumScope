@@ -113,7 +113,7 @@ def run():
     if table.shape!=(50145,66):
         raise ValueError("Chen inventory dimensions differ")
     rows,inventory,bands,summary=profile(table)
-    out=RESULTS_DIR/"generalization/model_1_chen_profile"/(
+    out=RESULTS_DIR/"model_1/experiments/data_sources/profiles/chen_original"/(
         datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")+"_"+uuid4().hex[:8])
     out.mkdir(parents=True,exist_ok=False)
     tables={"positive_li_review.csv":rows.reset_index(drop=True),"column_inventory.csv":inventory,

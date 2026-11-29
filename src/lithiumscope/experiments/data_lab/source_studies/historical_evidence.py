@@ -7,27 +7,27 @@ from lithiumscope.core.hashing import file_sha256
 # Identifiers and hashes are frozen in the 26 November scientific closure.
 HISTORICAL = {
     "georoc_andean_202609": (
-        ("model_1/expansion/20261126T145129_ee7f5431", "0817aac5e5d869e9be0ec9356c8eea189278cf8ec1f896d19e025384affac6b2"),
-        ("generalization/model_1_expansion_linked_recovery/20261126T163242_d5f5c5fe", "f8469364dc93133a4fe23edcd385844a426f4d19e94ccf950d6e58365ccd7ce8"),
+        ("model_1/experiments/expansion/20261126T145129_ee7f5431", "0817aac5e5d869e9be0ec9356c8eea189278cf8ec1f896d19e025384affac6b2"),
+        ("model_1/experiments/expansion/recovery/linked/20261126T163242_d5f5c5fe", "f8469364dc93133a4fe23edcd385844a426f4d19e94ccf950d6e58365ccd7ce8"),
     ),
     "georoc_felsic_rocks": (
-        ("model_1/expansion/20261126T145129_ee7f5431", "0817aac5e5d869e9be0ec9356c8eea189278cf8ec1f896d19e025384affac6b2"),
+        ("model_1/experiments/expansion/20261126T145129_ee7f5431", "0817aac5e5d869e9be0ec9356c8eea189278cf8ec1f896d19e025384affac6b2"),
     ),
     "chen_global_arcs_2020": (
-        ("generalization/model_1_chen_profile/20261126T210320_3f80751b", "9d0d0d8e0d59ce63fe6bda01afb2996dd2dfd77c378770a675749abeb029162f"),
-        ("generalization/model_1_chen_overlap_audit/20261126T210740_ed33aa31", "b0bfff9a1ee3e7660a5e7388acd2b3ce1886ca6acc1fe6fc7895f057eca44925"),
-        ("generalization/model_1_directed_transfer_preflight/20261126T211301_3a7cd8be", "21b112c5faaee0c410a5045ab295b57a41c875eb6dda78f268c8b4c0cfb0d99b"),
-        ("generalization/model_1_data_closure/20261126T213014_fc01460c", "929732600e49a8da72ba506729f16a2b7a48195e0fa9189695d2474079762e46"),
+        ("model_1/experiments/data_sources/profiles/chen_original/20261126T210320_3f80751b", "9d0d0d8e0d59ce63fe6bda01afb2996dd2dfd77c378770a675749abeb029162f"),
+        ("model_1/experiments/data_sources/audits/chen_overlap/20261126T210740_ed33aa31", "b0bfff9a1ee3e7660a5e7388acd2b3ce1886ca6acc1fe6fc7895f057eca44925"),
+        ("model_1/experiments/data_sources/audits/transfer_preflight/20261126T211301_3a7cd8be", "21b112c5faaee0c410a5045ab295b57a41c875eb6dda78f268c8b4c0cfb0d99b"),
+        ("model_1/experiments/augmentation/closure/20261126T213014_fc01460c", "929732600e49a8da72ba506729f16a2b7a48195e0fa9189695d2474079762e46"),
     ),
     "meixner_2020": (
-        ("generalization/model_1_meixner_identity_audit/20261126T202913_8686ac5d", "39b6218e257284b19061eb1ac9c2b65a65a29e555614f932a57d79c1d6fbd193"),
+        ("model_1/experiments/data_sources/audits/meixner_identity/20261126T202913_8686ac5d", "39b6218e257284b19061eb1ac9c2b65a65a29e555614f932a57d79c1d6fbd193"),
     ),
     "fernandez_turiel_2020": (
-        ("generalization/model_1_directed_whole_rock_audit/20261126T205508_dccd2ea0", "61c1e6c083019ff21ab16cbb54961c864c025d4e571661dd52147f9f933d97ce"),
-        ("generalization/model_1_directed_transfer_preflight/20261126T211301_3a7cd8be", "21b112c5faaee0c410a5045ab295b57a41c875eb6dda78f268c8b4c0cfb0d99b"),
+        ("model_1/experiments/data_sources/audits/whole_rock/20261126T205508_dccd2ea0", "61c1e6c083019ff21ab16cbb54961c864c025d4e571661dd52147f9f933d97ce"),
+        ("model_1/experiments/data_sources/audits/transfer_preflight/20261126T211301_3a7cd8be", "21b112c5faaee0c410a5045ab295b57a41c875eb6dda78f268c8b4c0cfb0d99b"),
     ),
     "macusani_2025": (
-        ("generalization/model_1_directed_whole_rock_audit/20261126T205508_dccd2ea0", "61c1e6c083019ff21ab16cbb54961c864c025d4e571661dd52147f9f933d97ce"),
+        ("model_1/experiments/data_sources/audits/whole_rock/20261126T205508_dccd2ea0", "61c1e6c083019ff21ab16cbb54961c864c025d4e571661dd52147f9f933d97ce"),
     ),
 }
 

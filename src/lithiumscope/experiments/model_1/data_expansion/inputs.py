@@ -84,7 +84,7 @@ def load_inputs(*, results_root=RESULTS_DIR, raw_root=None, source=None):
         raise ValueError("Frozen historical cohort differs")
     frames, inputs, inventory = [], [], []
     for spec in M1_RESEARCH_SOURCES:
-        folder=root/"model_1/candidate_eda"/spec.key
+        folder=root/"model_1/experiments/data_sources/profiles"/spec.key
         for run in sorted(folder.glob("eda_*"),reverse=True):
             try:
                 m=read_json(run/"manifest.json")

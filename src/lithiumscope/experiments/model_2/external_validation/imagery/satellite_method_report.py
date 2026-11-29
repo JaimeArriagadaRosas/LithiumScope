@@ -9,7 +9,7 @@ from pathlib import Path
 import pandas as pd
 from lithiumscope.core.paths import PROJECT_ROOT
 
-ROOT_REL="results/scientific_simulations/sentinel_methodology_20261112"
+ROOT_REL="results/model_2/experiments/representation/sentinel_methodology"
 
 def read(path:Path)->dict:
     if not path.is_file():raise FileNotFoundError(path)
@@ -20,8 +20,8 @@ def report(root:Path, *, target:Path|None=None)->dict:
     inv=read(base/"inventory/inventory_summary.json")
     exp=read(base/"experiments/experiment_summary.json")
     source=read(base/"experiments/feature_derivation_audit.json")
-    quality=read(root/"results/scientific_simulations/m2_phase_d_20261112/physical_label_audit/scientific_quality_summary.json")
-    label_gate=read(root/"results/scientific_simulations/m2_phase_d_20261112/physical_label_audit/scientific_readiness_gate.json")
+    quality=read(root/"results/model_2/validation/external/physical_labels/physical_label_audit/scientific_quality_summary.json")
+    label_gate=read(root/"results/model_2/validation/external/physical_labels/physical_label_audit/scientific_readiness_gate.json")
     scl_path=base/"local_scl/scl_audit_summary.json"
     scl=read(scl_path) if scl_path.exists() else {
        "state":"not_run","patches_scanned":0,
@@ -163,11 +163,11 @@ def report(root:Path, *, target:Path|None=None)->dict:
       "",
       "Comandos reproducibles (ejecutar desde la raíz del repositorio):",
       "",
-      "    python -m lithiumscope.experiments.model_2.external_validation.imagery.satellite_inventory --output results/scientific_simulations/sentinel_methodology_20261112/inventory --online-metadata --alternatives",
-      "    python -m lithiumscope.experiments.model_2.external_validation.imagery.scl_inventory --output results/scientific_simulations/sentinel_methodology_20261112/local_scl",
-      "    python -m lithiumscope.experiments.model_2.representation.radiometric_comparison --output results/scientific_simulations/sentinel_methodology_20261112/experiments",
+      "    python -m lithiumscope.experiments.model_2.external_validation.imagery.satellite_inventory --output results/model_2/experiments/representation/sentinel_methodology/inventory --online-metadata --alternatives",
+      "    python -m lithiumscope.experiments.model_2.external_validation.imagery.scl_inventory --output results/model_2/experiments/representation/sentinel_methodology/local_scl",
+      "    python -m lithiumscope.experiments.model_2.representation.radiometric_comparison --output results/model_2/experiments/representation/sentinel_methodology/experiments",
       "",
-      "Carpeta de evidencias: results/scientific_simulations/sentinel_methodology_20261112. Incluye manifest original auditado, 111 respuestas STAC cacheadas, decisiones mismas fechas, tres tablas espectrales, estimaciones OOF pareadas, incertidumbre y logs.",
+      "Carpeta de evidencias: results/model_2/experiments/representation/sentinel_methodology. Incluye manifest original auditado, 111 respuestas STAC cacheadas, decisiones mismas fechas, tres tablas espectrales, estimaciones OOF pareadas, incertidumbre y logs.",
       "",
       "## Bibliografía técnica",
       "",

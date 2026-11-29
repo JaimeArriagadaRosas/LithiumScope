@@ -152,4 +152,4 @@ def summarize_experiments(base: Path) -> Path:
 
 
 if __name__ == "__main__":
-    print(summarize_experiments(Path("results/scientific_simulations")))
+    print(summarize_experiments(Path("results/model_2/experiments/robustness")))

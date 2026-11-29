@@ -69,7 +69,7 @@ def test_bad_sentinel_band_is_rejected():
 
 def test_pilot_dry_run_never_contacts_imagery_provider(monkeypatch, tmp_path):
     from lithiumscope.experiments.model_2.external_validation import label_candidates as pilot
-    source = tmp_path / "results/scientific_simulations/vnext_20261106/stage2_m1/feot_combined_experiment_only.csv"
+    source = tmp_path / "results/experiments/integrated/vnext_20261106/stage2_m1/feot_combined_experiment_only.csv"
     source.parent.mkdir(parents=True)
     _fake_frame().to_csv(source, index=False)
     original = source.read_bytes()

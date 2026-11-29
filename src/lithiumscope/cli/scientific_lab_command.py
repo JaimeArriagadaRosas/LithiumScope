@@ -88,7 +88,8 @@ def _eda_menu() -> bool | None:
     state = "COMPLETADO" if all(s == "COMPLETADO" for s in states) else "PARCIAL" if any(s in {"COMPLETADO","PARCIAL"} for s in states) else "ERROR" if "ERROR" in states else "BLOQUEADO"
     print(f"Estado: {state}. Análisis descriptivo; no se prepararon tratamientos ni se entrenaron modelos.")
     from lithiumscope.cli.eda_verification import write_verification
-    print(f"Informe único para revisión: {write_verification(state, records, scope='descriptive_eda_only')}")
+    for group, report in write_verification(state, records, scope='descriptive_eda_only').items():
+        print(f"Informe {group}: {report}")
 
 
 def _run_tests() -> bool:
@@ -105,9 +106,8 @@ def _run_tests() -> bool:
 
 def _treatment_experiments(*, groups=("model_1", "model_2")) -> bool:
     from lithiumscope.core.logging.session import run_log, get_logger
-    from lithiumscope.results.atomic_exports import write_json
+    from lithiumscope.results.treatment_verification import write_treatment_reference
     from lithiumscope.core.paths import RESULTS_DIR
-    from uuid import uuid4
     print("EVALUACIÓN INTEGRAL DE TRATAMIENTOS\n")
     print("Modelos: " + ", ".join(group.replace("model_", "M") for group in groups))
     print("Ajustes diagnósticos, sin guardar ni promover modelos.\n",flush=True)
@@ -124,20 +124,17 @@ def _treatment_experiments(*, groups=("model_1", "model_2")) -> bool:
                 else:
                     raise ValueError("Unknown model group")
             manifest=json.loads((path/"manifest.json").read_text(encoding="utf-8"))
-            import pandas as pd
-            summary=path/"summary.csv"
-            outer=path/"outer.csv"
-            records.append({"model":group,"path":str(path),**manifest,
-                "summary":json.loads(pd.read_csv(summary).to_json(orient="records")) if summary.is_file() else [],
-                "outer":json.loads(pd.read_csv(outer).drop(columns=["features","feature_names"],errors="ignore").to_json(orient="records")) if outer.is_file() else []})
+            records.append({"model": group, "state": manifest["state"], "scope": manifest.get("scope"), "run": path})
         except Exception as exc:
             get_logger("cli.scientific_lab").exception("Treatment evaluation blocked: %s",group)
             records.append({"model":group,"state":"blocked" if isinstance(exc,(OSError,ValueError,KeyError)) else "error","reason":str(exc)})
             print(f"[{records[-1]['state'].upper()}] {group}: {exc}")
     complete=all(r["state"]=="complete" for r in records)
-    path=write_json(RESULTS_DIR/"scientific_simulations"/f"treatment_verification_{uuid4().hex[:12]}.json",
-                    {"state":"COMPLETADO" if complete else "PARCIAL/BLOQUEADO","models":records,"promotion":False})
-    print(f"Informe de tratamientos: {path}")
+    for record in records:
+        path = write_treatment_reference(RESULTS_DIR, record["model"], record["state"],
+                                         scope=record.get("scope"), run=record.get("run"),
+                                         reason=record.get("reason"))
+        print(f"Informe de tratamientos: {path}")
     return complete
 
 

@@ -109,23 +109,29 @@ def test_integrated_prediction_writes_real_report_and_workbook(monkeypatch, tmp_
     with pd.ExcelFile(result.workbook_path) as workbook:
         assert len(workbook.parse("casos_emparejados")) == 3
     manifest = json.loads(result.manifest_path.read_text(encoding="utf-8"))
-    verify_report_sources(run.root, manifest)
+    from lithiumscope.results.prediction_storage import integrated_view
+    assert not run.root.exists()
+    with integrated_view(result.session.root) as view:
+        verify_report_sources(view, manifest)
+    assert (result.session.model_2 / "tables/predictions.csv").is_file()
+    assert (result.session.model_1 / "tables/predictions.csv").is_file()
     assert manifest["counts"]["paired_cases"] == 3
     assert manifest["counts"]["model_2_predicted_positive"] == 2
     assert len(manifest["artifacts"]["maps"]) == 2
     assert len(manifest["artifacts"]["figures"]) == 9
     assert manifest["artifacts"]["report_pdf"] == "report.pdf"
-    assert json.loads((run.root / "publication_status.json").read_text())["state"] == "complete"
+    assert json.loads((result.session.root / "joint/publication_status.json").read_text())["state"] == "complete"
     if mode == "demonstration":
         assert model_calls == [("model_1", "training_m1"), ("model_2", "training_m2")]
         assert "experimental" in manifest["title"]
-        assert (run.root / "model_selection_evidence.json").is_file()
+        assert (result.session.root / "joint/model_selection_evidence.json").is_file()
     else:
         assert model_calls == [("model_1", None), ("model_2", None)]
-    regenerated = rebuild_pdf(run.root)
+    regenerated = rebuild_pdf(result.session.model_2)
     assert regenerated.read_bytes().startswith(b"%PDF")
     verified = json.loads(result.manifest_path.read_text(encoding="utf-8"))
-    verify_report_sources(run.root, verified)
+    with integrated_view(result.session.root) as view:
+        verify_report_sources(view, verified)
     assert verified["title"] == manifest["title"]
 
 

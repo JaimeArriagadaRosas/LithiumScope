@@ -83,17 +83,11 @@ def git_identity(root: Path) -> dict:
 
 
 def latest_test_report(root: Path, current_commit: str | None) -> dict:
-    directory = local_path(root, "results/tests")
-    candidates = []
-    for path in directory.glob("*/summary.json"):
-        try:
-            safe = local_path(root, path)
-            candidates.append((safe.stat().st_mtime_ns, safe.as_posix(), safe))
-        except (ValueError, OSError):
-            continue
-    if not candidates:
+    from lithiumscope.results.validation_storage import latest_summary
+    path = latest_summary(root)
+    if path is None:
         return {"state": "MISSING", "reason": "No local regression summary; use option 5 > 3 > 1"}
-    return test_report(root, max(candidates)[2], current_commit)
+    return test_report(root, local_path(root, path), current_commit)
 
 
 def test_report(root: Path, path: Path, current_commit: str | None) -> dict:

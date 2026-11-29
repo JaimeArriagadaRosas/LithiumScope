@@ -10,7 +10,7 @@ Manual field/source verification is a separate requirement.
 
 Use:
   python -m lithiumscope.experiments.model_2.external_validation.physical_label_audit \
-    --output results/scientific_simulations/m2_phase_d_20261112/physical_label_audit
+    --output results/model_2/validation/external/physical_labels/physical_label_audit
 """
 from __future__ import annotations
 
@@ -25,8 +25,8 @@ import pandas as pd
 EXPECTED_TRAINING_MANIFEST_SHA="764d9ab4d9f548e96f39b9a4bc843c7cb903fabdbbd0a982aa78027cc045e623"
 MANIFEST_REL="data/processed/model_2/vnext_expanded/training_manifest.csv"
 MAMANI_REL="data/raw/model_1/Mamani09_Table_DR2.csv"
-GEOROC_SCREEN_REL="results/scientific_simulations/vnext_20261106/georoc_source_validation/georoc_B_screened_sites.csv"
-GEOROC_BIB_REL="results/scientific_simulations/vnext_20261106/georoc_source_validation/GEOROC_B_bibliography.csv"
+GEOROC_SCREEN_REL="results/experiments/integrated/vnext_20261106/georoc_source_validation/georoc_B_screened_sites.csv"
+GEOROC_BIB_REL="results/experiments/integrated/vnext_20261106/georoc_source_validation/GEOROC_B_bibliography.csv"
 QUEUE_REL="data/interim/model_2/vnext_georoc/selected_candidate_queue.csv"
 IMAGE_BANDS=("red","green","blue","nir","swir16","swir22")
 

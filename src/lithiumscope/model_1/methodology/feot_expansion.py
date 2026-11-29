@@ -25,7 +25,7 @@ from lithiumscope.model_1.preparation.target_filtering import filter_target
 from lithiumscope.model_1.validation.spatial import build_spatial_groups
 
 DESTINATION = (
-    RESULTS_DIR / "scientific_simulations" / "vnext_20261106"
+    RESULTS_DIR / "experiments/integrated/vnext_20261106"
     / "stage4_m1_feot_verification"
 )
 
@@ -44,7 +44,7 @@ def heldout_new_geography(a: pd.DataFrame, b: pd.DataFrame):
 
 def evaluate(root: Path=PROJECT_ROOT, output: Path=DESTINATION):
     a_path=root/"data/processed/model_1/training_combined.csv"
-    b_path=(root/"results/scientific_simulations/vnext_20261106"
+    b_path=(root/"results/experiments/integrated/vnext_20261106"
             /"stage2_m1/feot_combined_experiment_only.csv")
     a=comparison_frame(pd.read_csv(a_path,low_memory=False))
     a,_=filter_target(a,list(load_config("model_1")["data"]["target_candidates"]))

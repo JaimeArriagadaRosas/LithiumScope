@@ -32,9 +32,9 @@ from lithiumscope.model_2.methodology.spectral.satellite_quality import (
     ScientificScenePolicy,
 )
 
-OUT = PROJECT_ROOT / "results/scientific_simulations/m2_rededge_v4_20261113/new_sites"
+OUT = PROJECT_ROOT / "results/model_2/experiments/representation/rededge_v4/new_sites"
 INVENTORY = PROJECT_ROOT / (
-    "results/scientific_simulations/m2_spectral_expansion_20261113/georoc_candidate_inventory.csv"
+    "results/model_2/experiments/representation/spectral_expansion/georoc_candidate_inventory.csv"
 )
 MANIFEST = PROJECT_ROOT / ("data/processed/model_2/vnext_expanded/training_manifest.csv")
 TIME_WINDOW = "2025-01-01/2026-11-12"

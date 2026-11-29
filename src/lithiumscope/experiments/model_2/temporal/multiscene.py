@@ -8,7 +8,7 @@ import pandas as pd
 
 
 def analyze(root: Path) -> Path:
-    base = root / "results" / "scientific_simulations"
+    base = root / "results" / "model_2/experiments/robustness"
     out = base / "temporal_multiscene" / "analysis"
     out.mkdir(parents=True, exist_ok=True)
     sources = [

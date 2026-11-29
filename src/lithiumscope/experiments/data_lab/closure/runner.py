@@ -57,7 +57,7 @@ def run(source, *, root=None):
     preparation,manifest,data,plan,matrices=load_checkpoint(source,root=root)
     archive,archived_manifest,old=load_archive(root,manifest,data,plan)
     key=identity(source)
-    destination=root/"model_1/final_data_closure"
+    destination=root/"model_1/data_preparation/closure"
     cached=reusable(destination,key)
     if cached is not None:
         print(f"[REUTILIZADO] Cierre verificado: {cached}")

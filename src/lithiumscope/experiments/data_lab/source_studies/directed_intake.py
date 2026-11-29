@@ -175,7 +175,7 @@ def run(*,download=False,selected=None):
     selected=tuple(DOIS) if selected is None else tuple(selected)
     if not selected or len(set(selected))!=len(selected) or not set(selected).issubset(DOIS):
         raise ValueError('Invalid source selection')
-    out=RESULTS_DIR/"generalization/model_1_directed_source_intake"/(
+    out=RESULTS_DIR/"model_1/experiments/data_sources/intake"/(
         datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")+"_"+uuid4().hex[:8])
     out.mkdir(parents=True,exist_ok=False)
     inventory,sheets,mentions=[],[],[]

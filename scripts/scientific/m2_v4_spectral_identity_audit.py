@@ -17,7 +17,7 @@ from lithiumscope.core.paths import PROJECT_ROOT
 def analyze(cohort: int, *, root: Path = PROJECT_ROOT) -> dict:
     if cohort not in (706, 783):
         raise ValueError("Only frozen M2 cohorts 706/783")
-    folder = root / "results/scientific_simulations/m2_rededge_v4_20261113" / f"cohort_{cohort}"
+    folder = root / "results/model_2/experiments/representation/rededge_v4" / f"cohort_{cohort}"
     training = folder / "training_v4_170.csv"
     if not training.is_file():
         raise FileNotFoundError(training)

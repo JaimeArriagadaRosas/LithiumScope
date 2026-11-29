@@ -130,11 +130,11 @@ def synthetic_history(tmp_path):
                 "samples":42,"metrics":{"rmse":2.,"mae":1.}})
             write(folder/"candidate_status.json",{"status":"pending"})
     errors={"old":{"rmse":4.,"mae":2.},"new":{"rmse":3.,"mae":1.}}
-    write("results/scientific_simulations/vnext_20261106/stage5_training_comparison/m1_paired_comparison.json",
+    write("results/experiments/integrated/vnext_20261106/stage5_training_comparison/m1_paired_comparison.json",
           {"comparison":{"matched":1004,"different_outer_fold":3},
            "by_subset":{"all_shared":errors,"high_lithium_q75_common":errors},
            "cluster_bootstrap":{},"development_improvement_gate":{"release_certified":False}})
-    write("results/scientific_simulations/m2_rededge_v4_20261113/cohort_706/spectral_identity_summary.json",
+    write("results/model_2/experiments/representation/rededge_v4/cohort_706/spectral_identity_summary.json",
           {"distinct_exact_signatures_170":20,"excess_redundant_rows":2,
            "mixed_fixed_class_signatures":1,"minimum_classification_errors_due_only_to_identical_X":1})
     tables=tmp_path/"results/model_2/runs"/M2_RUNS[-1]/"tables"

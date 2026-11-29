@@ -39,7 +39,7 @@ def train(root:Path=PROJECT_ROOT, *,preflight_only=False,
                 encoding="utf-8")
         return info
     if smoke:
-        dest=output or root/"results/scientific_simulations/model2_manual_closure_smoke"
+        dest=output or root/"results/model_2/validation/manual_closure"
         dest.mkdir(parents=True,exist_ok=True)
         _,tr,test,threshold=define_outer_fold(folds[0],contract)
         tr=finite_quality_filter(tr,qa)[:125]

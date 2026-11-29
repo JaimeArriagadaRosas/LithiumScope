@@ -19,6 +19,8 @@ from lithiumscope.results.packaging.privacy_audit import LIMIT, inspect_text
 from lithiumscope.core.reproducibility import canonical_json_hash
 
 MAP_FIELDS = {"outputs", "artifacts", "files", "inputs"}
+RECOVERED_DEPENDENCIES = {'data/processed/model_2/training_manifest.csv': 'results/packaging/historical/dependencies/model_2/training_20260920_195933_m0300/training_manifest.csv', 'logs/training/session_20261106T141637_156651Z': 'results/packaging/historical/dependencies/model_1/training_20261106_111653_m0300/log_session'}
+RECOVERY_RECEIPT = 'results/packaging/historical/dependencies/dependency_receipt.json'
 ROOTS = {"results", "data", "models", "logs", "config", "docs", "src", "scripts", "tests"}
 HEX = re.compile(r"^[0-9a-f]{64}$", re.I)
 
@@ -59,6 +61,7 @@ def _path(value, owner, selected, root, *, explicit=False):
         relative = (PurePosixPath(owner).parent / p).as_posix()
         if not explicit and relative not in selected:
             return None
+    relative = RECOVERED_DEPENDENCIES.get(relative, relative)
     safe_path(root, relative)
     return relative
 
@@ -195,6 +198,8 @@ def reconcile_history(root, stage, source_rows, *, map_digest, apply=False):
                 external.add(target)
                 if not safe_path(root, target).exists():
                     issue(owner, target, "historical_path_missing")
+            if value in RECOVERED_DEPENDENCIES:
+                return target
         return value
 
     def render(path):
@@ -219,10 +224,13 @@ def reconcile_history(root, stage, source_rows, *, map_digest, apply=False):
     # Retain earlier normalized-path observations even if they occurred in CSV.
     for item in stage_report["files"]:
         for target in item["references"]:
+            target = RECOVERED_DEPENDENCIES.get(target, target)
             if target not in payload:
                 external.add(target)
                 if not safe_path(root, target).exists():
                     issue(item["source"], target, "historical_path_missing")
+    if external.intersection(RECOVERED_DEPENDENCIES.values()):
+        external.add(RECOVERY_RECEIPT)
     files, groups = [], defaultdict(list)
     for path, raw in sorted(final.items()):
         model, category, run = _layout(path)

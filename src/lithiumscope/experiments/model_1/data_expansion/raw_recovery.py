@@ -91,8 +91,8 @@ def run():
         raise ValueError("Frozen historical cohort differs")
     x,y,groups=(v.loc[keep] for v in (prepared.x,prepared.y,prepared.groups))
     splits=list(KFold(5,shuffle=True,random_state=SEED).split(x))
-    check_pilot(RESULTS_DIR/"generalization/model_1_oasis_like"/PILOT,x,y,groups,splits,digest,domain)
-    audit_path=RESULTS_DIR/"generalization/model_1_expansion_feature_audit"/AUDIT/"manifest.json"
+    check_pilot(RESULTS_DIR/"model_1/experiments/benchmarks/oasis"/PILOT,x,y,groups,splits,digest,domain)
+    audit_path=RESULTS_DIR/"model_1/experiments/expansion/features/audit"/AUDIT/"manifest.json"
     if file_sha256(audit_path)!=AUDIT_SHA:
         raise ValueError("Feature audit manifest differs")
     cfg=load_config("model_1")["data_sources"]["georoc"]
@@ -160,7 +160,7 @@ def run():
     # Historical filtered query may omit extra elements at acquisition. Reuse
     # verified Andean precompiled partitions, but never equate rounded coords
     # and Li alone with sample identity. Require the same exact match contract.
-    research=RESULTS_DIR/"model_1/expansion"/EXPANSION
+    research=RESULTS_DIR/"model_1/experiments/expansion"/EXPANSION
     mp=research/"manifest.json"
     research_matches=[]
     research_values=[]
@@ -243,7 +243,7 @@ def run():
             bands.append({"feature":name,"band":str(band),**profile(values.loc[idx],y.loc[idx],groups.loc[idx])})
         for fold,(tr,_) in enumerate(splits,1):
             folds.append({"feature":name,"fold":fold,**profile(values.iloc[tr],y.iloc[tr],groups.iloc[tr])})
-    out=RESULTS_DIR/"generalization/model_1_expansion_raw_recovery"/(
+    out=RESULTS_DIR/"model_1/experiments/expansion/recovery/raw"/(
         datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")+"_"+uuid4().hex[:8])
     out.mkdir(parents=True,exist_ok=False)
     tables={"recovered_measurements.csv":recovered.reset_index(),

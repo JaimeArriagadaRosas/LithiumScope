@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 
 from lithiumscope.core.paths import RESULTS_DIR
+from lithiumscope.results.organization.layout import experiment_result_root
 from lithiumscope.core.reproducibility import runtime_fingerprint
 from lithiumscope.experiments.model_1.training_methods.fitting import fit_arm
 from lithiumscope.experiments.model_1.treatments.policies import ALGORITHMS, ARMS
@@ -33,7 +34,7 @@ def run_targeted(run_id, *, output_root=None, device=None, arms=ARMS, fit_functi
     x, y, groups, sources, _, numeric, categorical = data
     seed = identity["seed"]
     device = device or detect_device(prefer_gpu=False)
-    root = output_root or RESULTS_DIR/"generalization"/campaign
+    root = output_root or experiment_result_root(RESULTS_DIR, campaign)
     destination = root/(datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")+"_"+uuid4().hex[:8])
     destination.mkdir(parents=True, exist_ok=False)
     planned = len(ALGORITHMS)*len(arms)*sum(len(inner)+1 for _,_,inner in splits)

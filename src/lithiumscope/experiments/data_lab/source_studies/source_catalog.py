@@ -17,7 +17,7 @@ def known_keys():
 
 
 def _root(root):
-    return Path(root) if root is not None else RESULTS_DIR / "model_1" / "source_catalog"
+    return Path(root) if root is not None else RESULTS_DIR / "model_1" / "experiments/data_sources/catalog"
 
 
 def _path(key, root):

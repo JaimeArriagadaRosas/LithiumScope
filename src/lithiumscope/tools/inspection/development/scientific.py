@@ -112,7 +112,7 @@ def inspect_m2(root: Path) -> dict:
         for path in (matrix, state, qa):
             local_path(root, path)
         # Ensure offline red-edge inputs cannot resolve outside this checkout.
-        local_path(root, "results/scientific_simulations/m2_rededge_v4_20261113/patches")
+        local_path(root, "results/model_2/experiments/representation/rededge_v4/patches")
         matrix, evidence = verify_spectral_v4_source(source, cfg)
         data = pd.read_csv(matrix)
         if (data.shape != (len(frame), 172) or not data.columns.is_unique

@@ -19,12 +19,12 @@ def test_comparison_uses_selected_model_and_never_repeats_saved_oof(monkeypatch,
         calls.append(("saved", kwargs))
         path = tmp_path / "saved.json"
         path.write_text(json.dumps({"state": "complete", "models": {"model_2": {"state": "complete"}}}))
-        return path
+        return {"model_2": path}
     def scenarios(**kwargs):
         calls.append(("scenarios", kwargs))
         path = tmp_path / "scenarios.json"
         path.write_text(json.dumps({"state": "COMPLETADO"}))
-        return path
+        return {"model_2": path}
     monkeypatch.setattr(version_comparison, "run_version_comparison", saved)
     monkeypatch.setattr(registry, "run_registered_simulations", scenarios)
     assert command.run(("model_2",))
@@ -39,7 +39,8 @@ def test_saved_comparison_scope_never_discovers_other_model(monkeypatch, tmp_pat
     def missing(*args):
         raise FileNotFoundError("OOF unavailable")
     monkeypatch.setattr(version_comparison, "compare_saved", missing)
-    manifest = version_comparison.run_version_comparison(output_root=tmp_path, groups=("model_1",))
+    manifest = version_comparison.run_version_comparison(output_root=tmp_path, groups=("model_1",))["model_1"]
+    assert manifest.parent.parent == tmp_path / "model_1/validation/version_comparisons"
     result = json.loads(manifest.read_text())
     assert calls == ["model_1"]
     assert list(result["models"]) == ["model_1"]
@@ -49,7 +50,7 @@ def test_reuses_verified_scenarios_without_prompt_or_rerun(monkeypatch, tmp_path
     monkeypatch.setattr(session, "run_log", lambda *args: nullcontext())
     saved = tmp_path / "saved.json"
     saved.write_text(json.dumps({"state": "complete", "models": {"model_1": {"state": "complete"}}}))
-    monkeypatch.setattr(version_comparison, "run_version_comparison", lambda **kw: saved)
+    monkeypatch.setattr(version_comparison, "run_version_comparison", lambda **kw: {"model_1": saved})
     monkeypatch.setattr(robustness_evidence, "find_reusable_robustness", lambda _: (tmp_path / "cached.json", None))
     def forbidden(*args, **kwargs):
         pytest.fail("No repeated scenario run or prompt expected")

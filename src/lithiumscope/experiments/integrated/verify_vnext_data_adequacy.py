@@ -55,7 +55,7 @@ def sample_keys(frame: pd.DataFrame) -> pd.Series:
 
 def audit_m1(root: Path = PROJECT_ROOT, out: Path = OUT) -> dict:
     path_a = root / "data/processed/model_1/training_combined.csv"
-    path_b = (root / "results/scientific_simulations/vnext_20261106"
+    path_b = (root / "results/experiments/integrated/vnext_20261106"
               / "stage2_m1/feot_combined_experiment_only.csv")
     path_raw = root / "data/raw/model_1/georoc/GEOROC_Andean_Arc_LithiumScope.csv"
     a_all = _frame(pd.read_csv(path_a, low_memory=False))

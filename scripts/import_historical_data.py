@@ -13,8 +13,8 @@ from lithiumscope.core.hashing import file_sha256
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = Path("data/processed/model_2/training_manifest.csv")
-INVENTORY = Path("results/scientific_simulations/sentinel_methodology_20261112/inventory/local_patch_inventory_783.csv")
-V4 = Path("results/scientific_simulations/m2_rededge_v4_20261113/cohort_706")
+INVENTORY = Path("results/model_2/experiments/representation/sentinel_methodology/inventory/local_patch_inventory_783.csv")
+V4 = Path("results/model_2/experiments/representation/rededge_v4/cohort_706")
 FROZEN_HASH = "5c42e8b5fac697d6c1a579ef760ad642d736da14fa4e7d605596b7f4813498e1"
 
 
@@ -106,7 +106,7 @@ def import_data(source: Path, destination: Path) -> dict:
               "files_verified": len(sources), "files_copied": copied, "manifest_rows": len(manifest),
               "unique_patch_paths": len(images), "files": sources,
               "scope": "Frozen M2 original patches and v4 feature evidence; M1 source snapshots; no models"}
-    atomic_json(destination / "results/diagnostics/historical_import.json", report)
+    atomic_json(destination / "results/packaging/imports/historical/historical_import.json", report)
     return report
 
 

@@ -26,7 +26,7 @@ from lithiumscope.model_2.preparation.features.rededge import (
 )
 from lithiumscope.model_2.preparation.training_data import load_model_2_training_frame
 
-BASE = PROJECT_ROOT / "results/scientific_simulations/m2_rededge_v4_20261113"
+BASE = PROJECT_ROOT / "results/model_2/experiments/representation/rededge_v4"
 
 
 def build(cohort: int, *, limit: int | None = None, workers: int = 1, root: Path = PROJECT_ROOT) -> dict:
@@ -51,7 +51,7 @@ def build(cohort: int, *, limit: int | None = None, workers: int = 1, root: Path
     if len(original.columns) != 126 or not np.isfinite(original.to_numpy(float)).all():
         raise ValueError("Unexpected historical 126-feature schema")
     # The experiment never changes the M2 source or historical extractor.
-    output = root / "results/scientific_simulations/m2_rededge_v4_20261113"
+    output = root / "results/model_2/experiments/representation/rededge_v4"
     folder = output / f"cohort_{cohort}"
     folder.mkdir(parents=True, exist_ok=True)
     results = []

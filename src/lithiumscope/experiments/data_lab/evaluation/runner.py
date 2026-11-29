@@ -60,7 +60,7 @@ def run(source, *, root=None):
     preparation,manifest,data,plan,matrices=load_checkpoint(source,root=root)
     print(f"  Contratos verificados: {len(matrices)} | Cohorte: {len(data[0])}")
     print("  Reserva histórica: ensamblaje no certificado; ninguna nueva fila admitida.")
-    output_root=root/"model_1/final_treatment_evaluation"
+    output_root=root/"model_1/data_preparation/evaluation"
     total=len(ALGORITHMS)*len(matrices)
     identity=signature(source,ALGORITHMS,PARAMS)
     cached=reusable(output_root,identity,total)

@@ -32,6 +32,10 @@ else:
 
 ROOT = Path(__file__).resolve().parents[1]
 
+# Direct script execution and module execution use the same local source contract.
+sys.path.insert(0, str(ROOT / "src"))
+from lithiumscope.results.validation_storage import run_directory, selection_scope, workspace_fingerprint  # noqa: E402
+
 
 def utc_now() -> str:
     return dt.datetime.now(dt.timezone.utc).isoformat()
@@ -62,6 +66,7 @@ def git_identity() -> dict:
                                   capture_output=True, text=True, timeout=30).stdout.strip()
         return {"git_commit": git("rev-parse", "HEAD"),
                 "git_branch": git("branch", "--show-current"),
+                "workspace_sha256": workspace_fingerprint(ROOT),
                 "tracked_worktree_dirty": bool(git("status", "--porcelain", "--untracked-files=no")),
                 "untracked_code_present": bool(git("ls-files", "--others", "--exclude-standard",
                                                     "--", "src", "tests", "scripts", "config", "docs/integral-refactor"))}
@@ -104,16 +109,23 @@ def run(args: list[str]) -> int:
     parent = Path(inherited).resolve() if inherited else session_root / new_id()
     if parent.parent != session_root.resolve() or parent.is_symlink():
         raise ValueError("Inherited test session must stay directly under logs/sessions")
-    with validation_operation(ROOT, parent, run_id, standalone=not inherited) as logs:
-        return _run_validation(args, json_output=json_output, preflight_requested=preflight_requested,
+    scope = selection_scope(args)
+    with validation_operation(ROOT, parent, run_id, standalone=not inherited, scope=scope) as logs:
+        code = _run_validation(args, json_output=json_output, preflight_requested=preflight_requested,
                                coverage_requested=coverage_requested, mode=mode, coverage=coverage,
-                               run_id=run_id, parent=parent, logs=logs)
+                               run_id=run_id, parent=parent, logs=logs, scope=scope)
+    try:
+        from lithiumscope.results.validation_retention import maintain
+        maintain(ROOT, current_run=run_id)
+    except (OSError, ValueError, RuntimeError) as exc:
+        print(f"Test result maintenance deferred: {exc}", file=sys.stderr)
+    return code
 
 
 def _run_validation(args, *, json_output, preflight_requested, coverage_requested,
-                    mode, coverage, run_id, parent, logs):
+                    mode, coverage, run_id, parent, logs, scope):
     session_id = parent.name
-    results = ROOT / "results" / "tests" / run_id
+    results = run_directory(ROOT, scope, run_id)
     results.mkdir(parents=True, exist_ok=False)
     events = logs / "events.jsonl"
     report = results / "junit.xml"
@@ -184,7 +196,7 @@ def _run_validation(args, *, json_output, preflight_requested, coverage_requeste
     details = report_details(report, results / "coverage.xml", root=ROOT)
     cases = details.pop("cases")
     counts = junit_counts(report)
-    clean = before == after and before["git_commit"] is not None and before["tracked_worktree_dirty"] is False and before["untracked_code_present"] is False
+    clean = before == after and before["git_commit"] is not None and before.get("workspace_sha256") is not None and before["tracked_worktree_dirty"] is False and before["untracked_code_present"] is False
     collection = collection_evidence(ROOT, progress_file, cases,
         junit_state=details["junit_state"], require_full=preflight_requested)
     details["collection"] = collection
@@ -202,7 +214,7 @@ def _run_validation(args, *, json_output, preflight_requested, coverage_requeste
             coverage_requested=coverage_requested, clean=clean, counts=counts)
     else:
         state = "passed" if code == 0 else "cancelled" if code == 130 else "failed"
-    summary = {**identity, **before, "git_identity_after": after,
+    summary = {**identity, **before, "result_scope": scope, "git_identity_after": after,
                "git_identity_unchanged": before == after and before["git_commit"] is not None,
                "state": state, "exit_code": code,
                "duration_seconds": round(time.monotonic() - start, 3),

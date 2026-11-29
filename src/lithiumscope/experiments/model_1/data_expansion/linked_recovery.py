@@ -66,7 +66,7 @@ def corroborate(raw, candidate, historic):
 
 
 def run():
-    folder=RESULTS_DIR/"model_1/expansion"/EXPANSION
+    folder=RESULTS_DIR/"model_1/experiments/expansion"/EXPANSION
     if file_sha256(folder/"manifest.json")!=EXPANSION_SHA:
         raise ValueError("Expansion manifest differs")
     follow=folder/"provenance_followup"
@@ -82,7 +82,7 @@ def run():
     if len(prepared.x)!=3420 or len(x)!=3263:
         raise ValueError("Cohort differs")
     splits=list(KFold(5,shuffle=True,random_state=SEED).split(x))
-    check_pilot(RESULTS_DIR/"generalization/model_1_oasis_like"/PILOT,x,y,groups,splits,digest,domain)
+    check_pilot(RESULTS_DIR/"model_1/experiments/benchmarks/oasis"/PILOT,x,y,groups,splits,digest,domain)
     if not np.array_equal(prepared.raw_frame.index,np.arange(len(prepared.raw_frame))):
         raise ValueError("Raw historical row positions differ")
     matches=pd.read_csv(follow/"historical_matches.csv",low_memory=False)
@@ -162,7 +162,7 @@ def run():
         for band,idx in bands.groupby(bands,observed=True).groups.items():
             by_band.append({"feature":name,"band":str(band),**profile(academic.loc[idx,name],y.loc[idx],groups.loc[idx])})
     recovered.insert(0,"academic_member",recovered.index.isin(x.index.astype(str)))
-    out=RESULTS_DIR/"generalization/model_1_expansion_linked_recovery"/(
+    out=RESULTS_DIR/"model_1/experiments/expansion/recovery/linked"/(
         datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")+"_"+uuid4().hex[:8])
     out.mkdir(parents=True,exist_ok=False)
     tables={"recovered_measurements.csv":recovered.reset_index(),"row_checks.csv":check,

@@ -77,10 +77,10 @@ def run(run_path, *, allow_unverified_metadata=False):
     cg=features.spatial_group.astype(str)
     pool=range_pool(pool,cy,domain)&~audit.screening_state.eq("high_transfer_review").to_numpy()
     splits=list(KFold(5,shuffle=True,random_state=SEED).split(x))
-    previous,_=check_pilot(RESULTS_DIR/"generalization/model_1_oasis_like"/PILOT,x,y,groups,splits,digest,domain)
-    ref=load_bridge(RESULTS_DIR/"generalization/model_1_expansion_academic"/BRIDGE,previous,digest,links)
+    previous,_=check_pilot(RESULTS_DIR/"model_1/experiments/benchmarks/oasis"/PILOT,x,y,groups,splits,digest,domain)
+    ref=load_bridge(RESULTS_DIR/"model_1/experiments/expansion/academic/bridge"/BRIDGE,previous,digest,links)
     device=detect_device(prefer_gpu=False)
-    out=RESULTS_DIR/"generalization/model_1_expansion_academic_refinement"/(
+    out=RESULTS_DIR/"model_1/experiments/expansion/academic/refinement"/(
         datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")+"_"+uuid4().hex[:8])
     out.mkdir(parents=True,exist_ok=False)
     manifest={**links,"state":"running","scope":"academic_nested_hgb_development_reused_outer_folds",

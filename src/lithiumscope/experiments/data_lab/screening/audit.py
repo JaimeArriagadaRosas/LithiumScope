@@ -30,7 +30,7 @@ def run_audit():
         raise ValueError("Frozen reference cohort differs")
     frames,inputs=[],[]
     for spec in M1_RESEARCH_SOURCES:
-        folders=RESULTS_DIR/"model_1"/"candidate_eda"/spec.key
+        folders=RESULTS_DIR/"model_1"/"experiments/data_sources/profiles"/spec.key
         for run in sorted(folders.glob("eda_*"),reverse=True):
             try:
                 manifest=json.loads((run/"manifest.json").read_text(encoding="utf-8"))
@@ -61,7 +61,7 @@ def run_audit():
             "above_696":int(part.Li_icpms.gt(696).sum()),
             "above_1000":int(part.Li_icpms.gt(1000).sum()),
             "metadata_review":int(part.metadata_review_required.sum()),"approved_rows":0})
-    output=RESULTS_DIR/"model_1"/"candidate_audit"/(datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")+"_"+uuid4().hex[:8])
+    output=RESULTS_DIR/"model_1"/"experiments"/"data_sources"/"screening"/(datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")+"_"+uuid4().hex[:8])
     output.mkdir(parents=True,exist_ok=False)
     write_table(output/"row_screening.csv",result)
     write_table(output/"summary.csv",pd.DataFrame(summary))

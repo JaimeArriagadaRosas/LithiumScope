@@ -67,7 +67,7 @@ def run(run_path, *, allow_unverified_metadata=False):
     h=np.flatnonzero(held)
     seed=identity["seed"]
     device=detect_device(prefer_gpu=False)
-    root=RESULTS_DIR/"generalization/model_1_expansion_nested"
+    root=RESULTS_DIR/"model_1/experiments/expansion/nested"
     output=root/(datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")+"_"+uuid4().hex[:8])
     output.mkdir(parents=True,exist_ok=False)
     manifest={**identity,**links,"state":"running","scope":"nested_transfer_development_reuses_outer_folds",

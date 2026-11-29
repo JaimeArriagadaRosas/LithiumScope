@@ -20,13 +20,8 @@ logger = get_logger("reporting.rebuild")
 
 
 def _resolve_run(raw: str) -> Path:
-    candidate = Path(raw)
-    if candidate.is_dir():
-        return candidate.resolve()
-    candidate = RESULTS_DIR / "predictions" / raw
-    if candidate.is_dir():
-        return candidate.resolve()
-    raise FileNotFoundError(f"No existe la ejecucion: {raw}")
+    from lithiumscope.results.prediction_storage import resolve_prediction
+    return resolve_prediction(raw, RESULTS_DIR)
 
 
 def _read_csv(path: Path) -> pd.DataFrame:
@@ -50,7 +45,14 @@ def _ordered_session_images(folder: Path, recorded: object) -> list[Path]:
 
 
 def rebuild_pdf(run: str | Path) -> Path:
+    from lithiumscope.results.prediction_storage import integrated_view, update_report
     run_dir = _resolve_run(str(run))
+    with integrated_view(run_dir) as view:
+        result = _rebuild_pdf_view(view)
+        return result if view == run_dir else update_report(run_dir, view)
+
+
+def _rebuild_pdf_view(run_dir: Path) -> Path:
     manifest_path = run_dir / "prediction_manifest.json"
     if not manifest_path.is_file():
         raise RuntimeError("La ejecucion no contiene prediction_manifest.json.")

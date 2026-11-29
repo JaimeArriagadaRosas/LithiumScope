@@ -27,7 +27,7 @@ def sha(path: Path) -> str:
 
 def run(root: Path = PROJECT_ROOT, *, output: Path | None = None) -> dict:
     source = root / (
-        "results/scientific_simulations/vnext_20261106/"
+        "results/experiments/integrated/vnext_20261106/"
         "georoc_source_validation/georoc_B_screened_sites.csv"
     )
     queue_path = root / "data/interim/model_2/vnext_georoc/selected_candidate_queue.csv"
@@ -101,7 +101,7 @@ def run(root: Path = PROJECT_ROOT, *, output: Path | None = None) -> dict:
         ],
     }
     if output is None:
-        output = root / "results/scientific_simulations/m2_spectral_expansion_20261113"
+        output = root / "results/model_2/experiments/representation/spectral_expansion"
     output.mkdir(parents=True, exist_ok=True)
     eligible.to_csv(output / "georoc_candidate_inventory.csv", index=False)
     (output / "candidate_inventory_summary.json").write_text(

@@ -82,8 +82,9 @@ def run_screen(group, source, *, all_families=False, output_root=None, device=No
     ready = {(int(row.outer_fold),int(row.inner_fold),row.arm) for row in readiness.itertuples() if row.state == "ready"}
     algorithms = cfg["model"]["algorithms"] if all_families else ["random_forest"]
     from pathlib import Path
-    root = Path(output_root) if output_root is not None else RESULTS_DIR / "generalization"
-    destination = root / group / (datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S") + "_" + uuid4().hex[:8])
+    from lithiumscope.results.organization.layout import experiment_result_root
+    root = Path(output_root) / group if output_root is not None else experiment_result_root(RESULTS_DIR, group)
+    destination = root / (datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S") + "_" + uuid4().hex[:8])
     destination.mkdir(parents=True)
     results, inner_results, predictions, provenance = [], [], [], []
     metric = "rmse" if group == "model_1" else "roc_auc"

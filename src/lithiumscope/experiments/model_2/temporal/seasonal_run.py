@@ -6,7 +6,7 @@ from lithiumscope.experiments.scenarios.batch import run_m2_batch, summarize
 from lithiumscope.persistence.load_model import load_latest_model
 
 def main():
-    base=Path("results/scientific_simulations/seasonal_2024")
+    base=Path("results/model_2/experiments/robustness/seasonal_2024")
     records=[]
     for label,dates in (("summer",("01-01","03-31")),("winter",("06-01","08-31"))):
         places={name+"_"+label:position for name,position in PILOT_LOCATIONS.items()}

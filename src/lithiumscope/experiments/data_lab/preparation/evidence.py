@@ -32,7 +32,7 @@ def load_checkpoint(source, cfg, root, research_root):
     if (manifest.get("source_sha256") != BASE_SHA or manifest.get("model_group") != "model_1"
             or manifest.get("effective_config") != cfg or not verify_eda(eda, EDA_SIGNATURE)):
         raise ValueError("Approved canonical EDA is missing, changed or incompatible")
-    inv_path = root / "model_1/source_catalog/executions" / INVENTORY_RUN / "source_inventory.json"
+    inv_path = root / "model_1/experiments/data_sources/catalog/executions" / INVENTORY_RUN / "source_inventory.json"
     inventory = read(checked_file(inv_path, INVENTORY_SHA))
     checked_file(inv_path.parent / "source_comparison.csv", inventory["source_comparison_sha256"])
     if (inventory["canonical_sha256"] != BASE_SHA or inventory["state"] != "complete"
@@ -47,7 +47,7 @@ def load_checkpoint(source, cfg, root, research_root):
             run_id = str(record["eda_path"]).replace(chr(92), "/").rsplit("/", 1)[-1]
             if not run_id.startswith("eda_") or Path(run_id).name != run_id:
                 raise ValueError("Invalid candidate run ID")
-            path = root / "model_1/candidate_eda" / key / run_id
+            path = root / "model_1/experiments/data_sources/profiles" / key / run_id
             mp = checked_file(path / "manifest.json", record["manifest_sha256"])
             profile = read(mp)
             if (profile.get("source_key") != key or profile.get("base_sha256") != BASE_SHA
@@ -58,7 +58,7 @@ def load_checkpoint(source, cfg, root, research_root):
             if profile["source_sha256"] != expected:
                 raise ValueError("Candidate originals differ from approved inventory")
             folder = research_root / key if key.startswith("georoc_") else research_root / "directed" / key
-            archived = source_catalog.retirement(key,root=root/"model_1/source_catalog")
+            archived = source_catalog.retirement(key,root=root/"model_1/experiments/data_sources/catalog")
             if archived is not None:
                 if (archived["profile_manifest_sha256"] != record["manifest_sha256"]
                         or archived["source_sha256"] != expected):

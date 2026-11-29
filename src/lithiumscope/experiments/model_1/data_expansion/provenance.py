@@ -77,7 +77,7 @@ def historical_matches(audit, features, base, prepared_indices):
 
 def run(expansion):
     folder=Path(expansion).resolve()
-    root=(RESULTS_DIR/"model_1/expansion").resolve()
+    root=(RESULTS_DIR/"model_1/experiments/expansion").resolve()
     if folder.parent!=root:
         raise ValueError("Use an existing M1 expansion run folder")
     manifest=json.loads((folder/"manifest.json").read_text(encoding="utf-8"))

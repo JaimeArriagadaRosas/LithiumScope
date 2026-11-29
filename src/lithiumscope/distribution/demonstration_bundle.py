@@ -14,13 +14,8 @@ _TEXT_SUFFIXES = {".json", ".csv", ".txt", ".log", ".md"}
 
 
 def _resolve_run(raw: str) -> Path:
-    candidate = Path(raw)
-    if candidate.is_dir():
-        return candidate.resolve()
-    under_results = RESULTS_DIR / "predictions" / raw
-    if under_results.is_dir():
-        return under_results.resolve()
-    raise FileNotFoundError(f"No existe la ejecucion de demostracion: {raw}")
+    from lithiumscope.results.prediction_storage import resolve_prediction
+    return resolve_prediction(raw, RESULTS_DIR)
 
 
 def _sanitize_text(text: str, run_dir: Path) -> str:
@@ -73,7 +68,13 @@ def _publication_manifest(manifest: dict, archive_name: str) -> dict:
 def build_demonstration_release_bundle(
     run: str | Path,
 ) -> tuple[Path, Path]:
+    from lithiumscope.results.prediction_storage import integrated_view
     run_dir = _resolve_run(str(run))
+    with integrated_view(run_dir) as view:
+        return _build_view_bundle(view)
+
+
+def _build_view_bundle(run_dir: Path) -> tuple[Path, Path]:
     manifest_path = run_dir / "prediction_manifest.json"
     if not manifest_path.is_file():
         raise RuntimeError("La ejecucion no contiene prediction_manifest.json.")
@@ -136,7 +137,7 @@ def main() -> None:
     parser.add_argument(
         "--run",
         required=True,
-        help="run_id o ruta a results/predictions/<run_id>",
+        help="run_id o ruta a results/model_1/predictions/<run_id>",
     )
     args = parser.parse_args()
     archive, checksum = build_demonstration_release_bundle(args.run)

@@ -18,7 +18,7 @@ def recover(root,original):
     run_id=RUN_ID
     src=original/"results/model_2/runs"/run_id/"tables"
     release=root/"models/model_2/trained"/run_id
-    out=root/"results/scientific_simulations/academic_evidence"
+    out=root/"results/experiments/integrated/academic_evidence"
     data_path=original/"data/processed/model_2/training_manifest.csv"
     manifest=pd.read_csv(data_path)
     oof=pd.read_csv(src/"oof_predictions_catboost.csv")

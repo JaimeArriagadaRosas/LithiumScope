@@ -27,7 +27,7 @@ def test_recovered_m2_diagnostics_require_identity_and_snapshot(tmp_path):
     from lithiumscope.reporting.sections.current_selection import build_current_selection
 
     selected={"run_id":"training_new_2","model_sha256":"model","dataset_sha256":"dataset"}
-    folder=tmp_path/"results/scientific_simulations/version_comparisons/run/model_2/recovered_reports"
+    folder=tmp_path/"results/model_2/validation/version_comparisons/run/recovered_reports"
     folder.mkdir(parents=True)
     summary={"state":"complete","samples":706,"historical":706,
              "spectral_QA_pass":690,"SCL_accepted_as_optical_proxy":566,

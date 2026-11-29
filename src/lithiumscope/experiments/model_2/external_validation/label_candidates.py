@@ -30,7 +30,7 @@ from lithiumscope.model_2.preparation.features.spectral import extract_spectral_
 
 
 PILOT_OUTPUT = (
-    RESULTS_DIR / "scientific_simulations" / "vnext_20261106"
+    RESULTS_DIR / "experiments/integrated/vnext_20261106"
     / "m2_georoc_labelled_pilot"
 )
 
@@ -181,7 +181,7 @@ def run_pilot(
     """
     config = load_config("model_2")
     frame = collect_eligible_label_pairs(
-        root / "results/scientific_simulations/vnext_20261106"
+        root / "results/experiments/integrated/vnext_20261106"
         / "stage2_m1/feot_combined_experiment_only.csv",
         root / "data/processed/model_2/training_manifest.csv",
         group_degrees=float(config["training"]["spatial_group_degrees"]),

@@ -63,10 +63,8 @@ RUNTIME_DIRECTORIES = (
     MODELS_DIR / "model_2" / "trained",
     MODELS_DIR / "model_2" / "metadata",
     RESULTS_DIR / "model_1" / "metrics",
-    RESULTS_DIR / "model_1" / "predictions",
     RESULTS_DIR / "model_1" / "figures",
     RESULTS_DIR / "model_2" / "metrics",
-    RESULTS_DIR / "model_2" / "predictions",
     RESULTS_DIR / "model_2" / "figures",
     LOGS_DIR,
 )

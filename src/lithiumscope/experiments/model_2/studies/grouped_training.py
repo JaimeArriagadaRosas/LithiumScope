@@ -21,7 +21,7 @@ def run_experiments(
     destination: Path | None = None,
 ) -> dict:
     out = destination or (
-        RESULTS_DIR / "scientific_simulations" / "vnext_20261106" / "stage3_m2"
+        RESULTS_DIR / "experiments/integrated/vnext_20261106" / "stage3_m2"
     )
     out.mkdir(parents=True, exist_ok=True)
     datafile=root/"data/processed/model_2/sentinel_features.csv"

@@ -19,7 +19,7 @@ def dependencies(root):
 
 
 def test_candidate_digest_is_not_a_filename(tmp_path):
-    file = put(tmp_path, "results/model_1/candidate_eda/one/tables/candidate_view.csv", "x,y\n1,2\n")
+    file = put(tmp_path, "results/model_1/experiments/data_sources/profiles/one/tables/candidate_view.csv", "x,y\n1,2\n")
     digest = file_sha256(file)
     owner = "results/model_1/candidate_audit/run/manifest.json"
     put(tmp_path, owner, {"artifacts": {"candidate_sha256": digest, "manifest_sha256": "0" * 64,
@@ -60,3 +60,14 @@ def test_scientific_fold_list_supported_without_rewriting(tmp_path):
     _, issues, _ = dependencies(tmp_path)
     assert not any(e["path"] == path.relative_to(tmp_path).as_posix() for e in issues)
     assert file_sha256(path) == before
+
+
+def test_relocated_m1_reference_resolves_without_rewriting_manifest(tmp_path):
+    file = put(tmp_path, "results/model_1/data_preparation/preparation/run/manifest.json", {"state": "complete"})
+    previous = "results/model_1/final_data_preparation/run/manifest.json"
+    source = put(tmp_path, "results/model_1/fine_tuning/run/manifest.json",
+                 {"inputs": {previous: file_sha256(file)}})
+    before = file_sha256(source)
+    edges, _, _ = dependencies(tmp_path)
+    assert any(e["target"] == file.relative_to(tmp_path).as_posix() and e["status"] == "verified" for e in edges)
+    assert file_sha256(source) == before

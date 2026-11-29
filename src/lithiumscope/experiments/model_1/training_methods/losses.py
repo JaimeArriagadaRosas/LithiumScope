@@ -104,7 +104,7 @@ def run(*,allow_unverified_metadata=False):
     if len(prepared.x)!=3420 or len(x)!=3263 or len(x.columns)!=33 or y.le(0).any():
         raise ValueError("Frozen academic cohort differs")
     splits=list(KFold(5,shuffle=True,random_state=SEED).split(x))
-    pilot,_=check_pilot(RESULTS_DIR/"generalization/model_1_oasis_like"/PILOT,x,y,groups,splits,digest,domain)
+    pilot,_=check_pilot(RESULTS_DIR/"model_1/experiments/benchmarks/oasis"/PILOT,x,y,groups,splits,digest,domain)
     ref,archive_features=load_reference(x,pilot,digest)
     recovered,rm=load_recovery(prepared,digest)
     if not recovered.academic_member.eq(keep).all():
@@ -113,7 +113,7 @@ def run(*,allow_unverified_metadata=False):
     features=pd.concat([x,measured,ratios],axis=1)
     numeric,categorical=list(prepared.schema.numeric),list(prepared.schema.categorical)
     validate_training_schema(prepared.target,numeric+list(measured)+list(ratios),categorical)
-    out=RESULTS_DIR/"generalization/model_1_integral_training_losses"/(
+    out=RESULTS_DIR/"model_1/experiments/training_methods/losses"/(
         datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")+"_"+uuid4().hex[:8])
     out.mkdir(parents=True,exist_ok=False)
     manifest={"state":"running","scope":"fixed_hgb_loss_training_method_development",

@@ -64,7 +64,7 @@ def run_experiments(
 ) -> dict[str, Any]:
     """Development comparison only: A test groups fixed for all candidate training."""
     out = destination or (
-        RESULTS_DIR / "scientific_simulations" / "vnext_20261106" / "stage2_m1"
+        RESULTS_DIR / "experiments/integrated/vnext_20261106" / "stage2_m1"
     )
     out.mkdir(parents=True, exist_ok=True)
     original = pd.read_csv(

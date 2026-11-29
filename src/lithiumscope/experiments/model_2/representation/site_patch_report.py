@@ -186,7 +186,7 @@ def render(out:Path, documentation:Path|None=None)->dict:
         "",
         "Ejecutar desde la raíz:",
         "",
-        "    python -m lithiumscope.experiments.model_2.representation.site_patch --output results/scientific_simulations/m2_phase_e_20261112/pilot",
+        "    python -m lithiumscope.experiments.model_2.representation.site_patch --output results/model_2/experiments/representation/phase_e/pilot",
         "",
         "El runner coteja manifiesto, 126 características, folds, línea base y hashes de imágenes originales con Fases C/D antes de entrenar los candidatos temporales. No utiliza datos GEOROC provisionales, no cambia la función de inferencia del release, no guarda modelos de producción, no hace push.",
     ])

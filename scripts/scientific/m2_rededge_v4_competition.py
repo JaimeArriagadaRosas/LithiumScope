@@ -44,7 +44,7 @@ RUNS = {
     706: "training_20261113_133905_m0300",
     783: "training_20261113_114607_m0300",
 }
-OUTPUT = PROJECT_ROOT / "results/scientific_simulations/m2_rededge_v4_20261113"
+OUTPUT = PROJECT_ROOT / "results/model_2/experiments/representation/rededge_v4"
 
 
 def _metrics(y, score):
@@ -90,7 +90,7 @@ def _splits(cohort, manifest):
 def compare(cohort: int, *, root: Path = PROJECT_ROOT) -> pd.DataFrame:
     if cohort not in RUNS:
         raise ValueError("Unsupported experiment cohort")
-    output = root / "results/scientific_simulations/m2_rededge_v4_20261113"
+    output = root / "results/model_2/experiments/representation/rededge_v4"
     matrix_path = output / f"cohort_{cohort}/training_v4_170.csv"
     build_meta = output / f"cohort_{cohort}/build_status.json"
     if not matrix_path.is_file() or not build_meta.is_file():
@@ -128,7 +128,7 @@ def compare(cohort: int, *, root: Path = PROJECT_ROOT) -> pd.DataFrame:
     if not np.isfinite(x.to_numpy(float)).all():
         raise ValueError("M2 spectral v4 matrix has nonfinite values")
     qpath = root / (
-        "results/scientific_simulations/sentinel_methodology_20261112/inventory/local_patch_inventory_783.csv"
+        "results/model_2/experiments/representation/sentinel_methodology/inventory/local_patch_inventory_783.csv"
     )
     quality, audit = training_quality_mask(
         manifest_path,

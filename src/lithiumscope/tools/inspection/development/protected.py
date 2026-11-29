@@ -13,9 +13,9 @@ CRITICAL = (
     "data/processed/model_2/relocation.json",
     "config/model_1_frozen_spatial_folds_706.json",
     "config/model_2_frozen_spatial_folds_706.json",
-    "results/scientific_simulations/m2_rededge_v4_20261113/cohort_706/training_v4_170.csv",
-    "results/scientific_simulations/m2_rededge_v4_20261113/cohort_706/build_status.json",
-    "results/scientific_simulations/m2_rededge_v4_20261113/cohort_706/rededge_quality.csv",
+    "results/model_2/experiments/representation/rededge_v4/cohort_706/training_v4_170.csv",
+    "results/model_2/experiments/representation/rededge_v4/cohort_706/build_status.json",
+    "results/model_2/experiments/representation/rededge_v4/cohort_706/rededge_quality.csv",
 )
 
 

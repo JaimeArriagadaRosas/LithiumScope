@@ -30,8 +30,8 @@ from lithiumscope.model_2.diagnostics.paired_uncertainty import bootstrap_group_
 from lithiumscope.model_2.methodology.spectral.radiometric_features import build_feature_variants
 from lithiumscope.model_2.methodology.spectral.satellite_quality import scene_metadata
 
-ROOT_CACHE="results/scientific_simulations/sentinel_methodology_20261112/inventory/stac_item_cache"
-BASELINE="results/scientific_simulations/m2_phase_c_20261112/pilot_8arms/oof_legacy_all.csv"
+ROOT_CACHE="results/model_2/experiments/representation/sentinel_methodology/inventory/stac_item_cache"
+BASELINE="results/model_2/experiments/representation/phase_c/pilot_8arms/oof_legacy_all.csv"
 ARMS=("legacy_archived","raw_valid_only",
       "reflectance_valid_only","reflectance_median_filled")
 

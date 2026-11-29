@@ -40,7 +40,7 @@ def run():
     query=pd.concat(records,ignore_index=True)
     source=local_training_source("model_1")
     digest=file_sha256(source)
-    expansion=RESULTS_DIR/"model_1/expansion"/EXPANSION
+    expansion=RESULTS_DIR/"model_1/experiments/expansion"/EXPANSION
     if file_sha256(expansion/"manifest.json")!=EXPANSION_SHA:
         raise ValueError("Expansion manifest differs")
     evidence,audit,features,pubs,links=load_evidence(expansion)
@@ -67,7 +67,7 @@ def run():
     report.insert(1,"rows",report.source_dataset.map(review.source_dataset.value_counts()))
     bands=review.assign(band=pd.cut(review.Li_icpms,[0,5,10,20,40,60,80,100,126.12,696,np.inf]))
     bands=bands.groupby(["source_dataset","band"],observed=True).size().rename("rows").reset_index()
-    out=RESULTS_DIR/"generalization/model_1_directed_whole_rock_audit"/(
+    out=RESULTS_DIR/"model_1/experiments/data_sources/audits/whole_rock"/(
         datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")+"_"+uuid4().hex[:8])
     out.mkdir(parents=True,exist_ok=False)
     tables={"row_review.csv":review,"summary.csv":report,"band_counts.csv":bands,

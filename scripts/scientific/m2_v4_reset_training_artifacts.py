@@ -13,7 +13,7 @@ from pathlib import Path
 
 from lithiumscope.core.paths import PROJECT_ROOT
 
-RELATIVE_BASE = Path("results/scientific_simulations/m2_rededge_v4_20261113")
+RELATIVE_BASE = Path("results/model_2/experiments/representation/rededge_v4")
 TRAINING_ARTIFACTS = (
     "comparison_706",
     "comparison_783",

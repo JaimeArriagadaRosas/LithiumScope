@@ -11,7 +11,7 @@ from lithiumscope.tools.acquisition.sentinel2.pilot import PILOT_LOCATIONS, acqu
 from lithiumscope.experiments.scenarios.batch import run_m2_batch, summarize
 from lithiumscope.persistence.load_model import load_latest_model
 
-DEST = Path("results/scientific_simulations/temporal_multiscene")
+DEST = Path("results/model_2/experiments/robustness/temporal_multiscene")
 WINDOWS = {
     "summer_early": ("01-01", "02-15"),
     "winter_early": ("06-01", "07-15"),

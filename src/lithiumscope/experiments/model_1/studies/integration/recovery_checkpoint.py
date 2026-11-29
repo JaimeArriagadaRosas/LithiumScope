@@ -33,7 +33,7 @@ def verify_cohort(prepared,data,plan,spatial):
 
 
 def read_closure(root,preparation,data,plan):
-    folder=Path(root)/"model_1/final_data_closure"/CLOSURE_RUN
+    folder=Path(root)/"model_1/data_preparation/closure"/CLOSURE_RUN
     manifest=read(checked_file(folder/"manifest.json",CLOSURE_SHA))
     if (manifest["state"]!="complete" or manifest["source_sha256"]!=BASE_SHA
             or manifest["preparation_manifest_sha256"]!=MANIFEST_SHA

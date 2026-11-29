@@ -15,10 +15,8 @@ EXPECTED_GITKEEP_PATHS = {
     "models/model_2/metadata/.gitkeep",
     "results/model_1/figures/.gitkeep",
     "results/model_1/metrics/.gitkeep",
-    "results/model_1/predictions/.gitkeep",
     "results/model_2/figures/.gitkeep",
     "results/model_2/metrics/.gitkeep",
-    "results/model_2/predictions/.gitkeep",
     "logs/.gitkeep",
 }
 

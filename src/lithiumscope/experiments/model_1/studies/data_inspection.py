@@ -20,7 +20,7 @@ def run_stage1(
     root: Path = PROJECT_ROOT, destination: Path | None = None,
 ) -> dict:
     destination = destination or (
-        RESULTS_DIR / "scientific_simulations" / "vnext_20261106" / "stage1"
+        RESULTS_DIR / "experiments/integrated/vnext_20261106" / "stage1"
     )
     config = load_config("model_1")["data"]
     source = root / "data/processed/model_1/training_combined.csv"

@@ -64,7 +64,7 @@ def matrix(y, p, *, threshold=0.5):
 def audit(phase="fixed", *, root=PROJECT_ROOT):
     if phase not in FOLDERS:
         raise ValueError("Unsupported scientific phase")
-    base = root / "results/scientific_simulations/m2_rededge_v4_20261113"
+    base = root / "results/model_2/experiments/representation/rededge_v4"
     folder = base / FOLDERS[phase]
     original = root / "results/model_2/runs" / RUNS[706] / "tables"
     manifest = pd.read_csv(

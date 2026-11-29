@@ -89,13 +89,13 @@ def _inspect(key, base_path, research_root, results_root):
         paths, inventory, receipt, plan_verified = local_sources.georoc_files(spec, research_root)
         complete = plan_verified and bool(paths) and all(v["state"] == "verified" for v in inventory)
         execute = lambda: profile(spec, paths, receipt, base_path,
-            output_root=results_root / "model_1" / "candidate_eda" / key,
+            output_root=results_root / "model_1" / "experiments/data_sources/profiles" / key,
             availability_complete=complete, return_reuse=True)
     else:
         paths, inventory = local_sources.directed_files(directed_profiles.EXPECTED[key], research_root / "directed" / key)
         complete = bool(paths) and all(v["state"] == "verified" for v in inventory)
         execute = lambda: directed_profiles.profile(key, paths, base_path,
-            output_root=results_root / "model_1" / "candidate_eda" / key)
+            output_root=results_root / "model_1" / "experiments/data_sources/profiles" / key)
     record = {"source": key, "files": inventory, "availability_complete": complete,
               "historical_decision": NOTES[key], "scientific_disposition": "review_required",
               "approved_rows": 0}
@@ -122,7 +122,7 @@ def _inspect(key, base_path, research_root, results_root):
 def run_sources(base_path, *, research_root=None, results_root=None, canonical_state="complete"):
     root = Path(results_root) if results_root is not None else RESULTS_DIR
     research_root = Path(research_root) if research_root is not None else DATA_DIR / "raw/model_1/research"
-    catalog = root / "model_1" / "source_catalog"
+    catalog = root / "model_1" / "experiments/data_sources/catalog"
     active, retired, blocked = [], [], {}
     for key in source_catalog.known_keys():
         try:

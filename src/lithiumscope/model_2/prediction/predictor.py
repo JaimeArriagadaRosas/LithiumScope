@@ -94,13 +94,6 @@ def predict_model_2(
 ) -> tuple[dict, Path, Path]:
     bundle, model_path = load_latest_model("model_2")
     payload, diagnostics = score_model_2_image(path, bundle=bundle)
-    destination = (
-        (destination_dir or (RESULTS_DIR / "model_2" / "predictions"))
-        / f"{path.stem}_prospectivity.csv"
-    )
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    pd.DataFrame([payload]).to_csv(destination, index=False)
-
     diagnostics.update(
         {
             "input_path": str(path),
@@ -109,6 +102,18 @@ def predict_model_2(
             "model_sha256": file_sha256(model_path),
         }
     )
+    if destination_dir is None:
+        from lithiumscope.results.prediction_storage import publish_individual
+        destination = publish_individual(RESULTS_DIR, "model_2", pd.DataFrame([payload]), diagnostics, path, model_path)
+        return payload, destination, model_path
+
+    destination = (
+        destination_dir
+        / f"{path.stem}_prospectivity.csv"
+    )
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame([payload]).to_csv(destination, index=False)
+
     destination.with_name(destination.stem + "_diagnostics.json").write_text(
         json.dumps(diagnostics, indent=2, ensure_ascii=False, default=str),
         encoding="utf-8",

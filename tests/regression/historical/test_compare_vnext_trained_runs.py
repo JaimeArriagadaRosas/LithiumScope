@@ -162,4 +162,4 @@ def test_comparison_default_output_follows_explicit_root(tmp_path, monkeypatch):
     monkeypatch.setattr(runner, "compare_m2", lambda root, output: {"root": str(root)})
     report = runner.run(tmp_path)
     assert report["model_1"]["root"] == str(tmp_path.resolve())
-    assert (tmp_path / "results/scientific_simulations/vnext_20261106/stage5_training_comparison/comparison_summary.json").is_file()
+    assert (tmp_path / "results/experiments/integrated/vnext_20261106/stage5_training_comparison/comparison_summary.json").is_file()

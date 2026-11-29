@@ -72,7 +72,7 @@ def run(*,allow_unverified_metadata=False):
     if len(prepared.x)!=3420 or len(x)!=3263 or len(x.columns)!=33:
         raise ValueError("Frozen cohort differs")
     splits=list(KFold(5,shuffle=True,random_state=SEED).split(x))
-    pilot,_=check_pilot(RESULTS_DIR/"generalization/model_1_oasis_like"/PILOT,x,y,groups,splits,digest,domain)
+    pilot,_=check_pilot(RESULTS_DIR/"model_1/experiments/benchmarks/oasis"/PILOT,x,y,groups,splits,digest,domain)
     reference,archive_cols=load_reference(x,pilot,digest)
     hr,_=archived_run("model_1_integral_training_losses",HGB_RUN,HGB_SHA,digest)
     hgb=archive_predictions(hr,"squared_error",pilot,x)
@@ -108,7 +108,7 @@ def run(*,allow_unverified_metadata=False):
     numeric,categorical=list(prepared.schema.numeric),list(prepared.schema.categorical)
     validate_training_schema(prepared.target,numeric+list(measured)+list(ratios),categorical)
     x=x[numeric+categorical]
-    out=RESULTS_DIR/"generalization/model_1_integral_stacking"/(
+    out=RESULTS_DIR/"model_1/experiments/integration/stacking"/(
         datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")+"_"+uuid4().hex[:8])
     out.mkdir(parents=True,exist_ok=False)
     manifest={"state":"running","scope":"nested_learned_stacking_academic_development",

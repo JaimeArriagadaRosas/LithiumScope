@@ -35,7 +35,7 @@ def run() -> None:
             print(f"Modelo utilizado: {path}")
             output = evaluate_model_1(
                 bundle, pd.read_csv(source),
-                RESULTS_DIR / "scientific_simulations" / "model_1",
+                RESULTS_DIR / "model_1/experiments/robustness/single",
             )
             print(f"Resultados: {output}")
         elif choice == "2":
@@ -51,31 +51,32 @@ def run() -> None:
             print(f"Modelo utilizado: {model_path}")
             output = evaluate_model_2_image(
                 bundle, load_imagery(path),
-                RESULTS_DIR / "scientific_simulations" / "model_2",
+                RESULTS_DIR / "model_2/experiments/robustness/single",
             )
             print(f"Resultados: {output}")
         elif choice == "4":
             from lithiumscope.tools.acquisition.sentinel2.pilot import acquire_pilot
-            destination = RESULTS_DIR / "scientific_simulations" / "sentinel2_real"
+            destination = RESULTS_DIR / "model_2/experiments/robustness/sentinel2_real"
             manifest, failures = acquire_pilot(destination)
             print(f"Catálogo: {manifest} | Fallos: {failures}")
         elif choice == "5":
             from lithiumscope.experiments.scenarios.batch import run_m1_batch, run_m2_batch, summarize
-            folder = RESULTS_DIR / "scientific_simulations"
+            m1_folder = RESULTS_DIR / "model_1/experiments/robustness"
+            m2_folder = RESULTS_DIR / "model_2/experiments/robustness"
             m1, _ = load_latest_model("model_1")
             source = PROJECT_ROOT / "examples" / "integrated_demo" / "cases.csv"
-            result = run_m1_batch(m1, pd.read_csv(source), folder / "batch_m1")
+            result = run_m1_batch(m1, pd.read_csv(source), m1_folder / "batch_m1")
             print(f"M1: {result} | {summarize(result, result.parent)}")
-            manifest = folder / "sentinel2_real" / "manifest.csv"
+            manifest = m2_folder / "sentinel2_real" / "manifest.csv"
             if manifest.is_file():
                 m2, _ = load_latest_model("model_2")
-                result = run_m2_batch(m2, manifest, folder / "batch_m2")
+                result = run_m2_batch(m2, manifest, m2_folder / "batch_m2")
                 print(f"M2: {result} | {summarize(result, result.parent)}")
             else:
                 print("M2 pendiente: primero adquiera parches Sentinel-2 (opción 4).")
         elif choice == "6":
             from lithiumscope.experiments.reporting.reporting import compare_geographies
-            folder = RESULTS_DIR / "scientific_simulations" / "batch_m2"
+            folder = RESULTS_DIR / "model_2/experiments/robustness/batch_m2"
             batch = folder / "batch_m2.csv"
             if not batch.exists():
                 print("Primero ejecute las simulaciones M2.")
@@ -83,8 +84,8 @@ def run() -> None:
                 csv_file, report_file = compare_geographies(batch, folder)
                 print(f"Comparativa: {csv_file} | Resumen: {report_file}")
         else:
-            folder = RESULTS_DIR / "scientific_simulations"
-            reports = sorted(folder.glob("**/*metrics.csv")) if folder.exists() else []
+            reports = sorted(p for group in ("model_1", "model_2")
+                             for p in (RESULTS_DIR / group / "experiments/robustness").glob("**/*metrics.csv"))
             if not reports:
                 print("Todavía no hay informes generados.")
             for path in reports:

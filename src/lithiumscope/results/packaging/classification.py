@@ -7,7 +7,11 @@ from pathlib import PurePosixPath
 
 def _test_run(path):
     parts = PurePosixPath(path).parts
-    return "/".join(parts[:3]) if len(parts) >= 4 and parts[:2] == ("results", "tests") else None
+    if len(parts) >= 6 and parts[:2] == ("results", "tests") and parts[2] in {"validation", "focused"} and parts[3] == "runs":
+        return "/".join(parts[:5])
+    if len(parts) >= 4 and parts[:2] == ("results", "tests") and parts[2] not in {"validation", "focused", "baseline", "historical_fixtures"}:
+        return "/".join(parts[:3])
+    return None
 
 
 def _profile(record):

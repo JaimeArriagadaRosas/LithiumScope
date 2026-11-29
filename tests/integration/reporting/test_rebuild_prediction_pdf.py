@@ -8,7 +8,7 @@ import lithiumscope.reporting.rebuild_pdf as rebuild_module
 
 def test_rebuild_pdf_updates_existing_manifest(monkeypatch, tmp_path: Path):
     results = tmp_path / "results"
-    run = results / "predictions" / "demonstration_test"
+    run = results / "model_1" / "predictions" / "demonstration_test"
     (run / "model_1").mkdir(parents=True)
     (run / "model_2").mkdir(parents=True)
     (run / "cross_model" / "figures").mkdir(parents=True)

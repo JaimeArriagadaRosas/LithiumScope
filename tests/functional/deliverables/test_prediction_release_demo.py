@@ -9,7 +9,7 @@ import lithiumscope.distribution.demonstration_bundle as release_demo
 def test_release_bundle_requires_pdf_and_sanitizes_local_paths(monkeypatch, tmp_path: Path):
     project = tmp_path / "project"
     results = project / "results"
-    run = results / "predictions" / "demonstration_20260920_140000_m0300"
+    run = results / "model_1" / "predictions" / "demonstration_20260920_140000_m0300"
     run.mkdir(parents=True)
 
     monkeypatch.setattr(release_demo, "PROJECT_ROOT", project)

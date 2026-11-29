@@ -89,7 +89,7 @@ def run(*, review_path=None, output_root=None):
     feature_export=pd.concat([audit[["candidate_id","Li_icpms","spatial_group","source_dataset",
                                     "source_publication"]],features],axis=1)
     counts=membership.groupby(["fold","cohort"]).candidate_train.sum().reset_index(name="candidate_train_rows")
-    root=Path(output_root) if output_root is not None else RESULTS_DIR/"model_1/expansion"
+    root=Path(output_root) if output_root is not None else RESULTS_DIR/"model_1/experiments/expansion"
     destination=root/(datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")+"_"+uuid4().hex[:8])
     destination.mkdir(parents=True,exist_ok=False)
     outputs={"row_audit.csv":audit,"candidate_features.csv":feature_export,

@@ -9,7 +9,7 @@ from lithiumscope.core.paths import PROJECT_ROOT, RESULTS_DIR
 from lithiumscope.datasets.validation.chemistry.qc_protocols import protocol_masks
 from lithiumscope.model_2.data.source_screening import parse_bibliography, decimal_places, classify_record, stable_sample_id as _stable_sample_id
 
-OUT = RESULTS_DIR/"scientific_simulations"/"vnext_20261106"/"georoc_source_validation"
+OUT = RESULTS_DIR/"experiments/integrated/vnext_20261106"/"georoc_source_validation"
 REF_URL = "https://georoc.mpch-mainz.gwdg.de/georoc/reference_list.csv"
 REF_ID = re.compile(r"\[(\d+)\]")
 REF_LINE = re.compile(r"^\[(\d+)\]\s*(.*)$",re.S)
@@ -29,7 +29,7 @@ def audit(root: Path=PROJECT_ROOT, output: Path=OUT) -> dict:
     blob=ref_file.read_bytes()
     refs=parse_bibliography(blob.decode("cp1252",errors="replace"))
     if len(refs)<20000:raise ValueError("Incomplete official bibliography")
-    source=root/"results/scientific_simulations/vnext_20261106/stage2_m1/feot_combined_experiment_only.csv"
+    source=root/"results/experiments/integrated/vnext_20261106/stage2_m1/feot_combined_experiment_only.csv"
     data=pd.read_csv(source,low_memory=False)
     good=protocol_masks(data)["B_reconstructed"]&data.source_dataset.eq("GEOROC")
     geo=data.loc[good].copy()
@@ -82,7 +82,7 @@ def audit(root: Path=PROJECT_ROOT, output: Path=OUT) -> dict:
         "doi":DOI.search(refs[k]).group(1).rstrip(".,;")
               if k in refs and DOI.search(refs[k]) else "",
     } for k in all_ids]).to_csv(output/"GEOROC_B_bibliography.csv",index=False)
-    pilot=pd.read_csv(root/"results/scientific_simulations/vnext_20261106/m2_georoc_labelled_pilot/selected_candidates.csv")
+    pilot=pd.read_csv(root/"results/experiments/integrated/vnext_20261106/m2_georoc_labelled_pilot/selected_candidates.csv")
     review=pilot[["sample_id","source_citation"]].merge(
         geo[keep],on="sample_id",how="left",validate="one_to_one")
     if review.screening_tier.isna().any():raise ValueError("Pilot samples absent from B")

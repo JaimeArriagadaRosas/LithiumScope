@@ -54,8 +54,8 @@ training:
   spectral_v4:
     enabled: true
     feature_count: 170
-    historical_706: results/scientific_simulations/m2_rededge_v4_20261113/cohort_706
-    expanded_783: results/scientific_simulations/m2_rededge_v4_20261113/cohort_783
+    historical_706: results/model_2/experiments/representation/rededge_v4/cohort_706
+    expanded_783: results/model_2/experiments/representation/rededge_v4/cohort_783
   # Frozen manifest avoids re-provisioning M2 from the expanded M1 dataset.
   frozen_expected_rows: 706
   frozen_manifest_sha256: 5c42e8b5fac697d6c1a579ef760ad642d736da14fa4e7d605596b7f4813498e1
@@ -63,7 +63,7 @@ training:
   # Reversible: true restores the GEOROC/Sentinel-2 expansion; no data deleted.
   expansion:
     enabled: false
-    source_audit_path: results/scientific_simulations/vnext_20261106/georoc_source_validation/georoc_B_screened_sites.csv
+    source_audit_path: results/experiments/integrated/vnext_20261106/georoc_source_validation/georoc_B_screened_sites.csv
     state_dir: data/interim/model_2/vnext_georoc
     patch_dir: data/raw/model_2/vnext_georoc/patches
     output_manifest_path: data/processed/model_2/vnext_expanded/training_manifest.csv
@@ -95,7 +95,7 @@ validation:
 quality_training:
   enabled: true
   minimum_joint_valid_fraction: 0.95
-  inventory_path: results/scientific_simulations/sentinel_methodology_20261112/inventory/local_patch_inventory_783.csv
+  inventory_path: results/model_2/experiments/representation/sentinel_methodology/inventory/local_patch_inventory_783.csv
   policy: train_only_preserve_all_outer_test
 
 optimization:

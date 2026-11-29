@@ -30,7 +30,7 @@ from scripts.scientific.m2_rededge_v4_competition import ARMS
 
 
 def train_final(*, root: Path = PROJECT_ROOT) -> dict:
-    out = root / "results/scientific_simulations/m2_rededge_v4_20261113"
+    out = root / "results/model_2/experiments/representation/rededge_v4"
     nested = out / "nested_170_706"
     status_path = nested / "final_status.json"
     if not status_path.is_file():

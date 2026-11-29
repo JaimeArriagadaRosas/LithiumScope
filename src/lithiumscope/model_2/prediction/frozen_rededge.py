@@ -15,7 +15,7 @@ from lithiumscope.tools.acquisition.sentinel2.rededge import cached_rededge_samp
 
 MANIFEST_SHA = "5c42e8b5fac697d6c1a579ef760ad642d736da14fa4e7d605596b7f4813498e1"
 QUALITY_SHA = "273d7bb4156bed35b3d88f1ce4b000173a7ffd5dfd1bc7c159718f52d21a7dcb"
-V4_DIR=Path("results/scientific_simulations/m2_rededge_v4_20261113")
+V4_DIR=Path("results/model_2/experiments/representation/rededge_v4")
 CATALOG=Path("data/processed/model_2/frozen_cohorts/v4_706")
 
 

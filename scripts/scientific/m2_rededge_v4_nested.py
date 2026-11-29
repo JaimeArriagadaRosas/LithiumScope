@@ -41,7 +41,7 @@ def _score(y, p):
 def train_all(cohort: int, *, root: Path = PROJECT_ROOT):
     if cohort not in RUNS:
         raise ValueError("Only original 706 and expanded 783 cohorts supported")
-    output = root / "results/scientific_simulations/m2_rededge_v4_20261113"
+    output = root / "results/model_2/experiments/representation/rededge_v4"
     folder = output / f"cohort_{cohort}"
     matrix_file = folder / "training_v4_170.csv"
     status_file = folder / "build_status.json"

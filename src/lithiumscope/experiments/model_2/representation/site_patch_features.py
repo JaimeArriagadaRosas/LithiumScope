@@ -33,19 +33,19 @@ ARMS = (
     "central_16x16_patch",       # 126 features over fixed central 16x16 pixels
 )
 D_QC_REL = (
-    "results/scientific_simulations/m2_phase_d_20261112/"
+    "results/model_2/validation/external/physical_labels/"
     "physical_label_audit/patch_image_integrity_783.csv"
 )
 D_SUM_REL = (
-    "results/scientific_simulations/m2_phase_d_20261112/"
+    "results/model_2/validation/external/physical_labels/"
     "physical_label_audit/scientific_quality_summary.json"
 )
 REF_REL = (
-    "results/scientific_simulations/m2_phase_c_20261112/"
+    "results/model_2/experiments/representation/phase_c/"
     "pilot_8arms/oof_legacy_all.csv"
 )
 REF_DESIGN_REL = (
-    "results/scientific_simulations/m2_phase_c_20261112/"
+    "results/model_2/experiments/representation/phase_c/"
     "pilot_8arms/experiment_design.json"
 )
 SITE_THRESHOLD = 0.95

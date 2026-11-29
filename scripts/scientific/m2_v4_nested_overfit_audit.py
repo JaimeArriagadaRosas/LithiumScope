@@ -23,7 +23,7 @@ from scripts.scientific.m2_rededge_v4_competition import ARMS, _splits
 
 
 def audit(*, root: Path = PROJECT_ROOT) -> pd.DataFrame:
-    base = root / "results/scientific_simulations/m2_rededge_v4_20261113"
+    base = root / "results/model_2/experiments/representation/rededge_v4"
     trained = base / "nested_170_706"
     status_path = trained / "final_status.json"
     if not status_path.is_file():
@@ -39,7 +39,7 @@ def audit(*, root: Path = PROJECT_ROOT) -> pd.DataFrame:
     original_quality, _ = training_quality_mask(
         root / "data/processed/model_2/training_manifest.csv",
         inventory_path=root
-        / ("results/scientific_simulations/sentinel_methodology_20261112/inventory/local_patch_inventory_783.csv"),
+        / ("results/model_2/experiments/representation/sentinel_methodology/inventory/local_patch_inventory_783.csv"),
         minimum_joint_valid=0.95,
     )
     eligible, _ = combine_quality_masks(

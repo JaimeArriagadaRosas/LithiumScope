@@ -5,13 +5,13 @@ import numpy as np
 import pandas as pd
 from lithiumscope.model_2.evaluation.saved_oof import get_json, save_json, metrics
 
-OOD=("results/scientific_simulations/m2_phase_a_20261111/"
+OOD=("results/model_2/diagnostics/training/phase_a/"
      "training_ood_by_sample.csv")
-PHYSICAL=("results/scientific_simulations/m2_phase_d_20261112/"
+PHYSICAL=("results/model_2/validation/external/physical_labels/"
           "physical_label_audit/scientific_quality_summary.json")
-SCL=("results/scientific_simulations/sentinel_methodology_20261112/"
+SCL=("results/model_2/experiments/representation/sentinel_methodology/"
      "local_scl/per_sample_scl_quality_783.csv")
-STAC=("results/scientific_simulations/sentinel_methodology_20261112/"
+STAC=("results/model_2/experiments/representation/sentinel_methodology/"
       "inventory/inventory_summary.json")
 
 

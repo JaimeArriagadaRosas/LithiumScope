@@ -9,7 +9,7 @@ from sklearn.metrics import roc_auc_score,average_precision_score,balanced_accur
 
 from lithiumscope.core.paths import PROJECT_ROOT, RESULTS_DIR
 DATA=PROJECT_ROOT/"data/processed/model_2"
-OUT=RESULTS_DIR/"scientific_simulations/leakage_safe_m2"
+OUT=RESULTS_DIR/"model_2/validation/leakage_control"
 
 def threshold(y,s):
     candidates=np.unique(np.quantile(s,np.linspace(.05,.95,61)))

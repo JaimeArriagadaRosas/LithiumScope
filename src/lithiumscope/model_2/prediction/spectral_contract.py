@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.paths import RESULTS_DIR
+from lithiumscope.core.paths import CACHE_DIR
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.model_2.preparation.imagery import load_imagery
 from lithiumscope.model_2.preparation.features.spectral import DEFAULT_BAND_NAMES
@@ -94,7 +94,7 @@ def prepare_spectral_input(path: Path, bundle: dict, *, allow_acquisition: bool 
                     SimpleNamespace(sample_id=f"inference_{file_sha256(path)[:24]}_{metadata['scene_id']}",
                                     sentinel_scene_id=metadata["scene_id"], latitude=metadata["latitude"],
                                     longitude=metadata["longitude"], image_path=str(path)),
-                    output=spectral_cache or RESULTS_DIR / "predictions" / "spectral_cache_v4", min_joint_valid=.05,
+                    output=spectral_cache or CACHE_DIR / "model_2" / "spectral_v4", min_joint_valid=.05,
                     **({} if allow_acquisition else {"allow_acquisition": False}))
                 evidence={**evidence,"rededge_cache_source":"inference_cache_or_acquisition"}
         except Exception as exc:

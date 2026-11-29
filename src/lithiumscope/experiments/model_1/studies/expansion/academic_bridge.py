@@ -112,10 +112,10 @@ def run(run_path, *, allow_unverified_metadata=False):
     from lithiumscope.core.scientific.eda_statistics import source_series
     sources=source_series(prepared.frame).loc[keep]
     splits=list(KFold(5,shuffle=True,random_state=SEED).split(x))
-    pilot=RESULTS_DIR/"generalization/model_1_oasis_like"/PILOT
+    pilot=RESULTS_DIR/"model_1/experiments/benchmarks/oasis"/PILOT
     previous,pilot_metrics=check_pilot(pilot,x,y,groups,splits,digest,domain)
     device=detect_device(prefer_gpu=False)
-    out=RESULTS_DIR/"generalization/model_1_expansion_academic"/(
+    out=RESULTS_DIR/"model_1/experiments/expansion/academic/bridge"/(
         datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")+"_"+uuid4().hex[:8])
     out.mkdir(parents=True,exist_ok=False)
     manifest={**links,"state":"running","scope":"academic_fixed_profiles_frozen_pilot_population",

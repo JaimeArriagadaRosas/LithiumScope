@@ -103,8 +103,8 @@ def summarize_plans(parts):
 
 
 def run():
-    chen=RESULTS_DIR/"generalization/model_1_chen_overlap_audit"/CHEN_RUN
-    whole=RESULTS_DIR/"generalization/model_1_directed_whole_rock_audit"/WHOLE_RUN
+    chen=RESULTS_DIR/"model_1/experiments/data_sources/audits/chen_overlap"/CHEN_RUN
+    whole=RESULTS_DIR/"model_1/experiments/data_sources/audits/whole_rock"/WHOLE_RUN
     cm,ch=verified_run(chen,"chen_overlap_screen",CHEN_MANIFEST)
     # The whole-rock manifest lacks a scope field in its original implementation.
     wm=read(whole/"manifest.json")
@@ -163,7 +163,7 @@ def run():
     joined=pd.concat([rows,puna],ignore_index=True,sort=False)
     aliases=aliases+[{"fernandez:2020","fernandez-turiel:2020"} for _ in range(len(puna))]
     splits=list(KFold(5,shuffle=True,random_state=SEED).split(x))
-    check_pilot(RESULTS_DIR/"generalization/model_1_oasis_like"/PILOT,x,y,groups,splits,digest,domain)
+    check_pilot(RESULTS_DIR/"model_1/experiments/benchmarks/oasis"/PILOT,x,y,groups,splits,digest,domain)
     chemistry=[c for c in CHEM if c in x]
     plans=[]
     for fold,(tr,te) in enumerate(splits,1):
@@ -174,7 +174,7 @@ def run():
         plans.append(flags)
     plans,summary=summarize_plans(plans)
     # No independent reserve is certified from the previously explored compilation.
-    out=RESULTS_DIR/"generalization/model_1_directed_transfer_preflight"/(
+    out=RESULTS_DIR/"model_1/experiments/data_sources/audits/transfer_preflight"/(
         datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")+"_"+uuid4().hex[:8])
     out.mkdir(parents=True,exist_ok=False)
     columns=["candidate_id","source_dataset","source_publication","Li_icpms","spatial_group",

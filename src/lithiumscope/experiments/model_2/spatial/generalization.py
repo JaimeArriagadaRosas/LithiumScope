@@ -30,10 +30,10 @@ from lithiumscope.model_2.methodology.spectral.spectral_feature_policy import (
 )
 
 RUN_ID = "training_20261112_123451_m0300"
-OUTPUT = "results/scientific_simulations/m2_generalization_20261112"
+OUTPUT = "results/model_2/experiments/generalization/historical_spatial"
 DATA = "data/processed/model_2/vnext_expanded"
 FOLDS = f"results/model_2/runs/{RUN_ID}/manifests/scientific_folds.json"
-QA = "results/scientific_simulations/sentinel_methodology_20261112/inventory/local_patch_inventory_783.csv"
+QA = "results/model_2/experiments/representation/sentinel_methodology/inventory/local_patch_inventory_783.csv"
 DEMO = "results/predictions/demonstration_20261112_164710_m0300/inputs/demonstration_cases.csv"
 ARMS = {
     "full126_original_style": ("full_126", False, False, False),

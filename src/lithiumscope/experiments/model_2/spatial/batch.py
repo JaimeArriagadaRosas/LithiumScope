@@ -9,7 +9,7 @@ from lithiumscope.tools.acquisition.sentinel2.pilot import quality_from_scl
 from lithiumscope.tools.acquisition.sentinel2.provider import _asset_href
 from lithiumscope.core.config import load_config
 
-ROOT=Path("results/scientific_simulations")
+ROOT=Path("results/model_2/experiments/robustness")
 DEST=ROOT/"controlled_spatial"
 
 

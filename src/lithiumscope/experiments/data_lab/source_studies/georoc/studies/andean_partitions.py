@@ -23,7 +23,7 @@ def run(output,*,acquire=False):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output",type=Path,default=RESULTS_DIR/"scientific_simulations/external_geochemistry_audit/georoc_andean_raw")
+    parser.add_argument("--output",type=Path,default=RESULTS_DIR/"model_2/validation/external/geochemistry/georoc_andean_raw")
     parser.add_argument("--acquire",action="store_true")
     args=parser.parse_args()
     print(run(args.output,acquire=args.acquire))

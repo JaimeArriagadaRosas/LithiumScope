@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 
 from lithiumscope.core.config import load_config
+from lithiumscope.core.hashing import file_sha256
 from lithiumscope.core.paths import DATA_DIR, RESULTS_DIR
 from lithiumscope.core.reproducibility import canonical_json_hash
 from lithiumscope.experiments.generalization.partitions import partitions
@@ -68,7 +69,7 @@ def verified_matrices(data, plan, readiness, contracts):
 def load_checkpoint(source, *, root=RESULTS_DIR, data_root=DATA_DIR):
     root,data_root=Path(root),Path(data_root)
     checked_file(source,BASE_SHA)
-    directory=root/"model_1/final_data_preparation"/RUN
+    directory=root/"model_1/data_preparation/preparation"/RUN
     manifest=read(checked_file(directory/"manifest.json",MANIFEST_SHA))
     validate_manifest(manifest)
     for name,digest in manifest["artifacts"].items():
@@ -79,7 +80,13 @@ def load_checkpoint(source, *, root=RESULTS_DIR, data_root=DATA_DIR):
         raise ValueError("Preparation package versions changed; review compatibility")
     preparation_code=Path(__file__).resolve().parent.parent/"preparation"
     for name,digest in manifest["implementation_sha256"].items():
-        checked_file(preparation_code/name,digest)
+        # Accept only the sealed original or the exact reviewed path-only revision.
+        allowed = {'evidence.py': ('9730cef24f574ae066aed54bbfd3640aa7127906e1f67739f793df7f3bb7e057', '906f373a51fa62f3ebc35050e912fd40f9524e11b072c68f8063290909330293'), 'runner.py': ('7c0b68406b9568f5f17cad03fb52f321573ec2643a7dfeceb6436ff66e5999f9', '82e6132e02e95a75f8c8d99a154137c179605534132ba93d4723c6abb0502c6c'), 'historical_lineage.py': ('b500bd2f8aacd26a5de52e324b42d7993c19d922f283cee3ee0fb1d9ed105875', '7c4eec3f24395d1e913359b936698f9f57f1a5b9319df2976def4b84ea37a28a')}
+        actual = file_sha256(preparation_code/name)
+        if actual != digest and allowed.get(name) == (digest, actual):
+            checked_file(preparation_code/name,actual)
+        else:
+            checked_file(preparation_code/name,digest)
     snapshot=data_root/"processed/model_1/prepared_versions"/manifest["prepared_identity"]
     checked_file(snapshot/"manifest.json",manifest["prepared_manifest_sha256"])
     data=load_snapshot(snapshot,snapshot.name)

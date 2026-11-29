@@ -3,11 +3,9 @@ from __future__ import annotations
 
 from collections import Counter
 from datetime import datetime, timezone
-import json
 import os
 from pathlib import Path
 import sys
-from uuid import uuid4
 
 import yaml
 
@@ -19,6 +17,8 @@ from lithiumscope.resources.allocation.policy import ResourcePolicy
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.runtime.dependencies import CORE_DEPENDENCIES, ML_DEPENDENCIES, IMAGERY_DEPENDENCIES, dependency_status
 from lithiumscope.results.evidence import read_record
+from lithiumscope.results.organization.layout import diagnostic_result_root
+from lithiumscope.results.atomic_exports import write_json
 
 
 def architecture_audit(root: Path) -> dict:
@@ -123,11 +123,7 @@ def inspect_health() -> dict:
 
 
 def write_health_report(output_root: Path | None = None) -> Path:
-    root = output_root if output_root is not None else RESULTS_DIR / "diagnostics"
+    root = output_root if output_root is not None else diagnostic_result_root(RESULTS_DIR, "software", "health")
     report = inspect_health()
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S_%fZ")
-    directory = root / f"health_{stamp}_{uuid4().hex[:8]}"
-    directory.mkdir(parents=True, exist_ok=False)
-    path = directory / "health_report.json"
-    path.write_text(json.dumps(report, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
-    return path
+    slot = "last_failed" if report.get("state") == "ERROR" else "latest"
+    return write_json(root / slot / "health_report.json", report)

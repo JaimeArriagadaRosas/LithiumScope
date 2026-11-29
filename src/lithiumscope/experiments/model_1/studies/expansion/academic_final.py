@@ -69,7 +69,7 @@ def choose(scores):
 
 
 def load_reference(x,pilot,digest):
-    root=RESULTS_DIR/"generalization/model_1_expansion_academic_features"/FEATURE_RUN
+    root=RESULTS_DIR/"model_1/experiments/expansion/academic/features"/FEATURE_RUN
     if file_sha256(root/"manifest.json")!=FEATURE_SHA:
         raise ValueError("Feature experiment manifest differs")
     m=read(root/"manifest.json")
@@ -102,7 +102,7 @@ def run(*,allow_unverified_metadata=False):
     if len(x)!=3263 or len(prepared.x)!=3420 or len(x.columns)!=33:
         raise ValueError("Frozen cohort differs")
     splits=list(KFold(5,shuffle=True,random_state=SEED).split(x))
-    pilot,_=check_pilot(RESULTS_DIR/"generalization/model_1_oasis_like"/PILOT,x,y,groups,splits,digest,domain)
+    pilot,_=check_pilot(RESULTS_DIR/"model_1/experiments/benchmarks/oasis"/PILOT,x,y,groups,splits,digest,domain)
     ref,archive_features=load_reference(x,pilot,digest)
     r,m=load_recovery(prepared,digest)
     if not r.academic_member.eq(keep).all():
@@ -111,7 +111,7 @@ def run(*,allow_unverified_metadata=False):
     numeric,categorical=list(prepared.schema.numeric),list(prepared.schema.categorical)
     validate_training_schema(prepared.target,numeric+list(measured)+list(ratios),categorical)
     features=pd.concat([x,measured,ratios],axis=1)
-    out=RESULTS_DIR/"generalization/model_1_expansion_academic_final"/(
+    out=RESULTS_DIR/"model_1/experiments/expansion/academic/final"/(
         datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")+"_"+uuid4().hex[:8])
     out.mkdir(parents=True,exist_ok=False)
     manifest={"state":"running","scope":"bounded_academic_family_and_analog_comparison",

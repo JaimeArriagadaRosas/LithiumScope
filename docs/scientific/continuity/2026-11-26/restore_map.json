@@ -37,22 +37,22 @@
   },
   "per_sample_scl_quality_783.csv": {
     "sha256": "ebaceb56235dc536f808d79a70de9946cd11b1fa38c49292a385fff10711a58c",
-    "destination": "results/scientific_simulations/sentinel_methodology_20261112/local_scl/per_sample_scl_quality_783.csv"
+    "destination": "results/model_2/experiments/representation/sentinel_methodology/local_scl/per_sample_scl_quality_783.csv"
   },
   "manifest(20261126-131226).json": {
     "sha256": "8cd8724bac3a7ebe93b3441b4042a75b9588c57d79437a04eb539231d860181f",
-    "destination": "results/generalization/model_1_oasis_like/20261126T123613_24ef3f6c/manifest.json"
+    "destination": "results/model_1/experiments/benchmarks/oasis/20261126T123613_24ef3f6c/manifest.json"
   },
   "predictions(6).csv": {
     "sha256": "2b9ade8199f3ed9317ccfcb23cbd38119f592890264ba790ac3915ce074b157a",
-    "destination": "results/generalization/model_1_oasis_like/20261126T123613_24ef3f6c/predictions.csv"
+    "destination": "results/model_1/experiments/benchmarks/oasis/20261126T123613_24ef3f6c/predictions.csv"
   },
   "fold_metrics(4).csv": {
     "sha256": "1f7562ae71c530f63fc6f788512eabb7cab060ebcfa53d5822437ad5d45355b3",
-    "destination": "results/generalization/model_1_oasis_like/20261126T123613_24ef3f6c/fold_metrics.csv"
+    "destination": "results/model_1/experiments/benchmarks/oasis/20261126T123613_24ef3f6c/fold_metrics.csv"
   },
   "trials.csv": {
     "sha256": "e184daf2bd90e7d0c67705d05d2a7075a04ad3cf416c66da9ba496a86b0e958b",
-    "destination": "results/generalization/model_1_oasis_like/20261126T123613_24ef3f6c/trials.csv"
+    "destination": "results/model_1/experiments/benchmarks/oasis/20261126T123613_24ef3f6c/trials.csv"
   }
 }

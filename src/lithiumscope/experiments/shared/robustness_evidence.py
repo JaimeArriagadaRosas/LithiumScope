@@ -15,8 +15,8 @@ from lithiumscope.core.paths import PROJECT_ROOT, RESULTS_DIR
 
 
 def image_catalogs(root=None):
-    root = root or RESULTS_DIR / "scientific_simulations"
-    catalogs = {"pilot": root / "sentinel2_real" / "manifest.csv"}
+    root = root or RESULTS_DIR / "model_2" / "experiments"
+    catalogs = {"pilot": root / "robustness" / "sentinel2_real" / "manifest.csv"}
     for path in sorted(root.glob("**/extended_manifest.csv")):
         catalogs["extended_" + str(len(catalogs))] = path
     return catalogs
@@ -115,7 +115,7 @@ def output_hashes(folder):
 
 def find_reusable_robustness(group, *, root=None):
     """Trust only complete new manifests with matching inputs and all output hashes."""
-    root = root or RESULTS_DIR / "scientific_simulations"
+    root = root or RESULTS_DIR / group / "experiments" / "robustness"
     candidates = []
     for path in sorted(root.glob("sim_*/manifest.json"), reverse=True):
         try:

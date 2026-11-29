@@ -31,7 +31,7 @@ def run(root:Path,out:Path, *,max_new:int=0)->dict:
     if sha(manifest_path)!=EXPECTED_SHA:
         raise ValueError("Frozen 783-row manifest changed")
     src=pd.read_csv(manifest_path)
-    inventory=root/"results/scientific_simulations/sentinel_methodology_20261112/inventory/local_patch_inventory_783.csv"
+    inventory=root/"results/model_2/experiments/representation/sentinel_methodology/inventory/local_patch_inventory_783.csv"
     if not inventory.is_file():
         raise FileNotFoundError("Run the local satellite inventory first")
     local=pd.read_csv(inventory)

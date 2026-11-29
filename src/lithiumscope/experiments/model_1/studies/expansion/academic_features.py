@@ -77,7 +77,7 @@ def choose(scores):
 
 
 def load_recovery(prepared,digest):
-    root=RESULTS_DIR/"generalization/model_1_expansion_linked_recovery"/RECOVERY
+    root=RESULTS_DIR/"model_1/experiments/expansion/recovery/linked"/RECOVERY
     if file_sha256(root/"manifest.json")!=RECOVERY_SHA:
         raise ValueError("Recovery manifest differs")
     m=read(root/"manifest.json")
@@ -116,7 +116,7 @@ def run(*, allow_unverified_metadata=False):
     if len(x)!=3263 or len(prepared.x)!=3420 or len(x.columns)!=33:
         raise ValueError("Frozen academic cohort differs")
     splits=list(KFold(5,shuffle=True,random_state=SEED).split(x))
-    pilot,_=check_pilot(RESULTS_DIR/"generalization/model_1_oasis_like"/PILOT,x,y,groups,splits,digest,domain)
+    pilot,_=check_pilot(RESULTS_DIR/"model_1/experiments/benchmarks/oasis"/PILOT,x,y,groups,splits,digest,domain)
     r,m=load_recovery(prepared,digest)
     if not r.academic_member.eq(keep).all():
         raise ValueError("Academic membership differs")
@@ -125,7 +125,7 @@ def run(*, allow_unverified_metadata=False):
     categorical=list(prepared.schema.categorical)
     validate_training_schema(prepared.target,numeric+list(measured)+list(ratios),categorical)
     all_features=pd.concat([x,measured,ratios],axis=1)
-    reference=RESULTS_DIR/"generalization/model_1_expansion_academic_refinement"/REFINEMENT
+    reference=RESULTS_DIR/"model_1/experiments/expansion/academic/refinement"/REFINEMENT
     if file_sha256(reference/"manifest.json")!=REFINEMENT_SHA:
         raise ValueError("Previous academic manifest differs")
     rm=read(reference/"manifest.json")
@@ -134,7 +134,7 @@ def run(*, allow_unverified_metadata=False):
     ref=pd.read_csv(reference/"predictions.csv",dtype={"row_id":str}).sort_values("row_id").reset_index(drop=True)
     if not ref[["row_id","fold","group"]].equals(pilot[["row_id","fold","group"]]) or not np.allclose(ref.truth,pilot.truth,atol=1e-8,rtol=0):
         raise ValueError("Reference TEST differs")
-    out=RESULTS_DIR/"generalization/model_1_expansion_academic_features"/(datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")+"_"+uuid4().hex[:8])
+    out=RESULTS_DIR/"model_1/experiments/expansion/academic/features"/(datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")+"_"+uuid4().hex[:8])
     out.mkdir(parents=True,exist_ok=False)
     manifest={"state":"running","scope":"academic_feature_ablation_reused_random_folds",
         "source_sha256":digest,"recovery_manifest_sha256":RECOVERY_SHA,"reference_manifest_sha256":REFINEMENT_SHA,

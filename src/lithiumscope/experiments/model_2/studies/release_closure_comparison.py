@@ -21,9 +21,9 @@ from lithiumscope.experiments.model_2.studies.refinement.regularization import _
 from lithiumscope.model_2.diagnostics.spectral_overfit import FIXED_RF
 from lithiumscope.model_2.training.algorithms.random_forest import create_model
 
-LEGACY_OOF = ("results/scientific_simulations/sentinel_methodology_20261112/"
+LEGACY_OOF = ("results/model_2/experiments/representation/sentinel_methodology/"
               "experiments/all_arms_paired_oof.csv")
-NEW_OOF = ("results/scientific_simulations/m2_spectral_overfit_20261112/"
+NEW_OOF = ("results/model_2/experiments/representation/spectral_overfit/"
            "paired_outer_predictions.csv")
 RELEASE_ID = "training_20260920_195933_m0300"
 CANDIDATE_NAME = "control_regularized_126"

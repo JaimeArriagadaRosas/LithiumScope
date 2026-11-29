@@ -125,13 +125,6 @@ def predict_model_1(
     frame = load_data(path)
     output, diagnostics = predict_model_1_frame(frame, bundle=bundle)
 
-    destination = (
-        (destination_dir or (RESULTS_DIR / "model_1" / "predictions"))
-        / f"{path.stem}_predictions.csv"
-    )
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    output.to_csv(destination, index=False)
-
     diagnostics.update(
         {
             "input_path": str(path),
@@ -140,6 +133,18 @@ def predict_model_1(
             "model_sha256": file_sha256(model_path),
         }
     )
+    if destination_dir is None:
+        from lithiumscope.results.prediction_storage import publish_individual
+        destination = publish_individual(RESULTS_DIR, "model_1", output, diagnostics, path, model_path)
+        return output, destination, model_path
+
+    destination = (
+        destination_dir
+        / f"{path.stem}_predictions.csv"
+    )
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    output.to_csv(destination, index=False)
+
     destination.with_name(destination.stem + "_diagnostics.json").write_text(
         json.dumps(diagnostics, indent=2, ensure_ascii=False, default=str),
         encoding="utf-8",

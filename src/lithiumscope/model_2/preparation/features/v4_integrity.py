@@ -19,7 +19,7 @@ def verify_rededge_cohort(manifest_path: Path, matrix_path: Path, quality_path: 
         raise ValueError("Red-edge cohort identity is not unique/aligned")
     if manifest.sample_id.astype(str).tolist() != quality.sample_id.astype(str).tolist():
         raise ValueError("Red-edge QA sample order mismatch")
-    cache = PROJECT_ROOT/"results/scientific_simulations/m2_rededge_v4_20261113/patches"
+    cache = PROJECT_ROOT/"results/model_2/experiments/representation/rededge_v4/patches"
     expected_columns = list(matrix.columns[-44:])
     records = []
     max_abs_difference = 0.0

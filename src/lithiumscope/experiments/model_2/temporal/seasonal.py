@@ -7,7 +7,7 @@ import pandas as pd
 
 
 def compare_seasons(root: Path) -> Path:
-    base=root/"results"/"scientific_simulations"
+    base=root/"results"/"model_2/experiments/robustness"
     output=base/"seasonal_comparison_2024_2025"
     output.mkdir(parents=True,exist_ok=True)
     sources={

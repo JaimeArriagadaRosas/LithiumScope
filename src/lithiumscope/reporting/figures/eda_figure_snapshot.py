@@ -18,7 +18,7 @@ def snapshot_eda_figures(evidence, destination, *, root):
             sources.append(("eda_"+group,root/"results"/group/"eda"/data["run_id"],data))
     for data in evidence.get("research_sources",[]):
         key=data["source"]
-        sources.append(("research_"+key,root/"results"/"model_1"/"candidate_eda"/key/data["run_id"],data))
+        sources.append(("research_"+key,root/"results"/"model_1"/"experiments/data_sources/profiles"/key/data["run_id"],data))
     destination.mkdir(parents=True, exist_ok=True)
     copied=[]
     for prefix,folder,data in sources:

@@ -19,3 +19,28 @@ The audit and benchmark entrypoints have moved into responsibility-based subdire
 | `scripts/scientific/benchmark_acceleration.py` | `scripts/scientific/benchmarks/benchmark_acceleration.py` |
 | `scripts/scientific/benchmark_pipeline_resources.py` | `scripts/scientific/benchmarks/benchmark_pipeline_resources.py` |
 | `scripts/scientific/benchmark_resource_policy.py` | `scripts/scientific/benchmarks/benchmark_resource_policy.py` |
+
+### Destinos canonicos de auditorias
+
+Las auditorias que reciben --output mantienen el argumento explicito. Para las auditorias historicas utilizar los destinos canonicos siguientes; no reutilizar una carpeta con evidencia congelada sin una revision previa.
+
+| Identidad historica | Destino canonico |
+| --- | --- |
+| historical_inference_parity_reorganization | results/diagnostics/inference/historical_parity |
+| grouped_learning_curve_preflight | results/diagnostics/training/learning_curves/preflight |
+| historical_learning_curve_audit | results/diagnostics/training/learning_curves/historical |
+| historical_optuna_audit | results/diagnostics/training/optuna |
+| resource_policy_benchmark | results/diagnostics/resources/benchmark |
+| georoc_source_contract | results/model_1/diagnostics/data_quality/georoc |
+| m1_source_reconciliation | results/model_1/diagnostics/data_quality/source_reconciliation |
+| m1_extreme_provenance | results/model_1/diagnostics/data_quality/extreme_provenance |
+| m1_preprocessing_contract | results/model_1/diagnostics/preprocessing |
+| m1_spatial_training_contract | results/model_1/diagnostics/spatial_validation |
+| m1_high_lithium_audit | results/model_1/diagnostics/performance/high_lithium |
+| m1_historical_extremes | results/model_1/diagnostics/performance/extreme_errors |
+| m1_statistical_baselines | results/model_1/diagnostics/performance/baselines |
+| m1_coordinate_lineage_eda | results/model_1/eda/coordinate_lineage |
+| historical_m2_checkpoints_verified | results/model_2/diagnostics/training/checkpoints |
+| historical_m2_competition_audit | results/model_2/diagnostics/training/competition |
+| m2_physical_v5_706_precision | results/model_2/diagnostics/representation/physical_features |
+| m2_v4_full_inference_parity | results/model_2/diagnostics/inference/parity |

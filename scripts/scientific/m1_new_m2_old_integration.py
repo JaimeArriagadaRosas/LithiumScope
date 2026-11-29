@@ -22,7 +22,7 @@ from lithiumscope.prediction.demonstration.cases import (
     load_demonstration_cases,
 )
 
-OUT = PROJECT_ROOT / "results/scientific_simulations/m2_rededge_v4_20261113/integration_m1nov_m2sep"
+OUT = PROJECT_ROOT / "results/model_2/experiments/representation/rededge_v4/integration_m1nov_m2sep"
 M1 = PROJECT_ROOT / "models/model_1/trained/training_20261106_111653_m0300/model.joblib"
 M2 = PROJECT_ROOT / "models/model_2/trained/training_20260920_195933_m0300/model.joblib"
 

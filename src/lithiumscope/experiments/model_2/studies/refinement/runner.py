@@ -28,7 +28,7 @@ def evaluate_refinement(run_id, *, algorithms=None, output_root=None, device=Non
     if not selected or len(set(selected))!=len(selected) or not set(selected)<=set(POLICIES):
         raise ValueError("Unknown or repeated M2 algorithm")
     device=device or detect_device(prefer_gpu=False)
-    root=Path(output_root) if output_root is not None else RESULTS_DIR/"generalization"/"model_2_refinement"
+    root=Path(output_root) if output_root is not None else RESULTS_DIR/"model_2/experiments/generalization/refinement"
     destination=root/(datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")+"_"+uuid4().hex[:8])
     destination.mkdir(parents=True,exist_ok=False)
     total=sum(len(POLICIES[a]) for a in selected)*len(splits)

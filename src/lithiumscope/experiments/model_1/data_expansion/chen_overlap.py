@@ -112,7 +112,7 @@ def run():
     resolved,qp=publication_sets(rows.source_publication,index)
     source=local_training_source("model_1")
     digest=file_sha256(source)
-    expansion=RESULTS_DIR/"model_1/expansion"/EXPANSION
+    expansion=RESULTS_DIR/"model_1/experiments/expansion"/EXPANSION
     if file_sha256(expansion/"manifest.json")!=EXPANSION_SHA:
         raise ValueError("Expansion manifest differs")
     evidence,audit,features,pubs,links=load_evidence(expansion)
@@ -156,7 +156,7 @@ def run():
         "academic_tail_transfer_candidates":int(tail.transfer_review_candidate.sum()),
         "academic_tail_basic_qc":int(tail.basic_qc.sum()),
         "academic_tail_duplicates":int(tail.possible_duplicate.sum())})
-    out=RESULTS_DIR/"generalization/model_1_chen_overlap_audit"/(
+    out=RESULTS_DIR/"model_1/experiments/data_sources/audits/chen_overlap"/(
         datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")+"_"+uuid4().hex[:8])
     out.mkdir(parents=True,exist_ok=False)
     tables={"row_review.csv":rows.reset_index(drop=True),"column_inventory.csv":inventory,

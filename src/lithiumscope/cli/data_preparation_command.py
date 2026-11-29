@@ -29,6 +29,7 @@ def run():
             get_logger("experiments.data_lab.preparation").exception("Preparation failed model=%s",group)
             print(f"[BLOQUEADO] {group}: {exc}")
     state="COMPLETADO" if all(r["state"]=="complete" for r in records.values()) else "PARCIAL/BLOQUEADO"
-    print(f"Informe de preparación: {write_verification(state,records,scope='train_only_data_preparation')}")
+    for group, report in write_verification(state,records,scope='train_only_data_preparation').items():
+        print(f"Informe {group}: {report}")
     # Return to lab only after user can inspect errors/results.
     return True

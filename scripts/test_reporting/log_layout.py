@@ -15,11 +15,12 @@ def _now():
 
 
 @contextmanager
-def validation_operation(root, parent, run_id, *, standalone):
+def validation_operation(root, parent, run_id, *, standalone, scope="validation"):
     session_id = parent.name
     logs = parent / "operations" / run_id
     logs.mkdir(parents=True, exist_ok=False)
-    results = root / "results" / "tests" / run_id
+    from lithiumscope.results.validation_storage import run_directory
+    results = run_directory(root, scope, run_id)
     started = _now()
     marker = logs / ".active.json"
     process_start = None
@@ -40,7 +41,7 @@ def validation_operation(root, parent, run_id, *, standalone):
             "message": "VALIDATION_SESSION_START"}) + "\n", encoding="utf-8")
     record = {"schema_version": 1, "session_id": session_id, "operation_id": run_id,
               "run_id": run_id, "category": "tests", "name": "software_validation",
-              "state": "running", "started_at_utc": started,
+              "state": "running", "result_scope": scope, "started_at_utc": started,
               "results_path": results.relative_to(root).as_posix(),
               "paths_relative_to": "operation_directory_except_results_path",
               "operation_log": "operation.log", "events": "events.jsonl",

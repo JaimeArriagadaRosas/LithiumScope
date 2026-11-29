@@ -30,7 +30,7 @@ from scripts.scientific.m2_rededge_v4_competition import ARMS, _metrics, _splits
 from scripts.scientific.m2_rededge_v4_report import write_release_comparison
 
 ROOT = PROJECT_ROOT
-WORK = ROOT / "results/scientific_simulations/m2_rededge_v4_20261113"
+WORK = ROOT / "results/model_2/experiments/representation/rededge_v4"
 
 
 def distance_from_test_km(new: pd.DataFrame, reference: pd.DataFrame, indices):
@@ -87,7 +87,7 @@ def build_new_features(accepted: pd.DataFrame, *, root: Path = ROOT):
 def run(*, minimum_new: int = 10, buffer_km: float = 5.0, root: Path = ROOT):
     if minimum_new < 1 or buffer_km < 0:
         raise ValueError("Invalid minimum new sites or spatial embargo")
-    work = root / "results/scientific_simulations/m2_rededge_v4_20261113"
+    work = root / "results/model_2/experiments/representation/rededge_v4"
     accepted_path = work / "new_sites/source_spectra_accepted.csv"
     old_matrix = work / "cohort_706/training_v4_170.csv"
     old_status = work / "cohort_706/build_status.json"
@@ -120,7 +120,7 @@ def run(*, minimum_new: int = 10, buffer_km: float = 5.0, root: Path = ROOT):
     q, qa = training_quality_mask(
         root / "data/processed/model_2/training_manifest.csv",
         inventory_path=root
-        / ("results/scientific_simulations/sentinel_methodology_20261112/inventory/local_patch_inventory_783.csv"),
+        / ("results/model_2/experiments/representation/sentinel_methodology/inventory/local_patch_inventory_783.csv"),
         minimum_joint_valid=0.95,
     )
     q, quality_audit = combine_quality_masks(

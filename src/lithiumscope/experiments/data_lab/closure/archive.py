@@ -21,7 +21,7 @@ HASHES={
 
 
 def load_archive(root, preparation, data, plan):
-    folder=root/"model_1/final_treatment_evaluation"/RUN
+    folder=root/"model_1/data_preparation/evaluation"/RUN
     m=read(folder/"manifest.json")
     if (m["signature"]!=SIGNATURE or m["state"]!="complete"
             or m["source_sha256"]!=BASE_SHA or m["preparation_manifest_sha256"]!=MANIFEST_SHA

@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 
 from lithiumscope.core.hashing import file_sha256
+from lithiumscope.results.organization.relocations import canonical_reference
 from lithiumscope.results.packaging.inventory import ROOTS, reparse
 
 SHA = re.compile(r"^[0-9a-f]{64}$", re.I)
@@ -46,9 +47,9 @@ _IMPORT_DIAGNOSTIC = re.compile(
 
 
 def _candidate_hash_metadata(owner, name):
-    return (owner.startswith("results/model_1/candidate_audit/") and name in
+    return (owner.startswith(("results/model_1/candidate_audit/", "results/model_1/experiments/data_sources/screening/")) and name in
             {"candidate_sha256", "manifest_sha256"}) or (
-                owner.startswith("results/model_1/expansion/") and name in
+                owner.startswith(("results/model_1/expansion/", "results/model_1/experiments/expansion/")) and name in
                 {"view_sha256", "manifest_sha256"})
 
 
@@ -87,6 +88,9 @@ def discover(root, rows):
         if key in seen:
             return
         seen.add(key)
+        translated = canonical_reference(target)
+        if target not in index and target not in directories and (translated in index or translated in directories):
+            target = translated
         row = index.get(target)
         directory = target in directories
         status = "present" if row or directory else "missing"

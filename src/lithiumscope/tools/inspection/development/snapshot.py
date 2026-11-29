@@ -9,9 +9,10 @@ import math
 from pathlib import Path
 import platform
 import sys
-from uuid import uuid4
 
 from lithiumscope.core.paths import PROJECT_ROOT
+from lithiumscope.results.organization.layout import diagnostic_result_root
+from lithiumscope.results.atomic_exports import write_json
 from lithiumscope.tools.inspection.development.inventory import (
     active_models, directory_record, file_record, git_identity, latest_test_report, local_path,
 )
@@ -30,21 +31,30 @@ ARTIFACTS = (
     "data/processed/model_2/sentinel_features.csv",
     "data/processed/model_2/sentinel_features.csv.meta.json",
     "config/model_2_frozen_spatial_folds_706.json",
-    "results/scientific_simulations/sentinel_methodology_20261112/inventory/local_patch_inventory_783.csv",
-    "results/scientific_simulations/m2_rededge_v4_20261113/cohort_706/training_v4_170.csv",
-    "results/scientific_simulations/m2_rededge_v4_20261113/cohort_706/build_status.json",
-    "results/scientific_simulations/m2_rededge_v4_20261113/cohort_706/rededge_quality.csv",
+    "results/model_2/experiments/representation/sentinel_methodology/inventory/local_patch_inventory_783.csv",
+    "results/model_2/experiments/representation/rededge_v4/cohort_706/training_v4_170.csv",
+    "results/model_2/experiments/representation/rededge_v4/cohort_706/build_status.json",
+    "results/model_2/experiments/representation/rededge_v4/cohort_706/rededge_quality.csv",
     "examples/integrated_demo/cases.csv",
 )
 DIAGNOSTICS = (
-    "m1_source_reconciliation", "m1_preprocessing_contract", "m1_high_lithium_audit",
-    "m1_statistical_baselines", "m1_historical_extremes", "m1_extreme_provenance",
-    "m1_spatial_training_contract", "m1_coordinate_lineage_eda",
-    "m2_physical_v5_706_precision", "m2_v4_full_inference_parity",
-    "historical_m2_competition_audit", "historical_m2_checkpoints_verified",
-    "historical_optuna_audit", "historical_learning_curve_audit",
-    "grouped_learning_curve_preflight", "resource_policy_benchmark",
-    "historical_inference_parity_reorganization",
+    "results/model_1/diagnostics/data_quality/source_reconciliation",
+    "results/model_1/diagnostics/preprocessing",
+    "results/model_1/diagnostics/performance/high_lithium",
+    "results/model_1/diagnostics/performance/baselines",
+    "results/model_1/diagnostics/performance/extreme_errors",
+    "results/model_1/diagnostics/data_quality/extreme_provenance",
+    "results/model_1/diagnostics/spatial_validation",
+    "results/model_1/eda/coordinate_lineage",
+    "results/model_2/diagnostics/representation/physical_features",
+    "results/model_2/diagnostics/inference/parity",
+    "results/model_2/diagnostics/training/competition",
+    "results/model_2/diagnostics/training/checkpoints",
+    "results/diagnostics/training/optuna",
+    "results/diagnostics/training/learning_curves/historical",
+    "results/diagnostics/training/learning_curves/preflight",
+    "results/diagnostics/resources/benchmark",
+    "results/diagnostics/inference/historical_parity",
 )
 
 
@@ -142,12 +152,12 @@ def _inventory(root):
     files = [file_record(root, path) for path in ARTIFACTS]
     configs = [file_record(root, f"config/{name}.yaml") for name in
                ("app", "resources", "logging", "model_1", "model_2", "distribution", "prediction")]
-    dirs = [directory_record(root, f"results/diagnostics/{name}") for name in DIAGNOSTICS]
+    dirs = [directory_record(root, name) for name in DIAGNOSTICS]
     dirs += [directory_record(root, name) for name in (
         "models/model_1/trained", "models/model_2/trained", "results/model_1/runs",
-        "results/model_2/runs", "results/predictions", "data/raw/model_2/sentinel2/patches",
-        "results/scientific_simulations/m2_rededge_v4_20261113/patches",
-        "results/scientific_simulations/sentinel_methodology_20261112/inventory/stac_item_cache",
+        "results/model_2/runs", "results/model_1/predictions", "results/model_2/predictions", "data/raw/model_2/sentinel2/patches",
+        "results/model_2/experiments/representation/rededge_v4/patches",
+        "results/model_2/experiments/representation/sentinel_methodology/inventory/stac_item_cache",
     )]
     return {"state": "WARNING" if any(r["state"] != "OK" for r in files+configs+dirs) else "OK",
             "files": files, "configs": configs, "directories": dirs}
@@ -206,17 +216,11 @@ def collect_snapshot(root: Path = PROJECT_ROOT, *, validation=None) -> dict:
 def write_snapshot(root: Path = PROJECT_ROOT, *, validation=None) -> Path:
     root = root.resolve()
     report = collect_snapshot(root) if validation is None else collect_snapshot(root, validation=validation)
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S_%fZ")
-    directory = local_path(root, f"results/diagnostics/development_{stamp}_{uuid4().hex[:8]}")
-    directory.mkdir(parents=True, exist_ok=False)
-    path = directory / "development_report.json"
-    temporary = directory / ".development_report.json.tmp"
-    try:
-        temporary.write_text(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
-        temporary.replace(path)
-    finally:
-        temporary.unlink(missing_ok=True)
-    return path
+    sections = report.get("sections", {})
+    failed = report.get("state") == "ERROR" or any(
+        section.get("state") == "ERROR" for section in sections.values())
+    directory = diagnostic_result_root(root / "results", "software", "development")
+    return write_json(directory / ("last_failed" if failed else "latest") / "development_report.json", report)
 
 
 def run_interactive() -> None:

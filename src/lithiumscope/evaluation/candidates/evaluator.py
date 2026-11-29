@@ -39,8 +39,7 @@ from lithiumscope.prediction.inputs.imagery import (
 @dataclass(frozen=True)
 class CandidateEvaluationResult:
     evaluation_id: str
-    root: Path
-    manifest_path: Path
+    manifest_paths: dict[str, Path]
     decisions: dict[str, dict]
 
 

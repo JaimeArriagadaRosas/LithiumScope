@@ -26,7 +26,7 @@ from lithiumscope.model_1.preparation.training_data import prepare_training_data
 from lithiumscope.model_1.training.factory import build_pipeline
 from lithiumscope.model_1.diagnostics.dual_release_metrics import met, four
 
-OUT = PROJECT_ROOT / "results/scientific_simulations/m1_dual_diagnostics_20261113"
+OUT = PROJECT_ROOT / "results/model_1/diagnostics/dual_release"
 VERSIONS = {
     "release_1120": (
         "training_20261105_204029_m0300",

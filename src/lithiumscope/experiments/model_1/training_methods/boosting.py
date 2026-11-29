@@ -9,6 +9,7 @@ import pandas as pd
 from sklearn.model_selection import KFold
 
 from lithiumscope.core.hashing import file_sha256
+from lithiumscope.results.organization.layout import experiment_result_root
 from lithiumscope.core.paths import RESULTS_DIR
 from lithiumscope.core.reproducibility import runtime_fingerprint
 from lithiumscope.core.scientific.regression_metrics import regression_metrics
@@ -50,7 +51,7 @@ MAX_FITS=100
 
 
 def archived_run(folder,run,sha,digest):
-    root=RESULTS_DIR/"generalization"/folder/run
+    root=experiment_result_root(RESULTS_DIR, folder)/run
     if file_sha256(root/"manifest.json")!=sha:
         raise ValueError("Archived manifest differs")
     m=read(root/"manifest.json")
@@ -135,7 +136,7 @@ def run(*,allow_unverified_metadata=False):
     if len(prepared.x)!=3420 or len(x)!=3263 or len(x.columns)!=33:
         raise ValueError("Frozen cohort differs")
     splits=list(KFold(5,shuffle=True,random_state=SEED).split(x))
-    pilot,_=check_pilot(RESULTS_DIR/"generalization/model_1_oasis_like"/PILOT,x,y,groups,splits,digest,domain)
+    pilot,_=check_pilot(RESULTS_DIR/"model_1/experiments/benchmarks/oasis"/PILOT,x,y,groups,splits,digest,domain)
     reference,archived_cols=load_reference(x,pilot,digest)
     hr,hm=archived_run("model_1_integral_training_losses",HGB_RUN,HGB_SHA,digest)
     cr,cm=archived_run("model_1_expansion_academic_final",CAT_RUN,CAT_SHA,digest)
@@ -160,7 +161,7 @@ def run(*,allow_unverified_metadata=False):
     features=pd.concat([x,measured,ratios],axis=1)
     numeric,categorical=list(prepared.schema.numeric),list(prepared.schema.categorical)
     validate_training_schema(prepared.target,numeric+list(measured)+list(ratios),categorical)
-    out=RESULTS_DIR/"generalization/model_1_integral_boosting_methods"/(
+    out=RESULTS_DIR/"model_1/experiments/training_methods/boosting"/(
         datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")+"_"+uuid4().hex[:8])
     out.mkdir(parents=True,exist_ok=False)
     manifest={"state":"running","scope":"fixed_boosting_method_development","runtime":runtime_fingerprint(),

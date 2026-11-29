@@ -7,7 +7,7 @@ and proposed candidates but never writes NPY, labels, folds, or active models.
 
 Examples:
  python -m lithiumscope.experiments.model_2.external_validation.imagery.satellite_inventory \
-  --output results/scientific_simulations/sentinel_methodology_20261112/inventory \
+  --output results/model_2/experiments/representation/sentinel_methodology/inventory \
   --online-metadata --alternatives
 
 No automatic cross-date acquisitions. SCL class 5 is a proxy, not field rock.

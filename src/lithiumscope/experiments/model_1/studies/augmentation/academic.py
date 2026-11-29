@@ -55,7 +55,7 @@ def run(*,allow_unverified_metadata=False):
     if sources.eq("unknown").any():
         raise ValueError("Missing historical source identity")
     splits=list(KFold(5,shuffle=True,random_state=SEED).split(x))
-    pilot,_=check_pilot(RESULTS_DIR/"generalization/model_1_oasis_like"/PILOT,x,y,groups,splits,digest,domain)
+    pilot,_=check_pilot(RESULTS_DIR/"model_1/experiments/benchmarks/oasis"/PILOT,x,y,groups,splits,digest,domain)
     ref,archived_features=load_reference(x,pilot,digest)
     r,m=load_recovery(prepared,digest)
     if not r.academic_member.eq(keep).all():
@@ -64,7 +64,7 @@ def run(*,allow_unverified_metadata=False):
     numeric,categorical=list(prepared.schema.numeric),list(prepared.schema.categorical)
     validate_training_schema(prepared.target,numeric+list(measured)+list(ratios),categorical)
     features=pd.concat([x,measured,ratios],axis=1)
-    out=RESULTS_DIR/"generalization/model_1_enriched_augmentation"/(
+    out=RESULTS_DIR/"model_1/experiments/augmentation/enriched"/(
         datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")+"_"+uuid4().hex[:8])
     out.mkdir(parents=True,exist_ok=False)
     manifest={"state":"running","scope":"enriched_augmentation_academic_development",

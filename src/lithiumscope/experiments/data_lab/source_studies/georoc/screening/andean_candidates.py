@@ -49,7 +49,7 @@ def run(root,training_manifest, *, partitions=None):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root",type=Path,default=RESULTS_DIR/"scientific_simulations/external_geochemistry_audit")
+    parser.add_argument("--root",type=Path,default=RESULTS_DIR/"model_2/validation/external/geochemistry")
     parser.add_argument("--training-manifest",type=Path,default=PROJECT_ROOT/"data/processed/model_2/training_manifest.csv")
     args=parser.parse_args()
     print(run(args.root,args.training_manifest))

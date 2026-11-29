@@ -4,13 +4,14 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import json
 from pathlib import Path
-from uuid import uuid4
 
 import pandas as pd
 
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.core.paths import RESULTS_DIR
 from lithiumscope.core.reproducibility import _git_commit
+from lithiumscope.results.atomic_exports import write_json
+from lithiumscope.results.organization.layout import model_result_root
 
 
 def collect(snapshot, evidence, treatments, treatment_manifest):
@@ -53,18 +54,33 @@ def collect(snapshot, evidence, treatments, treatment_manifest):
 
 
 def write_verification(state, records, *, root=None, scope="local_eda_and_train_only_data_preparation"):
-    root=Path(root) if root is not None else RESULTS_DIR/"eda_verification"
-    root.mkdir(parents=True,exist_ok=True)
-    stamp=datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")
-    path=root/f"eda_verification_{stamp}_{uuid4().hex[:8]}.json"
-    payload={"schema_version":1,"state":state,"git_commit":_git_commit(),
-        "scope":scope,
-        "model_fits":0,"predictive_improvement_verified":False,
-        "models":records}
-    temporary=path.with_suffix(".tmp")
-    try:
-        temporary.write_text(json.dumps(payload,ensure_ascii=False,indent=2,allow_nan=False),encoding="utf-8")
-        temporary.replace(path)
-    finally:
-        temporary.unlink(missing_ok=True)
-    return path
+    """Publish model-owned verification, without replacing a complete report on failure."""
+    results = Path(root) if root is not None else RESULTS_DIR
+    locations = {
+        "descriptive_eda_only": ("eda", "verification"),
+        "train_only_data_preparation": ("data_preparation", "verification"),
+        "local_eda_and_train_only_data_preparation": ("data_preparation", "verification/combined"),
+    }
+    area, subdirectory = locations[scope]
+    groups = {"M1": "model_1", "M2": "model_2", "model_1": "model_1", "model_2": "model_2"}
+    normalized = {}
+    for label, record in records.items():
+        group = groups[label]
+        if group in normalized:
+            raise ValueError("Duplicate model verification")
+        normalized[group] = record
+    paths = {}
+    timestamp = datetime.now(timezone.utc).isoformat()
+    commit = _git_commit()
+    for group, record in normalized.items():
+        complete = record["state"] in {"COMPLETADO", "complete"}
+        slot = "latest_complete.json" if complete else "latest_incomplete.json"
+        directory = model_result_root(results, group, area) / subdirectory
+        payload = {"schema_version": 1, "state": record["state"], "operation_state": state,
+                   "git_commit": commit, "scope": scope, "created_at_utc": timestamp,
+                   "model_fits": 0, "predictive_improvement_verified": False,
+                   "models": {group: record}}
+        paths[group] = write_json(directory / slot, payload)
+        if complete:
+            (directory / "latest_incomplete.json").unlink(missing_ok=True)
+    return paths

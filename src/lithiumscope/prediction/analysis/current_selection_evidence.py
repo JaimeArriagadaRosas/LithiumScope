@@ -7,6 +7,7 @@ from pathlib import Path
 import pandas as pd
 
 from lithiumscope.core.hashing import file_sha256
+from lithiumscope.results.organization.layout import experiment_result_root
 from lithiumscope.results.eda_artifacts import verify_eda
 
 
@@ -72,9 +73,9 @@ def _selected(group,identity,root):
 
 
 def _paired(group,selected,root):
-    folder=root/"results"/"scientific_simulations"
-    candidates=list(folder.glob("sim_*/"+group+"/paired_oof/comparison.json"))
-    candidates+=list(folder.glob("version_comparisons/*/"+group+"/comparison.json"))
+    folder=root/"results"/group
+    candidates=list((folder/"experiments/robustness").glob("sim_*/paired_oof/comparison.json"))
+    candidates+=list((folder/"validation/version_comparisons").glob("*/comparison.json"))
     for path in sorted(candidates,reverse=True):
         try:
             data=read(path)
@@ -90,7 +91,7 @@ def _paired(group,selected,root):
 
 
 def _targeted(selected,root,campaign="model_1_targeted"):
-    folder=root/"results"/"generalization"/campaign
+    folder=experiment_result_root(root/"results", campaign)
     for path in sorted(folder.glob("*/manifest.json"),reverse=True):
         try:
             data=read(path)
@@ -110,7 +111,7 @@ def _targeted(selected,root,campaign="model_1_targeted"):
 
 def _research(selected,root):
     found=[]
-    for source in sorted((root/"results"/"model_1"/"candidate_eda").glob("*")):
+    for source in sorted((root/"results"/"model_1"/"experiments/data_sources/profiles").glob("*")):
         if not source.is_dir():
             continue
         for path in sorted(source.glob("eda_*/manifest.json"),reverse=True):
@@ -131,7 +132,7 @@ def _research(selected,root):
 
 def _academic(selected,root):
     """Use a completed pilot only when its source matches the selected M1 dataset."""
-    for path in sorted((root/"results/generalization/model_1_oasis_like").glob("*/manifest.json"),reverse=True):
+    for path in sorted((root/"results/model_1/experiments/benchmarks/oasis").glob("*/manifest.json"),reverse=True):
         try:
             data=read(path)
             if data["state"]!="complete" or data["source_sha256"]!=selected["dataset_sha256"]:
@@ -160,8 +161,8 @@ def _m2_diagnostics(selected,root):
     """Snapshot only diagnostics bound to the selected model and dataset."""
     if not all(selected.get(k) for k in ("run_id","model_sha256","dataset_sha256")):
         return {"state":"unavailable"}
-    folder=root/"results/scientific_simulations/version_comparisons"
-    for path in sorted(folder.glob("*/model_2/recovered_reports/recovery_status.json"),reverse=True):
+    folder=root/"results/model_2/validation/version_comparisons"
+    for path in sorted(folder.glob("*/recovered_reports/recovery_status.json"),reverse=True):
         try:
             status=read(path)
             if (status.get("run_id")!=selected["run_id"]
@@ -177,7 +178,7 @@ def _m2_diagnostics(selected,root):
                     or summary.get("no_field_rock_certifications") is not True
                     or summary.get("not_independent_external_validation") is not True):
                 continue
-            return {"state":"complete","comparison_run":path.parents[2].name,
+            return {"state":"complete","comparison_run":path.parents[1].name,
                     "status_sha256":file_sha256(path),"summary_sha256":file_sha256(summary_path),
                     "data":summary}
         except (OSError,ValueError,KeyError,TypeError):

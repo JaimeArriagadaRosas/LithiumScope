@@ -28,7 +28,7 @@ from lithiumscope.tools.acquisition.sentinel2.registered_patch import (
 from .coordinate_plan import coordinate_plan
 from lithiumscope.experiments.data_lab.source_studies.georoc.protocol import EXPERIMENT_ROOT
 
-OUT = RESULTS_DIR / "scientific_simulations" / "georoc_registered_v1"
+OUT = RESULTS_DIR / "model_2/validation/external/georoc_registered"
 LOGGER = get_logger("experiments.georoc.imagery")
 COLUMNS = ["image_id", "latitude", "longitude", "state", "path", "scene_id",
            "baseline_status", "scenario_rows", "reason"]

@@ -14,8 +14,8 @@ from lithiumscope.core.hashing import file_sha256
 from lithiumscope.datasets.management.sources.model_2_paths import resolve_image_path
 
 ROOT = Path(__file__).resolve().parents[1]
-V4 = Path("results/scientific_simulations/m2_rededge_v4_20261113")
-STAC = Path("results/scientific_simulations/sentinel_methodology_20261112/inventory/stac_item_cache")
+V4 = Path("results/model_2/experiments/representation/rededge_v4")
+STAC = Path("results/model_2/experiments/representation/sentinel_methodology/inventory/stac_item_cache")
 
 
 def import_evidence(source: Path, root: Path) -> dict:
@@ -85,7 +85,7 @@ def import_evidence(source: Path, root: Path) -> dict:
     catalog=register_frozen_catalog(root)
     report = {"frozen_catalog":str(catalog.relative_to(root)),"cohort": 706, "verified_files": len(artifacts), "copied": copied,
               "source_root": str(source), "files": artifacts}
-    path = root/"results/diagnostics/rededge_import.json"
+    path = root/"results/packaging/imports/rededge/rededge_import.json"
     path.parent.mkdir(parents=True,exist_ok=True)
     path.write_text(json.dumps(report,indent=2),encoding="utf-8")
     return report

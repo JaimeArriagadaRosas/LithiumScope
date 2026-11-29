@@ -33,7 +33,7 @@ OLD_DISCARDED_ID="training_20261111_170832_m0300"
 OLD_RELEASE_ID="training_20260920_195933_m0300"
 OLD_RELEASE="models/model_2/trained/"+OLD_RELEASE_ID+"/model.joblib"
 HIST_MANIFEST="data/processed/model_2/training_manifest.csv"
-ARCHIVED="results/scientific_simulations/m2_phase_e_20261112/pilot/all_arms_paired_oof.csv"
+ARCHIVED="results/model_2/experiments/representation/phase_e/pilot/all_arms_paired_oof.csv"
 QUALITY_CUTOFF=.95
 
 

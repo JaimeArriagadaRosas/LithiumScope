@@ -18,7 +18,7 @@ from lithiumscope.experiments.generalization.preflight import require_treatments
 def load_protocol(run_id):
     if not run_id or Path(run_id).name != run_id or any(c in run_id for c in ("/","\\",":","..")):
         raise ValueError("Invalid previous M1 run identifier")
-    prior = RESULTS_DIR/"generalization"/"model_1"/run_id
+    prior = RESULTS_DIR/"model_1/experiments/generalization/screening"/run_id
     manifest_path = prior/"manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     if manifest.get("state") != "complete" or manifest.get("scope") != "development_only":

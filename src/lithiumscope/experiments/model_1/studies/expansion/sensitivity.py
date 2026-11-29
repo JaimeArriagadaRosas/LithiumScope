@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 
 from lithiumscope.core.hashing import file_sha256
+from lithiumscope.results.organization.layout import experiment_result_root
 from lithiumscope.core.paths import RESULTS_DIR
 from lithiumscope.core.scientific.regression_metrics import regression_metrics
 from lithiumscope.datasets.management.sources.local import local_training_source
@@ -93,7 +94,7 @@ def run(run_path, *, allow_unverified_metadata=False, transfer_refinement=False,
     campaign="model_1_expansion_transfer" if transfer_refinement else "model_1_expansion_sensitivity"
     if family:
         campaign="model_1_expansion_families/"+algorithm
-    destination=RESULTS_DIR/"generalization"/campaign/(datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")+"_"+uuid4().hex[:8])
+    destination=experiment_result_root(RESULTS_DIR, campaign)/(datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")+"_"+uuid4().hex[:8])
     destination.mkdir(parents=True,exist_ok=False)
     selection=audit[["candidate_id","screening_state","source_dataset","Li_icpms","spatial_group","source_publication",
                      "bibliography_resolved","sensitivity_eligible","historical_exact_overlap","metadata_review_required"]].copy()

@@ -18,8 +18,8 @@ from lithiumscope.model_2.preparation.features.physical_inputs import load_physi
 
 FROZEN_SHA="5c42e8b5fac697d6c1a579ef760ad642d736da14fa4e7d605596b7f4813498e1"
 ROOT=PROJECT_ROOT
-V4=ROOT/"results/scientific_simulations/m2_rededge_v4_20261113"
-INVENTORY=ROOT/"results/scientific_simulations/sentinel_methodology_20261112/inventory"
+V4=ROOT/"results/model_2/experiments/representation/rededge_v4"
+INVENTORY=ROOT/"results/model_2/experiments/representation/sentinel_methodology/inventory"
 
 
 def run(output, *, root=ROOT, policy=PhysicalPolicy()):

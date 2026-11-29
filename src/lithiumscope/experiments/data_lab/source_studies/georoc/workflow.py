@@ -13,7 +13,7 @@ from lithiumscope.experiments.data_lab.source_studies.georoc.screening import an
 from lithiumscope.experiments.reporting import georoc_evidence
 from lithiumscope.results.atomic_exports import write_json
 
-OUT = RESULTS_DIR / "scientific_simulations" / "georoc_evidence_v1"
+OUT = RESULTS_DIR / "model_2/validation/external/georoc_evidence"
 
 
 def run(partitions, training, mamani, citations, *, root=OUT, execute=False, recover=False):

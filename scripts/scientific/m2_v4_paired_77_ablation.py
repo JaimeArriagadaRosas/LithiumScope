@@ -19,7 +19,7 @@ from scripts.scientific.m2_rededge_v4_report import paired_group_ci
 
 
 def compare(*, root: Path = PROJECT_ROOT) -> pd.DataFrame:
-    base = root / "results/scientific_simulations/m2_rededge_v4_20261113"
+    base = root / "results/model_2/experiments/representation/rededge_v4"
     a = base / "comparison_706"
     b = base / "comparison_783"
     for folder in (a, b):

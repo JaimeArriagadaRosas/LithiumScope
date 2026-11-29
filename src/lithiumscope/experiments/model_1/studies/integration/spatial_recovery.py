@@ -28,7 +28,7 @@ RF_PARAMS={k:v for k,v in PROFILES["random_forest"].items() if k!="treatment_pol
 
 
 def load_integration(digest):
-    root=RESULTS_DIR/"generalization/model_1_integral_integration"/RUN
+    root=RESULTS_DIR/"model_1/experiments/integration/combined"/RUN
     if file_sha256(root/"manifest.json")!=SHA:
         raise ValueError("Integration manifest differs")
     m=read(root/"manifest.json")
@@ -105,7 +105,7 @@ def run():
                 aligned(old,protocol,name,fold,px,py,pg,te)
     print("[OK] Contrato canónico, particiones y referencias archivadas compatibles.",flush=True)
     print("[OK] Cierre de datos verificado; control RF reciente incluido. 10 ajustes nuevos previstos.",flush=True)
-    out=RESULTS_DIR/"generalization/model_1_integral_spatial_recovery"/(
+    out=RESULTS_DIR/"model_1/experiments/integration/spatial_recovery"/(
         datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")+"_"+uuid4().hex[:8])
     out.mkdir(parents=True,exist_ok=False)
     manifest={"state":"running","scope":"retrospective_fixed_rf_fallback_development",

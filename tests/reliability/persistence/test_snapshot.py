@@ -43,13 +43,17 @@ def test_section_preserves_failure_without_exporting_private_details(capsys):
     assert "secret private path" not in capsys.readouterr().out
 
 
-def test_write_snapshot_is_unique_and_only_writes_report(tmp_path, monkeypatch):
-    monkeypatch.setattr(snapshot, "collect_snapshot", lambda root: {"state": "PARTIAL"})
+def test_write_snapshot_retains_latest_and_protects_it_from_failure(tmp_path, monkeypatch):
+    reports = iter([{"state": "PARTIAL", "value": 1}, {"state": "PARTIAL", "value": 2}, {"state": "ERROR"}])
+    monkeypatch.setattr(snapshot, "collect_snapshot", lambda root: next(reports))
     first = snapshot.write_snapshot(tmp_path)
     second = snapshot.write_snapshot(tmp_path)
-    assert first != second
-    assert json.loads(first.read_text()) == {"state": "PARTIAL"}
-    assert first.is_relative_to(tmp_path / "results/diagnostics")
+    failed = snapshot.write_snapshot(tmp_path)
+    assert first == second
+    assert json.loads(second.read_text()) == {"state": "PARTIAL", "value": 2}
+    assert second == tmp_path / "results/diagnostics/software/development/latest/development_report.json"
+    assert failed.parent.name == "last_failed"
+    assert json.loads(failed.read_text()) == {"state": "ERROR"}
     assert len(list(tmp_path.rglob("*.json"))) == 2
 
 

@@ -94,8 +94,8 @@ def run():
         raise ValueError("Frozen cohort differs")
     x,y,groups,frame=(v.loc[keep].copy() for v in (prepared.x,prepared.y,prepared.groups,prepared.frame))
     splits=list(KFold(5,shuffle=True,random_state=SEED).split(x))
-    pilot,_=check_pilot(RESULTS_DIR/"generalization/model_1_oasis_like"/PILOT,x,y,groups,splits,digest,domain)
-    path=RESULTS_DIR/"generalization/model_1_expansion_academic_refinement"/REFINEMENT
+    pilot,_=check_pilot(RESULTS_DIR/"model_1/experiments/benchmarks/oasis"/PILOT,x,y,groups,splits,digest,domain)
+    path=RESULTS_DIR/"model_1/experiments/expansion/academic/refinement"/REFINEMENT
     manifest_path=path/"manifest.json"
     if file_sha256(manifest_path)!=REFINEMENT_SHA:
         raise ValueError("Refinement manifest differs")
@@ -152,7 +152,7 @@ def run():
             by_band.append({"feature":name,"band":str(label),**profile(values.loc[idx],y.loc[idx],groups.loc[idx])})
         for fold,(tr,_) in enumerate(splits,1):
             fold_train.append({"feature":name,"fold":fold,**profile(values.iloc[tr],y.iloc[tr],groups.iloc[tr])})
-    out=RESULTS_DIR/"generalization/model_1_expansion_feature_audit"/(
+    out=RESULTS_DIR/"model_1/experiments/expansion/features/audit"/(
         datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")+"_"+uuid4().hex[:8])
     out.mkdir(parents=True,exist_ok=False)
     outputs={"column_inventory.csv":pd.DataFrame(inventory),"feature_profiles.csv":pd.DataFrame(profiles),

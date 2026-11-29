@@ -151,7 +151,7 @@ def test_partial_real_matrix_cannot_be_competed(monkeypatch, tmp_path):
         competition.compare(706, root=root)
     done = builder.build(706, workers=6, root=root)
     assert done["status"] == "complete"
-    matrix = pd.read_csv(root / "results/scientific_simulations/m2_rededge_v4_20261113/cohort_706/training_v4_170.csv")
+    matrix = pd.read_csv(root / "results/model_2/experiments/representation/rededge_v4/cohort_706/training_v4_170.csv")
     assert matrix.shape == (706, 172)
     assert np.array_equal(
         matrix[[f"old{i}" for i in range(126)]].to_numpy(float),

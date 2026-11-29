@@ -8,7 +8,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("bundle", help="Prepare a local release bundle; does not publish")
-    commands.add_parser("evaluate", help="Evaluate candidates without promotion")
+    evaluate = commands.add_parser("evaluate", help="Evaluate candidates without promotion")
+    evaluate.add_argument("--model", choices=("model_1", "model_2"), help="Evaluate only this model")
     promote = commands.add_parser("promote", help="Blocked until independent holdout validation is available")
     promote.add_argument("--confirm", action="store_true", required=True)
     args = parser.parse_args(argv)
@@ -23,8 +24,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "promote":
         print("Promoción bloqueada: se requiere un holdout independiente.")
         return 2
-    result = evaluate_pending_candidates(promote_if_better=False)
-    print(f"Evaluación: {result.evaluation_id}\nManifest: {result.manifest_path}")
+    result = evaluate_pending_candidates(promote_if_better=False, model_group=args.model)
+    print(f"Evaluation: {result.evaluation_id}")
+    for group, path in result.manifest_paths.items():
+        print(f"{group}: Manifest: {path}")
     for group, decision in result.decisions.items():
         print(f"{group}: {decision.get('status', 'N/D')}")
     return 0

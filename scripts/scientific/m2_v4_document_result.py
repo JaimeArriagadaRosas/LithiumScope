@@ -26,7 +26,7 @@ ARMS = (
 def document(phase: str, *, root: Path = PROJECT_ROOT) -> Path:
     if phase not in FOLDERS:
         raise ValueError("Unknown M2 experimental phase")
-    out = root / "results/scientific_simulations/m2_rededge_v4_20261113" / FOLDERS[phase]
+    out = root / "results/model_2/experiments/representation/rededge_v4" / FOLDERS[phase]
     state = out / ("experiment_manifest.json" if phase == "fixed" else "final_status.json")
     comparison = out / "v4_vs_reconstructed_release_same_706.csv"
     if not state.is_file() or not comparison.is_file():

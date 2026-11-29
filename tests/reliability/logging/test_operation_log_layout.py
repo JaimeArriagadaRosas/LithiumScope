@@ -36,7 +36,7 @@ def test_operation_entrypoints_use_session_scoped_logging(monkeypatch, tmp_path)
         path = tmp_path / "saved.json"
         path.write_text(json.dumps({"state": "complete",
             "models": {group: {"state": "complete"} for group in groups}}), encoding="utf-8")
-        return path
+        return {group: path for group in groups}
 
     def scenarios(*, groups, include_saved_oof):
         assert len(groups) == 1
@@ -44,7 +44,7 @@ def test_operation_entrypoints_use_session_scoped_logging(monkeypatch, tmp_path)
         assert include_saved_oof is False
         path = tmp_path / (groups[0] + ".json")
         path.write_text(json.dumps({"state": "COMPLETADO"}), encoding="utf-8")
-        return path
+        return {groups[0]: path}
 
     monkeypatch.setattr(session, "run_log", logged)
     monkeypatch.setattr(version_comparison, "run_version_comparison", saved)
@@ -71,13 +71,13 @@ def test_validation_operation_preserves_scope_and_results(tmp_path):
         assert logs == session / "operations" / "validation"
         assert (logs / ".active.json").is_file()
         assert json.loads((logs / "operation.json").read_text())["state"] == "running"
-        results = root / "results" / "tests" / "validation"
+        results = root / "results" / "tests" / "validation" / "runs" / "validation"
         results.mkdir(parents=True)
         (results / "summary.json").write_text(json.dumps({
             "run_id": "validation", "session_id": "parent", "state": "incomplete", "exit_code": 10}))
     record = json.loads((logs / "operation.json").read_text())
     assert record["state"] == "incomplete"
-    assert record["results_path"] == "results/tests/validation"
+    assert record["results_path"] == "results/tests/validation/runs/validation"
     assert not (logs / ".active.json").exists()
     assert (session / ".active.json").is_file()
 

@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 
 from lithiumscope.core.hashing import file_sha256
+from lithiumscope.results.organization.relocations import canonical_reference
 from lithiumscope.model_1.validation.reference_checkpoint import (
     RUN, MANIFEST_SHA, SOURCE_SHA, FOLD_SHA, REFERENCES, OUTPUTS,
 )
@@ -26,7 +27,7 @@ class Reader:
         if ".." in relative.parts:
             raise ValueError("Invalid evidence path")
         current = self.root
-        for part in relative.parts:
+        for part in Path(canonical_reference(relative.as_posix())).parts:
             current /= part
             info = current.lstat()
             if current.is_symlink() or getattr(info, "st_file_attributes", 0) & 0x400:

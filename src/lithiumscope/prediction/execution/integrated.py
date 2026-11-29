@@ -1,5 +1,7 @@
 """Orchestrate integrated inference and scientific analysis."""
 from __future__ import annotations
+from dataclasses import replace
+import shutil
 import pandas as pd
 
 from lithiumscope.core.config import load_config
@@ -187,6 +189,17 @@ def _run_integrated(
             workbook_path,
         )
 
+    from lithiumscope.results.prediction_storage import publish_integrated
+    roots = publish_integrated(session.root, session.results_root or session.root.parents[2] / "results")
+    work = session.root
+    session = replace(session, root=roots["model_1"], model_1=roots["model_1"],
+                      model_2=roots["model_2"], inputs=roots["model_1"] / "inputs",
+                      cross_model=roots["model_1"] / "joint/cross_model",
+                      figures=roots["model_1"] / "joint/cross_model/figures")
+    report_path = session.root / "joint/report.pdf"
+    workbook_path = session.root / "joint/evaluation.xlsx"
+    manifest_path = session.root / "joint/prediction_manifest.json"
+    shutil.rmtree(work)
     return IntegratedPredictionResult(
         session=session,
         model_1_predictions=model_1_predictions,

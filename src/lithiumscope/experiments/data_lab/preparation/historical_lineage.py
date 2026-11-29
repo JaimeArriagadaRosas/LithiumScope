@@ -6,7 +6,7 @@ from ..source_studies.historical_evidence import verify_manifest
 from .evidence import BASE_SHA, checked_file, read
 
 LEGACY_MERGE_SHA = "9e583d4cc6f7e8add60e85d8274526aa04f34a0ff7a60670539ec54f7d49e8a8"
-RAW_REVIEW = "generalization/model_1_expansion_raw_recovery/20261126T162820_54d9553f"
+RAW_REVIEW = "model_1/experiments/expansion/recovery/raw/20261126T162820_54d9553f"
 RAW_REVIEW_SHA = "3911c5b0abd24a7fda6b8cf7d47cb88242b1d370525cc2d45e3795c6f8102730"
 
 

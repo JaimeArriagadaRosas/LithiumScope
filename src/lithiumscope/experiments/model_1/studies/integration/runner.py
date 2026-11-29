@@ -156,11 +156,11 @@ def run():
     rf,rf_sha=spatial_reference(RF_RUN,"random_forest",x,y,g,fold_ids,digest,152.302214)
     ax,ay,ag=(v.loc[keep] for v in (x,y,g))
     academic=list(KFold(5,shuffle=True,random_state=SEED).split(ax))
-    pilot,_=check_pilot(RESULTS_DIR/"generalization/model_1_oasis_like"/PILOT,ax,ay,ag,academic,digest,domain)
+    pilot,_=check_pilot(RESULTS_DIR/"model_1/experiments/benchmarks/oasis"/PILOT,ax,ay,ag,academic,digest,domain)
     stack,_=archived_run("model_1_integral_stacking",STACK_RUN,STACK_SHA,digest)
     ah=archive_predictions(stack,"identity",pilot,ax)
     ar=archive_predictions(stack,"ridge_stack",pilot,ax)
-    out=RESULTS_DIR/"generalization/model_1_integral_integration"/(
+    out=RESULTS_DIR/"model_1/experiments/integration/combined"/(
         datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")+"_"+uuid4().hex[:8])
     out.mkdir(parents=True,exist_ok=False)
     manifest={"state":"running","scope":"canonical_input_integrated_development","source_sha256":digest,

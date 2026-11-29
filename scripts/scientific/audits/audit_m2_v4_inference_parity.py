@@ -45,7 +45,7 @@ def run(model,output,*,trust_local_bundle=False):
     m=pd.read_csv(root/CATALOG/"training_manifest.csv")
     q=pd.read_csv(root/CATALOG/"rededge_quality.csv")
     x=pd.read_csv(root/V4_DIR/"cohort_706/training_v4_170.csv")
-    inv_path=root/"results/scientific_simulations/sentinel_methodology_20261112/inventory/local_patch_inventory_783.csv"
+    inv_path=root/"results/model_2/experiments/representation/sentinel_methodology/inventory/local_patch_inventory_783.csv"
     files[inv_path]=file_sha256(inv_path)
     inv=pd.read_csv(inv_path).iloc[:706]
     if not (len(m)==len(q)==len(x)==len(inv)==706 and m.sample_id.equals(q.sample_id)

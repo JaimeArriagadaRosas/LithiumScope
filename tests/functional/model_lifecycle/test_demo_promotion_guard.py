@@ -62,3 +62,89 @@ def test_comparison_requires_same_cases_and_truth():
     assert not comparable_cases(active, active.iloc[:1], expected, prediction_column="score")
     assert not comparable_cases(active, active.assign(score=[0.2, float("nan")]), expected, prediction_column="score")
     assert not comparable_cases(active, active.assign(Li_icpms=[10, 21]), expected, prediction_column="score")
+
+def test_no_pending_candidates_creates_no_results(tmp_path, monkeypatch):
+    results = tmp_path / "results"
+    monkeypatch.setattr(evaluator, "RESULTS_DIR", results)
+    monkeypatch.setattr(evaluator, "_evaluation_targets", lambda: {})
+    monkeypatch.setattr(evaluator, "load_demonstration_cases", lambda: pytest.fail("no evaluation needed"))
+    result = evaluator.evaluate_pending_candidates()
+    assert result.manifest_paths == {}
+    assert set(result.decisions) == {"model_1", "model_2"}
+    assert all(d["status"] == "not_evaluated" for d in result.decisions.values())
+    assert not results.exists()
+
+
+@pytest.mark.parametrize("selection", [None, "model_1", "model_2"])
+def test_candidate_results_are_owned_by_model(tmp_path, monkeypatch, selection):
+    import pandas as pd
+    from lithiumscope.evaluation.candidates import evaluator_evaluate_pending_candidates as runner
+    from lithiumscope.persistence import model_deserialization
+
+    results = tmp_path / "results"
+    targets = {}
+    for group in ("model_1", "model_2"):
+        paths = [tmp_path / group / role / "model.joblib" for role in ("active", "candidate")]
+        for path in paths:
+            path.parent.mkdir(parents=True)
+            path.write_bytes(b"model")
+        targets[group] = tuple(paths)
+    cases = pd.DataFrame({"case_id": ["a"], "Li_icpms": [20]})
+    calls = []
+
+    def load(path, *, model_group):
+        calls.append(model_group)
+        return {}
+
+    def compare(*args):
+        return cases, cases, {"rmse": 2}, {"rmse": 1}, True, []
+
+    monkeypatch.setattr(evaluator, "RESULTS_DIR", results)
+    monkeypatch.setattr(evaluator, "_evaluation_targets", lambda: targets)
+    monkeypatch.setattr(evaluator, "load_demonstration_cases", lambda: cases)
+    monkeypatch.setattr(evaluator, "ensure_case_ids", lambda frame: frame)
+    monkeypatch.setattr(evaluator, "audit_demo_overlap", lambda frame: {"known": True})
+    monkeypatch.setattr(model_deserialization, "load_model_artifact", load)
+    monkeypatch.setattr(runner, "_compare_m1", compare)
+    monkeypatch.setattr(runner, "_compare_m2", compare)
+    result = evaluator.evaluate_pending_candidates(model_group=selection)
+    expected = {selection} if selection else set(targets)
+    assert set(result.manifest_paths) == set(result.decisions) == expected
+    assert set(calls) == expected
+    assert not (results / "candidate_evaluations").exists()
+    assert not (results / "release_candidates").exists()
+    for group, manifest in result.manifest_paths.items():
+        assert manifest == results / group / "validation/candidates" / result.evaluation_id / "evaluation.json"
+        assert {p.name for p in manifest.parent.iterdir()} == {
+            "active_predictions.csv", "candidate_predictions.csv", "evaluation.json"}
+        record = json.loads(manifest.read_text(encoding="utf-8"))
+        assert record["model_group"] == group
+        assert record["decision"]["model_group"] == group
+        assert not record["promotion_allowed"]
+        assert not record["decision"]["promoted"]
+    for group in set(targets) - expected:
+        assert not (results / group).exists()
+
+
+def test_failed_candidate_publication_leaves_no_empty_run(tmp_path, monkeypatch):
+    import pandas as pd
+    from lithiumscope.evaluation.candidates import evaluator_evaluate_pending_candidates as runner
+
+    def broken(*args, **kwargs):
+        raise OSError("simulated write failure")
+
+    results = tmp_path / "results"
+    monkeypatch.setattr(runner, "write_legacy_evidence_json", broken)
+    frame = pd.DataFrame({"case_id": ["a"]})
+    with pytest.raises(OSError, match="simulated"):
+        runner._publish_evaluation(results, "model_1", "run", frame, frame, {}, {})
+    assert not list(results.iterdir())
+
+
+def test_cli_selects_model_without_promotion(monkeypatch, capsys):
+    def fake(**kwargs):
+        assert kwargs == {"promote_if_better": False, "model_group": "model_2"}
+        return evaluator.CandidateEvaluationResult("test", {}, {"model_2": {"status": "not_evaluated"}})
+    monkeypatch.setattr(evaluator, "evaluate_pending_candidates", fake)
+    assert main(["evaluate", "--model", "model_2"]) == 0
+    assert "model_2: not_evaluated" in capsys.readouterr().out

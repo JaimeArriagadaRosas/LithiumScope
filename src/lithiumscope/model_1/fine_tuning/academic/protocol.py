@@ -97,9 +97,9 @@ def prepare_academic(root, source, canonical):
     x, y, groups = (value.loc[keep].copy() for value in (prepared.x, prepared.y, prepared.groups))
     splits = random_splits(x, y)
     pilot = reader.root / "results/generalization/model_1_oasis_like" / PILOT
-    reader.checked(pilot / "manifest.json")
+    actual_pilot = reader.checked(pilot / "manifest.json").parent
     reader.checked(pilot / "predictions.csv")
-    previous, _ = check_pilot(pilot, x, y, groups, splits, SOURCE_SHA, domain)
+    previous, _ = check_pilot(actual_pilot, x, y, groups, splits, SOURCE_SHA, domain)
     controls = {"academic_pilot": align_academic(previous, x, y, groups, splits)}
     archive = reader.root / "results/generalization/model_1_integral_spatial_recovery" / RUN
     manifest = reader.json(archive / "manifest.json", MANIFEST_SHA)

@@ -70,7 +70,7 @@ def historical_tokens(frame):
 
 def load_evidence(run):
     folder=Path(run).resolve()
-    if folder.parent!=(RESULTS_DIR/"model_1/expansion").resolve():
+    if folder.parent!=(RESULTS_DIR/"model_1/experiments/expansion").resolve():
         raise ValueError("Expected existing expansion run")
     m=read(folder/"manifest.json")
     p=folder/"provenance_followup"
