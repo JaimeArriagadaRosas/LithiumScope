@@ -1,0 +1,17 @@
+# Auditoría de portabilidad de rutas
+
+El control estático se ejecuta en el CI existente, solo en push a main, y en la validación local 5 → 3 → 1. No requiere entrenamiento ni depende de la ubicación del clon. Invocación desde un entorno con LithiumScope instalado (editable o PYTHONPATH apuntando a src):
+
+    python scripts/check_portability.py --report .cache/portability/report.json
+
+Se enumeran los archivos registrados en el índice Git y se lee su contenido de trabajo actual. Se detectan rutas absolutas Windows, UNC, file URI, raíces POSIX locales y candidatos POSIX ambiguos. Los literales Python se decodifican mediante AST y los comentarios se inspeccionan por separado. Los archivos de texto se inspeccionan también por patrones; URLs remotas reconocidas se excluyen.
+
+- ERROR: rutas de máquina local de alta confianza en entradas operativas; texto operativo esperado no inspeccionable. Bloquea CI y preflight.
+- REVIEW: documentación, comentarios, ejemplos/fixtures de pruebas, históricos, patrones de ignore y rutas POSIX o UNC ambiguas/sistema. Requiere revisión humana; no se declara que sean válidos ni se autoriza eliminar históricos.
+- OK: no hay hallazgos ni incidencias en el alcance inspeccionado.
+
+Se reporta archivo relativo, línea, categoría, contexto y gravedad, sin imprimir el valor de la ruta detectada. Las líneas de literales multilínea Python apuntan al inicio del literal. El JSON conserva la cobertura y omisiones; el informe de CI se adjunta como portability-audit, y el local se conserva junto a los logs de la operación. La consola limita el detalle, sin truncar el JSON.
+
+No es una prueba exhaustiva de portabilidad: rutas construidas dinámicamente, rutas codificadas u ofuscadas, URLs de esquemas no reconocidos, binarios/archivos comprimidos, archivos sin seguimiento Git y archivos demasiado grandes u opacos no quedan certificados. Límite 16 MiB por archivo. Las raíces POSIX desconocidas o dependencias ambiguas requieren revisión, incluso en código operativo. Las pruebas con rutas fijas reales no deben confundirse con fixtures deliberados. No existe un catálogo de excepciones legacy.
+
+No se corrigen rutas automáticamente: revisar y sustituir dependencias reales por PROJECT_ROOT, rutas relativas o entradas explícitas, y conservar evidencia original sellada. La primera auditoría integral y depuración de hallazgos debe realizarse al concluir el fine-tuning M1 y antes de merge a main.

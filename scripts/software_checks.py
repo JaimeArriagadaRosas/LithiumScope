@@ -26,6 +26,8 @@ def _command(root: Path, logs: Path, name: str, arguments: list[str], env: dict,
     result = {"state": "OK" if code == 0 else "ERROR", "exit_code": code,
               "duration_seconds": round(time.monotonic() - start, 3),
               "log": log.relative_to(root).as_posix(), "error": error}
+    if name == "portability" and (logs / "portability.json").is_file():
+        result["report"] = (logs / "portability.json").relative_to(root).as_posix()
     if code != 0 and log.is_file():
         if name == "retired_imports":
             with log.open(encoding="utf-8", errors="replace") as stream:
@@ -54,6 +56,7 @@ def run_preflight(root: Path, logs: Path, env: dict, *, show: bool = True) -> di
         "syntax": ["-c", "from pathlib import Path; from lithiumscope.tools.inspection.development.validation import tracked_python, syntax_check; p=Path.cwd(); r=syntax_check(p,tracked_python(p)); print(r); raise SystemExit(r['state']!='OK')"],
         "dependency_graph": ["-c", "import json; from pathlib import Path; from lithiumscope.tools.inspection.development.validation import _check_dependencies; r=_check_dependencies(Path.cwd()); print(json.dumps(r,indent=2)); raise SystemExit(r['state']!='OK')"],
         "code_size": ["scripts/check_code_size.py", "--check"],
+        "portability": ["scripts/check_portability.py", "--report", str(logs / "portability.json")],
         "startup_imports": ["-c", "import lithiumscope.runtime.lifecycle; import lithiumscope.cli.menu; print('Startup imports OK (no launch)')"],
         "lint": ["-m", "ruff", "check", "--no-cache", "main.py", "src", "tests", "scripts"],
     }

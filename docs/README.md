@@ -10,7 +10,7 @@ Este índice distingue documentación vigente, requisitos originales y anteceden
 | [Datos](data/) | Fuentes, variables y características |
 | [Modelos](models/README.md) | Metodologías, estudios, diagnósticos y versiones |
 | [Operaciones](operations/) | Configuración, mantenimiento, reproducibilidad y distribución |
-| [Calidad](quality/) | Política de regresión e historial de pruebas |
+| [Calidad](quality/) | Política de regresión, historial de pruebas y [auditoría de portabilidad](quality/PATH_PORTABILITY.md) |
 | [Requisitos](requirements/) | Diagnósticos originales, consola, fuentes y trazabilidad |
 | [Protocolos científicos](scientific/protocols/) | Diseño experimental y evaluación prospectiva |
 | [Continuidad científica](scientific/continuity/2026-11-26/README.md) | [Plan integral](scientific/continuity/2026-11-26/PLAN_CIERRE_INTEGRAL.md), [pendientes vigentes](scientific/continuity/2026-11-26/PENDIENTES_VIGENTES.md) y estado |

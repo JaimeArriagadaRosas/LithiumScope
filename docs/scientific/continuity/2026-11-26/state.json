@@ -2098,7 +2098,8 @@
         "D02",
         "A12",
         "A13",
-        "A14"
+        "A14",
+        "A15"
       ],
       "historical_blocker": "remote_quota",
       "configuration_scientific_changes_blocker": "seal_current_campaign_then_joint_decisions",
@@ -2139,6 +2140,16 @@
         "scientific_files_modified": false,
         "content_deletion": false
       }
+    },
+    "portability_audit": {
+      "state": "implemented_pending_full_repository_audit_and_local_validation",
+      "tool": "src/lithiumscope/tools/inspection/portability.py",
+      "entrypoint": "scripts/check_portability.py",
+      "ci": "main_push_only",
+      "local_preflight": true,
+      "first_audit_pending": true,
+      "documentation": "docs/quality/PATH_PORTABILITY.md",
+      "scientific_sources_changed": false
     }
   }
 }

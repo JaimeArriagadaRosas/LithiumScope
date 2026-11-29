@@ -51,3 +51,7 @@ El resultado de fase 6 y la auditoría de configuración serán las dos entradas
 ### Reclasificación de docs/models — A12
 
 50 archivos originales: 38 documentos por modelo/ámbito, 10 en otras áreas existentes y dos JSON históricos en results. Se preserva contenido; revisión de vigencia, caracteres dañados, redundancias y referencias a evidencia local queda pendiente. Consultar [inventario](../../../models/README.md). No consolidar ni eliminar documentos sin evaluación. Después de ordenar documentación, A13 scripts y A14 infraestructura de pruebas.
+
+### A15 — Auditoría de portabilidad aprobada
+
+Implementada en herramienta de inspección, script y CI de main, y conectada a validación local. Pendientes pruebas en entorno aislado/local, primera auditoría integral y corrección de rutas operativas antes de merge. Las advertencias documentales se revisarán durante organización de docs; la arquitectura del script se revisará en A13/A14. No activar workflows ni actualizar el checkout durante la campaña.

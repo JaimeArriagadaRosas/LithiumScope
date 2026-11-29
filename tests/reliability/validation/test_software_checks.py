@@ -36,7 +36,9 @@ def test_preflight_executes_script_and_keeps_independent_checks(tmp_path, monkey
     monkeypatch.setattr(software_checks, "_command", fake)
     results = software_checks.run_preflight(tmp_path, tmp_path, {}, show=False)
     assert calls[0] == ("retired_imports", ["scripts/check_internal_imports.py"])
-    assert len(results) == 6 and results["startup_imports"]["state"] == "OK"
+    assert len(results) == 7 and results["startup_imports"]["state"] == "OK"
+    assert ("portability", ["scripts/check_portability.py", "--report",
+                            str(tmp_path / "portability.json")]) in calls
 
 
 def test_protected_artifact_change_is_not_certified():
