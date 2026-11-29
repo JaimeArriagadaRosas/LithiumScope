@@ -25,6 +25,22 @@ RECONCILIATION_TOLERANCE_WT = 0.01
 LOWER, UPPER = 94.0, 102.0
 
 
+def validate_primary_methods(methods):
+    """Locate the real named columns, including workbooks with spacer columns."""
+    headers = [str(value).strip() for value in methods.iloc[4]]
+    names = ("METHOD CODE", "PARAMETER", "TECHNIQUE")
+    if any(headers.count(name) != 1 for name in names):
+        raise ValueError("Missing or ambiguous primary method headers")
+    positions = [headers.index(name) for name in names]
+    method_rows = methods.iloc[6:, positions].values.tolist()
+    for code, parameter, technique in [(1, name, "XRF") for name in MAJOR_OXIDES] + [
+            (2, "LOI", "IGN"), (8, "Total", "CALC"), (3, "Li", "ICP-MS")]:
+        matches = [str(r[2]).strip() for r in method_rows
+                   if r[0] == code and str(r[1]).strip() == parameter]
+        if matches != [technique]:
+            raise ValueError("Primary method metadata mismatch: " + parameter)
+
+
 def read_primary(path):
     sheets = pd.read_excel(path, sheet_name=["2 Samples", "3 Data", "4 Primary Analytical Metadata"],
                            header=None, dtype=object, keep_default_na=False, engine="openpyxl")
@@ -39,12 +55,7 @@ def read_primary(path):
         raise ValueError("Unexpected primary measurement units")
     if list(samples.iloc[4, [0, 2, 3, 6, 7]]) != ["SAMPLE NAME", "LATITUDE", "LONGITUDE", "LITHOLOGY", "age"]:
         raise ValueError("Unexpected sample metadata headers")
-    method_rows = methods.iloc[6:, :3].values.tolist()
-    for code, parameter, technique in [(1, name, "XRF") for name in MAJOR_OXIDES] + [
-            (2, "LOI", "IGN"), (8, "Total", "CALC"), (3, "Li", "ICP-MS")]:
-        if sum(r[0] == code and r[1] == parameter and str(r[2]).strip() == technique
-               for r in method_rows) != 1:
-            raise ValueError("Primary method metadata mismatch: " + parameter)
+    validate_primary_methods(methods)
     # Verified workbook-specific layout. Ignore template/footer rows, not assays.
     sample_rows = samples.iloc[7:].loc[samples.iloc[7:, 0].astype(str).str.startswith("2021-MAC-")]
     assay_rows = assays.iloc[6:].loc[assays.iloc[6:, 0].astype(str).str.startswith("2021-MAC-")]

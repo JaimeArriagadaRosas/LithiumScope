@@ -32,3 +32,7 @@ python -m pytest tests/scientific/refinement/test_m1_analytical_balance.py -q
 python -m lithiumscope.model_1.diagnostics.primary_qc
 ```
 Salida results/model_1/diagnostics/primary_qc/audit_<id>, enviar la carpeta. No entrenar. Siguiente intervención después de revisar resultados: deduplicación/reconciliación Mamani, después categorías, lectura CSV, consolidación de contrato común y consumidores. B07/B11 permanecen abiertos.
+
+## Corrección del lector de métodos
+
+Validación local 9b9b3de: siete pruebas aprobadas (1.04 s); ejecución primaria falló antes de generar informes por lectura posicional de las primeras tres columnas de la hoja 4 Primary Analytical Metadata. El libro original tiene encabezados METHOD CODE, PARAMETER, una columna vacía y TECHNIQUE. Se corrige resolución de encabezados únicos y verificación de una técnica por par código/parámetro; no se relaja la validación de métodos. Se añaden cuatro pruebas de regresión (separador vacío, técnica incorrecta, método duplicado y encabezado duplicado). Revisión directa de los archivos adjuntos con pandas confirmó posiciones 0,1,3, los 13 métodos requeridos, 29 muestras primarias, 20 coincidencias, ninguna diferencia de balance/componentes fuera de la tolerancia 0.01 y nueve MgO b.d.l. históricos a cero (7 retenidos y 2 excluidos). No constituye ejecución integral del módulo en Windows. Repetir únicamente pruebas específicas y diagnóstico después de pull. Sin cambio de datos ni QC activo.

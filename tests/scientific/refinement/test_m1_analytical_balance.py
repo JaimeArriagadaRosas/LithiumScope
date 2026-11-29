@@ -57,3 +57,35 @@ def test_conflicts_require_review(change):
     assert result["state"] == "review_required"
     assert result["issues"]
     assert not result["training_admission_authorized"]
+
+
+def _method_table():
+    import pandas as pd
+    rows = [["", "", "", ""] for _ in range(6)]
+    rows[4] = ["METHOD CODE", "PARAMETER", "", "TECHNIQUE"]
+    rows.extend([[1, name, "", "XRF"] for name in MAJOR_OXIDES])
+    rows.extend([[2, "LOI", "", "IGN"], [8, "Total", "", "CALC"],
+                 [3, "Li", "", "ICP-MS "]])
+    return pd.DataFrame(rows)
+
+
+def test_primary_methods_with_blank_separator():
+    from lithiumscope.model_1.diagnostics.primary_qc import validate_primary_methods
+
+    validate_primary_methods(_method_table())
+
+
+@pytest.mark.parametrize("conflict", ["wrong_technique", "duplicate_method", "duplicate_header"])
+def test_primary_methods_reject_invalid_or_ambiguous_metadata(conflict):
+    import pandas as pd
+    from lithiumscope.model_1.diagnostics.primary_qc import validate_primary_methods
+
+    methods = _method_table()
+    if conflict == "wrong_technique":
+        methods.iloc[6, 3] = "ICP-MS"
+    elif conflict == "duplicate_method":
+        methods = pd.concat([methods, methods.iloc[[6]]], ignore_index=True)
+    else:
+        methods.iloc[4, 2] = "TECHNIQUE"
+    with pytest.raises(ValueError, match="primary method"):
+        validate_primary_methods(methods)
