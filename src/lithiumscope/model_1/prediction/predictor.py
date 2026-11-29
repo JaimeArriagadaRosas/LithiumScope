@@ -116,13 +116,23 @@ def predict_model_1_frame(
     return output, diagnostics
 
 
+def load_prediction_input(path, schema):
+    """Use the CSV policy stored by the model; historical and Excel reads stay unchanged."""
+    from lithiumscope.model_1.preparation.policy import resolve_preparation_policy
+    policy = resolve_preparation_policy(getattr(schema, "preparation_policy", None),
+                                        getattr(schema, "preparation_version", 1))
+    if policy is not None and Path(path).suffix.lower() == ".csv":
+        return load_data(path, csv_policy=policy.csv_policy)
+    return load_data(path)
+
+
 def predict_model_1(
     path: Path,
     *,
     destination_dir: Path | None = None,
 ) -> tuple[pd.DataFrame, Path, Path]:
     bundle, model_path = load_latest_model("model_1")
-    frame = load_data(path)
+    frame = load_prediction_input(path, bundle["schema"])
     output, diagnostics = predict_model_1_frame(frame, bundle=bundle)
 
     diagnostics.update(

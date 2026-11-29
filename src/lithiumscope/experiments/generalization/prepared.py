@@ -57,6 +57,9 @@ def audit_rows(x, y, groups, sources):
 
 
 def save_snapshot(root, key, group, source, x, y, groups, sources, eligible, numeric, categorical, *, eda_path=None):
+    if group == "model_1":
+        from lithiumscope.model_1.preparation.research_guard import require_training_source
+        require_training_source(source)
     root = Path(root)
     root.mkdir(parents=True, exist_ok=True)
     destination = root / key
@@ -106,6 +109,11 @@ def load_snapshot(directory, expected):
         path = directory / name
         if path.is_symlink() or file_sha256(path) != digest:
             raise ValueError("Prepared snapshot integrity failure")
+    if manifest.get("model_group") == "model_1":
+        from lithiumscope.model_1.preparation.research_guard import require_training_admission
+        require_training_admission(source_sha256=manifest.get("source_sha256"))
+        if manifest.get("preparation_policy") is not None or manifest.get("training_admission_authorized") is False:
+            raise ValueError("Research-only prepared snapshot cannot enter generalization")
     data = json.loads((directory / "prepared.json").read_text(encoding="utf-8"))
     index = pd.Index(data["row_ids"])
     x = pd.DataFrame(data["values"], columns=data["columns"], index=index)
@@ -120,6 +128,9 @@ def load_snapshot(directory, expected):
 
 def prepare_version(group, source, *, run_eda=True, root=None):
     """Use production preparation, never fit a data-dependent transform globally."""
+    if group == "model_1":
+        from lithiumscope.model_1.preparation.research_guard import require_training_source
+        require_training_source(source)
     cfg = load_config(group)
     key = identity(group, source, cfg)
     root = Path(root) if root is not None else DATA_DIR / "processed" / group / "prepared_versions"

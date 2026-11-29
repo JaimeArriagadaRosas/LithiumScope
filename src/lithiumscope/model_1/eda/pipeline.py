@@ -45,7 +45,11 @@ def run_eda(path: Path, *, output_root: Path | None = None, prepared=None, confi
         if splits is not None:
             protocol = fold_protocol(prepared.x, prepared.y, prepared.groups, splits, strategy=strategy)
     root = output_root if output_root is not None else model_result_root(RESULTS_DIR, "model_1", "eda")
+    preparation_policy = getattr(prepared.schema, "preparation_policy", None)
     key = signature("model_1", path, cfg, prepared.frame, protocol=protocol)
+    if preparation_policy is not None:
+        from lithiumscope.core.reproducibility import canonical_json_hash
+        key = canonical_json_hash({"eda_signature": key, "preparation_policy": preparation_policy})
     cached = find_compatible(root, key)
     if cached:
         logger.info("M1_EDA_REUSED run=%s", cached.name)
@@ -83,6 +87,8 @@ def run_eda(path: Path, *, output_root: Path | None = None, prepared=None, confi
             "coordinate_report": prepared.coordinate_report,
             "target_validation": prepared.frame.attrs.get("target_validation", {}),
             "effective_config": cfg,
+            **({"preparation_policy": preparation_policy, "training_admission_authorized": False}
+               if preparation_policy is not None else {}),
             "fold_profile_state": fold_state, "development_protocol": protocol,
             "limitation": "Descriptive full cohort; not an independent development subset.",
         })

@@ -20,6 +20,8 @@ def key_for(group,source):
         raise ValueError("Unknown model group")
     cfg=load_config(group)
     if group=="model_1":
+        from lithiumscope.model_1.preparation.research_guard import require_training_source
+        require_training_source(source)
         upstream=build_training_signature(group,source,("app",group))
     else:
         from lithiumscope.model_2.preparation.features.v4_inputs import build_scientific_training_signature
@@ -50,6 +52,8 @@ def lookup(group,source):
         manifest=json.loads((evidence/"manifest.json").read_text(encoding="utf-8"))
         if (record["key"]==key and manifest.get("model_group")==group
                 and manifest.get("source_sha256")==file_sha256(source)
+                and manifest.get("preparation_policy") is None
+                and manifest.get("training_admission_authorized") is not False
                 and manifest.get("training_reusable") is False
                 and file_sha256(evidence/"manifest.json")==record["manifest_sha256"]
                 and verify_eda(evidence,record["signature"])):
@@ -66,6 +70,8 @@ def record(group,source,evidence,key):
     manifest=json.loads((evidence/"manifest.json").read_text(encoding="utf-8"))
     if evidence.parent.resolve()!=(RESULTS_DIR/group/"eda").resolve() or manifest.get("model_group")!=group or manifest.get("source_sha256")!=file_sha256(source):
         raise ValueError("EDA source or owner mismatch")
+    if manifest.get("preparation_policy") is not None or manifest.get("training_admission_authorized") is False:
+        raise ValueError("Research-only EDA cannot enter ordinary cache")
     if manifest.get("training_reusable") is not False or not verify_eda(evidence,manifest["signature"]):
         raise ValueError("EDA integrity failure")
     write_json(index_path(group,key),{"key":key,"eda_run_id":evidence.name,
