@@ -2053,6 +2053,56 @@
     },
     "hito_C": "pending_after_m1",
     "hito_D": "deferred_until_both_models_closed",
-    "next": "allow_current_campaign_to_finish_without_checkout_change; receive_final_evidence; evaluate scientific outcomes and proposed directed refinement; validate presentation locally"
+    "next": "finish_current_campaign_without_checkout_change; verify_final_evidence_and_review_configuration_audit; validate_published_independent_changes_then_decide_remaining_work",
+    "configuration_audit": {
+      "date": "2026-11-29",
+      "source_commit": "035de6ead2e60790b365f5baee3c59d25ca8bf1b",
+      "implementation_commit": "bf0494ab0e20a1e055227306c8738a334fe43735",
+      "status": "independent_changes_published_pending_local_validation",
+      "document": "docs/operations/CONFIGURATION_AUDIT.md",
+      "legacy_size_exemptions_removed": true,
+      "packaged_defaults_count": 8,
+      "dependency_inventory_completed": true,
+      "dependency_versions_checked": false,
+      "full_consumer_inventory_complete": false,
+      "scientific_configs_changed": false,
+      "scientific_signature_sources_changed": false,
+      "local_tests_executed": false,
+      "apply_after_campaign": true
+    },
+    "pending_register": {
+      "path": "docs/scientific/continuity/2026-11-26/PENDIENTES_VIGENTES.md",
+      "state": "active",
+      "ids": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A10",
+        "A11",
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "H01",
+        "H02",
+        "C01",
+        "D01",
+        "D02"
+      ],
+      "historical_blocker": "remote_quota",
+      "configuration_scientific_changes_blocker": "seal_current_campaign_then_joint_decisions",
+      "next_decision_inputs": [
+        "final_m1_campaign_evidence",
+        "configuration_consumer_audit"
+      ]
+    }
   }
 }

@@ -73,3 +73,7 @@ La consola se compacta en CLI: preparación repetida resumida, progreso de inten
 7. Proponer refinamiento dirigido según resultados, con hipótesis, evidencia, coste, criterio de aceptación y verificación fuera de muestra. No lanzar nueva campaña, ajuste final, promoción ni release sin aprobación. Fase 7 pendiente; no intervenir en M2 ni empaquetado histórico.
 
 Evidencias solicitadas al finalizar: salida final de consola, directorios spatial_*, academic_* y summary_* de la campaña correspondiente, manifiestos y tablas, informes de optimización y logs de operación. Para el análisis de trials individuales y reanudación, conservar las bases SQLite y los checkpoints, sin incluir datos privados innecesarios.
+
+## Registro vigente de pendientes y auditoría de configuración — 29/11/2026
+
+Para evitar perder intervenciones aplazadas, consultar [PENDIENTES_VIGENTES.md](PENDIENTES_VIGENTES.md) como registro operativo actual y [auditoría de configuración](../../../operations/CONFIGURATION_AUDIT.md) para la matriz técnica. Commit bf0494a: se retiran excepciones de tamaño, se explicitan defaults distribuibles y se completa inventario de dependencias, sin modificar configuración científica. Pendientes pruebas locales y empaquetado aislado; no actualizar durante campaña. Las decisiones siguientes se adoptarán tras resultados finales M1 y revisión de configuración. Las descripciones anteriores son cronológicas, no sustituyen el registro vigente.

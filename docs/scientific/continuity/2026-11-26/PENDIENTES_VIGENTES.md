@@ -1,0 +1,43 @@
+# Registro vigente de pendientes — 29/11/2026
+
+Fuente operativa: [PLAN_CIERRE_INTEGRAL.md](PLAN_CIERRE_INTEGRAL.md) y state.json. Este registro resume los compromisos de las intervenciones recientes; no sustituye los criterios científicos ni la trazabilidad histórica de los 166 criterios. Actualizar estados y evidencia al cerrar cada elemento, sin confundir implementación con validación. No abrir nuevos menús, iniciar entrenamientos, modificar modelos activos, publicar releases, fusionar main ni activar workflows sin autorización correspondiente.
+
+## Condición de continuidad
+
+Fase 6 M1 en ejecución según el usuario; último corte aportado: CatBoost fold 5, 4/16 trials, 228/240 intentos espaciales terminales. No es telemetría en vivo. Mantener intacto el checkout que ejecuta el proceso, sus YAML, código, datasets, hashes, DB y checkpoints. Las modificaciones independientes en GitHub se aplicarán después de que termine la ejecución o se confirme una interrupción natural. Si queda incompleta, revisar identidad y reanudación antes de actualizar. No debilitar verificaciones de firma para permitir reanudar.
+
+## Pendientes aprobados, por condición de desbloqueo
+
+| ID | Trabajo | Estado | Condición de desbloqueo / criterio de cierre |
+|---|---|---|---|
+| A01 | Consola compacta de fine-tuning | Implementada, no validada localmente | Fin de campaña: verificar interfaz, logs íntegros, recuperación y resumen con evidencias reales; sin repetir fits para probar presentación. |
+| A02 | Excepciones de 300 líneas y empaquetado de configuraciones | Implementado en bf0494a | Fin de campaña: pruebas focalizadas, control estricto de tamaño, construir wheel y sdist aislados, verificar ocho archivos y hashes, instalación en entorno nuevo sin sobreescribir configuración de usuario. |
+| A03 | Inventario de dependencias | Cobertura de declaraciones corregida; validación pendiente | Fin de campaña: comprobar regresiones de bootstrap y comparar grupos; no se ha validado instalación. Diseñar fuente única pyproject/metadata instalada, validación de versiones y reparación segura en entorno virtual; no actualizar entorno activo. |
+| A04 | Inventario completo de consumidores y campos de configuración | Auditoría inicial documentada; parcial | Completar matriz clave → consumidor → efecto → firma → prueba; identificar referencias y duplicaciones reales antes de eliminar. Ver CONFIGURATION_AUDIT.md. |
+| A05 | Validación de configuración y preboot | Aplazada por identidad científica | Primero sellar y leer evidencia final de fase 6; validar todos los YAML, tipos/rangos/duplicados/claves, errores de arranque y rutas portables sin mutar fuentes. |
+| A06 | Retirar aliases core.config y core.config_schema | Aplazada por identidad científica | Tras sellar campaña, migrar todos los imports/test/monkeypatch y auditoría de referencias, no reemplazar con otra fachada; demostrar que los bundles ya publicados siguen siendo legibles sin perder contratos. |
+| A07 | Configuración general, logging, predicción/demostración | Aplazada hasta revisión conjunta | Resolver duplicación de versión, semillas/rutas/GPU, campos sin efecto, rotación/retención conservadora, separar demostración si la matriz de consumidores lo justifica. |
+| A08 | Reorganizar configuración científica M1 y externalizar políticas variables de fine-tuning | Aplazada por resultados M1 | Tras auditoría B01–B05 decidir qué parámetros se mantienen y cuáles cambian. Conservar contratos congelados de las campañas previas como evidencia, no configuración legacy operativa. No modificar guardas científicas obligatorias. |
+| A09 | Revisión configuración M2 | Aplazada a hito C | Examinar anchor_legacy, calibration_policy, fallback histórico, expansión 783 y QA; retirar elementos sin función, renombrar por comportamiento real sin cambiar semántica, preservar particiones y releases. Fine-tuning M2 solo cuando exista implementación efectiva. |
+| A10 | Validación integral y revisión de dependencias de almacenamiento | Parcial | Usuario informó cero fallos en reejecución anterior, no entregó informe completo. Mantenimiento: 102/102 protegidas, 6554 estables, 0 cambios inesperados; 88 dependencias originales. Se corrigieron 51 rutas y clasificación de 8 M2, sin confirmar reauditoría posterior. Ejecutar pruebas de regresión de cambios acumulados y suite integral una vez termine campaña; revisar omitidos e incompletos, sin declarar aprobación integral por cero fallos. No repetir limpieza por defecto. |
+| A11 | Consolidar verificadores de tamaño y revisar otros aliases de core | Identificado, pendiente de revisión | Mantener auditoría estricta y distinguir diagnóstico de directorios no versionados. Revisar consumidores restantes, no ampliar alcance a otros módulos sin plan. |
+| B01 | Recibir y verificar resultados finales de fase 6 | Espera resultados | Consola final, spatial/academic/summary, manifest, hashes, tablas, logs, checkpoints/Optuna si necesarios. Identificar estado y presupuesto real. |
+| B02 | Comparación con fase 5, controles y análisis folds 3/5 | Espera B01 | OOF alineadas, RMSE/MAE/R² global y por fold, SSE, concentración de errores, rangos TRAIN/TEST, grupos/fuentes/colas/soporte químico. No excluir extremos por error ni elegir sobre TEST. |
+| B03 | Tratamientos, parámetros, convergencia, poda, recursos | Espera B01 | Revisar decisiones y evidencia de coste/ganancia; no equiparar selección con causalidad. Ablaciones TRAIN-only dirigidas si se aprueban. |
+| B04 | Extrapolación Ridge, robustez y nominación espacial | Espera B01 | Guardas contra controles, errores por dominio, estabilidad entre semillas y perturbaciones; no promover por ranking académico. |
+| B05 | Comparación académica y siguiente refinamiento | Espera B01–B04 | Objetivos RMSE medio < 5.361 ppm, R² medio > 0.499; diferencias metodológicas y poblacionales explícitas. Propuesta con evidencia, coste, aceptación y evaluación fuera de muestra. Nueva ejecución solo con aprobación. |
+| B06 | Fase 7 M1 y selección científica definitiva | Espera decisiones B02–B05 | Nominar únicamente si las guardas lo permiten; distinguir desarrollo retrospectivo, validación independiente, ajuste final y promoción. Si no hay candidato, documentar y no promocionar. |
+| H01 | ZIP histórico manual ampliado | Bloqueado por cuota remota, no por ciencia M1 | Al recuperar conexión comprobar ZIP y receipt.json state=complete, SHA, bytes, miembros, restauración; 17.260 ocurrencias seleccionadas/1.106.411.667 bytes, 16.000 procesadas al último corte. El ZIP portable separado de 14 archivos ya se verificó. Mantener originales. |
+| H02 | Retirada de herramientas temporales H3–H7 | Espera H01 | Tras verificar histórico, inventariar consumidores y retirar procedimientos exclusivos; conservar solo utilidades genéricas realmente reutilizadas, pruebas de integridad, restaurador de releases y contratos activos. Sin legacy ni duplicación. |
+| C01 | Hito C: cierre científico M2 en rama propia | Espera cierre M1 | EDA, calidad, fuentes, particiones, tratamiento, entrenamiento, fine-tuning especializado y validación espacial de clasificación; no aplicar métricas regresivas ni intervenir ahora. |
+| D01 | Hito D: inferencia individual/integrada, demostración y PDF | Espera M1/M2 | Verificar paridad de inferencia, reportes y evidencia integrada real; revisar presentación PDF y contratos de predicción. |
+| D02 | E4/E5: empaquetado final, restauración y publicación | Espera D01 | Paquetes instalables, modelos y evidencias científicas; verificar hashes, restauración independiente, privacidad y derechos, autorización expresa de release. No confundir histórico privado con release. |
+
+El resultado de fase 6 y la auditoría de configuración serán las dos entradas de la próxima toma de decisiones. No decidir de antemano eliminación de algoritmos, nuevas fuentes, alteración de guardas, cambios de presupuesto ni nuevas campañas. La falta de cuota remota únicamente aplaza H01/H02 y comprobaciones locales no aportadas; no obliga a paralizar documentación y análisis de evidencia suministrada.
+
+## Orden al terminar la ejecución
+
+1. Recibir resultados y verificar integridad/estado antes de actualizar checkout. Si está incompleta, diagnosticar con la identidad original.
+2. Evaluar resultados científicos y completar la matriz de configuración; priorizar y aprobar cambios que afecten identidades o nuevas ejecuciones.
+3. Aplicar modificaciones independientes ya publicadas y validar consola, tamaño, empaquetado y dependencias; ejecutar regresión integral de los cambios acumulados cuando corresponda.
+4. Continuar por hitos B, C y D, y resolver H01/H02 al recuperar cuota, sin hacer un merge o release implícito.
