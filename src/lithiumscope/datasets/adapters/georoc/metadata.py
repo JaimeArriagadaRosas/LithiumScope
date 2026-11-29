@@ -14,7 +14,7 @@ def reported_rock_label(raw):
     if not match:
         return pd.NA
     label = match[1].strip()
-    return label if label and label.casefold() not in {"unknown", "not reported", "nan"} else pd.NA
+    return label if label and label.casefold() not in {"unknown", "not reported", "not given", "n/a", "na", "none", "nan"} else pd.NA
 
 
 def add_reported_rock(frame):

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -21,6 +22,7 @@ from lithiumscope.datasets.readers.georoc_raw_reader import detect_georoc_encodi
 
 FROZEN_SHA = "94e78b2662b002184bcfd550be0aacc522f5eec73283d0c12f75be29599bcc94"
 RAW_SHA = "40ee961450b55f708909e5f90ba3bbb686255d3595a16507fb7d09b66c5d104e"
+PRIMARY_SHA = "04229216274be1480c26fbe168d3bf0a5e2beebf6c950e4380e5af1e1957948f"
 KEYS = ["sample", "li", "lon", "lat"]
 FIELDS = {
     "UNIQUE_ID": "source_unique_id",
@@ -89,7 +91,11 @@ def reconcile(frozen, raw):
         records.append(row)
     if len(records) != len(left):
         raise ValueError("Reconciliation lost a frozen row")
-    return pd.DataFrame(records)
+    result = pd.DataFrame(records)
+    unique = result.loc[result.match_state.eq("unique")]
+    if not unique.empty and unique["source_unique_id"].duplicated().any():
+        raise ValueError("Several frozen rows claim the same source observation")
+    return result
 
 
 def restore(frozen, linkage):
@@ -118,12 +124,50 @@ def restore(frozen, linkage):
     return result
 
 
-def build(frozen_path, raw_path, root):
-    if file_sha256(frozen_path) != FROZEN_SHA or file_sha256(raw_path) != RAW_SHA:
+def bibliography(primary, raw):
+    """Recover the original export footer and verify raw identities against it."""
+    original = primary.loc[primary.UNIQUE_ID.notna()].copy()
+    original["id"] = original.UNIQUE_ID.str.strip()
+    filtered = raw.assign(id=raw.UNIQUE_ID.str.strip().str.replace(
+        r"^([1-9][0-9]*)\.0+$", r"\1", regex=True))
+    fields = ["CITATIONS", "ROCK CLASS", "LOCATION", "MATERIAL"]
+    if original.id.duplicated().any() or filtered.id.duplicated().any():
+        raise ValueError("Primary GEOROC identities are ambiguous")
+    matched = filtered[["id", "LI(PPM)", *fields]].merge(
+        original[["id", "LI(PPM)", *fields]], on="id", suffixes=("_raw", "_primary"),
+        validate="one_to_one")
+    if len(matched) != len(filtered):
+        raise ValueError("Missing original GEOROC identities")
+    for name in fields:
+        if not matched[name + "_raw"].fillna("").eq(matched[name + "_primary"].fillna("")).all():
+            raise ValueError(f"Primary provenance mismatch: {name}")
+    a, b = (pd.to_numeric(matched["LI(PPM)" + suffix], errors="coerce")
+            for suffix in ("_raw", "_primary"))
+    if not np.isclose(a.to_numpy(float), b.to_numpy(float), rtol=1e-12,
+                      atol=1e-12, equal_nan=True).all():
+        raise ValueError("Primary lithium differs")
+    records = {}
+    for value in primary.loc[primary.UNIQUE_ID.isna(), "CITATIONS"].dropna():
+        found = re.fullmatch(r"\[(\d+)\]\s+(.+)", value.strip())
+        if not found:
+            continue
+        code, reference = found.groups()
+        if code in records and records[code] != reference:
+            raise ValueError("Contradictory citation footer")
+        records[code] = reference
+    return pd.DataFrame([{"citation_id": code, "reference": reference}
+                         for code, reference in sorted(records.items())])
+
+
+def build(frozen_path, raw_path, root, primary_path):
+    if file_sha256(frozen_path) != FROZEN_SHA or file_sha256(raw_path) != RAW_SHA or file_sha256(primary_path) != PRIMARY_SHA:
         raise ValueError("Inputs differ from reviewed B07 sources")
     def transform(inputs, output):
         frozen = pd.read_csv(inputs["frozen"], dtype=str, encoding="utf-8-sig")
         raw = pd.read_csv(inputs["raw"], dtype=str, encoding=detect_georoc_encoding(inputs["raw"]))
+        primary = pd.read_csv(inputs["primary"], dtype=str, encoding=detect_georoc_encoding(inputs["primary"]))
+        citations = bibliography(primary, raw)
+        citations.to_csv(output.parent / "bibliography.csv", index=False)
         linkage = reconcile(frozen, raw)
         counts = linkage.match_state.value_counts().to_dict()
         if counts != {"unique": 2982, "ambiguous": 4}:
@@ -137,7 +181,7 @@ def build(frozen_path, raw_path, root):
         linkage.to_csv(output.parent / "linkage.csv", index=False)
         evidence = {"state": "complete", "scope": "metadata_only_candidate",
                     "rows": len(candidate), "georoc_rows": len(linkage),
-                    "match_counts": counts, "fits": 0, "production_changed": False,
+                    "match_counts": counts, "bibliography_entries": len(citations), "primary_ids_verified": len(raw), "fits": 0, "production_changed": False,
                     "numeric_values_changed": False, "row_membership_changed": False,
                     "predictive_metadata": ["Rock_type"],
                     "audit_only": ["Location", "Geochemistry Reference", *list(FIELDS.values())],
@@ -147,10 +191,10 @@ def build(frozen_path, raw_path, root):
                                     "no age/Arc/Domain inference", "ambiguous records unassigned"]}
         (output.parent / "metadata_audit.json").write_text(
             json.dumps(evidence, indent=2, ensure_ascii=False), encoding="utf-8")
-    return materialize_snapshot(root, {"frozen": frozen_path, "raw": raw_path},
+    return materialize_snapshot(root, {"frozen": frozen_path, "raw": raw_path, "primary": primary_path},
                                 policy={"scope": "metadata_only", "frozen_sha256": FROZEN_SHA,
-                                        "reviewed_raw_sha256": RAW_SHA},
-                                transform_revision=dataset_implementation_revision("m1-metadata-only-v1"),
+                                        "reviewed_raw_sha256": RAW_SHA, "primary_sha256": PRIMARY_SHA},
+                                transform_revision=dataset_implementation_revision("m1-metadata-only-v2"),
                                 transform=transform)
 
 
@@ -158,8 +202,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--frozen", type=Path, default=PROJECT_ROOT / "data/processed/model_1/training_combined.csv")
     parser.add_argument("--raw", type=Path, default=PROJECT_ROOT / "data/raw/model_1/georoc/GEOROC_Andean_Arc_LithiumScope.csv")
+    parser.add_argument("--primary", type=Path, default=None, help="Original export with citation footer")
     args = parser.parse_args()
-    snapshot = build(args.frozen, args.raw, RESULTS_DIR / "dataset_candidates/m1_metadata")
+    primary = args.primary or args.raw.with_name(args.raw.name + ".source")
+    snapshot = build(args.frozen, args.raw, RESULTS_DIR / "dataset_candidates/m1_metadata", primary)
     print(json.dumps({"directory": str(snapshot.directory), "version_id": snapshot.version_id,
                       "reused": snapshot.reused, "fits": 0, "production_changed": False}))
 
