@@ -111,3 +111,7 @@ ca9696f: 2/2 pruebas y diagnóstico review_complete tras configurar PYTHONPATH; 
 ### B11 — CSV verificado y consolidación incremental
 
  a5a928f: 4 pruebas, 21 comprobaciones y 3 hashes aprobados; pandas 3.0.6, 402 cambios de tipo Cs_icpms sin cambio de valores, cero avisos whole_file_v1. d9bac64: política opt-in m1_reported_metadata_v1 vincula CSV y litología con esquema e inferencia, research-only y guarda de preprocesador. Diagnóstico integrado y cinco pruebas nuevas pendientes de validación local. QC/censura por fuente, identidad y agrupación, consumidores/serialización/caché y artefactos de solapamiento aún pendientes. No entrenar.
+
+### B11 — consolidación fase 1 y candidato analítico
+
+5dbe85b: 26 pruebas, 13 comprobaciones, dos hashes y 3420/3420 correspondencias litológicas; cuatro hashes de solapamiento también verificados. 8e6bc63: m1_reviewed_analytical_v1, snapshot separado, balance inclusivo únicamente en registros cuantificados reconciliados, tres posibles recuperaciones, dos censuradas excluidas, nueve marcadores MgO restaurados sin límite inventado. Esperado 3423 filas, 33 predictores, sin ajuste. Pendiente siete pruebas y diagnóstico local, identidad/agrupación, consumidores y firmas, admisión/autorización. Sin alterar activos.

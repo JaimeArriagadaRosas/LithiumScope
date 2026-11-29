@@ -35,3 +35,7 @@ Ensayo descriptivo de unión transitiva de grupos espaciales para todos los pare
 ### Validación de consola del diagnóstico de solapamiento
 
 Commit ca9696f: 2/2 pruebas aprobadas (32.10 s), primera ejecución del módulo falló por ausencia de PYTHONPATH en la sesión CMD; configurado PYTHONPATH, audit_415008648a2b4f618ce255a974b56df2 terminó review_complete y se comprobó importación desde src/lithiumscope/__init__.py del checkout correcto. Consola confirma 2999 filas armonizadas, 38 campos, 2986/2986 equivalentes, 13 no representadas con Li, 417 pares por nombre, 17 coordenadas redondeadas iguales, 23 Li concordantes, 279 pares en cohorte, 244 grupos históricos y 239 en unión hipotética. Sin fits ni modificación de producción. Pendiente recepción y cotejo de hashes de los cinco archivos de la carpeta indicada. No se certifican identidades físicas ni independencia; queda abierta la decisión de agrupación antes de nueva evaluación. No es necesario repetir ejecución.
+
+### Integridad de artefactos del solapamiento verificada
+
+Recibidos los cinco archivos audit_415008648a2b4f618ce255a974b56df2: cuatro hashes coincidentes, informe SHA-256 50a095645b72afaea24493700b751dbac6860f56566062eb82376cbd9b11fafd. 2986 enlaces, 13 no representadas, 417 pares, 279 con ambos miembros preparados y nueve pares entre grupos espaciales distintos. Verificación de ejecución y artefactos completa; no equivale a identidad física certificada. Pendiente política de agrupación y revisión por publicación/depósito, no repetir diagnóstico.
