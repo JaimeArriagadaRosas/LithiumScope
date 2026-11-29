@@ -97,9 +97,14 @@ def _group_by_rules(value: str, rules, version: int = 2) -> str:
     return "other"
 
 
-def clean_categories(frame: pd.DataFrame, model_family: str, *, version: int = 2) -> pd.DataFrame:
+def clean_categories(frame: pd.DataFrame, model_family: str, *, version: int = 2,
+                     rock_policy: str | None = None) -> pd.DataFrame:
     if version not in {1, 2}:
         raise ValueError("Unknown category rules version")
+    if rock_policy is not None:
+        from lithiumscope.model_1.preparation.rock_taxonomy import ROCK_POLICY, classify_reported_rock
+        if version != 2 or rock_policy != ROCK_POLICY:
+            raise ValueError("Unknown or incompatible rock policy")
     result = frame.copy()
     for column in CATEGORY_CANDIDATES:
         if column in result.columns:
@@ -111,12 +116,12 @@ def clean_categories(frame: pd.DataFrame, model_family: str, *, version: int = 2
         )
 
     if "Rock_type" in result.columns:
-        result["Rock_type"] = result["Rock_type"].map(
-            lambda value: _group_by_rules(
-                value,
-                ROCK_RULES_GENERAL, version,
+        if rock_policy is None:
+            result["Rock_type"] = result["Rock_type"].map(
+                lambda value: _group_by_rules(value, ROCK_RULES_GENERAL, version)
             )
-        )
+        else:
+            result["Rock_type"] = result["Rock_type"].map(lambda value: classify_reported_rock(value)[0])
 
     if "Sample_type" in result.columns:
         result["Sample_type"] = result["Sample_type"].map(
