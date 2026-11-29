@@ -14,12 +14,14 @@ from lithiumscope.experiments.model_1.protocols.cohorts import cohort
 from lithiumscope.experiments.model_1.studies.expansion.academic_bridge import PILOT, check_pilot
 from lithiumscope.model_1.validation.reference_checkpoint import RUN, MANIFEST_SHA, SOURCE_SHA
 from lithiumscope.model_1.fine_tuning.reference import Reader
-from lithiumscope.model_1.fine_tuning.contracts import FAMILIES
+from lithiumscope.model_1.fine_tuning.contracts import FAMILIES, EFFECTIVE_CONFIG
 from lithiumscope.results.reference_benchmarks import OASIS_M1
 
-SEED = 42
-FOLDS = 5
-TRIALS = 16
+SEED = EFFECTIVE_CONFIG["academic"]["seed"]
+FOLDS = EFFECTIVE_CONFIG["academic"]["outer_folds"]
+TRIALS = EFFECTIVE_CONFIG["academic"]["trials_per_fold"]
+STARTUP_TRIALS = EFFECTIVE_CONFIG["academic"]["startup_trials"]
+WARMUP_FOLDS = EFFECTIVE_CONFIG["academic"]["warmup_folds"]
 CONTROLS = ("hgb_canonical", "ridge_high_support")
 VERSION = "academic_nested_random_v1"
 
@@ -28,6 +30,7 @@ def academic_contract():
     return {"version": VERSION, "pilot": PILOT, "source_sha256": SOURCE_SHA,
             "rows": 3263, "outer_folds": FOLDS, "inner_folds": FOLDS,
             "seed": SEED, "trials_per_fold": TRIALS, "families": list(FAMILIES),
+            "startup_trials": STARTUP_TRIALS, "warmup_folds": WARMUP_FOLDS,
             "objective": "mean_inner_rmse_ppm", "spatial_centers_reused": False,
             "max_inner_fits": len(FAMILIES) * FOLDS * FOLDS * TRIALS,
             "max_outer_fits": len(FAMILIES) * FOLDS,

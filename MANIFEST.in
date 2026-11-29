@@ -3,6 +3,7 @@ include config/app.yaml
 include config/distribution.yaml
 include config/logging.yaml
 include config/model_1.yaml
+include config/model_1_fine_tuning.yaml
 include config/model_2.yaml
 include config/model_2_frozen_spatial_folds_706.json
 include config/prediction.yaml

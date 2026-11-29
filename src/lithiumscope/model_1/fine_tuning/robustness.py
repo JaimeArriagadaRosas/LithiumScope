@@ -11,15 +11,15 @@ from lithiumscope.core.execution.checkpoints import FoldCheckpointStore
 from lithiumscope.core.scientific.checkpoint_identity import evaluation_identity
 from lithiumscope.core.scientific.regression_metrics import regression_metrics
 from lithiumscope.model_1.diagnostics.robustness import SCENARIOS, SEED_OFFSETS, evaluate_stress
-from lithiumscope.model_1.fine_tuning.contracts import FAMILIES, POLICY
+from lithiumscope.model_1.fine_tuning.contracts import FAMILIES, POLICY, EFFECTIVE_CONFIG
 from lithiumscope.model_1.fine_tuning.extrapolation.protocol import VARIANT
 from lithiumscope.model_1.fine_tuning.optimization import exclusive_study
 from lithiumscope.model_1.fine_tuning.spatial_protocol import outer_train_views
 from lithiumscope.results.atomic_exports import write_json
 from lithiumscope.model_1.fine_tuning.execution_support import refinement_stage, progress
 
-SEEDS = (42, 43, 44)
-REPRO_TOL = 1e-8
+SEEDS = tuple(EFFECTIVE_CONFIG["robustness"]["seeds"])
+REPRO_TOL = EFFECTIVE_CONFIG["robustness"]["reproduction_tolerance"]
 
 
 def robustness_contract():

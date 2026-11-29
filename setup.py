@@ -11,6 +11,7 @@ DEFAULT_CONFIG_FILES = (
     "distribution.yaml",
     "logging.yaml",
     "model_1.yaml",
+    "model_1_fine_tuning.yaml",
     "model_2.yaml",
     "model_2_frozen_spatial_folds_706.json",
     "prediction.yaml",

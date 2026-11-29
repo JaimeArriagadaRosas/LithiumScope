@@ -1,0 +1,42 @@
+# Approved phase-6 values; new scientific campaigns require a new reviewed identity.
+schema_version: 1
+spatial:
+  version: m1_spatial_local_v1
+  outer_folds: 5
+  inner_folds: 5
+  seed: 42
+  trials_per_outer_fold: 16
+search_spaces:
+  profile: refinement_v1
+  linear_radius_fraction: 0.25
+  log_factor: 2
+objective:
+  tail_quantile: 0.9
+  rmse_weight: 0.65
+  tail_mae_weight: 0.25
+  mae_weight: 0.1
+  baseline_floor_ppm: 1
+pruning:
+  startup_trials: 4
+  warmup_folds: 2
+academic:
+  outer_folds: 5
+  inner_folds: 5
+  seed: 42
+  trials_per_fold: 16
+  startup_trials: 4
+  warmup_folds: 2
+treatments:
+  random_forest: ["nonnegative","rare_group_sqrt"]
+  hist_gradient_boosting: ["nonnegative","rare_group_sqrt","bounded_log","rare_group_bounded_log"]
+  catboost: ["nonnegative","rare_group_nonnegative","rare_group_no_coordinates"]
+extrapolation:
+  alphas: [1,10,100]
+  targets: ["identity","log1p"]
+  role: experimental_only
+robustness:
+  seeds: [42,43,44]
+  reproduction_tolerance: 1e-8
+references:
+  source_run: training_20261128_113054_m0300_84bb154a
+  diagnosis: diagnosis_20261128T181658Z_b30f7f5e

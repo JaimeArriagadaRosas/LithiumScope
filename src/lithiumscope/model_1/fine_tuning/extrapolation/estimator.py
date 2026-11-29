@@ -12,9 +12,11 @@ from sklearn.preprocessing import StandardScaler
 
 from lithiumscope.model_1.training.preprocessing.tabular import OXIDES, TRACE_ELEMENTS
 
+from lithiumscope.model_1.fine_tuning.contracts import EFFECTIVE_CONFIG
+
 CHEMICAL_COLUMNS = tuple(OXIDES + TRACE_ELEMENTS)
-ALPHAS = (1., 10., 100.)
-TARGETS = ("identity", "log1p")
+ALPHAS = tuple(float(v) for v in EFFECTIVE_CONFIG["extrapolation"]["alphas"])
+TARGETS = tuple(EFFECTIVE_CONFIG["extrapolation"]["targets"])
 PROFILES = tuple((target, alpha) for target in TARGETS for alpha in ALPHAS)
 
 

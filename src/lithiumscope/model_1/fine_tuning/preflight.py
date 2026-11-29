@@ -8,7 +8,8 @@ import numpy as np
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.core.reproducibility import canonical_json_hash
-from lithiumscope.model_1.fine_tuning.contracts import FAMILIES, POLICY, SOURCE_RUN
+from lithiumscope.model_1.fine_tuning.contracts import FAMILIES, POLICY, SOURCE_RUN, EFFECTIVE_CONFIG
+from lithiumscope.model_1.fine_tuning.configuration.policy import load_policy, NAME
 from lithiumscope.model_1.fine_tuning.parameter_recovery import inspect_parameters
 from lithiumscope.model_1.fine_tuning.reference import load_competition
 from lithiumscope.model_1.fine_tuning.search_space import local_space
@@ -81,7 +82,9 @@ def verify_preflight():
     for name, digest in recovery["inputs"].items():
         reader.checked(root / name, digest)
     config = load_config("model_1")
-    for name in ("app.yaml", "resources.yaml"):
+    if load_policy(root / "config" / NAME) != EFFECTIVE_CONFIG:
+        raise ValueError("Fine-tuning configuration changed since startup; restart before preparation")
+    for name in ("app.yaml", "resources.yaml", NAME):
         reader.checked(root / "config" / name)
     reader.checked(root / "config/model_1.yaml", record["summary"]["config_hashes"]["model_1.yaml"])
     source = local_training_source("model_1", config=config)
@@ -114,6 +117,7 @@ def verify_preflight():
               "source_sha256": source_hash, "code_signature": refinement_code_signature(),
               "environment": refinement_environment(),
               "policy": POLICY.contract(), "extrapolation": extrapolation_contract(),
+              "effective_configuration": EFFECTIVE_CONFIG,
               "robustness": robustness_contract(),
               "centers": centers, "inputs": reader.hashes, "academic": academic.report,
               "phase5_preflight": evidence, "rows": len(prepared.y),

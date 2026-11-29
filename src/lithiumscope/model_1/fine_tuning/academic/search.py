@@ -13,7 +13,7 @@ from lithiumscope.model_1.fine_tuning.optimization import exclusive_study, compl
 from lithiumscope.model_1.fine_tuning.execution_support import trial_progress
 from lithiumscope.core.logging.context import scientific_log_context
 from lithiumscope.model_1.fine_tuning.academic.protocol import (
-    SEED, FOLDS, TRIALS, academic_contract, random_splits,
+    SEED, FOLDS, TRIALS, STARTUP_TRIALS, WARMUP_FOLDS, academic_contract, random_splits,
 )
 
 
@@ -45,7 +45,7 @@ def optimize_academic_train(family, x, y, groups, schema, device, *, fold, stora
     # Bind actual group identities even though random CV does not require group isolation.
     contract = study_contract(
         storage, x=x, y=y, groups=groups, splits=splits, seed=seed, budget=TRIALS,
-        pruning=[True, 4, 2], direction="minimize", parameter_space=space,
+        pruning=[True, STARTUP_TRIALS, WARMUP_FOLDS], direction="minimize", parameter_space=space,
         estimator_factory=factory, model_group="model_1",
         extra={"academic": academic_contract(), "family": family, "fold": fold,
                "schema": asdict(schema), "device": asdict(device), "scope": "academic_outer_train_only"})
@@ -80,8 +80,8 @@ def optimize_academic_train(family, x, y, groups, schema, device, *, fold, stora
         else:
             study = create_study(direction="minimize", storage="sqlite:///" + storage.as_posix(),
                              study_name=f"academic_{family}_fold_{fold:02d}",
-                             load_if_exists=True, sampler=TPESampler(seed=seed, n_startup_trials=4),
-                             pruner=MedianPruner(n_startup_trials=4, n_warmup_steps=1))
+                             load_if_exists=True, sampler=TPESampler(seed=seed, n_startup_trials=STARTUP_TRIALS),
+                             pruner=MedianPruner(n_startup_trials=STARTUP_TRIALS, n_warmup_steps=WARMUP_FOLDS - 1))
             reconcile_abandoned_trials(study, contract, abandoned=abandoned)
             report = run_bounded_study(study, objective, contract, storage_path=storage,
                                        progress_callback=lambda done, total: trial_progress(
