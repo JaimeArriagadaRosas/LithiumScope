@@ -33,7 +33,7 @@ python -m lithiumscope.datasets.management.sources.georoc_metadata_candidate
 python -m pytest tests/scientific/refinement/test_georoc_metadata_candidate.py tests/reliability/persistence/test_georoc_provenance_contract.py tests/scientific/data_quality/test_frozen_model_1_input.py -q
 ```
 
-Enviar metadata_audit.json, manifest.json, salida de consola y pruebas. El cruce descriptivo se ejecutó con archivos recibidos; módulo integrado y suite local pendientes. No seleccionar candidato como fuente activa.
+Enviar metadata_audit.json, manifest.json, salida de consola y pruebas. El cruce descriptivo se ejecutó con archivos recibidos. El módulo integrado y las nueve pruebas focalizadas se ejecutaron correctamente en Windows; falta revisar el manifiesto y la auditoría del candidato. La suite integral posterior a estos cambios sigue pendiente. No seleccionar candidato como fuente activa.
 
 ## Plan aprobado, etapas restantes
 
@@ -43,3 +43,18 @@ Enviar metadata_audit.json, manifest.json, salida de consola y pruebas. El cruce
 4. Presupuesto diferenciado y parada adaptativa por mejora interna y coste, límites predeclarados. RF/HGB prioritarios, CatBoost conservado con coste revisado, Ridge experimental separado. No seleccionar en TEST exterior ni relajar guardas.
 5. B10: nueva identidad de campaña y autorización de ejecución; fase 7 solo con candidato elegible y evaluación independiente. No promoción automática.
 6. A03/A04/A06/A07/A11/A14: completar configuración general, recursos, dependencias y consumidores; M2, merge, empaquetado final aplazados. No subir datos del usuario a GitHub.
+
+
+## Validación local de la restauración y lección de la auditoría
+
+Consola recibida el 29/11/2026: pull fast-forward de 3226365 a 8b18a86, generación del candidato 10ba552ad7e7fa580968319b9483070fffc43c8a278e13e029256bcb896d46a5 en results/dataset_candidates/m1_metadata, reused=false, fits=0, production_changed=false. Las nueve pruebas focalizadas aprobaron en 1.03 s. La ejecución local está confirmada por la consola; todavía no se han recibido metadata_audit.json ni manifest.json de este candidato para revisar sus hashes y recuentos finales. No se ha activado como entrada de entrenamiento. No confundir restauración candidata con corrección aplicada al dataset congelado ni con mejora predictiva demostrada.
+
+### Por qué se descubrió tarde
+
+La pérdida de metadatos corresponde a la armonización histórica y no demuestra errores en las concentraciones medidas. Las auditorías anteriores revisaron adquisición, distribuciones y faltantes del conjunto procesado, imputación, transformaciones, calidad, validación y rendimiento; no cotejaron de manera suficientemente exhaustiva la información de cada campo con la fuente original a través de todas las etapas. Un campo desconocido en el EDA no fue investigado sistemáticamente para distinguir ausencia en origen, pérdida durante integración y formato no reconocido. El diagnóstico de errores OOF por fold, dominio y muestra motivó el cotejo con la fuente primaria que identificó esta omisión. Los experimentos previos conservan validez respecto de su contrato y cohorte; no prueban ausencia de limitaciones de linaje ni superioridad de la restauración.
+
+### Auditoría transversal del ciclo de vida (nuevo pendiente B11, propuesta registrada)
+
+Antes de otra campaña, auditar de extremo a extremo: adquisición/export original y filtrado, armonización, integración/deduplicación, preparación/QC/censura, EDA, características y matriz por fold. Para cada campo y etapa registrar fuente, identidad, unidad, método si consta, disponibilidad, regla aplicada, pérdidas de información justificadas/no justificadas, conflictos, cobertura por dominio, trazabilidad de exclusiones y hashes. Distinguir faltantes en origen de pérdidas introducidas por el software. Verificar identidad por observación, no solo recuentos globales; impedir joins ambiguos, preservar metadatos originales y separar campos predictivos de auditoría. Comprobar correspondencia con el contrato de inferencia y transformaciones aprendidas exclusivamente en TRAIN. Conservar controles congelados y evaluar cambios por ablación, no seleccionando sobre el TEST exterior observado. Extender la revisión a todas las fuentes M1, no exclusivamente GEOROC; M2 queda para su hito separado. Diseñar comprobaciones de regresión que detecten pérdida no autorizada de metadatos y cambios de valores, cobertura, unidades o membresía. No declarar auditoría concluida ni autorizar ajustes por el mero éxito de las nueve pruebas. Prioridad: B07/B11 y evidencia primaria antes de B08/B09/B10; integrar pendientes de configuración y recursos sin alterar experimentos sellados.
+
+Próxima evidencia: metadata_audit.json y manifest.json del candidato ya generado, y Excel primario EarthChem 3778. No repetir la generación ni pruebas focalizadas sin motivo. El nuevo registro documental no cambia código ni configuración.

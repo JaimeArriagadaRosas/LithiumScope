@@ -2053,7 +2053,7 @@
     },
     "hito_C": "pending_after_m1",
     "hito_D": "deferred_until_both_models_closed",
-    "next": "verify_metadata_candidate_and_primary_macusani_table_then_design_controlled_ablations",
+    "next": "review_generated_metadata_candidate_manifest_and_macusani_primary_table_then_audit_full_m1_data_lifecycle_before_ablations",
     "configuration_audit": {
       "date": "2026-11-29",
       "source_commit": "035de6ead2e60790b365f5baee3c59d25ca8bf1b",
@@ -2104,13 +2104,15 @@
         "B07",
         "B08",
         "B09",
-        "B10"
+        "B10",
+        "B11"
       ],
       "historical_blocker": "remote_quota",
       "configuration_scientific_changes_blocker": "campaign_sealed; new_scientific_identity_requires_review",
       "next_decision_inputs": [
         "metadata_candidate_manifest_and_audit",
         "macusani_primary_table_3778",
+        "data_lifecycle_audit",
         "configuration_consumer_audit"
       ]
     },
@@ -2246,10 +2248,26 @@
         }
       },
       "metadata_candidate": {
-        "state": "implemented_pending_local_execution",
+        "state": "generated_local_focused_tests_passed_pending_manifest_review",
         "entrypoint": "lithiumscope.datasets.management.sources.georoc_metadata_candidate",
         "root": "results/dataset_candidates/m1_metadata",
         "frozen_source_changed": false,
+        "training_authorized": false,
+        "version_id": "10ba552ad7e7fa580968319b9483070fffc43c8a278e13e029256bcb896d46a5",
+        "validated_commit": "8b18a86c68d07a91bce609d5836e18b4fdda9b9f",
+        "focused_tests_passed": 9,
+        "focused_tests_seconds": 1.03,
+        "fits": 0,
+        "production_changed": false,
+        "manifest_received": false,
+        "metadata_audit_received": false
+      },
+      "data_lifecycle_audit": {
+        "id": "B11",
+        "state": "proposed_documented_pending_execution",
+        "scope": "all_m1_sources_acquisition_to_fold_matrix",
+        "reason": "historical_metadata_loss_not_detected_by_processed_data_checks",
+        "requires_field_level_lineage": true,
         "training_authorized": false
       }
     }

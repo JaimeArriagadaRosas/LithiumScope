@@ -71,3 +71,7 @@ Commit 3226365: 1561 casos, 1557 aprobados, 0 fallos/errores, 4 omitidos, 9/9 co
 ### B07 — procedencia original y restauración candidata aprobada
 
 2982 coincidencias únicas, cuatro ambiguas; 23910 IDs cotejados, 899 entradas bibliográficas. Macusani 30009, San Rafael 25383, Cayconi 7253. Candidato metadata-only implementado; congelado intacto. Ver [restauración y fuentes](M1_GEOROC_RESTAURACION_Y_FUENTES_20261129.md). Pendiente ejecución local y cotejo de tabla primaria Macusani EarthChem 113778. No recuperar excluidos, incorporar duplicados ni iniciar entrenamiento. B08/B09 aprobados con ejecución escalonada y evidencia previa.
+
+### Validación del candidato y auditoría integral de datos
+
+8b18a86: candidato 10ba552ad7e7fa580968319b9483070fffc43c8a278e13e029256bcb896d46a5 generado localmente, cero fits, producción intacta, nueve pruebas focalizadas aprobadas (1.03 s). Falta revisar manifiesto y auditoría del candidato y tabla primaria Macusani; no repetir comandos ya ejecutados. B11 (propuesta registrada): auditar linaje de cada campo a través de adquisición, armonización, integración, preparación, EDA y matriz TRAIN/TEST, distinguiendo ausencia original de pérdida introducida por el software y agregando regresiones de conservación. M1 primero, M2 en su hito. Ver [restauración y lecciones de auditoría](M1_GEOROC_RESTAURACION_Y_FUENTES_20261129.md). No activar candidato ni entrenar hasta revisar evidencia y contrato.
