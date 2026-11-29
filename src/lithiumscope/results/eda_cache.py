@@ -52,8 +52,8 @@ def lookup(group,source):
         manifest=json.loads((evidence/"manifest.json").read_text(encoding="utf-8"))
         if (record["key"]==key and manifest.get("model_group")==group
                 and manifest.get("source_sha256")==file_sha256(source)
-                and manifest.get("preparation_policy") is None
-                and manifest.get("training_admission_authorized") is not False
+                and (group != "model_1" or (manifest.get("preparation_policy") is None
+                     and manifest.get("training_admission_authorized") is not False))
                 and manifest.get("training_reusable") is False
                 and file_sha256(evidence/"manifest.json")==record["manifest_sha256"]
                 and verify_eda(evidence,record["signature"])):
@@ -70,7 +70,8 @@ def record(group,source,evidence,key):
     manifest=json.loads((evidence/"manifest.json").read_text(encoding="utf-8"))
     if evidence.parent.resolve()!=(RESULTS_DIR/group/"eda").resolve() or manifest.get("model_group")!=group or manifest.get("source_sha256")!=file_sha256(source):
         raise ValueError("EDA source or owner mismatch")
-    if manifest.get("preparation_policy") is not None or manifest.get("training_admission_authorized") is False:
+    if group == "model_1" and (manifest.get("preparation_policy") is not None
+                               or manifest.get("training_admission_authorized") is False):
         raise ValueError("Research-only EDA cannot enter ordinary cache")
     if manifest.get("training_reusable") is not False or not verify_eda(evidence,manifest["signature"]):
         raise ValueError("EDA integrity failure")

@@ -29,6 +29,9 @@ logger = get_logger("model_1.eda")
 
 def run_eda(path: Path, *, output_root: Path | None = None, prepared=None, config=None) -> Path:
     logger.info("M1_EDA_STARTED source=%s", path)
+    if prepared is None or getattr(prepared.schema, "preparation_policy", None) is None:
+        from lithiumscope.model_1.preparation.research_guard import require_training_source
+        require_training_source(path)
     prepared = prepare_training_data(path) if prepared is None else prepared
     cfg = load_config("model_1") if config is None else config
     if prepared.audit.dataset_sha256 != file_sha256(path):

@@ -123,3 +123,7 @@ ca9696f: 2/2 pruebas y diagnóstico review_complete tras configurar PYTHONPATH; 
 ### B11 — agrupación verificada y consumidores (primera fase)
 
 9ce5e22: 17 pruebas, diez comprobaciones, cuatro hashes, 3423 filas, 239 grupos, 279 vínculos agrupados y dry-run 5×5 equilibrado. d7aae96: ablaciones preservan preparation_policy, guardas comunes bloquean políticas y hashes research-only en preprocesador, competencia y preflight. Diez pruebas focalizadas pendientes. Inventario inicial identifica contratos incompletos de firmas/EDA/snapshots y otros consumidores; falta manifiesto original del candidato analítico. No certificar independencia ni ejecutar ajustes. Ver [B11](M1_AUDITORIA_CICLO_DATOS_B11_20261129.md).
+
+### B11 — manifiesto analítico completo y segunda frontera de consumidores
+
+143fd50: 20/20 pruebas aprobadas. Manifiesto y decisiones originales cotejados, identidad canónica y hash de decisiones correctos; CSV no recibido, hash informado coincide con diagnóstico local. 8f841ac: aislamiento de snapshots preparados y caché EDA M1, lector individual por política, siete pruebas nuevas pendientes local. Primera campaña propuesta de 40 fits RF/HGB con cuatro brazos y folds comunes, sin tuning ni promoción, requiere firma específica y autorización expresa. No ejecutar entrenamiento. Ver auditoría B11.

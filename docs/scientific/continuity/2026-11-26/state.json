@@ -2053,7 +2053,7 @@
     },
     "hito_C": "pending_after_m1",
     "hito_D": "deferred_until_both_models_closed",
-    "next": "verify_consumer_boundary_tests_then_complete_policy_identity_and_experiment_plan",
+    "next": "verify_second_consumer_boundary_then_finalize_controlled_ablation_execution_contract",
     "configuration_audit": {
       "date": "2026-11-29",
       "source_commit": "035de6ead2e60790b365f5baee3c59d25ca8bf1b",
@@ -2110,9 +2110,8 @@
       "historical_blocker": "remote_quota",
       "configuration_scientific_changes_blocker": "campaign_sealed; new_scientific_identity_requires_review",
       "next_decision_inputs": [
-        "analytical_snapshot_manifest",
-        "consumer_boundary_tests",
-        "policy_identity_and_remaining_consumers",
+        "second_consumer_boundary_tests",
+        "campaign_signature_and_remaining_consumers",
         "publication_and_identity_policy",
         "controlled_ablation_plan",
         "new_training_authorization"
@@ -2482,7 +2481,7 @@
           "artifact_hashes_verified": 2,
           "mapping_rows_verified": 3420,
           "analytical_candidate": {
-            "state": "diagnostic_verified_snapshot_manifest_pending",
+            "state": "diagnostic_and_snapshot_documentation_verified_research_only",
             "implementation_commit": "8e6bc63a347f68d0159e0027db681dc0a1d83ab6",
             "policy": "m1_reviewed_analytical_v1",
             "qc_policy": "reviewed_inclusive_quantified_v1",
@@ -2522,7 +2521,11 @@
               "MgO",
               "Mg_Number"
             ],
-            "snapshot_manifest_received": false
+            "snapshot_manifest_received": true,
+            "snapshot_identity_verified": true,
+            "primary_decisions_hash_verified": true,
+            "snapshot_manifest_sha256": "e5323d56c34cbeb52f92f6d67208db0fb95a216034ca73b4489b693058f3c7c6",
+            "candidate_csv_rehashed_externally": false
           },
           "grouping_candidate": {
             "state": "diagnostic_verified_research_only",
@@ -2554,7 +2557,7 @@
             "nested_dry_run_feasible": true
           },
           "consumer_audit": {
-            "state": "first_boundary_fixes_pending_local_validation",
+            "state": "first_boundary_verified_second_boundary_pending_local_validation",
             "implementation_commit": "d7aae960f1f75c404afebc65f5d9d331894d46fd",
             "ablation_policy_preserved": true,
             "training_boundary_guards": [
@@ -2564,17 +2567,37 @@
             ],
             "focused_test_count": 10,
             "pending": [
-              "prepared_snapshot_policy",
-              "training_signature_policy",
-              "eda_cache_policy",
-              "artifact_serialization",
+              "second_boundary_tests",
+              "campaign_specific_identity_and_authorization",
+              "integrated_file_inference",
               "other_schema_constructors",
               "configuration_consumers",
-              "file_inference",
               "publication_independence"
             ],
-            "training_authorized": false
+            "training_authorized": false,
+            "validated_commit": "143fd502627fd51e4d732818b1cad43237db193c",
+            "tests_passed": 20,
+            "second_implementation_commit": "8f841acdc1c77f6e10ad08cf00ceb991c7487423",
+            "second_test_count": 7
           }
+        },
+        "controlled_ablation_plan": {
+          "state": "proposed_not_implemented_or_authorized",
+          "families": [
+            "random_forest",
+            "hist_gradient_boosting"
+          ],
+          "arms": [
+            "frozen",
+            "metadata_only",
+            "reported_lithology",
+            "reviewed_analytical"
+          ],
+          "common_test_rows": 3420,
+          "outer_folds": 5,
+          "proposed_fits": 40,
+          "tuning": false,
+          "promotion": false
         }
       }
     }
