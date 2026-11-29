@@ -1797,7 +1797,7 @@
       "relative_winner": "random_forest__identity",
       "reference_review": "complete local evidence and gate to review; preserve prior approved references, no promotion",
       "phase6_audit": {
-        "state": "targeted_static_review_and_hardening_pending_local_tests",
+        "state": "targeted_static_review_completed_local_validation_pending",
         "reviewed": [
           "spatial_protocol",
           "optimization",
@@ -1809,23 +1809,40 @@
           "robustness",
           "evidence",
           "finalization",
-          "pipeline"
+          "pipeline",
+          "contracts",
+          "search_space",
+          "objective",
+          "chemical_ridge_estimator",
+          "extrapolation_protocol",
+          "comparison",
+          "development_decision",
+          "reference_gate"
         ],
         "changes": {
           "source_inputs_rechecked_on_consolidation": "f9440eb",
           "academic_reuse_guard": "6939d66",
           "academic_inner_prediction_shape": "b2c77ee",
-          "regressions": "5584ad2"
+          "regressions": "5584ad2",
+          "finite_inner_objective": "d144fe2",
+          "seed_shift_prediction_consistency": "50252c7",
+          "seed_and_overflow_regressions": "fd780d6"
         },
-        "new_regression_cases": 2,
+        "new_regression_cases": 4,
         "execution_authorized": false,
         "fits": 0,
         "local_tests_executed": false,
-        "limitations": "No local data or runtime available via GitHub; full preflight and integrated validation pending. Historical temporary tools retained."
+        "limitations": "No local data or runtime available via GitHub; full preflight and integrated validation pending. Historical temporary tools retained.",
+        "budget_unchanged": {
+          "inner_fits_max": 2550,
+          "outer_fits_max": 35,
+          "robustness_fits_max": 50,
+          "total_max": 2635
+        }
       }
     },
     "hito_C": "pending_after_m1",
     "hito_D": "deferred_until_both_models_closed",
-    "next": "complete_static_review_of_remaining_phase6_contracts_then_one_local_validation_round"
+    "next": "local_focused_regressions_then_integral_software_validation_maintenance_and_M1_preflight_no_fits"
   }
 }
