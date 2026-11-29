@@ -87,3 +87,7 @@ Implementación incremental 684fbda, pendiente ejecución local. Revisión categ
 ### B07/B11 — alcance del flujo completo M1 y evidencia local
 
 Auditoría 313e22c: 3 pruebas aprobadas, 11/11 comprobaciones, 9/9 hashes, 3420 filas y 33 predictores idénticos salvo Rock_type. Excel Macusani: 20/20 Li y coordenadas concordantes; cinco excluidas con LOI informada y total 97.388–99.717%, sin cambio de QC autorizado. Mamani: 1788→1779, nueve filas deduplicadas históricamente, siete pertenecen a grupos no idénticos. B11 debe resolver política de calidad, tipos mixtos de CSV, normalización y deduplicación y verificar productores/consumidores de todo el flujo, incluido entrenamiento desde cero e inferencia; versionar e invalidar evidencia derivada incompatible sin alterar históricos. B11 no cerrado por éxito de paridad determinística. Ver [auditoría y decisión transversal](M1_AUDITORIA_CICLO_DATOS_B11_20261129.md). No entrenar.
+
+### Intervención 1 B07/B11 — QC de base analítica
+
+Diagnóstico y política de revisión implementados en bf2f419; 20 muestras cotejadas, cinco totales inclusivos en rango pese a exclusión histórica; nueve MgO b.d.l. convertidos a cero (siete retenidos y dos excluidos). No admisión ni modificaciones de valores. Pendiente verificación local, decisión de política común por fuente y censura. Ver [QC de base analítica](M1_QC_BASE_ANALITICA_20261129.md). Próxima intervención: deduplicación y reconciliación Mamani.

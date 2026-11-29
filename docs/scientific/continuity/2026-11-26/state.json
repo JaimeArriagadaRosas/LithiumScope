@@ -2053,7 +2053,7 @@
     },
     "hito_C": "pending_after_m1",
     "hito_D": "deferred_until_both_models_closed",
-    "next": "resolve_analytical_qc_basis_mamani_duplicate_conflicts_and_versioned_category_and_csv_contract_before_ablations",
+    "next": "verify_primary_qc_diagnostic_then_reconcile_mamani_deduplication",
     "configuration_audit": {
       "date": "2026-11-29",
       "source_commit": "035de6ead2e60790b365f5baee3c59d25ca8bf1b",
@@ -2110,7 +2110,7 @@
       "historical_blocker": "remote_quota",
       "configuration_scientific_changes_blocker": "campaign_sealed; new_scientific_identity_requires_review",
       "next_decision_inputs": [
-        "primary_analytical_qc_policy",
+        "primary_qc_local_report",
         "mamani_duplicate_and_field_reconciliation",
         "versioned_category_csv_contract",
         "configuration_consumer_audit"
@@ -2320,7 +2320,23 @@
         "mamani_combined_rows": 1779,
         "mamani_removed_rows_in_nonidentical_groups": 7,
         "historical_contracts_preserved": true,
-        "new_training_identity_required": true
+        "new_training_identity_required": true,
+        "analytical_balance": {
+          "state": "review_implemented_pending_local_execution",
+          "commit": "bf2f419895310d8867af2bb50747fce5b40a584b",
+          "entrypoint": "lithiumscope.model_1.diagnostics.primary_qc",
+          "document": "M1_QC_BASE_ANALITICA_20261129.md",
+          "primary_rows": 29,
+          "matched_rows": 20,
+          "historical_qc_pass": 15,
+          "reported_total_in_reference_bounds": 20,
+          "historical_excluded_inclusive_balance_in_bounds": 5,
+          "primary_censored_mgo_historical_zero": 9,
+          "retained_censored_mgo_historical_zero": 7,
+          "excluded_censored_mgo_historical_zero": 2,
+          "training_admission_authorized": false,
+          "production_changed": false
+        }
       }
     }
   }

@@ -1,0 +1,34 @@
+# M1 — revisión de control de calidad según base analítica
+
+Intervención 1 de la continuidad B07/B11, 29/11/2026. Alcance transversal: toda reconstrucción y entrenamiento futuro del M1, no solo fine-tuning. Candidato aislado, cero fits, sin modificar datos, configuración activa, umbrales ni modelos históricos.
+
+## Evidencia primaria
+
+Libro EarthChem 3778 (DOI 10.60520/IEDA/113778), SHA-256 ee8a26efb260015035930bc5199e4f94fd078b8dabccfd839aaeec9305ba1666; 29 muestras de roca total, 20 reconciliadas con publicación GEOROC [30009]. Hojas 2 Samples, 3 Data y 4 Primary Analytical Metadata verificadas. Diez óxidos por XRF (código 1, WT%), LOI por ignición (código 2, WT%), Total calculado (8, WT%), Li por ICP-MS (3, microgramos/gramo equivalentes a ppm). Otros trazas usan técnicas diferentes; no asumir método único por el nombre de columna.
+
+En las 20 coincidencias: identidad, Li y coordenadas concordantes; Fe histórico expresado como equivalente Fe2O3 a partir de FeOT. Diferencia máxima absoluta entre los componentes numéricos de óxidos y los publicados: 0.004805656852 puntos porcentuales aproximadamente; diferencia máxima entre suma histórica y suma de componentes cuantificados de origen: 0.004805656852; cierre de suma de cuantificados más LOI contra Total publicado: 2.85e-14 como máximo (redondeo numérico). No inferir que esas diferencias son incertidumbre instrumental. Cotejo local de la fuente, no validación de todo GEOROC.
+
+15 pasan QC histórico; cinco excluidas por suma sin agua inferior a 94: MAC-049/050/051/052/053, total publicado 99.7174/97.3876/97.7768/97.4549/97.5583. Los 20 totales publicados están en 94–102. Sin embargo, la base con LOI es distinta de la suma sin agua; no aplicar como reemplazo automático.
+
+Nuevo hallazgo: MgO está indicado como b.d.l. en nueve muestras (008B, 011B, 025, 038, 039, 040, 048, 049, 050): siete retenidas históricamente y dos excluidas. Se corrige el recuento preliminar de ocho. En el combinado estos valores figuran como cero. El módulo reproduce el recuento desde la fuente; no confundir cero con límite de detección, no inferir límite numérico. Ningún cambio de predictores. No tratar el total calculado con componentes no cuantificados como cierre físico completo.
+
+## Política candidata, no activa
+
+1. Conservar suma histórica y total informado como campos separados; exigir evidencia de publicación, unidades, técnica, base y correspondencia de muestra para comparar.
+2. No sumar LOI universalmente, no normalizar a 100, no reconstruir totales a partir de óxidos incompletos, no usar Li para decidir QC.
+3. Separar balance reconciliado de balance con componentes bajo límite sin cuantificar; conservar el token y el valor histórico, no imputar ni sustituir por cero. Resolver política de censura como etapa aparte y aplicar transformaciones aprendidas solo en TRAIN.
+4. Registrar divergencias de Fe y todos los componentes numéricos. Tolerancia de cotejo 0.01 puntos porcentuales, no umbral de aceptación científica ni incertidumbre; límites 94–102 usados solo para comparación con QC histórico. Sin evidencia suficiente, revisión obligatoria. No autorizar admisión automáticamente.
+5. Una eventual nueva política de admisión deberá ser predeclarada por convención de fuente, validada para Mamani y GEOROC, reproducible y versionada. Mantener controles y artefactos históricos; nueva identidad, matrices, particiones, EDA, modelos y evaluación cuando se autorice un nuevo entrenamiento. No incorporar nueve filas adicionales del libro sin revisar target, química y duplicación. No usar esta publicación como holdout independiente.
+
+## Implementación incremental
+
+Commit bf2f419: función de evidencia analytical_balance.py, diagnóstico primary_qc.py con comprobación de hashes del candidato/libro, cruce por ID de fuente y muestra, cotejo de Li y coordenadas, unidades y métodos, comparación de balances y componentes, informes CSV/JSON y manifiesto de hashes. Siete pruebas parametrizadas cubren balance, censura y bloqueos por inconsistencia, ausencia, identidad o base no verificada. No modifica producción ni la función apply_quality_control. Validación del módulo y tests en Windows pendiente.
+
+Desde raíz:
+```cmd
+git pull --ff-only
+set "PYTHONPATH=%CD%\src;%CD%"
+python -m pytest tests/scientific/refinement/test_m1_analytical_balance.py -q
+python -m lithiumscope.model_1.diagnostics.primary_qc
+```
+Salida results/model_1/diagnostics/primary_qc/audit_<id>, enviar la carpeta. No entrenar. Siguiente intervención después de revisar resultados: deduplicación/reconciliación Mamani, después categorías, lectura CSV, consolidación de contrato común y consumidores. B07/B11 permanecen abiertos.
