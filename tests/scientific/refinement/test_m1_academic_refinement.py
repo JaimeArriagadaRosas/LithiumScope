@@ -150,3 +150,42 @@ def test_academic_execution_remains_gated():
         run_academic(None)
     with pytest.raises(RuntimeError, match="not authorized"):
         execute_verified_academic(None, None)
+
+
+def test_consolidation_rechecks_relocated_source_inputs(tmp_path):
+    from lithiumscope.core.hashing import file_sha256
+    from lithiumscope.model_1.fine_tuning.finalization import _verify_source_inputs
+    from lithiumscope.model_1.fine_tuning.reference import Reader
+
+    logical = "results/generalization/model_1_oasis_like/pilot/predictions.csv"
+    physical = tmp_path / "results/model_1/experiments/benchmarks/oasis/pilot/predictions.csv"
+    physical.parent.mkdir(parents=True)
+    physical.write_text("row_id,prediction\n1,2\n", encoding="utf-8")
+    source = tmp_path / "data/source.csv"
+    source.parent.mkdir()
+    source.write_text("Li_icpms\n2\n", encoding="utf-8")
+    digest = file_sha256(physical)
+    source_sha = file_sha256(source)
+    academic = {"state": "complete", "fits": 0, "promotion": False,
+                "inputs": {logical: digest, "data/source.csv": source_sha}}
+    spatial = {**academic, "partition_changed": False, "source_sha256": source_sha,
+               "inputs": dict(academic["inputs"])}
+    reader = Reader(tmp_path)
+    _verify_source_inputs(reader, spatial, academic)
+    assert reader.hashes == spatial["inputs"]
+    assert not (tmp_path / logical).exists()
+    physical.write_text("changed", encoding="utf-8")
+    with pytest.raises(ValueError, match="Evidence hash differs"):
+        _verify_source_inputs(Reader(tmp_path), spatial, academic)
+
+
+def test_consolidation_rejects_academic_inputs_not_bound_to_spatial_preflight(tmp_path):
+    from lithiumscope.model_1.fine_tuning.finalization import _verify_source_inputs
+    from lithiumscope.model_1.fine_tuning.reference import Reader
+
+    source = {"state": "complete", "fits": 0, "promotion": False}
+    academic = {**source, "inputs": {"data/source.csv": "a" * 64}}
+    spatial = {**source, "partition_changed": False, "source_sha256": "b" * 64,
+               "inputs": {"data/source.csv": "b" * 64}}
+    with pytest.raises(ValueError, match="Academic source inputs differ"):
+        _verify_source_inputs(Reader(tmp_path), spatial, academic)
