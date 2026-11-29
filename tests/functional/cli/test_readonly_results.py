@@ -58,14 +58,72 @@ def test_packaging_menu_dispatch_is_explicit(monkeypatch):
 
 
 def test_packaging_runs_after_single_menu_selection(monkeypatch, tmp_path, capsys):
-    from lithiumscope.results.packaging import audit
+    from lithiumscope.cli.results import packaging_command
+    from lithiumscope.results.packaging import audit, cache_cleanup, log_migration, log_retirement
+    from lithiumscope.results.organization import fixtures, migration, verification
+
     choices = iter(["6"])
     monkeypatch.setattr(results_command, "choose", lambda *_: next(choices))
+    monkeypatch.setattr(packaging_command, "clear_screen", lambda: None)
     calls = []
-    monkeypatch.setattr(audit, "run_audit", lambda: (
-        calls.append("audit") or tmp_path,
-        {"state": "complete", "files": 0, "dependency_links": 0, "review_test_runs": 0},
-    ))
+
+    def run_audit(*, progress):
+        assert callable(progress)
+        calls.append("audit")
+        return tmp_path, {"state": "complete", "files": 0, "dependency_links": 0}
+
+    def cache_plan(directory, *, progress):
+        assert directory == tmp_path and callable(progress)
+        calls.append("cache")
+        return tmp_path, {"files": 0, "bytes": 0, "directories": [], "critical_inputs": {},
+                          "skipped": {}, "categories": {}}, "identity"
+
+    def log_plan(directory, *, progress):
+        assert directory == tmp_path and callable(progress)
+        calls.append("logs")
+        return tmp_path, {"group_count": 0, "copy_preview_groups": 0, "copy_preview_files": 0,
+                          "copy_preview_bytes": 0, "blocked_groups": 0, "fixture_review_groups": 0}
+
+    def retirement_plan(directory, *, progress):
+        assert directory == tmp_path and callable(progress)
+        calls.append("retirement")
+        return tmp_path, {"groups_reviewed": 0, "groups_for_manual_retirement_review": 0}, "identity"
+
+    def fixture_plan(directory):
+        assert directory == tmp_path
+        calls.append("fixtures")
+        return tmp_path, {"eligible_groups": 0}, "identity"
+
+    def result_plan(directory):
+        assert directory == tmp_path
+        calls.append("results")
+        return tmp_path, {"eligible_groups": 0}, "identity"
+
+    def close(directory, receipts, *, progress, interrupted=False):
+        assert directory == tmp_path and receipts == [] and callable(progress)
+        assert interrupted is False
+        calls.append("closure")
+        return tmp_path, {"state": "complete", "stable_baseline_files": 0,
+                          "critical_inputs_verified": 0, "critical_input_count": 0,
+                          "relocated_files_verified": 0, "copied_logs_verified": 0,
+                          "unexpected_changes": [], "remaining_dependencies": 0,
+                          "new_unresolved_dependencies": [], "new_inventory_or_record_issues": []}
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("Empty plan must not mutate files")
+
+    monkeypatch.setattr(audit, "run_audit", run_audit)
+    monkeypatch.setattr(cache_cleanup, "plan_cache_cleanup", cache_plan)
+    monkeypatch.setattr(cache_cleanup, "apply_cache_cleanup", forbidden)
+    monkeypatch.setattr(log_migration, "plan_log_migration", log_plan)
+    monkeypatch.setattr(log_retirement, "plan_log_retirement", retirement_plan)
+    monkeypatch.setattr(fixtures, "plan_fixtures", fixture_plan)
+    monkeypatch.setattr(fixtures, "archive_fixtures", forbidden)
+    monkeypatch.setattr(migration, "plan_result_migration", result_plan)
+    monkeypatch.setattr(verification, "verify_maintenance", close)
     assert results_command.run() is None
-    assert calls == ["audit"]
-    assert "[ETAPA 1]" in capsys.readouterr().out
+    assert calls == ["audit", "cache", "logs", "retirement", "fixtures", "results", "closure"]
+    out = capsys.readouterr().out
+    assert all(f"[ETAPA {i}]" in out for i in range(1, 6))
+    assert "[BLOQUEADO]" not in out
+    assert list(tmp_path.iterdir()) == []
