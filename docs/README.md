@@ -8,7 +8,7 @@ Este índice distingue documentación vigente, requisitos originales y anteceden
 | [Historial arquitectónico](architecture/history/) | Decisiones y reubicaciones de módulos, sin afirmar vigencia de todas las rutas anteriores |
 | [Inventarios arquitectónicos](architecture/inventories/) | Instantáneas de componentes y responsabilidades |
 | [Datos](data/) | Fuentes, variables y características |
-| [Modelos](models/) | Metodologías, estudios, diagnósticos y versiones |
+| [Modelos](models/README.md) | Metodologías, estudios, diagnósticos y versiones |
 | [Operaciones](operations/) | Configuración, mantenimiento, reproducibilidad y distribución |
 | [Calidad](quality/) | Política de regresión e historial de pruebas |
 | [Requisitos](requirements/) | Diagnósticos originales, consola, fuentes y trazabilidad |

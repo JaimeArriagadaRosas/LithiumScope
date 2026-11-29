@@ -69,7 +69,7 @@ Evidencia:
 5. Comparar cualquier candidato M1/M2 con release histórico mediante evidencia independiente; no presentar cifras descriptivas de seis parches como prueba de mejora.
 6. Mantener documentación, tests y commits locales. No ejecutar push, publicar release ni sustituir modelos activos.
 
-Documentación adicional: docs/models/INTEGRAL_TRAINING_VNEXT_2026.md y docs/models/DATA_ADEQUACY_VERIFICATION_2026.md.
+Documentación adicional: docs/models/shared/INTEGRAL_TRAINING_VNEXT_2026.md y docs/data/DATA_ADEQUACY_VERIFICATION_2026.md.
 
 
 ## Auditoría adicional de las publicaciones y del hierro de M1
@@ -84,4 +84,4 @@ Documentación adicional: docs/models/INTEGRAL_TRAINING_VNEXT_2026.md y docs/mod
 
 
 ## Validacion bibliografica y espacial posterior
-La auditoria de referencias oficiales, ubicaciones y criterios de etiquetas de superficie quedo documentada en docs/models/GEOROC_SAMPLE_SITE_VALIDATION_2026.md. Ninguna etiqueta nueva se aprobo automaticamente para entrenamiento.
+La auditoria de referencias oficiales, ubicaciones y criterios de etiquetas de superficie quedo documentada en docs/scientific/georoc/GEOROC_SAMPLE_SITE_VALIDATION_2026.md. Ninguna etiqueta nueva se aprobo automaticamente para entrenamiento.

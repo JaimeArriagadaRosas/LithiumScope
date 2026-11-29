@@ -53,7 +53,7 @@ Resultados locales: `results/scientific_simulations/vnext_20261106/georoc_source
 
 En resultados: `GEOROC_source_validation_summary.json`, `GEOROC_B_bibliography.csv`, `georoc_B_screened_sites.csv`, `six_pilot_site_reviews.csv` y copia del catálogo para reproducibilidad.
 
-Documentación anterior: `docs/models/GEOROC_M2_LABELLED_SENTINEL_PILOT_2026.md` y `docs/models/INTEGRAL_TRAINING_VNEXT_2026.md`.
+Documentación anterior: `docs/scientific/georoc/GEOROC_M2_LABELLED_SENTINEL_PILOT_2026.md` y `docs/models/shared/INTEGRAL_TRAINING_VNEXT_2026.md`.
 
 
 Nota adicional: ambos dominios oficiales GEOROC entregaron el mismo catalogo de 5.681.283 bytes, cuyo ID maximo es 26640. Los IDs [26689] y [30009] no estan presentes. No se infieren sus autores ni DOI.

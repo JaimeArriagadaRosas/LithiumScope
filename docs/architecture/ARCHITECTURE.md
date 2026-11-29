@@ -69,7 +69,7 @@ Compiten Random Forest, Extra Trees, HistGradientBoosting, XGBoost, CatBoost y S
 
 **Esquemas de entrada:** el M2 histórico publicado trabaja con **126 características** y el candidato espectral v4 investiga **170**. Esta diferencia no es decorativa: cargar un modelo con features incompatibles y rellenarlas con valores artificiales puede invalidar la predicción. El candidato de investigación no sustituye al release antes de verificar inferencia y superioridad bajo protocolos comparables.
 
-Los grupos espaciales y la procedencia de etiquetas son parte del diseño de evaluación. Una simulación estable, un mayor AUC en otra población o un piloto GEOROC no equivalen a validación externa certificada. Ver [metodología M2](../models/MODEL_2_METHODOLOGY.md), [versiones](../models/VERSIONING.md) y [evidencia científica](../scientific/georoc/GEOCHEMICAL_EVIDENCE_SOURCES.md).
+Los grupos espaciales y la procedencia de etiquetas son parte del diseño de evaluación. Una simulación estable, un mayor AUC en otra población o un piloto GEOROC no equivalen a validación externa certificada. Ver [metodología M2](../models/model_2/methodology/MODEL_2_METHODOLOGY.md), [versiones](../operations/VERSIONING.md) y [evidencia científica](../scientific/georoc/GEOCHEMICAL_EVIDENCE_SOURCES.md).
 
 ## Integración y resultados
 
@@ -89,7 +89,7 @@ La demostración automática de diez casos se ejecuta desde el menú de predicci
 - `logs/` registra ejecución, entrenamiento, predicción y errores.
 - `distribution/` instala los assets de GitHub Releases mediante comprobaciones de manifiestos, rutas ZIP, hashes y compatibilidad de los modelos.
 
-Los modelos activos locales **no tienen por qué coincidir** con el release público más reciente. La selección de un nuevo ganador no crea automáticamente un tag. Consultar [reproducibilidad](../operations/REPRODUCIBILITY.md), [empaquetado](../operations/PACKAGING.md) y [modelos publicados](../models/MODEL_RELEASES.md).
+Los modelos activos locales **no tienen por qué coincidir** con el release público más reciente. La selección de un nuevo ganador no crea automáticamente un tag. Consultar [reproducibilidad](../operations/REPRODUCIBILITY.md), [empaquetado](../operations/PACKAGING.md) y [modelos publicados](../operations/MODEL_RELEASES.md).
 
 ## Criterios de diseño: Clean Code, modularidad y SOLID
 

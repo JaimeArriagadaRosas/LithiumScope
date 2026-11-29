@@ -2126,7 +2126,19 @@
         "configuration_consolidation"
       ],
       "deletion_of_content_authorized": false,
-      "local_tests_executed": false
+      "local_tests_executed": false,
+      "models": {
+        "state": "reclassified_pending_reference_and_local_verification",
+        "source_commit": "f5095f0035b0dbda50ef898ca39f645f8df36434",
+        "original_files": 50,
+        "model_docs": 38,
+        "other_docs": 10,
+        "historical_json": 2,
+        "index": "docs/models/README.md",
+        "original_json_bytes_preserved": true,
+        "scientific_files_modified": false,
+        "content_deletion": false
+      }
     }
   }
 }

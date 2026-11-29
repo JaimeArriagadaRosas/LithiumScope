@@ -53,7 +53,7 @@ Los candidatos se guardan versionados sin activarse automáticamente. No usar la
 
 ## Evidencias previas y trazabilidad
 
-- Plan original: `docs/models/INTEGRAL_TRAINING_VNEXT_2026.md`.
+- Plan original: `docs/models/shared/INTEGRAL_TRAINING_VNEXT_2026.md`.
 - Ensayos B y M2: `results/scientific_simulations/vnext_20261106/stage2_m1/` y `stage3_m2/`.
 - Prevalidación de fuentes **sin entrenamiento**: `results/scientific_simulations/vnext_20261106/stage5_pretrain_readiness/pretrain_readiness.json`.
 - El piloto bibliográfico GEOROC–Sentinel para M2 permanece como antecedente, fuera de este ciclo.

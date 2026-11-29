@@ -100,3 +100,15 @@ results/scientific_simulations/sentinel_methodology_20261112/
 # Local import audit reports and downloaded release catalog.
 /results/packaging/imports/
 /models/release_catalog.json
+
+# Two previously versioned historical records relocated from docs/models; no broad results inclusion.
+!/results/model_2/diagnostics/
+/results/model_2/diagnostics/*
+!/results/model_2/diagnostics/historical/
+/results/model_2/diagnostics/historical/*
+!/results/model_2/diagnostics/historical/M2_EXPERIMENTAL_CANDIDATE_REGISTRY_2026.json
+!/results/packaging/migrations/
+/results/packaging/migrations/*
+!/results/packaging/migrations/historical/
+/results/packaging/migrations/historical/*
+!/results/packaging/migrations/historical/M2_V4_STANDALONE_RESET_AUDIT_20261113.json

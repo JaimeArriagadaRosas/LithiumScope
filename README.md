@@ -101,12 +101,12 @@ La documentación se organiza por **contenido**, no por múltiples índices. Est
 | Componentes, flujos científicos y principios de diseño | [Arquitectura](docs/architecture/ARCHITECTURE.md) |
 | Procedencia, preparación y características | [Datasets y features](docs/data/DATASETS_AND_FEATURES.md) |
 | Contratos de entradas y salidas | [Variables](docs/data/INPUT_OUTPUT_VARIABLES.md) |
-| Metodología espacial | [Modelo 2](docs/models/MODEL_2_METHODOLOGY.md) |
-| Predicción, integración y demostración | [Flujos de predicción](docs/models/PREDICTION_WORKFLOWS.md) |
+| Metodología espacial | [Modelo 2](docs/models/model_2/methodology/MODEL_2_METHODOLOGY.md) |
+| Predicción, integración y demostración | [Flujos de predicción](docs/operations/PREDICTION_WORKFLOWS.md) |
 | Instalación de artefactos y wheel | [Distribución y empaquetado](docs/operations/PACKAGING.md) |
 | Registro y trazabilidad | [Reproducibilidad](docs/operations/REPRODUCIBILITY.md) |
-| Versiones y releases | [Modelos publicados](docs/models/MODEL_RELEASES.md) · [Versionado](docs/models/VERSIONING.md) |
-| Evidencia M1/M2 por experimentos fechados | [Selección y limitaciones de M1/M2](docs/models/M1_M2_SELECCION_Y_PDF_MENU_20261113.md) |
+| Versiones y releases | [Modelos publicados](docs/operations/MODEL_RELEASES.md) · [Versionado](docs/operations/VERSIONING.md) |
+| Evidencia M1/M2 por experimentos fechados | [Selección y limitaciones de M1/M2](docs/models/integrated/M1_M2_SELECCION_Y_PDF_MENU_20261113.md) |
 | Laboratorio y validaciones científicas | [Laboratorio](docs/scientific/lab/SCIENTIFIC_SIMULATION_LAB.md) · [Evidencia geoquímica](docs/scientific/georoc/GEOCHEMICAL_EVIDENCE_SOURCES.md) |
 
 Las bitácoras fechadas de `docs/models/` y los informes de `docs/scientific/` **se conservan completos**: documentan qué se observó en cada experimento, aunque un documento antiguo indique un estado anterior a la publicación actual.

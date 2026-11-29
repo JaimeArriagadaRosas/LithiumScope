@@ -55,7 +55,7 @@ El PDF se regeneró a partir de los archivos de la sesión, preservando una copi
 | `train_only_kbest_48` | Brazo de selección de variables, no release | Selección train-only de 48 descriptores |
 | `gain_augment_train_126` | Brazo sintético probado, no release | Ganancia DN correlacionada; **no adoptada por defecto** |
 
-El registro estructurado preexistente permanece en `docs/models/M2_EXPERIMENTAL_CANDIDATE_REGISTRY_2026.json`. Los archivos binarios y el registro `models/active_models.json` no se modifican.
+El registro estructurado preexistente permanece en `results/model_2/diagnostics/historical/M2_EXPERIMENTAL_CANDIDATE_REGISTRY_2026.json`. Los archivos binarios y el registro `models/active_models.json` no se modifican.
 
 ## 5. Datos, correcciones y resultados ya realizados
 
@@ -70,7 +70,7 @@ El registro estructurado preexistente permanece en `docs/models/M2_EXPERIMENTAL_
 - **Limitación transversal:** evaluación repetida sobre folds de desarrollo; no se ha demostrado superioridad estadística o generalización en sitios confirmatorios nuevos.
 
 Evidencia detallada ya existente:
-`docs/models/M2_CIERRE_EXPERIMENTAL_20261112_RF.md`,
+`docs/models/model_2/evaluation/M2_CIERRE_EXPERIMENTAL_20261112_RF.md`,
 `M2_PROTOCOLO_CANONICO_20261112.md`,
 `M2_REGULARIZACION_ESPECTRAL_20261112.md`,
 `M2_CIERRE_COMPARATIVO_RELEASE_20261112.md`,

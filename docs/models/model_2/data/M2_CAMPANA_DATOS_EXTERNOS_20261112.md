@@ -4,7 +4,7 @@
 
 ## 1. Propósito y línea de base
 
-El ensayo canónico del 12-11-2026 comparó Random Forest clásico y regularizado en 783 registros y cinco folds espaciales. La regularización disminuyó la brecha aparente de entrenamiento a test, pero el intervalo bootstrap de su mejora ROC-AUC incluyó cero. No corresponde declarar resuelto el sobreajuste ni promocionar modelos. Ver `docs/models/M2_PROTOCOLO_CANONICO_20261112.md`.
+El ensayo canónico del 12-11-2026 comparó Random Forest clásico y regularizado en 783 registros y cinco folds espaciales. La regularización disminuyó la brecha aparente de entrenamiento a test, pero el intervalo bootstrap de su mejora ROC-AUC incluyó cero. No corresponde declarar resuelto el sobreajuste ni promocionar modelos. Ver `docs/models/model_2/methodology/M2_PROTOCOLO_CANONICO_20261112.md`.
 
 La prioridad de esta campaña es encontrar **mediciones de litio verificables, sitios independientes y una mejor distribución geográfica**, no agregar indiscriminadamente bandas, imágenes repetidas o muestras de materiales incompatibles.
 

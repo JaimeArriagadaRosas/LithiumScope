@@ -32,7 +32,7 @@
 - Nuevos sitios: `results/scientific_simulations/m2_rededge_v4_20261113/new_sites/`, con motivos de rechazo, DOI y parches.
 - E1/E2/E3: `comparison_706/`, `nested_170_706/`, `data_ablation_170_new_sites/`.
 - Por fase: métricas de los seis algoritmos, OOF, fold, bootstrap espacial, matriz, tres zonas y conclusión científica.
-- Referencia: `docs/models/M2_EXPERIMENTO_FINAL_ESPECTRAL_V4_20261113.md`.
+- Referencia: `docs/models/model_2/experiments/M2_EXPERIMENTO_FINAL_ESPECTRAL_V4_20261113.md`.
 
 ## Estado de ejecución (actualizar con resultados reales)
 

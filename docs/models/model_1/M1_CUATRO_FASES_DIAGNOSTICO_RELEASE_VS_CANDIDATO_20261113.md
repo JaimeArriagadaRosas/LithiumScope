@@ -86,9 +86,9 @@ Promedios aritméticos entre los **cinco folds** (en ppm):
 
 **Gráficos reutilizables de las curvas (promedios de cinco folds):**
 
-![Curva de aprendizaje del release M1 con 1120 muestras](../../results/scientific_simulations/m1_dual_diagnostics_20261113/curva_aprendizaje_release_1120.png)
+![Curva de aprendizaje del release M1 con 1120 muestras](../../../results/scientific_simulations/m1_dual_diagnostics_20261113/curva_aprendizaje_release_1120.png)
 
-![Curva de aprendizaje del candidato M1 con 3420 muestras](../../results/scientific_simulations/m1_dual_diagnostics_20261113/curva_aprendizaje_candidate_3420.png)
+![Curva de aprendizaje del candidato M1 con 3420 muestras](../../../results/scientific_simulations/m1_dual_diagnostics_20261113/curva_aprendizaje_candidate_3420.png)
 
 **Hipótesis H3:** una ampliación controlada de grupos geográficos puede reducir el error medio del candidato en su TEST, aunque persista la falla de cola extrema. **Respaldada solo dentro de este diseño de desarrollo**, no probada externamente.
 
@@ -120,9 +120,9 @@ Los resultados son una tarea auxiliar de clasificación, **no reemplazan** los e
 
 **Gráficos reutilizables de las matrices auxiliares del SVM:**
 
-![Matriz auxiliar del SVM release 1120](../../results/scientific_simulations/m1_dual_diagnostics_20261113/confusion_auxiliar_release_1120.png)
+![Matriz auxiliar del SVM release 1120](../../../results/scientific_simulations/m1_dual_diagnostics_20261113/confusion_auxiliar_release_1120.png)
 
-![Matriz auxiliar del SVM candidato 3420](../../results/scientific_simulations/m1_dual_diagnostics_20261113/confusion_auxiliar_candidate_3420.png)
+![Matriz auxiliar del SVM candidato 3420](../../../results/scientific_simulations/m1_dual_diagnostics_20261113/confusion_auxiliar_candidate_3420.png)
 
 **Hipótesis H4:** la optimización por RMSE medio por fold no siempre selecciona el mejor detector de Li alto; se confirma descriptivamente que CatBoost histórico presenta mayor recall/F1 auxiliar que el SVM ganador por RMSE medio. Si la aplicación futura prioriza selección de muestras altas, habría que formalizarlo como **objetivo secundario predefinido**, no manipular la competición después de ver TEST.
 

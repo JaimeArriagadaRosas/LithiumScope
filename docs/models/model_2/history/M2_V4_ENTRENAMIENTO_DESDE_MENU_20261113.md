@@ -26,7 +26,7 @@ Antes de borrar se verificó que **ningún entrenamiento Python v4 estaba activo
 | `candidate_bundle_not_published/` — no existía | 0 |
 | **Total** | **145** |
 
-La eliminación queda certificada en `docs/models/M2_V4_STANDALONE_RESET_AUDIT_20261113.json`. El procedimiento de auditoría y limpieza con `--execute` explícito es `scripts/scientific/m2_v4_reset_training_artifacts.py`.
+La eliminación queda certificada en `results/packaging/migrations/historical/M2_V4_STANDALONE_RESET_AUDIT_20261113.json`. El procedimiento de auditoría y limpieza con `--execute` explícito es `scripts/scientific/m2_v4_reset_training_artifacts.py`.
 
 **Conservado sin cambios:** las matrices `cohort_706/training_v4_170.csv` (706 × 170) y `cohort_783/training_v4_170.csv` (783 × 170), sus `build_status.json` y SHA-256, imágenes reales (`patches/`), escenas (`stac_cache/`), QA, nueva adquisición GEOROC (`new_sites/`), registros de entrenamiento históricos ajenos a estas pruebas, fuente de M1, modelos del release anterior y `models/active_models.json`. Se conservó la demostración de ingeniería con el M1 nuevo y el M2 del release, que no es prueba de generalización.
 
