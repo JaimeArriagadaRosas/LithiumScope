@@ -168,12 +168,31 @@ def test_integral_treatment_dispatch_uses_final_m1_and_full_existing_m2(monkeypa
     monkeypatch.setattr(paths,"RESULTS_DIR",tmp_path)
     monkeypatch.setattr(session,"run_log",lambda *_:nullcontext())
     monkeypatch.setattr(lab,"_eda_source",lambda group:group)
-    (tmp_path/"manifest.json").write_text('{"state":"complete"}')
-    monkeypatch.setattr(runner,"run",lambda source:calls.append(("new_m1",source)) or tmp_path)
-    monkeypatch.setattr(screen,"run_screen",lambda group,source,**kw:calls.append((group,source,kw)) or tmp_path)
+    from lithiumscope.core.hashing import file_sha256
+
+    runs = {
+        "model_1": tmp_path / "model_1/data_preparation/closure/run_m1",
+        "model_2": tmp_path / "model_2/experiments/generalization/screening/run_m2",
+    }
+    scopes = {"model_1": "M1_final_data_closure_development_only", "model_2": "development_only"}
+    for group, directory in runs.items():
+        directory.mkdir(parents=True)
+        (directory / "manifest.json").write_text(
+            json.dumps({"state": "complete", "scope": scopes[group]}), encoding="utf-8")
+    monkeypatch.setattr(runner,"run",lambda source:calls.append(("new_m1",source)) or runs["model_1"])
+    monkeypatch.setattr(screen,"run_screen",lambda group,source,**kw:calls.append((group,source,kw)) or runs[group])
     monkeypatch.setattr(lab,"choose",lambda *_: (_ for _ in ()).throw(AssertionError("extra prompt")))
     assert lab._treatment_experiments(groups=("model_1","model_2"))
     assert calls==[("new_m1","model_1"),("model_2","model_2",{"all_families":True})]
+    for group, area in (("model_1", "closure"), ("model_2", "screening")):
+        report = tmp_path / group / "data_preparation/verification/treatments" / area / "latest_complete.json"
+        record = json.loads(report.read_text(encoding="utf-8"))
+        assert record["model_group"] == group
+        assert record["run"] == runs[group].relative_to(tmp_path).as_posix()
+        assert record["files"]["manifest.json"] == file_sha256(runs[group] / "manifest.json")
+        assert record["promotion"] is False
+    assert not (tmp_path / "scientific_simulations").exists()
+
 
 
 def test_verification_is_model_owned_and_preserves_latest_complete(tmp_path):
