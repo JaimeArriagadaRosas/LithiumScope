@@ -9,6 +9,7 @@ from lithiumscope.core.hashing import file_sha256
 from lithiumscope.datasets.validation.tabular.schema import validate_headers as _validate_headers
 
 CSV_ENCODINGS = ("utf-8-sig", "cp1252", "latin-1")
+CSV_POLICIES = {"legacy_chunked": True, "whole_file_v1": False}
 # The frozen public mirror has four blank, non-predictor headers.
 _LEGACY_BLANK_HEADERS = {"8aa9c04aa5ad3837ae70bc0e9f9c1e37b4012f0e293e47c1ffe855ee13c56d7a": {28, 44, 81, 87}}
 
@@ -47,12 +48,15 @@ def validate_csv_structure(path: Path, *, delimiter: str, encoding: str,
     return header
 
 
-def _read_csv_with_fallback(path: Path, *, delimiter: str = ",", encoding: str | None = None) -> tuple[pd.DataFrame, str]:
+def _read_csv_with_fallback(path: Path, *, delimiter: str = ",", encoding: str | None = None,
+                            csv_policy: str = "legacy_chunked") -> tuple[pd.DataFrame, str]:
+    if csv_policy not in CSV_POLICIES:
+        raise InputValidationError("Unknown CSV reading policy: " + str(csv_policy))
     digest = file_sha256(path) if Path(path).is_file() else None
     codec = detect_text_encoding(path, encoding=encoding)
     validate_csv_structure(path, delimiter=delimiter, encoding=codec,
                            allowed_blank=_LEGACY_BLANK_HEADERS.get(digest))
-    frame = pd.read_csv(path, sep=delimiter, encoding=codec)
+    frame = pd.read_csv(path, sep=delimiter, encoding=codec, low_memory=CSV_POLICIES[csv_policy])
     if file_sha256(path) != digest:
         raise InputValidationError("CSV changed during reading")
     return frame, codec

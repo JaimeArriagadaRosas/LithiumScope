@@ -12,17 +12,23 @@ from lithiumscope.datasets.validation.tabular.schema import validate_headers as 
 logger = get_logger("datasets.readers.tabular")
 
 def load_data(path: Path, *, quiet: bool = False, delimiter: str = ",",
-              encoding: str | None = None, sheet_name: str | int = 0) -> pd.DataFrame:
+              encoding: str | None = None, sheet_name: str | int = 0,
+              csv_policy: str = "legacy_chunked") -> pd.DataFrame:
     path = Path(path)
     suffix = path.suffix.lower()
     metadata = {"format": suffix, "source_path": str(path)}
     if suffix == ".csv":
-        frame, used_encoding = _read_csv_with_fallback(path, delimiter=delimiter, encoding=encoding)
+        frame, used_encoding = _read_csv_with_fallback(path, delimiter=delimiter, encoding=encoding,
+                                                        csv_policy=csv_policy)
         metadata.update(encoding=used_encoding, delimiter=delimiter,
                         legacy_blank_headers=sorted(_LEGACY_BLANK_HEADERS.get(file_sha256(path), set())))
+        if csv_policy != "legacy_chunked":
+            metadata["csv_policy"] = csv_policy
         if not quiet:
             print(f"    ✓ CSV: {used_encoding}; delimitador={delimiter!r}")
     elif suffix in {".xlsx", ".xls"}:
+        if csv_policy != "legacy_chunked":
+            raise InputValidationError("CSV reading policy does not apply to Excel")
         frame, sheet = read_excel(path, sheet_name)
         metadata.update(sheet=sheet)
     else:

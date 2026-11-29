@@ -79,3 +79,19 @@ python -m lithiumscope.model_1.diagnostics.lithology_review
 ```
 
 Enviar carpeta nueva y carpeta source_overlap/audit_415008648a2b4f618ce255a974b56df2 ya generada. Luego revisar lectura CSV, consolidar política común QC/censura/identidad/litología, firma de preparación e inferencia y verificar consumidores. Mantener sin cambios histórico, candidato metadata-only y modelos activos. Sin entrenamientos, workflows ni promoción.
+
+
+## Validación litológica e intervención 4: lectura CSV
+
+3b9f34a: 20/20 pruebas aprobadas (3.40 s), audit_4e34d7b78c254d8c88892d63f794cd85, 6/6 comprobaciones, cuatro hashes verificados de los cinco archivos recibidos. Reporte SHA 1bb707055da5f4bb14e9c6ac82ce258ce151f9784c3b43c20539a375ec6f7e45. all_rows 4765 posiciones únicas; las tablas agregadas coinciden con el reporte y 3420 filas preparadas; 135 cambios solo GEOROC, 2983 rótulos mapeados, 430 ausentes, siete ambiguos (tres hornblendite, dos breccia, dos quartzite). Sin fits ni activación. La lectura candidata repite DtypeWarning en 14 columnas.
+
+Revisión directa de los archivos adjuntos con pandas 2.2.3: dataset candidato 4765×131, 14 columnas en advertencia, 402 celdas Cs_icpms cambian de tipo numérico a texto entre lectura chunked y whole-file (382 en cohorte). Sin cambios de faltantes, conversión numérica de Cs idéntica; tres tokens <3 se conservan. El combinado congelado 4765×114 y espejo Mamani 1788×101 no presentan cambios de valores/dtypes entre ambos lectores en este entorno. No extrapolar los recuentos a pandas 3.0.6 sin ejecución local. La advertencia no demuestra por sí sola corrupción química. No basta silenciarla: se propone política explícita whole_file_v1 (low_memory=False), opt-in, sin alterar el default histórico. Mantiene codificación, delimitador, estructura, hash y semántica NA actuales; no certifica preservación léxica de IDs ni semántica NA específica de fuente. Usa más memoria que la inferencia por bloques; no cambiar lectura general de grandes exports GEOROC. El lector común y preparación M1 aceptan opción explícita; sin activación en configuración. Tres pruebas nuevas y diagnóstico csv_policy_review: compara ambas lecturas en congelado y candidato, matrices, objetivo, grupos, esquema, exclusiones, censura, faltantes, paridad inferencia y reproducción de referencia histórica, conserva avisos en consola e informe. No modifica dataset, cache ni ajusta modelos. Pendiente ejecución local y posterior consolidación de políticas y consumidores. Ejecutar:
+
+```cmd
+git pull --ff-only
+set "PYTHONPATH=%CD%\src;%CD%"
+python -m pytest tests/unit/data/test_csv_encoding.py tests/scientific/refinement/test_m1_csv_policy.py -q
+python -m lithiumscope.model_1.diagnostics.csv_policy_review
+```
+
+Enviar results/model_1/diagnostics/csv_policy_review/audit_<id> y la carpeta source_overlap/audit_415008648a2b4f618ce255a974b56df2 aún pendiente. Sin nuevas campañas.

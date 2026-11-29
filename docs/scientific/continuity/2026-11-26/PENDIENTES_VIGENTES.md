@@ -103,3 +103,7 @@ Diagnóstico y política de revisión implementados en bf2f419; 20 muestras cote
 ### B11 — solapamiento ejecutado y clasificación litológica candidata
 
 ca9696f: 2/2 pruebas y diagnóstico review_complete tras configurar PYTHONPATH; faltan archivos para hashes. 9fa6695: taxonomía opt-in reported_lithology_v1; 135 cambios en cohorte GEOROC (128 other recuperados y siete pyroxenite mal agrupadas como pyroclastic), other 134→6, unknown 430 intactas, Mamani sin cambios. Contrato histórico por defecto intacto. Pendiente pruebas y diagnóstico lithology_review local; después CSV, consolidación común QC/censura/identidad/categorías, consumidores y nueva evaluación. Ver [B11](M1_AUDITORIA_CICLO_DATOS_B11_20261129.md). No entrenar ni activar política.
+
+### B11 — litología verificada y lectura CSV
+
+3b9f34a: 20 pruebas, seis comprobaciones, cuatro hashes verificados; 135 cambios litológicos, 2983 mapeadas, 430 desconocidas, siete ambiguas. Política opt-in aún no activa. Lectura whole_file_v1 implementada sin modificar default, diagnóstico comparativo y tres pruebas pendientes local. Advertencia de tipos mixtos asociada a Cs_icpms; revisar paridad y memoria antes de activar. Falta evidencia source_overlap y decisión de independencia, QC/censura, consolidación y consumidores. No entrenar.

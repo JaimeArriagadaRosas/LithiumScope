@@ -2053,7 +2053,7 @@
     },
     "hito_C": "pending_after_m1",
     "hito_D": "deferred_until_both_models_closed",
-    "next": "verify_lithology_candidate_and_source_overlap_artifacts_then_review_csv_reading",
+    "next": "verify_csv_policy_and_source_overlap_artifacts_then_consolidate_common_m1_preparation_contract",
     "configuration_audit": {
       "date": "2026-11-29",
       "source_commit": "035de6ead2e60790b365f5baee3c59d25ca8bf1b",
@@ -2111,9 +2111,8 @@
       "configuration_scientific_changes_blocker": "campaign_sealed; new_scientific_identity_requires_review",
       "next_decision_inputs": [
         "source_overlap_artifacts",
-        "lithology_review_local_report",
+        "csv_policy_local_report",
         "identity_and_grouping_policy",
-        "versioned_csv_contract",
         "common_qc_and_censoring_policy",
         "configuration_consumer_audit"
       ]
@@ -2411,7 +2410,7 @@
           "independence_policy_pending": true
         },
         "lithology": {
-          "state": "opt_in_taxonomy_implemented_pending_local_validation",
+          "state": "verified_candidate_common_binding_pending",
           "implementation_commit": "9fa66958d52a4a5dca9dc9db93dbebe4787299ef",
           "policy": "reported_lithology_v1",
           "entrypoint": "lithiumscope.model_1.diagnostics.lithology_review",
@@ -2423,6 +2422,27 @@
           "georoc_unknown": 430,
           "pyroxenite_previously_pyroclastic": 7,
           "mamani_changed": 0,
+          "production_changed": false,
+          "training_authorized": false,
+          "common_policy_binding_pending": true,
+          "validated_commit": "3b9f34aba519b193af1365f800a7780cde3e6477",
+          "run_id": "audit_4e34d7b78c254d8c88892d63f794cd85",
+          "tests_passed": 20,
+          "checks_passed": 6,
+          "artifact_hashes_verified": 4,
+          "mapped_reported_label": 2983,
+          "missing_or_unreported": 430,
+          "ambiguous_label": 7
+        },
+        "csv_policy": {
+          "state": "opt_in_whole_file_reader_implemented_pending_local_validation",
+          "policy": "whole_file_v1",
+          "historical_default": "legacy_chunked",
+          "entrypoint": "lithiumscope.model_1.diagnostics.csv_policy_review",
+          "direct_comparison_pandas": "2.2.3",
+          "candidate_cs_cell_type_changes": 402,
+          "prepared_cs_cell_type_changes": 382,
+          "raw_missingness_changes": 0,
           "production_changed": false,
           "training_authorized": false,
           "common_policy_binding_pending": true

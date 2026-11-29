@@ -46,12 +46,13 @@ class PreparedModel1Data:
     coordinate_evidence: pd.DataFrame | None = None
 
 
-def prepare_training_data(path: Path, model_family: str = "common") -> PreparedModel1Data:
+def prepare_training_data(path: Path, model_family: str = "common", *,
+                          csv_policy: str | None = None) -> PreparedModel1Data:
     config = load_config("model_1")
     data_cfg = config["data"]
     audit = PipelineAudit(dataset_sha256=file_sha256(path))
 
-    frame = load_data(path)
+    frame = load_data(path) if csv_policy is None else load_data(path, csv_policy=csv_policy)
     raw_frame = frame.copy()
     audit.capture("01_load_data", frame)
 
