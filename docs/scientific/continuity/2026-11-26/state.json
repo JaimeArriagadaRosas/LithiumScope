@@ -1877,8 +1877,8 @@
       "phase_5_4": "partial_six_evaluated_zero_eligible_no_repeat_authorized",
       "source_run": "training_20261128_113054_m0300_84bb154a",
       "parameter_recovery_inputs_verified_before_push": 46,
-      "phase_6": "preflight_complete_dependency_review_no_identified_m1_blocker_execution_not_authorized",
-      "phase_7": "pending",
+      "phase_6": "interactive_campaign_enabled_explicit_confirmation_required_pending_local_regression_and_fresh_preflight",
+      "phase_7": "pending_campaign_results",
       "fits_authorized": false,
       "promotion_authorized": false,
       "relative_winner": "random_forest__identity",
@@ -1952,10 +1952,38 @@
         "tests_commit": "0c73fd84de5221f1c5db6286da9209f237cfd221",
         "cases": 4,
         "local_tests_executed": false
+      },
+      "campaign_activation": {
+        "state": "implemented_pending_local_verification",
+        "approved_scope": "retrospective_development_only",
+        "menu": "2 -> 2 -> 1 -> 1",
+        "preparation_only_menu": "2 -> 2 -> 1 -> 2",
+        "confirmed_required": true,
+        "preflight_required_each_execution": true,
+        "preflight_persisted_before_fits": true,
+        "authorization_in_execution_contract": true,
+        "standalone_entrypoints_gated": true,
+        "device_preference": "cpu_no_gpu_probe_fits",
+        "budget_max": 2635,
+        "promotion": false,
+        "release_eligible": false,
+        "full_cohort_fit": false,
+        "independent_holdout": false,
+        "fits_executed": 0,
+        "code_commits": [
+          "194bc5d",
+          "7b54a7b",
+          "4f8291b"
+        ],
+        "test_commits": [
+          "85ed615",
+          "33b2470"
+        ],
+        "local_tests_executed": false
       }
     },
     "hito_C": "pending_after_m1",
     "hito_D": "deferred_until_both_models_closed",
-    "next": "pull_and_run_focused_dependency_and_menu_tests_then_decide_explicit_scientific_execution_authorization; manual_history_deferred"
+    "next": "pull_run_focused_storage_menu_campaign_regressions_then_confirm_campaign_from_menu_only_if_passed; review_consolidated_development_evidence_before_phase7"
   }
 }
