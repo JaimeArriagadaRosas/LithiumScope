@@ -25,3 +25,16 @@ def test_duplicate_yaml_key_rejected(tmp_path):
     file.write_text("schema_version: 1\nschema_version: 1\n", encoding="utf-8")
     with pytest.raises(ValueError, match="Duplicate"):
         load_policy(file)
+
+
+def test_treatment_policy_is_consumed():
+    from lithiumscope.model_1.fine_tuning.search_space import configured_space
+
+    class Trial:
+        def suggest_categorical(self, name, options):
+            assert name == "treatment_policy"
+            assert options == EFFECTIVE_CONFIG["treatments"]["random_forest"]
+            return options[-1]
+
+    assert configured_space("random_forest", lambda _: {})(Trial()) == {
+        "treatment_policy": "rare_group_sqrt"}

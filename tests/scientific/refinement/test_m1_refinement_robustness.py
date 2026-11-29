@@ -62,10 +62,17 @@ def test_decision_requires_all_repeat_gates_and_complete_stress(monkeypatch):
     prepared = SimpleNamespace(outer_splits=[(np.array([], int), np.array([0, 1]))])
     sheets, report = decision.decide_development(prepared, None, None, results, {}, ranking,
                                                 repeated, physical, shifts)
-    assert report["nominee"] == VARIANT
+    assert report["nominee"] is None
     assert not report["release_eligible"]
     assert not report["academic_used_for_selection"]
-    assert sheets["development_decision"].development_nomination_eligible.sum() == 1
+    assert sheets["development_decision"].development_nomination_eligible.sum() == 0
+    assert sheets["development_decision"].loc[lambda t: t.variant_id.eq(VARIANT), "candidate_role"].iloc[0] == "experimental_only"
+    calls.clear()
+    principal_stress = physical.copy()
+    principal_stress.loc[principal_stress.variant_id.eq(names[2]), "status"] = "ok"
+    _, principal = decision.decide_development(prepared, None, None, results, {}, ranking,
+                                               repeated, principal_stress, shifts)
+    assert principal["nominee"] == names[2]
     assert len(sheets["seed_rankings"]) == 10
     assert sheets["development_decision"].loc[lambda t: t.variant_id.eq(VARIANT), "seed_count"].iloc[0] == 1
     physical.loc[physical.variant_id.eq(VARIANT), "status"] = "unavailable"

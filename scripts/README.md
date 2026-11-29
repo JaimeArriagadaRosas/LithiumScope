@@ -125,3 +125,7 @@ Reinicio explícito de artefactos experimentales M2.
 ## Trazabilidad
 
 Consultar el [catálogo de reubicaciones](../src/lithiumscope/tools/inspection/catalogs/scientific-script-relocation.json) y las [rutas científicas anteriores](scientific/README.md). Los nombres históricos son evidencia de migración, no comandos operativos. La reorganización no modifica datos congelados, modelos, configuraciones ni resultados históricos. Su validación local está pendiente.
+
+## Migración temporal aprobada — fase 6 M1
+
+- [migrate_fine_tuning_phase6.py](maintenance/recovery/migrate_fine_tuning_phase6.py): traslado de siete directorios y verificación de 360 archivos, dry-run por defecto; apply con layout v2 instalado y escritores detenidos. Retirar solo tras verificar recibo y consumidores. No ejecuta fits ni modifica evidencia sellada.

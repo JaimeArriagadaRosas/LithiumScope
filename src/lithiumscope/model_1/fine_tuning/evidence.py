@@ -83,6 +83,8 @@ def _verify_spatial_tables(sheets, reports, contract, decision):
     table = sheets["development_decision"]
     require_partition_table(table, "variant_id", variants, [], 1)
     eligible = table.loc[table.development_nomination_eligible.eq(True), "variant_id"].tolist()
+    if VARIANT in eligible:
+        raise ValueError("Experimental Ridge cannot be nominated")
     if (decision["nominee"] != (eligible[0] if eligible else None)
             or decision["academic_used_for_selection"] is not False):
         raise ValueError("Development nomination disagrees with decision table")

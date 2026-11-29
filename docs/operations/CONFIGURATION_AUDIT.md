@@ -44,3 +44,7 @@ Esta matriz documenta consumidores inspeccionados en la rama; no se afirma una b
 - Nueva estructura solo tras matriz completa: app/distribution/logging/resources/prediction/demonstration y modelos por responsabilidades completas. No crear archivos vacíos ni fine-tuning M2 sin implementación.
 - Verificación independiente: pruebas de contratos, límites 300 líneas y 20 archivos Python por directorio, regresión de rutas y releases, wheel/sdist en entorno aislado, defaults exactos, instalación desde fuera del checkout y preservación de configuración local. No publicar ni ejecutar CI remota.
 - Decisiones científicas pendientes se resolverán junto a resultados finales M1. Registro operativo: [PENDIENTES_VIGENTES.md](../scientific/continuity/2026-11-26/PENDIENTES_VIGENTES.md).
+
+## Actualización tras fase 6
+
+model_1_fine_tuning.yaml incorporado a defaults (nueve), preboot y contrato efectivo. configuration/policy.py valida claves/tipos/rangos/identidades; contracts.py consume presupuesto espacial, búsqueda y objetivo; academic/protocol.py y search.py consumen presupuesto y poda académicos; search_space.py consume tratamientos; robustness.py y extrapolation/estimator.py consumen parámetros congelados. Preflight incluye snapshot y SHA del YAML. Lector general rechaza YAML duplicado y estructura/esquema inválido. Falta inventario exhaustivo de consumidores generales, versiones de dependencias, retiro aliases y revisión M2. No se modificó model_1.yaml; pruebas y wheel/sdist pendientes.

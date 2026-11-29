@@ -114,3 +114,7 @@ Las métricas espaciales de ranking se recalculan a partir de las predicciones O
 ### Validación local antes de autorizar ejecución
 
 En feat/m1-fine-tuning, actualizar mediante git pull --ff-only. Ejecutar primero `python -m pytest tests/scientific/evaluation -k "m1_refinement or m1_academic_refinement or m1_chemical_extrapolation or m1_fold_diagnosis" -q` y `python -m pytest tests/architecture/contracts/test_refactor_menu_contract.py -q`. Si ambas pruebas pasan, ejecutar menú 2 → 2 → 1 y conservar el preflight.json o reportar el error exacto. El menú informa incompatibilidades sin activar entrenamiento y puede generar un informe de preparación y logs. Las pruebas usan fixtures sintéticos y no sustituyen la validación completa mediante opción 5. No se habilita la campaña ni se repite la competencia histórica. La revisión estática inicial no certifica ejecución funcional.
+
+## Layout v2 y continuidad posterior a fase 6
+
+Campaña original concluida. Productores usan storage_layout.py y referencias históricas mediante canonical_reference. Preflights, diagnostics, parameters, runs/spatial, runs/academic y summaries separados; mutex estable. Configuración especializada externa y validada, preflight registra contenido/hash. Ridge directo experimental, sin nominación. Ver [cierre, hallazgos y migración](../scientific/continuity/2026-11-26/M1_FASE6_CIERRE_Y_CONTINUIDAD_20261129.md). No lanzar otra campaña sin nueva identidad revisada.

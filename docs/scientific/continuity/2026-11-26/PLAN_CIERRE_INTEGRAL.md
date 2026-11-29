@@ -81,3 +81,7 @@ Para evitar perder intervenciones aplazadas, consultar [PENDIENTES_VIGENTES.md](
 ### Organización documental aprobada
 
 La documentación de la refactorización se distribuye por responsabilidad; consultar [índice general](../../../README.md). Los catálogos operativos pertenecen a pruebas e inspección, no a documentación ni configuración general. A12–A14 del registro vigente cubren validación, revisión documental, scripts y pruebas. No actualizar el checkout durante fase 6.
+
+## Actualización vinculante tras conclusión de fase 6 (29/11/2026)
+
+La campaña está completa. El [cierre y plan aprobado](M1_FASE6_CIERRE_Y_CONTINUIDAD_20261129.md) reemplaza las instrucciones preliminares anteriores. Primero aplicar/verificar la reorganización, completar insumos y auditorías; B07–B10 preceden B06. No repetir fase 6 ni promover o fusionar main.

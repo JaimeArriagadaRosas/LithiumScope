@@ -4,8 +4,7 @@ from __future__ import annotations
 from math import isclose, isfinite
 from pathlib import Path
 
-import yaml
-
+from lithiumscope.core.configuration.loading import read_config
 from lithiumscope.core.paths import CONFIG_DIR
 
 NAME = "model_1_fine_tuning.yaml"
@@ -86,16 +85,6 @@ APPROVED = {
 }
 
 
-class UniqueKeyLoader(yaml.SafeLoader):
-    """Reject duplicate keys rather than silently overriding a policy."""
-
-    def construct_mapping(self, node, deep=False):
-        result = super().construct_mapping(node, deep=deep)
-        if len(result) != len(node.value):
-            raise ValueError("Duplicate fine-tuning configuration key")
-        return result
-
-
 def _check_shape(value, expected, location):
     if isinstance(expected, dict):
         if not isinstance(value, dict) or set(value) != set(expected):
@@ -153,8 +142,4 @@ def load_policy(path=None):
     path = Path(path) if path is not None else CONFIG_DIR / NAME
     if not path.is_file() or path.is_symlink():
         raise FileNotFoundError(f"Fine-tuning configuration missing or linked: {path}")
-    try:
-        payload = yaml.load(path.read_text(encoding="utf-8"), Loader=UniqueKeyLoader)
-    except yaml.YAMLError as exc:
-        raise ValueError(f"Invalid fine-tuning YAML: {path.name}") from exc
-    return validate_policy(payload)
+    return validate_policy(read_config(path))
