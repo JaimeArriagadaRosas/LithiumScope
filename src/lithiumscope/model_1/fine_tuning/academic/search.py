@@ -9,7 +9,7 @@ import numpy as np
 from lithiumscope.core.scientific.optuna_contract import study_contract, record_fold, run_bounded_study
 from lithiumscope.core.scientific.regression_metrics import regression_metrics
 from lithiumscope.model_1.fine_tuning.contracts import FAMILIES
-from lithiumscope.model_1.fine_tuning.optimization import exclusive_study, completed_study_report
+from lithiumscope.model_1.fine_tuning.optimization import exclusive_study, completed_study_report, reconcile_abandoned_trials
 from lithiumscope.model_1.fine_tuning.execution_support import trial_progress
 from lithiumscope.core.logging.context import scientific_log_context
 from lithiumscope.model_1.fine_tuning.academic.protocol import (
@@ -70,7 +70,7 @@ def optimize_academic_train(family, x, y, groups, schema, device, *, fold, stora
                     raise TrialPruned()
         return float(np.mean(scores))
 
-    with exclusive_study(storage):
+    with exclusive_study(storage) as abandoned:
         if completed_only:
             if not storage.is_file():
                 raise ValueError("Missing completed academic optimization database")
@@ -82,6 +82,7 @@ def optimize_academic_train(family, x, y, groups, schema, device, *, fold, stora
                              study_name=f"academic_{family}_fold_{fold:02d}",
                              load_if_exists=True, sampler=TPESampler(seed=seed, n_startup_trials=4),
                              pruner=MedianPruner(n_startup_trials=4, n_warmup_steps=1))
+            reconcile_abandoned_trials(study, contract, abandoned=abandoned)
             report = run_bounded_study(study, objective, contract, storage_path=storage,
                                        progress_callback=lambda done, total: trial_progress(
                                            family, fold, done, total, protocol="ACADEMICO"))
