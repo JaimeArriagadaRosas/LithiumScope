@@ -42,7 +42,7 @@ def _process_mutex(path):
                 import fcntl
                 fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError as exc:
-            raise RuntimeError(f"Refinement already running: {path}") from exc
+            raise RuntimeError(f"Refinement study is locked by a running process: {path}") from exc
         yield
     finally:
         # Closing the descriptor releases the OS lock. Do not unlink the mutex:
