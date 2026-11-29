@@ -24,7 +24,8 @@ def feature_variant(prepared, name, *, preprocessing_policy=None):
     schema=FeatureSchema([c for c in base.numeric if c not in excluded],
                          [c for c in base.categorical if c not in excluded],
                          base.preparation_version,
-                         preprocessing_policy or getattr(base,"preprocessing_policy","legacy"))
+                         preprocessing_policy or getattr(base,"preprocessing_policy","legacy"),
+                         getattr(base, "preparation_policy", None))
     columns=schema.numeric+schema.categorical
     if not columns or not set(columns)<=set(prepared.x.columns):
         raise ValueError("Invalid feature ablation")

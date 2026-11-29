@@ -54,11 +54,8 @@ def select_feature_schema(frame: pd.DataFrame, include_age: bool = True, *, prep
 
 
 def build_preprocessor(schema: FeatureSchema, model_family: str) -> ColumnTransformer:
-    from lithiumscope.model_1.preparation.policy import resolve_preparation_policy
-    preparation = resolve_preparation_policy(getattr(schema, "preparation_policy", None),
-                                             getattr(schema, "preparation_version", 1))
-    if preparation is not None and preparation.research_only:
-        raise ValueError("Research-only preparation policy is not authorized for estimator training")
+    from lithiumscope.model_1.preparation.research_guard import require_training_admission
+    require_training_admission(schema=schema)
     family = model_family.lower()
     policy=getattr(schema,"preprocessing_policy","legacy")
     if policy not in {"legacy","stable_v1","tabnet_mask_v1","knn_v1"}:

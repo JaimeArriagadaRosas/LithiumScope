@@ -82,6 +82,8 @@ def _target_experiments(
 
 
 def run_model_1_competition(dataset_path: Path, device: DeviceInfo, *, reference_phase=False) -> CompetitionOutcome:
+    from lithiumscope.model_1.preparation.research_guard import require_training_source
+    require_training_source(dataset_path)
     config = load_config("model_1")
     app_config = load_config("app")
     algorithms = list(config["model"]["algorithms"])

@@ -25,6 +25,9 @@ def run_model_1_preflight(
     config: dict,
     run_context,
 ) -> dict:
+    from lithiumscope.model_1.preparation.research_guard import require_training_admission
+    require_training_admission(schema=prepared.schema,
+                               source_sha256=getattr(getattr(prepared, "audit", None), "dataset_sha256", None))
     validation = config["validation"]
     prefer_spatial = bool(
         validation.get("prefer_spatial_groups", False)
