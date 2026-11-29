@@ -2053,7 +2053,7 @@
     },
     "hito_C": "pending_after_m1",
     "hito_D": "deferred_until_both_models_closed",
-    "next": "verify_mamani_reconciliation_and_source_scoped_deduplication_then_review_georoc_overlap_and_lithology",
+    "next": "verify_source_overlap_diagnostic_then_version_lithology_rules_and_resolve_grouping_policy",
     "configuration_audit": {
       "date": "2026-11-29",
       "source_commit": "035de6ead2e60790b365f5baee3c59d25ca8bf1b",
@@ -2110,8 +2110,8 @@
       "historical_blocker": "remote_quota",
       "configuration_scientific_changes_blocker": "campaign_sealed; new_scientific_identity_requires_review",
       "next_decision_inputs": [
-        "mamani_reconciliation_local_report",
-        "georoc_and_cross_source_overlap",
+        "source_overlap_local_report",
+        "identity_and_grouping_policy",
         "versioned_category_csv_contract",
         "common_qc_and_censoring_policy",
         "configuration_consumer_audit"
@@ -2366,7 +2366,7 @@
           "balance_review_issues": 0
         },
         "deduplication": {
-          "state": "source_scoped_rule_and_mamani_audit_implemented_pending_local_validation",
+          "state": "mamani_reconciliation_and_focused_tests_verified_full_overlap_review_open",
           "implementation_commit": "ff84b1075ed6261d73cb9b927a6429da18d068d6",
           "raw_rows": 1788,
           "historical_rows": 1779,
@@ -2378,7 +2378,30 @@
           "cross_source_auto_deduplication": false,
           "training_admission_authorized": false,
           "frozen_source_changed": false,
-          "entrypoint": "lithiumscope.model_1.diagnostics.mamani_reconciliation"
+          "entrypoint": "lithiumscope.model_1.diagnostics.mamani_reconciliation",
+          "validated_commit": "8bfd0e724c407bc19674eda94f829c0c5c29fb82",
+          "tests_passed": 10,
+          "artifact_hashes_verified": 6,
+          "repeated_runs_byte_identical": true,
+          "run_ids": [
+            "audit_74ae72fde34444028cd5f808016bfd0f",
+            "audit_04f9f6b1f4094ec7a3e8b1e5842ae5a2"
+          ]
+        },
+        "source_overlap": {
+          "state": "direct_review_complete_diagnostic_pending_local_validation",
+          "harmonized_rows": 2999,
+          "historical_georoc_equivalent": 2986,
+          "georoc_unrepresented_with_target": 13,
+          "cross_source_name_pairs": 417,
+          "name_pairs_same_rounded_coordinates": 17,
+          "name_pairs_same_reported_li": 23,
+          "both_prepared": 279,
+          "cross_historical_folds": 9,
+          "what_if_group_count": 239,
+          "physical_identity_certified": false,
+          "training_authorized": false,
+          "entrypoint": "lithiumscope.model_1.diagnostics.source_overlap"
         }
       }
     }
