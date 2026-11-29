@@ -11,7 +11,7 @@ from lithiumscope.results.atomic_exports import write_json
 SCOPES = ("validation", "focused")
 FULL_ARGS = {"-q", "-v", "-vv", "--quiet", "--verbose", "--disable-warnings",
              "--continue-on-collection-errors", "tests", "tests/", "--"}
-CODE_ROOTS = ("src", "tests", "scripts", "config", "docs/integral-refactor",
+CODE_ROOTS = ("src", "tests", "scripts", "config",
               "pyproject.toml", "requirements.txt", "requirements-dev.txt", "uv.lock")
 
 

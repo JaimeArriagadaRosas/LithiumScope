@@ -61,7 +61,7 @@ def test_pytest_selection_contract_and_junit_properties(tmp_path, expression, ex
         "    assert len(synthetic_binary_rows['y']) == 4\n"
         "def test_general_case():\n"
         "    assert True\n", encoding="utf-8")
-    scopes = tmp_path / "docs/integral-refactor/test-marker-scopes.json"
+    scopes = tmp_path / "tests/catalogs/test-marker-scopes.json"
     scopes.parent.mkdir(parents=True)
     scopes.write_text(json.dumps({}), encoding="utf-8")
     config = tmp_path / "pytest.ini"

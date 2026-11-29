@@ -41,3 +41,9 @@ El resultado de fase 6 y la auditoría de configuración serán las dos entradas
 2. Evaluar resultados científicos y completar la matriz de configuración; priorizar y aprobar cambios que afecten identidades o nuevas ejecuciones.
 3. Aplicar modificaciones independientes ya publicadas y validar consola, tamaño, empaquetado y dependencias; ejecutar regresión integral de los cambios acumulados cuando corresponda.
 4. Continuar por hitos B, C y D, y resolver H01/H02 al recuperar cuota, sin hacer un merge o release implícito.
+
+## Organización documental y herramientas — continuidad aprobada
+
+- A12: reubicación de 34 archivos de `docs/integral-refactor/` por responsabilidad, incluidos 5 catálogos operativos en `tests/catalogs/` y `src/lithiumscope/tools/inspection/catalogs/`. Conservar información histórica; revisión de redundancia y eliminación de documentos requieren evaluación posterior. Validación local de rutas, catálogos y enlaces pendiente tras campaña M1.
+- A13: auditar y reorganizar `scripts/` **después de ordenar documentación**; distinguir utilidades permanentes, ejecutables, estudios puntuales y procedimientos obsoletos. Revisar sus consumidores y dependencias; no retirar herramientas históricas antes de verificar H01/H02.
+- A14: revisar infraestructura de pruebas e inspección después de scripts, incluida vigencia de catálogos de reubicación, marcadores y trazabilidad. No eliminar contratos activos sin equivalencia comprobada. Consolidación de configuración en las fases A04–A09.

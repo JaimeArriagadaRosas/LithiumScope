@@ -61,7 +61,7 @@ def test_relocation_inventory_does_not_hide_retired_imports(tmp_path):
     import json
     create(tmp_path,"new.py","pass\n")
     create(tmp_path,"caller.py","from lithiumscope.old import symbol\n")
-    catalog=tmp_path/"docs/integral-refactor/module-relocation.json"
+    catalog=tmp_path/"src/lithiumscope/tools/inspection/catalogs/module-relocation.json"
     catalog.parent.mkdir(parents=True)
     catalog.write_text(json.dumps({"lithiumscope.old":"lithiumscope.new"}),encoding="utf-8")
     report=audit_imports(tmp_path)
@@ -81,7 +81,7 @@ def test_retired_from_import_and_script_reference_detected(tmp_path):
     create(tmp_path,"core/__init__.py","")
     create(tmp_path,"core/new.py","pass")
     create(tmp_path,"caller.py","from lithiumscope.core import old\n")
-    docs=tmp_path/"docs/integral-refactor"
+    docs=tmp_path/"src/lithiumscope/tools/inspection/catalogs"
     docs.mkdir(parents=True)
     (docs/"module-relocation.json").write_text(json.dumps({"lithiumscope.core.old":"lithiumscope.core.new"}))
     (docs/"scientific-script-relocation.json").write_text(json.dumps({"scripts/scientific/old.py":"scripts/scientific/audits/old.py"}))

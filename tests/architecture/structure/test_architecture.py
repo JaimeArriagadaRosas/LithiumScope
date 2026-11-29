@@ -150,7 +150,7 @@ def test_core_and_renderer_do_not_depend_on_model_execution():
 def test_canonical_relocation_destinations_exist():
     import json
     root=next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
-    reloc=json.loads((root/"docs/integral-refactor/module-relocation.json").read_text(encoding="utf-8"))
+    reloc=json.loads((root/"src/lithiumscope/tools/inspection/catalogs/module-relocation.json").read_text(encoding="utf-8"))
     missing=[]
     for old,new in reloc.items():
         path=root/"src"/new.replace(".","/")
@@ -162,7 +162,7 @@ def test_canonical_relocation_destinations_exist():
 def test_testing_relocation_catalog_is_consistent():
     import json
     root = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
-    catalog = json.loads((root / "docs/integral-refactor/test-relocation-purpose.json").read_text(encoding="utf-8"))
+    catalog = json.loads((root / "tests/catalogs/test-relocation-purpose.json").read_text(encoding="utf-8"))
     categories = ["architecture","functional","integration","performance","regression","reliability","scientific","unit"]
     assert len(set(catalog.values())) == len(catalog)
     for old, new in catalog.items():

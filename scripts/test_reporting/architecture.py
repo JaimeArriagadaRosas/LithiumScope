@@ -53,15 +53,15 @@ def audit(root: Path) -> dict:
         problems.append("Obsolete nested fixture registration")
     original_count = reference_count = scope_count = 0
     try:
-        docs = root / "docs/integral-refactor"
-        relocation = json.loads((docs / "test-relocation-purpose.json").read_text(encoding="utf-8"))
+        catalogs = root / "tests/catalogs"
+        relocation = json.loads((catalogs / "test-relocation-purpose.json").read_text(encoding="utf-8"))
         original_count = len(relocation)
         if len(set(relocation.values())) != original_count:
             problems.append("Duplicate canonical relocation destinations")
         for old, new in relocation.items():
             if new not in modules or (old != new and (root / old).exists()):
                 problems.append(f"Invalid relocation: {old} -> {new}")
-        catalog = json.loads((docs / "criterion-tests.json").read_text(encoding="utf-8"))
+        catalog = json.loads((catalogs / "criterion-tests.json").read_text(encoding="utf-8"))
         expected = ({f"M1-{i:02}" for i in range(1, 28)}
                     | {f"M2-{i:02}" for i in range(1, 31)}
                     | {f"ARQ-{i:03}" for i in range(1, 110)})
@@ -72,7 +72,7 @@ def audit(root: Path) -> dict:
             reference_count += len(refs)
             if not refs or len(set(refs)) != len(refs) or not set(refs) <= modules:
                 problems.append(f"Invalid criterion references: {criterion}")
-        scopes = json.loads((docs / "test-marker-scopes.json").read_text(encoding="utf-8"))
+        scopes = json.loads((catalogs / "test-marker-scopes.json").read_text(encoding="utf-8"))
         scope_count = len(scopes)
         for module, tags in scopes.items():
             if module not in modules or not set(tags) <= set(SCOPES) or len(set(tags)) != len(tags):

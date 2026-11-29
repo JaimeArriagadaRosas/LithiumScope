@@ -13,13 +13,13 @@ Tests are classified by the primary purpose of their assertions, not by the pack
 | performance | Resource and execution behavior |
 | reliability | Persistence, logging and validation |
 
-The original 296 modules have been relocated to canonical paths; the historical map is at `docs/integral-refactor/test-relocation-purpose.json`. New tests use the same four-part layout `tests/<category>/<responsibility>/test_*.py`. The active criterion catalog is `docs/integral-refactor/criterion-tests.json`.
+The original 296 modules have been relocated to canonical paths; the historical map is at `tests/catalogs/test-relocation-purpose.json`. New tests use the same four-part layout `tests/<category>/<responsibility>/test_*.py`. The active criterion catalog is `tests/catalogs/criterion-tests.json`.
 
 ## Fixtures and selection
 
 Shared fixtures are registered in `tests/conftest.py`. The `tests/fixtures/` directory is reserved for reusable fixture inputs, not executable suites. Synthetic inputs must not be presented as external scientific evidence.
 
-The collection hook in `scripts/pytest_classification.py` assigns exactly one primary category before standard pytest marker filtering. Transversal markers can overlap: `m1`, `m2`, `eda`, `training`, `slow`, `local_artifacts`. The canonical scope registry is `docs/integral-refactor/test-marker-scopes.json`; it starts from model-specific component provenance and explicit test/module names. Explicit decorators document additional scope, slow execution and local evidence requirements. Scope tags are conservative, not an exhaustive coverage claim; absence of a model marker is not proof of model independence.
+The collection hook in `scripts/pytest_classification.py` assigns exactly one primary category before standard pytest marker filtering. Transversal markers can overlap: `m1`, `m2`, `eda`, `training`, `slow`, `local_artifacts`. The canonical scope registry is `tests/catalogs/test-marker-scopes.json`; it starts from model-specific component provenance and explicit test/module names. Explicit decorators document additional scope, slow execution and local evidence requirements. Scope tags are conservative, not an exhaustive coverage claim; absence of a model marker is not proof of model independence.
 
 Default execution remains the entire suite. No marker is automatically excluded:
 

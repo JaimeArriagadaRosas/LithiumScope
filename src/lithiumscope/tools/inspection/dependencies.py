@@ -87,7 +87,7 @@ def _strong_components(graph):
 
 def _relocation_inventory(root, paths, unresolved):
     """Document real shims and retired paths without hiding unresolved references."""
-    source=root/"docs/integral-refactor/module-relocation.json"
+    source=root/"src/lithiumscope/tools/inspection/catalogs/module-relocation.json"
     if not source.is_file():
         return {"state":"not_available","retired":[],"existing_shims":[],"missing_destinations":[],"stale_references":[]}
     mapping=json.loads(source.read_text(encoding="utf-8"))
@@ -120,7 +120,7 @@ def audit_imports(root: Path) -> dict:
     paths = {_module_name(source, path): path for path in source.rglob("*.py")
              if "__pycache__" not in path.parts}
     graph = {name: set() for name in paths}
-    relocation_file=root/"docs/integral-refactor/module-relocation.json"
+    relocation_file=root/"src/lithiumscope/tools/inspection/catalogs/module-relocation.json"
     retired=set(json.loads(relocation_file.read_text(encoding="utf-8")))-set(paths) if relocation_file.is_file() else set()
     compatibility_edges = []
     unresolved_local_imports = []
@@ -171,7 +171,7 @@ def audit_imports(root: Path) -> dict:
                 if scope=="eager":
                     graph[module].add(target)
     external_references=[]
-    script_catalog=root/"docs/integral-refactor/scientific-script-relocation.json"
+    script_catalog=root/"src/lithiumscope/tools/inspection/catalogs/scientific-script-relocation.json"
     scripts=json.loads(script_catalog.read_text(encoding="utf-8")) if script_catalog.is_file() else {}
     # Scripts and tests are not runtime dependency-graph vertices, but references to
     # explicitly retired paths must be detected there as well.

@@ -92,6 +92,8 @@ El release público del **14 de noviembre de 2026** publica **M1 SVM ampliado** 
 
 ## Documentación técnica y evidencia
 
+Consultar el [índice documental](docs/README.md) para la arquitectura, requisitos, calidad, protocolos y antecedentes del desarrollo.
+
 La documentación se organiza por **contenido**, no por múltiples índices. Estos son los puntos de entrada:
 
 | Tema | Documento |

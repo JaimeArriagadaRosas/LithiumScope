@@ -16,7 +16,7 @@ CROSS_MARKERS = frozenset(SCOPES)
 
 @lru_cache(maxsize=None)
 def load_scopes(root: Path) -> dict[str, list[str]]:
-    path = root / "docs/integral-refactor/test-marker-scopes.json"
+    path = root / "tests/catalogs/test-marker-scopes.json"
     data = json.loads(path.read_text(encoding="utf-8"))
     if any(not set(tags) <= CROSS_MARKERS for tags in data.values()):
         raise ValueError("Unknown transversal test marker")

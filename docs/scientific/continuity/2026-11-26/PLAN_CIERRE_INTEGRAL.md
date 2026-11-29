@@ -77,3 +77,7 @@ Evidencias solicitadas al finalizar: salida final de consola, directorios spatia
 ## Registro vigente de pendientes y auditoría de configuración — 29/11/2026
 
 Para evitar perder intervenciones aplazadas, consultar [PENDIENTES_VIGENTES.md](PENDIENTES_VIGENTES.md) como registro operativo actual y [auditoría de configuración](../../../operations/CONFIGURATION_AUDIT.md) para la matriz técnica. Commit bf0494a: se retiran excepciones de tamaño, se explicitan defaults distribuibles y se completa inventario de dependencias, sin modificar configuración científica. Pendientes pruebas locales y empaquetado aislado; no actualizar durante campaña. Las decisiones siguientes se adoptarán tras resultados finales M1 y revisión de configuración. Las descripciones anteriores son cronológicas, no sustituyen el registro vigente.
+
+### Organización documental aprobada
+
+La documentación de la refactorización se distribuye por responsabilidad; consultar [índice general](../../../README.md). Los catálogos operativos pertenecen a pruebas e inspección, no a documentación ni configuración general. A12–A14 del registro vigente cubren validación, revisión documental, scripts y pruebas. No actualizar el checkout durante fase 6.

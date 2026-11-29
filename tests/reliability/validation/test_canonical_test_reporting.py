@@ -16,17 +16,17 @@ def test_static_architecture_accepts_complete_catalog_then_detects_duplicate(tmp
         path.write_text("def test_example():\n    assert True\n", encoding="utf-8")
         modules.append(path.relative_to(tmp_path).as_posix())
     (tmp_path / "tests/conftest.py").write_text("", encoding="utf-8")
-    docs = tmp_path / "docs/integral-refactor"
-    docs.mkdir(parents=True)
-    (docs / "test-relocation-purpose.json").write_text(json.dumps({
+    catalogs = tmp_path / "tests/catalogs"
+    catalogs.mkdir(parents=True)
+    (catalogs / "test-relocation-purpose.json").write_text(json.dumps({
         "tests/old/test_architecture.py": modules[0]
     }))
     ids = [f"M1-{i:02}" for i in range(1, 28)] + [f"M2-{i:02}" for i in range(1, 31)]
     ids += [f"ARQ-{i:03}" for i in range(1, 110)]
-    (docs / "criterion-tests.json").write_text(json.dumps({
+    (catalogs / "criterion-tests.json").write_text(json.dumps({
         "schema_version": 1, "criteria": {key: [modules[0]] for key in ids}
     }))
-    (docs / "test-marker-scopes.json").write_text(json.dumps({modules[0]: ["m1"]}))
+    (catalogs / "test-marker-scopes.json").write_text(json.dumps({modules[0]: ["m1"]}))
     (tmp_path / "pyproject.toml").write_text(
         '[tool.pytest.ini_options]\ntestpaths = ["tests"]\nmarkers = '
         + json.dumps(list(CATEGORIES + SCOPES)))

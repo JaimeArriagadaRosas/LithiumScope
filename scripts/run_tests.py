@@ -69,7 +69,7 @@ def git_identity() -> dict:
                 "workspace_sha256": workspace_fingerprint(ROOT),
                 "tracked_worktree_dirty": bool(git("status", "--porcelain", "--untracked-files=no")),
                 "untracked_code_present": bool(git("ls-files", "--others", "--exclude-standard",
-                                                    "--", "src", "tests", "scripts", "config", "docs/integral-refactor"))}
+                                                    "--", "src", "tests", "scripts", "config"))}
     except (OSError, subprocess.SubprocessError):
         return {"git_commit": None, "git_branch": None, "tracked_worktree_dirty": None, "untracked_code_present": None}
 

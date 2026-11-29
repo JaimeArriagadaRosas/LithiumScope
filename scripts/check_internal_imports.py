@@ -15,7 +15,7 @@ def _exists(src: Path, name: str) -> bool:
 def find_obsolete_imports(root: Path) -> list[str]:
     root = Path(root)
     src = root / "src"
-    mapping = json.loads((root / "docs/integral-refactor/module-relocation.json").read_text(encoding="utf-8"))
+    mapping = json.loads((root / "src/lithiumscope/tools/inspection/catalogs/module-relocation.json").read_text(encoding="utf-8"))
     retired = {old: new for old, new in mapping.items()
                if old.startswith(("lithiumscope.cli.", "lithiumscope.datasets.", "lithiumscope.experiments.analysis.",
                                   "lithiumscope.experiments."))

@@ -13,7 +13,7 @@ def expected_ids() -> set[str]:
 
 
 def load_catalog(root: Path) -> dict:
-    data = json.loads((root / "docs/integral-refactor/criterion-tests.json").read_text(encoding="utf-8"))
+    data = json.loads((root / "tests/catalogs/criterion-tests.json").read_text(encoding="utf-8"))
     criteria = data["criteria"]
     if data["schema_version"] != 1 or set(criteria) != expected_ids():
         raise ValueError("Incomplete or incompatible criterion catalog")

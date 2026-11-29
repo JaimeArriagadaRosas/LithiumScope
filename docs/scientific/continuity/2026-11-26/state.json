@@ -2095,7 +2095,10 @@
         "H02",
         "C01",
         "D01",
-        "D02"
+        "D02",
+        "A12",
+        "A13",
+        "A14"
       ],
       "historical_blocker": "remote_quota",
       "configuration_scientific_changes_blocker": "seal_current_campaign_then_joint_decisions",
@@ -2103,6 +2106,27 @@
         "final_m1_campaign_evidence",
         "configuration_consumer_audit"
       ]
+    },
+    "documentation_reorganization": {
+      "state": "relocated_pending_local_validation",
+      "files_preserved": 34,
+      "documentation_files": 29,
+      "operational_catalogs": 5,
+      "source_commit": "a061140aca7144d661b2f81f0a8c20268fc9b24f",
+      "approved_layout": "component_owned_catalogs",
+      "catalog_roots": [
+        "tests/catalogs",
+        "src/lithiumscope/tools/inspection/catalogs"
+      ],
+      "index": "docs/README.md",
+      "subsequent": [
+        "document_redundancy_review",
+        "scripts_audit_and_reorganization",
+        "test_and_inspection_infrastructure_review",
+        "configuration_consolidation"
+      ],
+      "deletion_of_content_authorized": false,
+      "local_tests_executed": false
     }
   }
 }
