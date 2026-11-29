@@ -8,7 +8,38 @@ from lithiumscope.model_1.evaluation.oof_evidence import regression_oof_table
 from lithiumscope.model_1.fine_tuning.comparison import compare_refinements
 from lithiumscope.model_1.fine_tuning.contracts import POLICY
 from lithiumscope.model_1.fine_tuning.extrapolation.protocol import VARIANT
-from lithiumscope.model_1.fine_tuning.robustness import SEEDS, _stress_keys
+from lithiumscope.model_1.fine_tuning.robustness import SEEDS, REPRO_TOL, _stress_keys
+
+
+def _verify_seed_shifts(prepared, results, repeated, shifts):
+    """Bind every recorded movement to the original and repeated OOF predictions."""
+    required = {"variant_id", "seed", "fold", "max_abs_shift_ppm",
+                "mean_abs_shift_ppm", "reproduces_original"}
+    if not required <= set(shifts):
+        raise ValueError("Missing seed shift evidence")
+    expected = {(name, seed, fold) for seed, variants in repeated.items()
+                for name in variants for fold in range(1, len(prepared.outer_splits) + 1)}
+    keys = ["variant_id", "seed", "fold"]
+    if shifts.duplicated(keys).any() or set(shifts[keys].itertuples(index=False, name=None)) != expected:
+        raise ValueError("Incomplete or duplicate seed shift evidence")
+    table = shifts.set_index(keys)
+    for seed, variants in repeated.items():
+        for name, result in variants.items():
+            original = np.asarray(results[name].predictions, float)
+            repeat = np.asarray(result.predictions, float)
+            if (original.ndim != 1 or original.shape != repeat.shape
+                    or not np.isfinite(original).all() or not np.isfinite(repeat).all()):
+                raise ValueError("Invalid seed prediction identity")
+            for fold, (_, test) in enumerate(prepared.outer_splits, 1):
+                base, pred = original[test], repeat[test]
+                diff = np.abs(pred - base)
+                row = table.loc[(name, seed, fold)]
+                flag = row.reproduces_original
+                reproduced = bool(np.allclose(pred, base, rtol=REPRO_TOL, atol=REPRO_TOL))
+                if (not isinstance(flag, (bool, np.bool_)) or bool(flag) != reproduced
+                        or not np.allclose([row.max_abs_shift_ppm, row.mean_abs_shift_ppm],
+                                           [diff.max(), diff.mean()], rtol=1e-10, atol=1e-10)):
+                    raise ValueError("Seed shift evidence disagrees with predictions")
 
 
 def decide_development(prepared, reference, previous_tables, results, config,
@@ -18,6 +49,7 @@ def decide_development(prepared, reference, previous_tables, results, config,
     for seed in SEEDS[1:]:
         if set(repeated[seed]) != set(results) - {VARIANT}:
             raise ValueError("Incomplete alternative seed evidence")
+    _verify_seed_shifts(prepared, results, repeated, shifts)
     seed_rankings, predictions = [], []
     for seed in SEEDS:
         # Deterministic Ridge is not falsely described as tested on extra seeds.
