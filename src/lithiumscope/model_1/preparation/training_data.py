@@ -20,6 +20,7 @@ from lithiumscope.model_1.preparation.missing_values import find_age_column, nor
 from lithiumscope.model_1.preparation.quality_control import apply_quality_control
 from lithiumscope.model_1.preparation.target_filtering import filter_target
 from lithiumscope.model_1.preparation.category_cleaning import clean_categories
+from lithiumscope.model_1.preparation.policy import resolve_preparation_policy
 from lithiumscope.model_1.preparation.feature_engineering import add_geochemical_features
 from lithiumscope.model_1.training.preprocessing.tabular import FeatureSchema, select_feature_schema, DERIVED
 from lithiumscope.model_1.validation.spatial import (
@@ -47,17 +48,23 @@ class PreparedModel1Data:
 
 
 def prepare_training_data(path: Path, model_family: str = "common", *,
-                          csv_policy: str | None = None) -> PreparedModel1Data:
+                          csv_policy: str | None = None,
+                          preparation_policy: str | None = None) -> PreparedModel1Data:
     config = load_config("model_1")
     data_cfg = config["data"]
     audit = PipelineAudit(dataset_sha256=file_sha256(path))
 
+    version = int(data_cfg.get("preparation_version", 2))
+    policy = resolve_preparation_policy(preparation_policy, version)
+    if policy is not None:
+        if csv_policy is not None and csv_policy != policy.csv_policy:
+            raise ValueError("CSV policy conflicts with M1 preparation policy")
+        csv_policy = policy.csv_policy
     frame = load_data(path) if csv_policy is None else load_data(path, csv_policy=csv_policy)
     raw_frame = frame.copy()
     audit.capture("01_load_data", frame)
 
     censoring = []
-    version = int(data_cfg.get("preparation_version", 2))
     frame = clean_detection_limits(frame, version=version, evidence=censoring)
     audit.censoring = censoring
     audit.capture("02_detection_limits", frame)
@@ -120,11 +127,12 @@ def prepare_training_data(path: Path, model_family: str = "common", *,
     frame = clean_categories(
         frame,
         model_family="common", version=version,
+        rock_policy=policy.rock_policy if policy is not None else None,
     )
     audit.capture(
         "07_category_cleaning",
         frame,
-        "common semantic rules for all algorithms",
+        "common semantic rules for all algorithms" if policy is None else policy.name,
     )
 
     frame = add_geochemical_features(frame, version=version)
@@ -134,7 +142,7 @@ def prepare_training_data(path: Path, model_family: str = "common", *,
     if coordinate_evidence is not None:
         coordinate_evidence["retained_after_qc"]=coordinate_evidence.index.isin(frame.index)
         coordinate_report.update(coordinate_summary(coordinate_evidence.loc[frame.index]))
-    schema = select_feature_schema(frame, include_age=include_age, preparation_version=version, preprocessing_policy=str(data_cfg.get("preprocessing_policy","legacy")))
+    schema = select_feature_schema(frame, include_age=include_age, preparation_version=version, preprocessing_policy=str(data_cfg.get("preprocessing_policy","legacy")), preparation_policy=preparation_policy)
     validate_training_schema(target, schema.numeric, schema.categorical)
 
     frame = normalize_numeric_predictors(frame, schema)

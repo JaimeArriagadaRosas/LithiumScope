@@ -9,6 +9,7 @@ from lithiumscope.datasets.harmonization import canonicalize_coordinates
 from lithiumscope.datasets.validation.spatial.coordinates import assess_coordinate_aliases, coordinate_summary
 from lithiumscope.datasets.validation.tabular.missing_values import normalize_missing_values
 from lithiumscope.model_1.preparation.category_cleaning import clean_categories
+from lithiumscope.model_1.preparation.policy import resolve_preparation_policy
 from lithiumscope.model_1.preparation.detection_limits import clean_detection_limits
 from lithiumscope.model_1.preparation.feature_engineering import add_geochemical_features
 from lithiumscope.model_1.preparation.missing_values import normalize_numeric_predictors
@@ -19,6 +20,7 @@ logger = get_logger("model_1.preparation.prediction")
 
 def prepare_prediction_data(frame: pd.DataFrame, model_family: str, schema: FeatureSchema) -> pd.DataFrame:
     version = getattr(schema, "preparation_version", 1)
+    policy = resolve_preparation_policy(getattr(schema, "preparation_policy", None), version)
     result = clean_detection_limits(frame, version=version)
     result = normalize_missing_values(result)
     coordinate_evidence=None
@@ -26,7 +28,8 @@ def prepare_prediction_data(frame: pd.DataFrame, model_family: str, schema: Feat
         result,coordinate_evidence=assess_coordinate_aliases(result,original=frame)
     else:
         result=canonicalize_coordinates(result)
-    result = clean_categories(result, model_family="common", version=version)
+    result = clean_categories(result, model_family="common", version=version,
+                              rock_policy=policy.rock_policy if policy is not None else None)
     result = add_geochemical_features(result, version=version)
 
     missing = [

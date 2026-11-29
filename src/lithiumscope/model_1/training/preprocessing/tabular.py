@@ -35,9 +35,10 @@ class FeatureSchema:
     categorical: list[str]
     preparation_version: int = 1
     preprocessing_policy: str = "legacy"
+    preparation_policy: str | None = None
 
 
-def select_feature_schema(frame: pd.DataFrame, include_age: bool = True, *, preparation_version: int = 2, preprocessing_policy: str = "legacy") -> FeatureSchema:
+def select_feature_schema(frame: pd.DataFrame, include_age: bool = True, *, preparation_version: int = 2, preprocessing_policy: str = "legacy", preparation_policy: str | None = None) -> FeatureSchema:
     numeric: list[str] = []
     for candidate in OXIDES + TRACE_ELEMENTS + SPATIAL_CANDIDATES + DERIVED:
         if candidate in frame.columns and candidate not in numeric:
@@ -49,7 +50,7 @@ def select_feature_schema(frame: pd.DataFrame, include_age: bool = True, *, prep
                 break
     categorical = [column for column in CATEGORICAL if column in frame.columns]
     logger.info("Feature schema: %d numeric + %d categorical", len(numeric), len(categorical))
-    return FeatureSchema(numeric=numeric, categorical=categorical, preparation_version=preparation_version, preprocessing_policy=preprocessing_policy)
+    return FeatureSchema(numeric=numeric, categorical=categorical, preparation_version=preparation_version, preprocessing_policy=preprocessing_policy, preparation_policy=preparation_policy)
 
 
 def build_preprocessor(schema: FeatureSchema, model_family: str) -> ColumnTransformer:
