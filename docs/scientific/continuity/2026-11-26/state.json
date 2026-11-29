@@ -2053,7 +2053,7 @@
     },
     "hito_C": "pending_after_m1",
     "hito_D": "deferred_until_both_models_closed",
-    "next": "verify_primary_georoc_provenance_and_complete_configuration_audit_no_new_training",
+    "next": "verify_metadata_candidate_and_primary_macusani_table_then_design_controlled_ablations",
     "configuration_audit": {
       "date": "2026-11-29",
       "source_commit": "035de6ead2e60790b365f5baee3c59d25ca8bf1b",
@@ -2109,8 +2109,8 @@
       "historical_blocker": "remote_quota",
       "configuration_scientific_changes_blocker": "campaign_sealed; new_scientific_identity_requires_review",
       "next_decision_inputs": [
-        "georoc_harmonized_and_raw_primary_provenance",
-        "source_merge_audit",
+        "metadata_candidate_manifest_and_audit",
+        "macusani_primary_table_3778",
         "configuration_consumer_audit"
       ]
     },
@@ -2228,7 +2228,29 @@
         "batch_30009_retained": 15,
         "batch_30009_qc_excluded": 5,
         "georoc_prepared_without_publication": 2744,
-        "document": "M1_FASE6_DIAGNOSTICO_QUIMICO_B07_20261129.md"
+        "document": "M1_FASE6_DIAGNOSTICO_QUIMICO_B07_20261129.md",
+        "primary_provenance": {
+          "state": "reconciled_export_pending_primary_table",
+          "filtered_ids_verified": 23910,
+          "combined_unique": 2982,
+          "combined_ambiguous": 4,
+          "combined_unmatched": 0,
+          "bibliography_entries": 899,
+          "publications": {
+            "7253": "Cayconi, Sandeman and Clark 2004, doi:10.1016/j.lithos.2003.12.005",
+            "25383": "San Rafael, Harlaux et al. 2021, doi:10.1016/j.lithos.2021.106409",
+            "30009": "Macusani, Ramirez-Briones et al. 2025, doi:10.1093/petrology/egaf041"
+          },
+          "macusani_primary_data": "10.60520/IEDA/113778",
+          "qc_recovery_authorized_without_verification": false
+        }
+      },
+      "metadata_candidate": {
+        "state": "implemented_pending_local_execution",
+        "entrypoint": "lithiumscope.datasets.management.sources.georoc_metadata_candidate",
+        "root": "results/dataset_candidates/m1_metadata",
+        "frozen_source_changed": false,
+        "training_authorized": false
       }
     }
   }

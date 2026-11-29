@@ -67,3 +67,7 @@ HEAD probado 06fdc6e: 1556 tests, 1545 aprobados, 7 fallos, 4 omitidos, cobertur
 ### Segunda validación local y B07
 
 Commit 3226365: 1561 casos, 1557 aprobados, 0 fallos/errores, 4 omitidos, 9/9 comprobaciones, 337 módulos, cobertura 59.66%, 161 criterios con evidencia asociada aprobada; validación incomplete por omisiones conocidas. Correcciones verificadas. B07: integridad y cruce OOF-EDA confirmados; 9/9 extremos del fold 5 y 47/48 del grupo problemático fold 3 fuera del soporte químico. Falta cotejo de fuente GEOROC, método, unidades y litología. Ver [diagnóstico B07](M1_FASE6_DIAGNOSTICO_QUIMICO_B07_20261129.md). No ejecutar otra campaña.
+
+### B07 — procedencia original y restauración candidata aprobada
+
+2982 coincidencias únicas, cuatro ambiguas; 23910 IDs cotejados, 899 entradas bibliográficas. Macusani 30009, San Rafael 25383, Cayconi 7253. Candidato metadata-only implementado; congelado intacto. Ver [restauración y fuentes](M1_GEOROC_RESTAURACION_Y_FUENTES_20261129.md). Pendiente ejecución local y cotejo de tabla primaria Macusani EarthChem 113778. No recuperar excluidos, incorporar duplicados ni iniciar entrenamiento. B08/B09 aprobados con ejecución escalonada y evidencia previa.
