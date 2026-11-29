@@ -78,7 +78,7 @@ def test_confirmed_campaign_runs_verified_protocols_in_order(tmp_path, monkeypat
 
     def execute_spatial(data, device, *, confirmed):
         assert data is verified and device == selected_device and confirmed is True
-        assert list(tmp_path.glob("results/model_1/fine_tuning/preflight_*/preflight.json"))
+        assert list(tmp_path.glob("results/model_1/fine_tuning/preflights/preflight_*/preflight.json"))
         calls.append("spatial")
         return "spatial"
 
@@ -119,10 +119,10 @@ def test_campaign_discovery_distinguishes_new_resume_complete_and_changed(tmp_pa
                                academic=SimpleNamespace(report=academic))
     pipeline.diagnose_campaign(tmp_path, verified, device)
     assert capsys.readouterr().out.count("[NUEVO]") == 2
-    paths = {protocol: tmp_path / (
+    paths = {protocol: tmp_path / "runs" / protocol / (
         protocol + "_" + canonical_json_hash(pipeline.execution_contract(verified, device, protocol))[:20])
              for protocol in ("spatial", "academic")}
-    paths["spatial"].mkdir()
+    paths["spatial"].mkdir(parents=True)
     (paths["academic"] / "evidence").mkdir(parents=True)
     (paths["academic"] / "evidence/manifest.json").write_text("{}", encoding="utf-8")
     pipeline.diagnose_campaign(tmp_path, verified, device)

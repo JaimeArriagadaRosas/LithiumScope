@@ -7,7 +7,7 @@ def canonical_reference(relative: str) -> str:
     """Translate only a registered prefix, preserving artifact identity."""
     if relative in SPLIT_ARTIFACT_RELOCATIONS:
         return SPLIT_ARTIFACT_RELOCATIONS[relative]
-    for previous, current in {**M1_RELOCATIONS, **GENERALIZATION_RELOCATIONS, **SIMULATION_RELOCATIONS, **TEST_RELOCATIONS}.items():
+    for previous, current in {**M1_RELOCATIONS, **GENERALIZATION_RELOCATIONS, **SIMULATION_RELOCATIONS, **TEST_RELOCATIONS, **FINE_TUNING_RELOCATIONS}.items():
         if relative == previous or relative.startswith(previous + "/"):
             return current + relative[len(previous):]
     return relative
@@ -155,4 +155,16 @@ SPLIT_ARTIFACT_RELOCATIONS = {
     'results/scientific_simulations/sim_20261125T184350_257311Z_cf432f7c/model_2/candidate/descriptor_summary/summary.json': 'results/model_2/experiments/robustness/sim_20261125T184350_257311Z_cf432f7c/candidate/descriptor_summary/summary.json',
     'results/scientific_simulations/sim_20261125T184350_257311Z_cf432f7c/model_2/paired_descriptor_summary.csv': 'results/model_2/experiments/robustness/sim_20261125T184350_257311Z_cf432f7c/paired_descriptor_summary.csv',
     'results/scientific_simulations/version_comparisons/20261126T141852_5f6cc5d4/model_2/comparison.json': 'results/model_2/validation/version_comparisons/20261126T141852_5f6cc5d4/comparison.json',
+}
+
+
+# Exact immutable phase-6 identities; never rewrite their manifests.
+FINE_TUNING_RELOCATIONS = {
+    "results/model_1/fine_tuning/academic_887354853c592391bf3f": "results/model_1/fine_tuning/runs/academic/academic_887354853c592391bf3f",
+    "results/model_1/fine_tuning/diagnosis_20261128T181658Z_b30f7f5e": "results/model_1/fine_tuning/diagnostics/diagnosis_20261128T181658Z_b30f7f5e",
+    "results/model_1/fine_tuning/preflight_02c2a7d8d05463dd": "results/model_1/fine_tuning/preflights/preflight_02c2a7d8d05463dd",
+    "results/model_1/fine_tuning/preflight_d34a12ecef829f21": "results/model_1/fine_tuning/preflights/preflight_d34a12ecef829f21",
+    "results/model_1/fine_tuning/preflight_ef79235640c5a09e": "results/model_1/fine_tuning/preflights/preflight_ef79235640c5a09e",
+    "results/model_1/fine_tuning/spatial_37cbd70d2459084cb71c": "results/model_1/fine_tuning/runs/spatial/spatial_37cbd70d2459084cb71c",
+    "results/model_1/fine_tuning/summary_a88d9481e442af0ebd79": "results/model_1/fine_tuning/summaries/summary_a88d9481e442af0ebd79"
 }

@@ -11,6 +11,7 @@ from lithiumscope.model_1.fine_tuning.contracts import FAMILIES, POLICY
 from lithiumscope.model_1.fine_tuning.preflight import verify_preflight, refinement_code_signature, refinement_environment
 from lithiumscope.model_1.fine_tuning.optimization import exclusive_study
 from lithiumscope.results.atomic_exports import write_json
+from lithiumscope.model_1.fine_tuning.storage_layout import BASE, area, artifact, require_migrated
 
 
 def _safe_directory(path, root):
@@ -31,9 +32,15 @@ def prepare_refinement():
 
 def _persist_preflight(verified):
     root = PROJECT_ROOT.resolve()
-    base = _safe_directory(root / "results/model_1/fine_tuning", root)
+    base = _safe_directory(root / BASE, root)
     identity = canonical_json_hash(verified.report)
-    destination = _safe_directory(base / f"preflight_{identity[:16]}", root)
+    require_migrated(base)
+    destination = _safe_directory(artifact(base, "preflight", f"preflight_{identity[:16]}"), root)
+    existing = destination / "preflight.json"
+    if existing.exists():
+        if json.loads(existing.read_text(encoding="utf-8")) != verified.report:
+            raise ValueError("Existing preflight differs from its identity")
+        return existing
     path = write_json(destination / "preflight.json", verified.report)
     return path
 
@@ -75,10 +82,11 @@ def execution_contract(verified, device, protocol):
 
 def diagnose_campaign(base, verified, device):
     """Never silently launch another budget when an earlier identity exists."""
-    expected = {protocol: base / f"{protocol}_{canonical_json_hash(execution_contract(verified, device, protocol))[:20]}"
+    require_migrated(base)
+    expected = {protocol: artifact(base, protocol, f"{protocol}_{canonical_json_hash(execution_contract(verified, device, protocol))[:20]}")
                 for protocol in ("spatial", "academic")}
     for protocol, path in expected.items():
-        existing = sorted(base.glob(protocol + "_*"))
+        existing = sorted(area(base, protocol).glob(protocol + "_*"))
         other = [item.name for item in existing if item != path]
         if other:
             raise ValueError(f"Existing {protocol} campaign has a different identity: {', '.join(other)}. "
@@ -111,7 +119,8 @@ def _execute_verified(verified, device, *, confirmed=False):
     root = PROJECT_ROOT.resolve()
     contract = execution_contract(verified, device, "spatial")
     identity = canonical_json_hash(contract)
-    directory = _safe_directory(root / "results/model_1/fine_tuning" / f"spatial_{identity[:20]}", root)
+    require_migrated(root / BASE)
+    directory = _safe_directory(artifact(root / BASE, "spatial", f"spatial_{identity[:20]}"), root)
     with exclusive_study(directory / "execution"):
         manifest_path = directory / "evidence/manifest.json"
         if manifest_path.exists():
@@ -204,7 +213,7 @@ def run_development_campaign(device, *, confirmed=False):
             or verified.academic.report.get("state") != "complete"):
         raise ValueError("Incomplete development campaign preflight")
     root = PROJECT_ROOT.resolve()
-    base = _safe_directory(root / "results/model_1/fine_tuning", root)
+    base = _safe_directory(root / BASE, root)
     with exclusive_study(base / "campaign"):
         _verify_inputs(report, root)
         diagnose_campaign(base, verified, device)

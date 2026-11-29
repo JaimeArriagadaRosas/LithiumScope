@@ -5,6 +5,7 @@ from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.core.reproducibility import canonical_json_hash
 from lithiumscope.model_1.fine_tuning.academic.protocol import academic_contract
 from lithiumscope.model_1.fine_tuning.contracts import FAMILIES
+from lithiumscope.model_1.fine_tuning.storage_layout import BASE, artifact, require_migrated
 from lithiumscope.model_1.fine_tuning.optimization import exclusive_study
 
 
@@ -34,7 +35,8 @@ def execute_verified_academic(verified, device, *, confirmed=False):
     data = verified.academic
     contract = execution_contract(verified, device, "academic")
     identity = canonical_json_hash(contract)
-    directory = _safe_directory(root / "results/model_1/fine_tuning" / f"academic_{identity[:20]}", root)
+    require_migrated(root / BASE)
+    directory = _safe_directory(artifact(root / BASE, "academic", f"academic_{identity[:20]}"), root)
     with exclusive_study(directory / "execution"):
         _verify_inputs(verified.report, root)
         manifest_path = directory / "evidence/manifest.json"

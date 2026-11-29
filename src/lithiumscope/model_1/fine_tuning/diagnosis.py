@@ -12,6 +12,7 @@ from lithiumscope.core.hashing import file_sha256
 from lithiumscope.model_1.fine_tuning.reference import load_competition
 from lithiumscope.model_1.fine_tuning.fold_diagnostics import fold_support, error_tables, feature_shift
 from lithiumscope.results.atomic_exports import write_json, write_table
+from lithiumscope.model_1.fine_tuning.storage_layout import BASE, artifact, require_migrated
 from lithiumscope.results.excel_exporter import export_workbook
 
 
@@ -52,7 +53,8 @@ def run_diagnosis(root, run_id):
               **sheets, "feature_shift": feature_shift(reference, snapshot),
               "paired_predictions": _paired(tables)}
     reader.verify()
-    base = reader.root / "results/model_1/fine_tuning"
+    base = reader.root / BASE
+    require_migrated(base)
     for path in (base.parent.parent, base.parent, base):
         if path.exists() or path.is_symlink():
             if path.is_symlink() or not path.is_dir() or not path.resolve().is_relative_to(reader.root):
@@ -60,7 +62,9 @@ def run_diagnosis(root, run_id):
             if getattr(path.lstat(), "st_file_attributes", 0) & 0x400:
                 raise ValueError("Linked diagnostic destination")
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    output = base / f"diagnosis_{stamp}_{uuid4().hex[:8]}"
+    from lithiumscope.model_1.fine_tuning.pipeline import _safe_directory
+    output = artifact(base, "diagnosis", f"diagnosis_{stamp}_{uuid4().hex[:8]}")
+    _safe_directory(output.parent, reader.root)
     output.mkdir(parents=True, exist_ok=False)
     for name, table in sheets.items():
         write_table(output / f"{name}.csv", table)

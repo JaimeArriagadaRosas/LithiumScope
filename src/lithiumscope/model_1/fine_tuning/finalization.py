@@ -13,12 +13,13 @@ from lithiumscope.model_1.fine_tuning.academic.evidence import OUTPUTS as ACADEM
 from lithiumscope.model_1.fine_tuning.optimization import exclusive_study
 from lithiumscope.results.atomic_exports import write_json
 from lithiumscope.results.excel_exporter import export_workbook
+from lithiumscope.model_1.fine_tuning.storage_layout import BASE, area, artifact, require_migrated
 
 
 def _read_completed(reader, directory, prefix, expected):
     directory = Path(directory)
-    base = reader.root / "results/model_1/fine_tuning"
-    if directory.parent != base or not directory.name.startswith(prefix):
+    base = reader.root / BASE
+    if directory.parent != area(base, prefix.rstrip("_")) or not directory.name.startswith(prefix):
         raise ValueError("Unexpected refinement run location")
     folder = directory / "evidence"
     manifest = reader.json(folder / "manifest.json")
@@ -98,7 +99,8 @@ def consolidate_development(root, spatial_run, academic_run):
     reader.verify()
     report["inputs"] = dict(reader.hashes)
     identity = canonical_json_hash(report)
-    folder = _safe_directory(reader.root / "results/model_1/fine_tuning" / f"summary_{identity[:20]}",
+    require_migrated(reader.root / BASE)
+    folder = _safe_directory(artifact(reader.root / BASE, "summary", f"summary_{identity[:20]}"),
                              reader.root)
     with exclusive_study(folder / "consolidation"):
         manifest_path = folder / "manifest.json"

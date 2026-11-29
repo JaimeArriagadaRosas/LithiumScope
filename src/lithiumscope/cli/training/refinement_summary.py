@@ -6,10 +6,13 @@ def show_campaign_summary(directory):
     from lithiumscope.core.paths import PROJECT_ROOT
     from lithiumscope.model_1.fine_tuning.reference import Reader
 
+    from lithiumscope.model_1.fine_tuning.storage_layout import BASE, area, artifact, verified_digest
+    from lithiumscope.results.organization.relocations import canonical_reference
+
     reader = Reader(PROJECT_ROOT)
     directory = Path(directory).resolve(strict=True)
-    base = reader.root / "results/model_1/fine_tuning"
-    if directory.parent != base or not directory.name.startswith("summary_"):
+    base = reader.root / BASE
+    if directory.parent != area(base, "summary") or not directory.name.startswith("summary_"):
         raise ValueError("Unexpected consolidated campaign directory")
     manifest = reader.json(directory / "manifest.json")
     report = reader.json(directory / "summary.json", manifest["outputs"]["summary.json"])
@@ -22,8 +25,8 @@ def show_campaign_summary(directory):
         name = report[run_key]
         if not name.startswith(prefix) or Path(name).name != name or "/" in name or chr(92) in name:
             raise ValueError("Invalid campaign run identity")
-        path = base / name / "evidence" / filename
-        return reader.csv(path, report["inputs"][path.relative_to(reader.root).as_posix()])
+        path = artifact(base, prefix.rstrip("_"), name) / "evidence" / filename
+        return reader.csv(path, verified_digest(report["inputs"], path.relative_to(reader.root).as_posix(), canonical_reference))
 
     spatial = read_table("spatial_run", "spatial_", "ranking.csv")
     academic = read_table("academic_run", "academic_", "summary.csv")

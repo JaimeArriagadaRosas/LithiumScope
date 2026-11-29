@@ -6,6 +6,7 @@ import numpy as np
 from lithiumscope.core.execution.checkpoints import read_checkpoint_evidence
 from lithiumscope.model_1.fine_tuning.contracts import SOURCE_RUN, FAMILIES, POLICY, DIAGNOSIS
 from lithiumscope.model_1.fine_tuning.reference import load_competition
+from lithiumscope.model_1.fine_tuning.storage_layout import BASE, artifact, require_migrated
 
 
 def recover_fold_centers(reader, run_id, tables, families=FAMILIES):
@@ -40,7 +41,7 @@ def recover_fold_centers(reader, run_id, tables, families=FAMILIES):
 
 def inspect_parameters(root):
     reader, record, _, _, _, tables = load_competition(root, SOURCE_RUN)
-    folder = reader.root / "results/model_1/fine_tuning" / DIAGNOSIS
+    folder = artifact(reader.root / BASE, "diagnosis", DIAGNOSIS)
     diagnosis = reader.json(folder / "manifest.json")
     if (diagnosis.get("state") != "complete" or diagnosis.get("source_run") != SOURCE_RUN
             or diagnosis.get("source_commit") != record["runtime"]["git_commit"]
@@ -71,6 +72,9 @@ if __name__ == "__main__":
 
     report = inspect_parameters(PROJECT_ROOT)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    destination = PROJECT_ROOT / "results/model_1/fine_tuning" / f"parameters_{stamp}_{uuid4().hex[:8]}"
+    from lithiumscope.model_1.fine_tuning.pipeline import _safe_directory
+    require_migrated(PROJECT_ROOT / BASE)
+    destination = artifact(PROJECT_ROOT / BASE, "parameters", f"parameters_{stamp}_{uuid4().hex[:8]}")
+    _safe_directory(destination.parent, PROJECT_ROOT.resolve())
     destination.mkdir(parents=True, exist_ok=False)
     print(f"Parámetros verificados: {write_json(destination / 'parameter_recovery.json', report)}")
