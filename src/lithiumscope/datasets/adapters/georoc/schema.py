@@ -13,6 +13,12 @@ GEOROC_ALIASES: dict[str, tuple[str, ...]] = {
     "source_tectonic_setting": ("TECTONIC SETTING",),
     "source_location": ("LOCATION",),
     "source_rock_class": ("ROCK CLASS",),
+    "source_location_comment": ("LOCATION COMMENT",),
+    "source_rock_texture": ("ROCK TEXTURE",),
+    "source_alteration": ("ALTERATION",),
+    "source_loi_raw": ("LOI(WT%)", "LOI (WT%)"),
+    "source_water_total_raw": ("H2OT(WT%)", "H2OT (WT%)"),
+    "source_volatiles_raw": ("VOLATILES(WT%)", "VOLATILES (WT%)"),
     "source_sample": (
         "SAMPLE NAME", "SAMPLE", "SAMPLE_ID",
         "SAMPLE ID",
@@ -120,7 +126,7 @@ def ingestion_layout(paths, read_header, iron_total_mode):
         for name in mapping.values():
             if name != 'FeOT_total_as_FeO' and name not in output_columns:
                 output_columns.append(name)
-    for name in ('Longitude', 'Latitude', 'Fe2O3', 'Fe_total_provenance', 'Sample_type_raw', 'Sample_material_code',
+    for name in ('Rock_type', 'Longitude', 'Latitude', 'Fe2O3', 'Fe_total_provenance', 'Sample_type_raw', 'Sample_material_code',
                  'Sample_material_batch_id', 'SUM (no water)', 'source_dataset', 'source_file', 'source_sample',
                  'source_row_position', 'source_li_unit', 'source_li_method', 'source_coordinate_crs', 'source_li_raw', 'source_feot_raw', 'source_fe2o3_raw'):
         if name not in output_columns:

@@ -4,6 +4,7 @@ from pathlib import Path
 import pandas as pd
 from .chemistry import convert_chemistry, quality_sum
 from .material import select_material
+from .metadata import add_reported_rock
 from .row_selection import select_rows
 
 
@@ -53,6 +54,7 @@ def harmonize_chunk(
             frame
         )
 
+    frame = add_reported_rock(frame)
     frame["source_dataset"] = source_name
     frame["source_file"] = source_file
     if "source_sample" not in frame.columns:
