@@ -68,7 +68,7 @@ def test_missing_coverage_cannot_be_reported_as_complete(tmp_path):
 
 
 def test_runner_detects_missing_coverage_plugin(monkeypatch):
-    from scripts import run_tests
+    from scripts.validation import run_tests
     monkeypatch.setattr(run_tests.importlib.util, "find_spec", lambda name: None)
     assert run_tests.coverage_mode(True) == "missing_pytest_cov"
     assert run_tests.coverage_mode(False) == "not_requested"

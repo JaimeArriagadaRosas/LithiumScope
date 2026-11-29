@@ -128,4 +128,4 @@ Consultar el [catálogo de reubicaciones](../src/lithiumscope/tools/inspection/c
 
 ## Migración temporal aprobada — fase 6 M1
 
-- [migrate_fine_tuning_phase6.py](maintenance/recovery/migrate_fine_tuning_phase6.py): traslado de siete directorios y verificación de 360 archivos, dry-run por defecto; apply con layout v2 instalado y escritores detenidos. Retirar solo tras verificar recibo y consumidores. No ejecuta fits ni modifica evidencia sellada.
+Migración completada y verificada localmente: siete directorios, 360 archivos, resumen histórico legible y diagnóstico de cero fits completo. El script temporal se retira; el registro de rutas históricas permanece. El código original se conserva en el commit b0dc640.

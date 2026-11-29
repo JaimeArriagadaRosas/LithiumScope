@@ -116,21 +116,37 @@ def test_training_parent_cancel_creates_no_session(monkeypatch):
 
 
 @pytest.mark.parametrize("choice", ["1", "2", "3", "0"])
-def test_pending_fine_tuning_never_dispatches_training(monkeypatch, choice, capsys):
-    from lithiumscope.cli.training import fine_tuning_command
-    monkeypatch.setattr(fine_tuning_command, "choose", lambda *_: choice)
-    from lithiumscope.model_1.fine_tuning import pipeline
+def test_fine_tuning_dispatches_only_implemented_campaign(monkeypatch, choice, capsys, tmp_path):
     from contextlib import nullcontext
+    from lithiumscope.cli.training import fine_tuning_command, refinement_summary
+    from lithiumscope.model_1.fine_tuning import pipeline
     from lithiumscope.core.logging import session
+    from lithiumscope.resources.detection import device
+
     calls = []
-    monkeypatch.setattr(pipeline, "prepare_refinement", lambda: calls.append("preflight") or "preflight.json")
+    monkeypatch.setattr(fine_tuning_command, "choose", lambda *_: choice)
+    monkeypatch.setattr(fine_tuning_command, "clear_screen", lambda: None)
+    monkeypatch.setattr(fine_tuning_command, "device_summary", lambda *_: None)
+    monkeypatch.setattr(device, "detect_device", lambda **_: "device")
     monkeypatch.setattr(session, "run_log", lambda *a: nullcontext())
-    monkeypatch.setattr(pipeline, "run_refinement", lambda *a: pytest.fail("Unexpected fit"))
+    monkeypatch.setattr(pipeline, "prepare_refinement", lambda: pytest.fail("Unexpected separate preflight"))
+    monkeypatch.setattr(pipeline, "run_refinement", lambda *a: pytest.fail("Unexpected direct fit"))
+
+    def campaign(selected_device, *, confirmed):
+        assert selected_device == "device" and confirmed is True
+        calls.append("campaign")
+        return tmp_path
+
+    monkeypatch.setattr(pipeline, "run_development_campaign", campaign)
+    monkeypatch.setattr(refinement_summary, "show_campaign_summary", lambda path: calls.append("summary"))
     outcome = fine_tuning_command.run()
-    assert calls == (["preflight"] if choice == "1" else [])
+    assert calls == (["campaign", "summary"] if choice == "1" else [])
     assert (outcome is False) == (choice == "0")
-    if choice != "0":
-        assert "[PENDIENTE]" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    if choice in ("2", "3"):
+        assert "[PENDIENTE]" in out
+    elif choice == "1":
+        assert "[OK] Evidencia de desarrollo M1 verificada" in out
 
 
 def test_fine_tuning_reports_preflight_failure(monkeypatch, capsys):
@@ -138,12 +154,18 @@ def test_fine_tuning_reports_preflight_failure(monkeypatch, capsys):
     from lithiumscope.cli.training import fine_tuning_command
     from lithiumscope.model_1.fine_tuning import pipeline
     from lithiumscope.core.logging import session
+    from lithiumscope.resources.detection import device
 
-    def fail():
+    def fail(*args, **kwargs):
         raise AssertionError("Prepared snapshot differs")
 
     monkeypatch.setattr(fine_tuning_command, "choose", lambda *_: "1")
+    monkeypatch.setattr(fine_tuning_command, "clear_screen", lambda: None)
+    monkeypatch.setattr(fine_tuning_command, "device_summary", lambda *_: None)
+    monkeypatch.setattr(device, "detect_device", lambda **_: "device")
     monkeypatch.setattr(session, "run_log", lambda *args: nullcontext())
-    monkeypatch.setattr(pipeline, "prepare_refinement", fail)
+    monkeypatch.setattr(pipeline, "run_development_campaign", fail)
     assert fine_tuning_command.run() is None
-    assert "[BLOQUEADO]" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "[BLOQUEADO]" in out and "Prepared snapshot differs" in out
+    assert "[OK] Evidencia" not in out

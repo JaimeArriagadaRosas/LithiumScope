@@ -62,7 +62,7 @@ def test_operation_entrypoints_use_session_scoped_logging(monkeypatch, tmp_path)
 
 
 def test_validation_operation_preserves_scope_and_results(tmp_path):
-    from scripts.test_reporting.log_layout import validation_operation
+    from scripts.validation.test_reporting.log_layout import validation_operation
     root = tmp_path
     session = root / "logs" / "sessions" / "parent"
     session.mkdir(parents=True)
@@ -83,7 +83,7 @@ def test_validation_operation_preserves_scope_and_results(tmp_path):
 
 
 def test_standalone_validation_closes_its_session_on_error(tmp_path):
-    from scripts.test_reporting.log_layout import validation_operation
+    from scripts.validation.test_reporting.log_layout import validation_operation
     import pytest
     session = tmp_path / "logs" / "sessions" / "standalone"
     with pytest.raises(RuntimeError):

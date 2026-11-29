@@ -69,7 +69,7 @@ def _matches(value):
 
 
 def _severity(kind, scope, context):
-    if scope != "operational" or context in {"docstring", "comment", "fstring_fragment"}:
+    if scope != "operational" or context in {"docstring", "comment", "fstring_fragment", "regex_pattern"}:
         return "warning"
     if kind in {"posix_review", "system_path", "forward_unc_or_url"}:
         # Absolute-looking URI endpoints, OS resources and network URLs
@@ -90,10 +90,19 @@ def _python_strings(source):
     }
     fragments = {id(value) for node in ast.walk(tree) if isinstance(node, ast.JoinedStr)
                  for value in node.values[1:] if isinstance(value, ast.Constant)}
+    # Regex expressions describe patterns rather than operational path values.
+    # Keep findings visible for review; do not suppress literal path findings.
+    regex_patterns = {id(node.args[0]) for node in ast.walk(tree)
+                      if isinstance(node, ast.Call) and node.args
+                      and isinstance(node.func, ast.Attribute)
+                      and isinstance(node.func.value, ast.Name)
+                      and node.func.value.id == "re" and node.func.attr == "compile"
+                      and isinstance(node.args[0], ast.Constant)}
     for node in ast.walk(tree):
         if isinstance(node, ast.Constant) and isinstance(node.value, str):
             context = ("docstring" if id(node) in docstrings else
-                       "fstring_fragment" if id(node) in fragments else "literal")
+                       "fstring_fragment" if id(node) in fragments else
+                       "regex_pattern" if id(node) in regex_patterns else "literal")
             for kind, _ in _matches(node.value):
                 # AST lines locate the literal, including decoded escape sequences.
                 yield node.lineno, kind, context

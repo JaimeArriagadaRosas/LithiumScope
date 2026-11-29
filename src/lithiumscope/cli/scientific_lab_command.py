@@ -93,7 +93,7 @@ def _eda_menu() -> bool | None:
 
 
 def _run_tests() -> bool:
-    runner = PROJECT_ROOT / "scripts" / "run_tests.py"
+    runner = PROJECT_ROOT / "scripts" / "validation" / "run_tests.py"
     if not runner.is_file() or not (PROJECT_ROOT / "tests").is_dir():
         print("[BLOQUEADO] Suite local no disponible.")
         return False

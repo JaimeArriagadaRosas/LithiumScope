@@ -134,7 +134,7 @@ def compile_report(root: Path) -> Path:
         }
         report["validation_status"]["out_of_fold_history"] = {
             "status": "RECOVERED_AND_RECOMPUTED",
-            "details": "Original OOF tables in D:/Descargas/LithiumScope, hashes and numeric agreement recorded.",
+            "details": "Original OOF tables recovered from historical evidence; hashes and numeric agreement recorded.",
         }
         report["validation_status"]["spatial_splits"] = {
             "status": "RECONSTRUCTED_NO_GROUP_OVERLAP",

@@ -85,3 +85,11 @@ def test_recovered_trials_do_not_invent_missing_outcomes():
     console.consume("[OK] spatial_refinement | random_forest | 0.20 s")
     assert "Trials terminales: 16/80" in stream.getvalue()
     assert "Completos:" not in stream.getvalue()
+
+@pytest.mark.parametrize("value,expected", [("0.615655.", .615655), ("-1.25e-03.", -.00125), ("2.", 2.0)])
+def test_best_metric_punctuation_and_exponent(value, expected):
+    console = CampaignConsole(StringIO(), logging.getLogger("test.refinement_console"))
+    console.consume("[ESPACIAL] random_forest | fold 1 | trials terminados 1/24")
+    console.optuna(f"Best is trial 0 with value: {value}", logging.INFO)
+    assert console.trials[1]["best"] == expected
+    assert console.family_total == 120

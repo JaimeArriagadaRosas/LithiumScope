@@ -13,8 +13,9 @@ _TRIAL = re.compile(r"^\[(ESPACIAL|ACADEMICO)\] (\w+) \| fold (\d+) \| trials te
 _FOLD = re.compile(r"^\[(ESPACIAL|ACADEMICO)\] (\w+) \| fold (\d+)/(\d+)$")
 _FINISHED = re.compile(r"^\[(OK|RECUPERADO)\] (\w+) \| fold (\d+) \| RMSE=([0-9.eE+-]+)$")
 _STAGE = re.compile(r"^\[(INICIO|OK|INTERRUMPIDO)\] (spatial_refinement|academic_refinement|chemical_extrapolation) \| (\w+) \| (.+)$")
-_RESULT = re.compile(r"Trial (\d+) finished with value: ([0-9.eE+-]+)")
-_BEST = re.compile(r"Best is trial (\d+) with value: ([0-9.eE+-]+)")
+_NUMBER = r"[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?"
+_RESULT = re.compile(rf"Trial (\d+) finished with value: ({_NUMBER})(?=\s|[.,;]|$)")
+_BEST = re.compile(rf"Best is trial (\d+) with value: ({_NUMBER})(?=\s|[.,;]|$)")
 _PRUNED = re.compile(r"Trial (\d+) pruned")
 _FAILED = re.compile(r"Trial (\d+) failed")
 _RIDGE = re.compile(r"^\[RIDGE\] fold (\d+) \| perfil (\d+)/(\d+) \| (.+)$")
@@ -49,6 +50,7 @@ class CampaignConsole:
         self.data = {}
         self.last_progress = None
         self.started = monotonic()
+        self.family_total = None
 
     def _clear(self):
         if self.width:
@@ -92,6 +94,7 @@ class CampaignConsole:
 
     def _show_trial(self, protocol, family, fold, done, total):
         self.fold = fold
+        self.family_total = total * 5
         row = self._trial_record(fold)
         row.update(done=done, total=total)
         # Fold totals count terminal trials, not the upper bound on individual fits.
@@ -99,7 +102,7 @@ class CampaignConsole:
         label = "RMSE interno" if protocol == "ACADEMICO" else "Objetivo interno"
         overall = sum(item["done"] for item in self.trials.values())
         value = f"{_LABELS.get(family, family)} | fold {fold}/5 | {_bar(done, total)} {done}/{total}"
-        value += f" | {label}: {best} | familia {overall}/80"
+        value += f" | {label}: {best} | familia {overall}/{self.family_total}"
         if self.interactive or done in (0, total) or done % 4 == 0:
             self.status(value)
 
@@ -108,7 +111,7 @@ class CampaignConsole:
         self.line(f"[OK] {_LABELS.get(self.family, self.family)} | {detail}")
         if self.trials:
             attempted = sum(row["done"] for row in self.trials.values())
-            self.line(f"Trials terminales: {attempted}/80")
+            self.line(f"Trials terminales: {attempted}/{self.family_total}")
             counts = [sum(len(row[key]) for row in self.trials.values())
                       for key in ("complete", "pruned", "failed")]
             if sum(counts) == attempted and attempted:
@@ -152,6 +155,7 @@ class CampaignConsole:
                         self.line("\n" + _STAGES[name])
                     self.stage, self.family, self.fold = name, family, None
                     self.trials, self.metrics = {}, {}
+                    self.family_total = None
                     self.line(f"[INICIO] {_LABELS.get(family, family)} | {detail}")
                 elif state == "OK":
                     self._summary(detail)

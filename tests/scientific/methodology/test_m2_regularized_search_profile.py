@@ -1,7 +1,6 @@
 """Versioned RF search: 126 spectral predictors, grouped CV, no study drift."""
 from __future__ import annotations
 
-import json
 from pathlib import Path
 import pytest
 
@@ -83,11 +82,9 @@ def test_unknown_profile_fails_without_tuning():
 
 def test_legacy_size_exceptions_have_been_retired():
     root = next(parent for parent in Path(__file__).resolve().parents if (parent / "pyproject.toml").is_file())
-    assert json.loads(
-        (root / "config/code_size_legacy_exceptions.json").read_text(
-            encoding="utf-8"
-        )
-    ) == {}
+    assert not (root / "config/code_size_legacy_exceptions.json").exists()
+    from lithiumscope.tools.inspection.code_size import scan
+    assert not scan(root, maximum=300)
 
 
 def test_extra_trees_fairly_receives_class_weight_search():
