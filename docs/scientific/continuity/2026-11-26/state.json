@@ -2053,7 +2053,7 @@
     },
     "hito_C": "pending_after_m1",
     "hito_D": "deferred_until_both_models_closed",
-    "next": "post_phase6_validation_and_targeted_chemical_diagnosis_no_new_training",
+    "next": "verify_primary_georoc_provenance_and_complete_configuration_audit_no_new_training",
     "configuration_audit": {
       "date": "2026-11-29",
       "source_commit": "035de6ead2e60790b365f5baee3c59d25ca8bf1b",
@@ -2109,8 +2109,8 @@
       "historical_blocker": "remote_quota",
       "configuration_scientific_changes_blocker": "campaign_sealed; new_scientific_identity_requires_review",
       "next_decision_inputs": [
-        "validation_after_71b6d1d",
-        "targeted_chemical_provenance",
+        "georoc_harmonized_and_raw_primary_provenance",
+        "source_merge_audit",
         "configuration_consumer_audit"
       ]
     },
@@ -2148,7 +2148,7 @@
       }
     },
     "portability_audit": {
-      "state": "first_local_audit_complete_corrections_pending_revalidation",
+      "state": "local_check_passed_warnings_review_pending",
       "tool": "src/lithiumscope/tools/inspection/portability.py",
       "entrypoint": "scripts/validation/check_portability.py",
       "ci": "main_push_only",
@@ -2196,22 +2196,40 @@
         "academic_peak_system_ram_pct": 97.8
       },
       "local_validation": {
-        "commit": "06fdc6e73dfd75372f2b85eabbe15ea7d7056589",
-        "run_id": "20261129T161425Z_5cb4b466cc384239a24f59e930762299",
-        "total": 1556,
-        "passed": 1545,
-        "failed": 7,
+        "commit": "32263650485f65eb659078686b8b6d3ba747f1e5",
+        "run_id": "20261129T163802Z_3aa50939e20a4e7b93df31e2ca1839f9",
+        "total": 1561,
+        "passed": 1557,
+        "failed": 0,
         "errors": 0,
         "skipped": 4,
-        "coverage_pct": 60.25,
-        "modules": 336,
+        "coverage_pct": 59.66,
+        "modules": 337,
+        "checks_ok": 9,
         "protected_paths_changed": 0,
-        "correction_commit": "71b6d1d",
-        "revalidation_pending": true
+        "associated_criteria_passed": 161,
+        "criteria_incomplete": 5,
+        "state": "incomplete",
+        "regression_corrections_verified": true
       },
       "next_campaign_authorized": false,
       "plan": "M1_FASE6_CIERRE_Y_CONTINUIDAD_20261129.md",
-      "followup": "M1_FASE6_VALIDACION_POST_MIGRACION_20261129.md"
+      "followup": "M1_FASE6_VALIDACION_POST_MIGRACION_20261129.md",
+      "chemical_diagnosis": {
+        "state": "partial_pending_primary_provenance",
+        "verified_eda_csv": 35,
+        "verified_preparation_files": 3,
+        "aligned_oof_rows": 3420,
+        "fold5_extremes": 9,
+        "fold5_extremes_unsupported": 9,
+        "fold3_group_rows": 48,
+        "fold3_group_unsupported": 47,
+        "batch_30009_raw": 20,
+        "batch_30009_retained": 15,
+        "batch_30009_qc_excluded": 5,
+        "georoc_prepared_without_publication": 2744,
+        "document": "M1_FASE6_DIAGNOSTICO_QUIMICO_B07_20261129.md"
+      }
     }
   }
 }

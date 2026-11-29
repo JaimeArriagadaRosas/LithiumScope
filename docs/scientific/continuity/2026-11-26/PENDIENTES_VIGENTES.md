@@ -63,3 +63,7 @@ A16: cerrado localmente. Recibo complete, 360/360 archivos, lectura histórica c
 ### Validación local posterior a la migración
 
 HEAD probado 06fdc6e: 1556 tests, 1545 aprobados, 7 fallos, 4 omitidos, cobertura 60.25%, 336/336 módulos, arquitectura OK y 27 rutas protegidas intactas. Fallos y falsos positivos de portabilidad corregidos en 71b6d1d; pendiente nueva validación local. El grafo de dependencias detectó referencia a scripts/run_tests.py, también se corrigió su consumidor del menú. A03/A04/A06/A07/A11/A14 siguen abiertos. Ver [seguimiento de evidencias](M1_FASE6_VALIDACION_POST_MIGRACION_20261129.md).
+
+### Segunda validación local y B07
+
+Commit 3226365: 1561 casos, 1557 aprobados, 0 fallos/errores, 4 omitidos, 9/9 comprobaciones, 337 módulos, cobertura 59.66%, 161 criterios con evidencia asociada aprobada; validación incomplete por omisiones conocidas. Correcciones verificadas. B07: integridad y cruce OOF-EDA confirmados; 9/9 extremos del fold 5 y 47/48 del grupo problemático fold 3 fuera del soporte químico. Falta cotejo de fuente GEOROC, método, unidades y litología. Ver [diagnóstico B07](M1_FASE6_DIAGNOSTICO_QUIMICO_B07_20261129.md). No ejecutar otra campaña.
