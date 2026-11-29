@@ -89,8 +89,9 @@ def decide_development(prepared, reference, previous_tables, results, config,
         reproducible = bool(move.reproduces_original.eq(True).all())
         base_pass = bool(base.scientific_candidate_eligible.iloc[0])
         stable = bool(checks.scientific_candidate_eligible.eq(True).all())
-        eligible = base_pass and stable and reproducible and physical_complete
-        rows.append({"variant_id": name, "base_gate_pass": base_pass,
+        eligible = name != VARIANT and base_pass and stable and reproducible and physical_complete
+        rows.append({"variant_id": name, "candidate_role": "experimental_only" if name == VARIANT else "principal",
+                     "base_gate_pass": base_pass,
                      "all_repeat_gates_pass": stable, "seed_count": len(seeds),
                      "reproducible": reproducible, "physical_evidence_complete": physical_complete,
                      "physical_tolerance_certified": False, "development_nomination_eligible": eligible,

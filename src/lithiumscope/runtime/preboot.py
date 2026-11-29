@@ -170,6 +170,18 @@ def _configs_available() -> bool:
             ", ".join(missing),
         )
         return False
+    from lithiumscope.core.configuration.loading import read_config
+    from lithiumscope.model_1.fine_tuning.configuration.policy import load_policy, NAME
+    try:
+        for name in REQUIRED_CONFIGS:
+            path = CONFIG_DIR / name
+            if name == NAME:
+                load_policy(path)
+            else:
+                read_config(path)
+    except (OSError, ValueError, TypeError) as exc:
+        logger.error("Invalid configuration: %s", exc)
+        return False
     return True
 
 

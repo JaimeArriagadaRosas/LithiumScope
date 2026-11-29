@@ -21,14 +21,14 @@ APPROVED = {
     "search_spaces": {
         "profile": "refinement_v1",
         "linear_radius_fraction": 0.25,
-        "log_factor": 2
+        "log_factor": 2.0
     },
     "objective": {
         "tail_quantile": 0.9,
         "rmse_weight": 0.65,
         "tail_mae_weight": 0.25,
         "mae_weight": 0.1,
-        "baseline_floor_ppm": 1
+        "baseline_floor_ppm": 1.0
     },
     "pruning": {
         "startup_trials": 4,
@@ -153,4 +153,8 @@ def load_policy(path=None):
     path = Path(path) if path is not None else CONFIG_DIR / NAME
     if not path.is_file() or path.is_symlink():
         raise FileNotFoundError(f"Fine-tuning configuration missing or linked: {path}")
-    return validate_policy(yaml.load(path.read_text(encoding="utf-8"), Loader=UniqueKeyLoader))
+    try:
+        payload = yaml.load(path.read_text(encoding="utf-8"), Loader=UniqueKeyLoader)
+    except yaml.YAMLError as exc:
+        raise ValueError(f"Invalid fine-tuning YAML: {path.name}") from exc
+    return validate_policy(payload)

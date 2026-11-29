@@ -6,7 +6,7 @@ from typing import Any
 
 import yaml
 
-from lithiumscope.core.configuration.schema import validate_config
+from lithiumscope.core.configuration.schema import ConfigurationSchemaError, validate_config
 from lithiumscope.core.paths import CONFIG_DIR
 
 
@@ -27,11 +27,27 @@ def _ensure_packaged_config_defaults() -> None:
                 shutil.copyfile(source, target)
 
 
+class UniqueKeyLoader(yaml.SafeLoader):
+    def construct_mapping(self, node, deep=False):
+        result = super().construct_mapping(node, deep=deep)
+        if len(result) != len(node.value):
+            raise ConfigurationSchemaError("Duplicate YAML configuration key")
+        return result
+
+
+def read_config(path: Path) -> dict[str, Any]:
+    """Read without provisioning defaults; report malformed or duplicate keys."""
+    with path.open("r", encoding="utf-8") as handle:
+        try:
+            payload = yaml.load(handle, Loader=UniqueKeyLoader)
+        except yaml.YAMLError as exc:
+            raise ConfigurationSchemaError(f"Invalid YAML: {path.name}") from exc
+    return validate_config(path.stem, payload)
+
+
 def load_config(name: str) -> dict[str, Any]:
     path = Path(name)
-    config_name = path.stem
     if not path.suffix:
-        config_name = name
         path = CONFIG_DIR / f"{name}.yaml"
     elif not path.is_absolute():
         path = CONFIG_DIR / path
@@ -39,6 +55,4 @@ def load_config(name: str) -> dict[str, Any]:
         _ensure_packaged_config_defaults()
     if not path.exists():
         raise FileNotFoundError(f"Configuration file not found: {path}")
-    with path.open("r", encoding="utf-8") as handle:
-        payload = yaml.safe_load(handle) or {}
-    return validate_config(config_name, payload)
+    return read_config(path)

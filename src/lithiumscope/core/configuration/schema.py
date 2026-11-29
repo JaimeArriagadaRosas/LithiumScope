@@ -7,6 +7,11 @@ CURRENT_SCHEMA_VERSION = 1
 _REQUIRED_SECTIONS = {
     "app": {"app", "paths"},
     "resources": {"resources"},
+    "logging": {"logging"},
+    "distribution": {"github"},
+    "prediction": {"interpretation", "demonstration"},
+    "model_1_fine_tuning": {"spatial", "academic", "search_spaces", "objective", "pruning",
+                            "treatments", "extrapolation", "robustness", "references"},
     "model_1": {"model", "data", "validation", "optimization", "competition"},
     "model_2": {"model", "imagery", "training", "validation", "competition"},
 }
@@ -17,8 +22,10 @@ class ConfigurationSchemaError(ValueError):
 
 
 def validate_config(name: str, payload: dict[str, Any]) -> dict[str, Any]:
+    if not isinstance(payload, dict):
+        raise ConfigurationSchemaError(f"Config {name!r} must be a mapping.")
     version = payload.get("schema_version")
-    if version != CURRENT_SCHEMA_VERSION:
+    if type(version) is not int or version != CURRENT_SCHEMA_VERSION:
         raise ConfigurationSchemaError(
             f"Config {name!r} uses schema_version={version!r}; "
             f"expected {CURRENT_SCHEMA_VERSION}."
@@ -30,4 +37,7 @@ def validate_config(name: str, payload: dict[str, Any]) -> dict[str, Any]:
         raise ConfigurationSchemaError(
             f"Config {name!r} is missing required sections: {', '.join(missing)}"
         )
+    for section in required:
+        if not isinstance(payload[section], dict):
+            raise ConfigurationSchemaError(f"Config {name!r} section {section!r} must be a mapping.")
     return payload

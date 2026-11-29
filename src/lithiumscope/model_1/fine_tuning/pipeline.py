@@ -38,7 +38,7 @@ def _persist_preflight(verified):
     destination = _safe_directory(artifact(base, "preflight", f"preflight_{identity[:16]}"), root)
     existing = destination / "preflight.json"
     if existing.exists():
-        if json.loads(existing.read_text(encoding="utf-8")) != verified.report:
+        if canonical_json_hash(json.loads(existing.read_text(encoding="utf-8"))) != identity:
             raise ValueError("Existing preflight differs from its identity")
         return existing
     path = write_json(destination / "preflight.json", verified.report)

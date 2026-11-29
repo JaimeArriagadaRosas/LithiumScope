@@ -4,8 +4,8 @@ from __future__ import annotations
 import math
 from numbers import Real
 
-from lithiumscope.model_1.fine_tuning.contracts import POLICY
-from lithiumscope.model_1.training.preprocessing.treatment_policy import search_space
+from lithiumscope.model_1.fine_tuning.contracts import POLICY, EFFECTIVE_CONFIG
+from lithiumscope.model_1.training.preprocessing.treatment_policy import OPTIONS
 
 
 class LocalTrial:
@@ -51,8 +51,20 @@ class LocalTrial:
         return self.trial.suggest_categorical(name, choices)
 
 
+def configured_space(algorithm, base):
+    """Reuse original algorithm ranges and consume the reviewed treatment list."""
+    choices = EFFECTIVE_CONFIG["treatments"][algorithm]
+    if not choices or not set(choices) <= set(OPTIONS[algorithm]):
+        raise ValueError("Unsupported treatment in fine-tuning configuration")
+
+    def space(trial):
+        return {**base(trial), "treatment_policy": trial.suggest_categorical("treatment_policy", choices)}
+
+    return space
+
+
 def local_space(algorithm, base, center, policy=POLICY):
-    original = search_space(algorithm, base, "refinement_v1")
+    original = configured_space(algorithm, base)
 
     def space(trial):
         proxy = LocalTrial(trial, center, policy)

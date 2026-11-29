@@ -29,7 +29,7 @@ def optimize_academic_train(family, x, y, groups, schema, device, *, fold, stora
     from optuna.samplers import TPESampler
     from optuna.pruners import MedianPruner
     from lithiumscope.model_1.training.factory import build_pipeline, get_algorithm
-    from lithiumscope.model_1.training.preprocessing.treatment_policy import search_space
+    from lithiumscope.model_1.fine_tuning.search_space import configured_space
     from lithiumscope.model_1.training.preprocessing.spatial_tabnet import fit_regression_estimator
 
     storage = Path(storage_path).resolve()
@@ -37,7 +37,7 @@ def optimize_academic_train(family, x, y, groups, schema, device, *, fold, stora
         raise ValueError("Academic study must use independent storage")
     seed = SEED + fold
     splits = random_splits(x, y, seed=seed)
-    space = search_space(family, get_algorithm(family).module.optuna_space, "refinement_v1")
+    space = configured_space(family, get_algorithm(family).module.optuna_space)
 
     def factory(params):
         return build_pipeline(family, device, SEED, schema, params, target_transform="identity")

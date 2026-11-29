@@ -7,11 +7,20 @@ from lithiumscope.cli.prompts import choose
 
 def _run_m1():
     from lithiumscope.core.logging.session import run_log, get_logger
-    from lithiumscope.model_1.fine_tuning.pipeline import run_development_campaign
 
     print("FINE-TUNING M1 | DESARROLLO CIENTÍFICO")
-    print("Máximo: 2.635 ajustes; sin promoción ni ajuste final sobre toda la cohorte.")
+    print("Sin promoción ni ajuste final sobre toda la cohorte.")
     try:
+        from lithiumscope.model_1.fine_tuning.pipeline import run_development_campaign
+        from lithiumscope.model_1.fine_tuning.contracts import POLICY
+        from lithiumscope.model_1.fine_tuning.academic.protocol import academic_contract
+        from lithiumscope.model_1.fine_tuning.extrapolation.protocol import extrapolation_contract
+        from lithiumscope.model_1.fine_tuning.robustness import robustness_contract
+
+        maximum = sum(contract["max_inner_fits"] + contract["max_outer_fits"] for contract in
+                      (POLICY.contract(), academic_contract(), extrapolation_contract()))
+        maximum += robustness_contract()["additional_fits_max"]
+        print(f"Máximo: {maximum:,} ajustes.".replace(",", "."))
         from lithiumscope.resources.detection.device import detect_device
 
         device = detect_device(prefer_gpu=False)

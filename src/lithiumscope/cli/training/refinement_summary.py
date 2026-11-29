@@ -46,3 +46,14 @@ def show_campaign_summary(directory):
     print("Promoción automática: NO | Holdout independiente: NO")
     print(f"Informe: {directory / 'development_report.xlsx'}")
     print("=" * 72)
+
+
+if __name__ == "__main__":
+    import argparse
+    from lithiumscope.core.paths import PROJECT_ROOT
+    from lithiumscope.model_1.fine_tuning.storage_layout import BASE, artifact
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("summary_id")
+    args = parser.parse_args()
+    show_campaign_summary(artifact(PROJECT_ROOT / BASE, "summary", args.summary_id))

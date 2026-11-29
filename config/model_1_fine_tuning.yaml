@@ -9,13 +9,13 @@ spatial:
 search_spaces:
   profile: refinement_v1
   linear_radius_fraction: 0.25
-  log_factor: 2
+  log_factor: 2.0
 objective:
   tail_quantile: 0.9
   rmse_weight: 0.65
   tail_mae_weight: 0.25
   mae_weight: 0.1
-  baseline_floor_ppm: 1
+  baseline_floor_ppm: 1.0
 pruning:
   startup_trials: 4
   warmup_folds: 2
@@ -36,7 +36,7 @@ extrapolation:
   role: experimental_only
 robustness:
   seeds: [42,43,44]
-  reproduction_tolerance: 1e-8
+  reproduction_tolerance: 1.0e-8
 references:
   source_run: training_20261128_113054_m0300_84bb154a
   diagnosis: diagnosis_20261128T181658Z_b30f7f5e
