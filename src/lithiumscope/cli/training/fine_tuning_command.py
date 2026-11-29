@@ -22,6 +22,13 @@ def _run_m1():
             with compact_refinement_console():
                 directory = run_development_campaign(device, confirmed=True)
         print(f"[OK] Evidencia de desarrollo M1 verificada: {directory}")
+        from lithiumscope.cli.training.refinement_summary import show_campaign_summary
+
+        try:
+            show_campaign_summary(directory)
+        except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+            get_logger("cli.fine_tuning").warning("Unable to display consolidated summary: %s", exc)
+            print(f"[AVISO] Resumen de consola no disponible: {exc}. Consulte los informes guardados.")
         print("Revise la evidencia consolidada antes de seleccionar un candidato.")
     except (OSError, ValueError, RuntimeError, KeyError, ImportError, AssertionError, TypeError) as exc:
         get_logger("cli.fine_tuning").exception("M1 refinement failed")
