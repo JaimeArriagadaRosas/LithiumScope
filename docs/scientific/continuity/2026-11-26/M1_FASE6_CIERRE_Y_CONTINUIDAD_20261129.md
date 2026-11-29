@@ -87,3 +87,7 @@ Logs solicitados:
 - logs/sessions/session_20261129T123440_065565Z_0314e3e9f9/operations/model_1_academic_refinement_20261129T133643_446517Z_d9c00d666d/{operation.log,resources.jsonl}
 
 Los hashes externos exactos están en summary.json. No compartir archivos privados innecesarios. Reorganización b0dc640; configuración a638649; consumo/preboot/decisión 04bf374. Cambios publicados no equivalen a pruebas locales aprobadas. No declarar cierre M1.
+
+## Actualización: ejecución local posterior a migración
+
+Migración complete (360/360), lectura de resumen y diagnóstico `diagnosis_phase6_7e0830a17a25ca013bd3` correctos. Todas las referencias externas se verificaron en origen; logs recibidos y hash coincidente. El script temporal fue retirado en 71b6d1d; los comandos históricos de migración anteriores no deben ejecutarse otra vez. Consultar [seguimiento de validación](M1_FASE6_VALIDACION_POST_MIGRACION_20261129.md) para resultados, coste, incidencias y próximos pasos.

@@ -4,7 +4,7 @@ Fuente operativa: [PLAN_CIERRE_INTEGRAL.md](PLAN_CIERRE_INTEGRAL.md) y state.jso
 
 ## Condición de continuidad
 
-Fase 6 M1 concluida; consola y Finetuning.zip recibidos. 480 intentos terminales, cero candidatos espaciales y cero candidatos académicos con ambos objetivos. Ver [cierre y continuidad aprobada](M1_FASE6_CIERRE_Y_CONTINUIDAD_20261129.md). Aplicar migración v2 con escritores detenidos después del pull; no iniciar otra campaña ni alterar evidencia sellada.
+Fase 6 M1 concluida; consola y Finetuning.zip recibidos. 480 intentos terminales, cero candidatos espaciales y cero candidatos académicos con ambos objetivos. Ver [cierre y continuidad aprobada](M1_FASE6_CIERRE_Y_CONTINUIDAD_20261129.md). Migración v2 completada y comprobada localmente; no iniciar otra campaña ni alterar evidencia sellada.
 
 ## Pendientes aprobados, por condición de desbloqueo
 
@@ -58,4 +58,8 @@ Implementada en herramienta de inspección, script y CI de main, y conectada a v
 
 ## Continuidad posterior al cierre de fase 6
 
-A16: layout v2 y migración temporal implementados; pendiente dry-run, recibo, lectura y retiro. A08: YAML especializado, defaults y consumidores publicados. B01–B05: resultados recibidos y diagnosticados, auditoría reproducible implementada; faltan logs e insumos externos. B07–B10: diagnóstico químico dirigido, ampliación independiente, ablaciones/optimización adaptativa y nueva identidad aprobada antes de ejecutar. Consultar [plan detallado](M1_FASE6_CIERRE_Y_CONTINUIDAD_20261129.md) para estados, métricas, comandos y aceptación. No confundir implementación con validación local.
+A16: cerrado localmente. Recibo complete, 360/360 archivos, lectura histórica correcta, diagnóstico complete (184 referencias, cero sin resolver). Script temporal retirado en 71b6d1d; registro de reubicaciones conservado. A08: YAML especializado, defaults y consumidores publicados. B01–B05: auditoría reproducible ejecutada, hash coincidente y 184 referencias verificadas localmente, cero sin resolver; cuatro logs recibidos y hashes comprobados. Falta diagnóstico químico dirigido B07, diseño de ablaciones y validación independiente. B07–B10: diagnóstico químico dirigido, ampliación independiente, ablaciones/optimización adaptativa y nueva identidad aprobada antes de ejecutar. Consultar [plan detallado](M1_FASE6_CIERRE_Y_CONTINUIDAD_20261129.md) para estados, métricas, comandos y aceptación. No confundir implementación con validación local.
+
+### Validación local posterior a la migración
+
+HEAD probado 06fdc6e: 1556 tests, 1545 aprobados, 7 fallos, 4 omitidos, cobertura 60.25%, 336/336 módulos, arquitectura OK y 27 rutas protegidas intactas. Fallos y falsos positivos de portabilidad corregidos en 71b6d1d; pendiente nueva validación local. El grafo de dependencias detectó referencia a scripts/run_tests.py, también se corrigió su consumidor del menú. A03/A04/A06/A07/A11/A14 siguen abiertos. Ver [seguimiento de evidencias](M1_FASE6_VALIDACION_POST_MIGRACION_20261129.md).

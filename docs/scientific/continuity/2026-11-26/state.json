@@ -2053,15 +2053,15 @@
     },
     "hito_C": "pending_after_m1",
     "hito_D": "deferred_until_both_models_closed",
-    "next": "finish_current_campaign_without_checkout_change; verify_final_evidence_and_review_configuration_audit; validate_published_independent_changes_then_decide_remaining_work",
+    "next": "post_phase6_validation_and_targeted_chemical_diagnosis_no_new_training",
     "configuration_audit": {
       "date": "2026-11-29",
       "source_commit": "035de6ead2e60790b365f5baee3c59d25ca8bf1b",
       "implementation_commit": "bf0494ab0e20a1e055227306c8738a334fe43735",
-      "status": "independent_changes_published_pending_local_validation",
+      "status": "specialized_policy_published_general_audit_pending",
       "document": "docs/operations/CONFIGURATION_AUDIT.md",
       "legacy_size_exemptions_removed": true,
-      "packaged_defaults_count": 8,
+      "packaged_defaults_count": 9,
       "dependency_inventory_completed": true,
       "dependency_versions_checked": false,
       "full_consumer_inventory_complete": false,
@@ -2099,12 +2099,18 @@
         "A12",
         "A13",
         "A14",
-        "A15"
+        "A15",
+        "A16",
+        "B07",
+        "B08",
+        "B09",
+        "B10"
       ],
       "historical_blocker": "remote_quota",
-      "configuration_scientific_changes_blocker": "seal_current_campaign_then_joint_decisions",
+      "configuration_scientific_changes_blocker": "campaign_sealed; new_scientific_identity_requires_review",
       "next_decision_inputs": [
-        "final_m1_campaign_evidence",
+        "validation_after_71b6d1d",
+        "targeted_chemical_provenance",
         "configuration_consumer_audit"
       ]
     },
@@ -2142,14 +2148,70 @@
       }
     },
     "portability_audit": {
-      "state": "implemented_pending_full_repository_audit_and_local_validation",
+      "state": "first_local_audit_complete_corrections_pending_revalidation",
       "tool": "src/lithiumscope/tools/inspection/portability.py",
-      "entrypoint": "scripts/check_portability.py",
+      "entrypoint": "scripts/validation/check_portability.py",
       "ci": "main_push_only",
       "local_preflight": true,
-      "first_audit_pending": true,
+      "first_audit_pending": false,
       "documentation": "docs/quality/PATH_PORTABILITY.md",
       "scientific_sources_changed": false
+    },
+    "phase6_final": {
+      "state": "completed_no_eligible_candidate",
+      "source_commit": "562fe83b",
+      "spatial_run": "spatial_37cbd70d2459084cb71c",
+      "academic_run": "academic_887354853c592391bf3f",
+      "summary": "summary_a88d9481e442af0ebd79",
+      "attempts": 480,
+      "completed": 377,
+      "pruned": 103,
+      "failed": 0,
+      "spatial_nominee": null,
+      "academic_numeric_target_candidates": [],
+      "independent_holdout": false,
+      "promotion": false,
+      "release_eligible": false,
+      "migration": {
+        "state": "complete",
+        "files_verified": 360,
+        "scientific_payloads_changed": false,
+        "temporary_script_retired_commit": "71b6d1d"
+      },
+      "diagnosis": {
+        "id": "diagnosis_phase6_7e0830a17a25ca013bd3",
+        "state": "complete",
+        "fits": 0,
+        "sha256": "a3df3c7e9262da7deb112960c56d969bc31e31a5ae419a679c5db9592b4c6f28",
+        "verified_inputs": 184,
+        "unresolved": 0,
+        "uploaded_log_hashes_verified": 4
+      },
+      "resources": {
+        "spatial_seconds": 3625.031,
+        "academic_seconds": 5745.954,
+        "catboost_spatial_seconds": 1576.53,
+        "catboost_academic_seconds": 3690.86,
+        "spatial_peak_system_ram_pct": 99.9,
+        "academic_peak_system_ram_pct": 97.8
+      },
+      "local_validation": {
+        "commit": "06fdc6e73dfd75372f2b85eabbe15ea7d7056589",
+        "run_id": "20261129T161425Z_5cb4b466cc384239a24f59e930762299",
+        "total": 1556,
+        "passed": 1545,
+        "failed": 7,
+        "errors": 0,
+        "skipped": 4,
+        "coverage_pct": 60.25,
+        "modules": 336,
+        "protected_paths_changed": 0,
+        "correction_commit": "71b6d1d",
+        "revalidation_pending": true
+      },
+      "next_campaign_authorized": false,
+      "plan": "M1_FASE6_CIERRE_Y_CONTINUIDAD_20261129.md",
+      "followup": "M1_FASE6_VALIDACION_POST_MIGRACION_20261129.md"
     }
   }
 }
