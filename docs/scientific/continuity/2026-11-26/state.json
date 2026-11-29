@@ -1735,5 +1735,48 @@
       "preview_only_available": true,
       "new_cli_tests_pending": true
     }
+  },
+  "current_workflow": {
+    "date": "2026-11-28",
+    "branch": "feat/m1-fine-tuning",
+    "baseline_commit": "d76e6e97aa3a9d56c8f6848c5369c5c672316842",
+    "hito_A": {
+      "state": "reorganized_local_integral_validation_pending",
+      "critical_inputs_verified_before_push": 102,
+      "focused_tests_before_push": 44,
+      "integral_validation_pending": true,
+      "maintenance_reaudit_pending": true
+    },
+    "historical": {
+      "portable_selection": {
+        "state": "verified_local",
+        "files": 14,
+        "bytes": 309702,
+        "sha256": "da831fa4803dc378a911dc8105bc4eeb01e6122d5a5a108f03d9f392f5218605"
+      },
+      "manual_snapshot": {
+        "state": "verification_pending_remote_quota",
+        "selected_occurrences": 17260,
+        "selected_bytes": 1106411667,
+        "last_observed_processed": 16000,
+        "archive": "results/packaging/historical/manual_<id>/development-history.zip",
+        "receipt_required": true,
+        "originals_retained": true,
+        "publication_authorized": false
+      },
+      "temporary_tools_retirement": "deferred_until_manual_verification"
+    },
+    "hito_B": {
+      "phase_5_4": "partial_reference_review_pending",
+      "source_run": "training_20261128_113054_m0300_84bb154a",
+      "parameter_recovery_inputs_verified_before_push": 46,
+      "phase_6": "implemented_execution_not_authorized_preflight_pending",
+      "phase_7": "pending",
+      "fits_authorized": false,
+      "promotion_authorized": false
+    },
+    "hito_C": "pending_after_m1",
+    "hito_D": "deferred_until_both_models_closed",
+    "next": "audit_relocated_consumers_then_local_software_validation_maintenance_and_m1_preflight"
   }
 }
