@@ -2053,7 +2053,7 @@
     },
     "hito_C": "pending_after_m1",
     "hito_D": "deferred_until_both_models_closed",
-    "next": "review_macusani_primary_table_and_complete_m1_data_lifecycle_audit_before_ablations",
+    "next": "run_paired_lifecycle_audit_and_review_primary_macusani_and_mamani_raw_sources",
     "configuration_audit": {
       "date": "2026-11-29",
       "source_commit": "035de6ead2e60790b365f5baee3c59d25ca8bf1b",
@@ -2110,8 +2110,9 @@
       "historical_blocker": "remote_quota",
       "configuration_scientific_changes_blocker": "campaign_sealed; new_scientific_identity_requires_review",
       "next_decision_inputs": [
+        "paired_lifecycle_audit",
         "macusani_primary_table_3778",
-        "data_lifecycle_audit",
+        "mamani_original_mirror",
         "configuration_consumer_audit"
       ]
     },
@@ -2278,11 +2279,25 @@
       },
       "data_lifecycle_audit": {
         "id": "B11",
-        "state": "proposed_documented_pending_execution",
+        "state": "paired_audit_implemented_pending_local_execution",
         "scope": "all_m1_sources_acquisition_to_fold_matrix",
         "reason": "historical_metadata_loss_not_detected_by_processed_data_checks",
         "requires_field_level_lineage": true,
-        "training_authorized": false
+        "training_authorized": false,
+        "implementation_commit": "684fbda16c3e18de166331f31b97956bea40285a",
+        "entrypoint": "lithiumscope.model_1.diagnostics.data_lifecycle",
+        "document": "M1_AUDITORIA_CICLO_DATOS_B11_20261129.md",
+        "category_profile_preliminary": {
+          "volcanic": 1681,
+          "plutonic": 321,
+          "pyroclastic": 170,
+          "metamorphic": 8,
+          "other": 134,
+          "unknown": 430
+        },
+        "primary_workbook": "data/raw/model_1/primary_sources/macusani/3778-1_EC_BulkSample_Analyses_TorroetalMACUSANI.xlsx",
+        "primary_workbook_received": false,
+        "mamani_raw_received": false
       }
     }
   }

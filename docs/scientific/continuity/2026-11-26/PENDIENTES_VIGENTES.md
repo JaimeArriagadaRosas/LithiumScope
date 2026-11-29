@@ -79,3 +79,7 @@ Commit 3226365: 1561 casos, 1557 aprobados, 0 fallos/errores, 4 omitidos, 9/9 co
 ### Verificación de los cinco archivos del candidato
 
 Candidato 10ba552ad7e7fa580968319b9483070fffc43c8a278e13e029256bcb896d46a5: identidad y cuatro hashes verificados. 4765 filas conservadas, 111 de 114 columnas originales idénticas; solo tres metadatos restaurados, 17 campos de trazabilidad añadidos. 2982 coincidencias verificadas contra el export filtrado, cuatro ambiguas sin asignar, 118 códigos de citas utilizados resueltos en 899 entradas. Restauración candidata verificada; B07 espera Excel Macusani y B11 sigue abierto. No activar candidato ni reentrenar. Ver [verificación](M1_GEOROC_RESTAURACION_Y_FUENTES_20261129.md).
+
+### B11 — auditoría de preparación e inferencia
+
+Implementación incremental 684fbda, pendiente ejecución local. Revisión categórica preliminar: 134/2744 GEOROC quedan en other, con litologías informadas; revisión versionada necesaria. El diagnóstico compara la matriz congelada y candidata, exclusiones y paridad de inferencia sin fits. Falta Excel Macusani (guardar bajo data/raw/model_1/primary_sources/macusani/) y espejo Mamani original; no activar candidato. Ver [auditoría B11](M1_AUDITORIA_CICLO_DATOS_B11_20261129.md).
