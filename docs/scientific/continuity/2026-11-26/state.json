@@ -1877,8 +1877,8 @@
       "phase_5_4": "partial_six_evaluated_zero_eligible_no_repeat_authorized",
       "source_run": "training_20261128_113054_m0300_84bb154a",
       "parameter_recovery_inputs_verified_before_push": 46,
-      "phase_6": "direct_menu_campaign_enabled_pending_local_regression",
-      "phase_7": "pending_campaign_results",
+      "phase_6": "running_reported_by_user_preliminary_console_only",
+      "phase_7": "pending_final_evidence_and_scientific_audit",
       "fits_authorized": false,
       "promotion_authorized": false,
       "relative_winner": "random_forest__identity",
@@ -1998,10 +1998,61 @@
           "incompatible_identity": "diagnose_and_preserve_existing_execution_no_automatic_new_budget",
           "menu_additions_authorized": false
         }
+      },
+      "campaign_observation": {
+        "date": "2026-11-29",
+        "source": "user_supplied_console_excerpt",
+        "spatial_terminal_trials": 228,
+        "spatial_planned_trials": 240,
+        "completed_trials": 179,
+        "pruned_trials": 49,
+        "observed_failed_trials": 0,
+        "completed_outer_folds": 14,
+        "planned_outer_folds": 15,
+        "last_observed": "catboost fold 5 terminal trials 4/16",
+        "rf_rmse": [
+          14.5269,
+          12.2309,
+          36.7723,
+          9.9259,
+          332.0793
+        ],
+        "hgb_rmse": [
+          16.4066,
+          11.1007,
+          38.3794,
+          9.7579,
+          333.9718
+        ],
+        "catboost_rmse": [
+          16.1421,
+          16.9831,
+          43.6193,
+          13.2192,
+          null
+        ],
+        "rare_group_selected": 11,
+        "final_evidence_received": false,
+        "interpretation": "preliminary; prioritize fold 3/5 support and extrapolation; no causal or release conclusion"
+      },
+      "console_improvement": {
+        "state": "implemented_pending_local_validation",
+        "presentation_only": true,
+        "menu": "2 -> 2 -> 1",
+        "commits": [
+          "2107914",
+          "f5b89b1",
+          "bd915a6",
+          "dab6591",
+          "d11525d"
+        ],
+        "scientific_source_modified": false,
+        "apply_after_current_execution": true,
+        "local_tests_executed": false
       }
     },
     "hito_C": "pending_after_m1",
     "hito_D": "deferred_until_both_models_closed",
-    "next": "pull_run_focused_storage_menu_refinement_regressions_then_execute_direct_menu_2_2_1_if_passed; review_consolidated_results"
+    "next": "allow_current_campaign_to_finish_without_checkout_change; receive_final_evidence; evaluate scientific outcomes and proposed directed refinement; validate presentation locally"
   }
 }
