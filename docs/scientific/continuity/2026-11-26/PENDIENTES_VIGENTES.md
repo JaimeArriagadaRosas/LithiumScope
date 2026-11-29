@@ -91,3 +91,7 @@ Auditoría 313e22c: 3 pruebas aprobadas, 11/11 comprobaciones, 9/9 hashes, 3420 
 ### Intervención 1 B07/B11 — QC de base analítica
 
 Diagnóstico y política de revisión implementados en bf2f419; 20 muestras cotejadas, cinco totales inclusivos en rango pese a exclusión histórica; nueve MgO b.d.l. convertidos a cero (siete retenidos y dos excluidos). No admisión ni modificaciones de valores. Pendiente verificación local, decisión de política común por fuente y censura. Ver [QC de base analítica](M1_QC_BASE_ANALITICA_20261129.md). Próxima intervención: deduplicación y reconciliación Mamani.
+
+### Intervenciones B07/B11 — QC verificado y deduplicación
+
+9520ee1: 11 pruebas aprobadas y diagnóstico primario review_complete, 3/3 hashes, 20/20 identidades, 0 conflictos; cinco exclusiones históricas con total inclusivo en rango, nueve MgO censurados. No se admite automáticamente ninguna fila. ff84b10: deduplicación restringida a misma fuente/archivo, origen desconocido retenido y diagnóstico Mamani por 101 campos. 1779/1779 filas históricas equivalentes, dos coincidencias múltiples idénticas y siete filas crudas distintas no representadas, una con Li. Ver [reconciliación](M1_DEDUPLICACION_RECONCILIACION_20261129.md). Pendiente validación local, revisión de solapamiento y litologías, QC común y consumidores. No regenerar congelado ni entrenar.

@@ -2053,7 +2053,7 @@
     },
     "hito_C": "pending_after_m1",
     "hito_D": "deferred_until_both_models_closed",
-    "next": "verify_primary_qc_diagnostic_then_reconcile_mamani_deduplication",
+    "next": "verify_mamani_reconciliation_and_source_scoped_deduplication_then_review_georoc_overlap_and_lithology",
     "configuration_audit": {
       "date": "2026-11-29",
       "source_commit": "035de6ead2e60790b365f5baee3c59d25ca8bf1b",
@@ -2110,9 +2110,10 @@
       "historical_blocker": "remote_quota",
       "configuration_scientific_changes_blocker": "campaign_sealed; new_scientific_identity_requires_review",
       "next_decision_inputs": [
-        "primary_qc_local_report",
-        "mamani_duplicate_and_field_reconciliation",
+        "mamani_reconciliation_local_report",
+        "georoc_and_cross_source_overlap",
         "versioned_category_csv_contract",
+        "common_qc_and_censoring_policy",
         "configuration_consumer_audit"
       ]
     },
@@ -2322,7 +2323,7 @@
         "historical_contracts_preserved": true,
         "new_training_identity_required": true,
         "analytical_balance": {
-          "state": "test_expectation_fix_pending_local_revalidation",
+          "state": "primary_review_verified_policy_consolidation_pending",
           "commit": "bf2f419895310d8867af2bb50747fce5b40a584b",
           "entrypoint": "lithiumscope.model_1.diagnostics.primary_qc",
           "document": "M1_QC_BASE_ANALITICA_20261129.md",
@@ -2356,7 +2357,28 @@
             "seconds": 2.4,
             "failure_cause": "case_sensitive_regex_in_test_expectation",
             "validator_rejected_invalid_methods": true
-          }
+          },
+          "validated_commit": "9520ee13721fc31632eb0e59829a19e98a8a8cba",
+          "run_id": "audit_3df7fd49a7f0473f90e078bcf3745a26",
+          "local_tests_passed": 11,
+          "artifact_hashes_verified": 3,
+          "verified_identities": 20,
+          "balance_review_issues": 0
+        },
+        "deduplication": {
+          "state": "source_scoped_rule_and_mamani_audit_implemented_pending_local_validation",
+          "implementation_commit": "ff84b1075ed6261d73cb9b927a6429da18d068d6",
+          "raw_rows": 1788,
+          "historical_rows": 1779,
+          "historical_rows_equivalent": 1779,
+          "historical_rows_multiple_equivalent": 2,
+          "fields_compared": 101,
+          "raw_rows_unrepresented": 7,
+          "unrepresented_with_target": 1,
+          "cross_source_auto_deduplication": false,
+          "training_admission_authorized": false,
+          "frozen_source_changed": false,
+          "entrypoint": "lithiumscope.model_1.diagnostics.mamani_reconciliation"
         }
       }
     }
