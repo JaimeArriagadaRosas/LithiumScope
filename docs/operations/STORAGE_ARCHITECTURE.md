@@ -196,3 +196,7 @@ Los destinos de campanas historicas no disponibles tambien se actualizaron, sin 
 ### Resultados de tests y retencion
 
 Los resultados de la suite completa se guardan en results/tests/validation/runs y los focalizados en results/tests/focused/runs. Los indices no duplican evidencia. Los resultados se vinculan con su sesion y huella del codigo local; un pytest aprobado no implica una validacion integral aprobada. Los resultados previos sustituidos se retiran con recibos de resumen y hashes, manteniendo los logs. Las referencias activas protegen la evidencia. Baseline y historical_fixtures permanecen sellados mientras subsista su contexto historico.
+
+### Estado vigente después de la reorganización local (d76e6e9)
+
+La arquitectura física de results y logs se migró y publicó el código correspondiente; se conservaron 102 entradas críticas verificadas y los manifiestos congelados. Las últimas comprobaciones focalizadas previas al push aprobaron 44 pruebas, no una suite integral. Pendientes: nueva validación integral, diagnóstico de opción 6 y preflight M1 sin fits. Histórico ampliado privado manual iniciado, cierre/recibo sin confirmar; no retirar originales ni código temporal de recuperación hasta comprobarlo. E4/E5 no se habilitan. Ver la actualización vigente de EVIDENCE_LIFECYCLE.md y PLAN_CIERRE_INTEGRAL.md; las descripciones cronológicas anteriores no son el estado actual.
