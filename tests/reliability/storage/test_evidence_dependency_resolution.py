@@ -1,6 +1,8 @@
 """Regression coverage for reference semantics; no historical evidence mutation."""
 import json
 
+import pytest
+
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.results.packaging.audit import run_audit
 
@@ -71,3 +73,38 @@ def test_relocated_m1_reference_resolves_without_rewriting_manifest(tmp_path):
     edges, _, _ = dependencies(tmp_path)
     assert any(e["target"] == file.relative_to(tmp_path).as_posix() and e["status"] == "verified" for e in edges)
     assert file_sha256(source) == before
+
+
+def test_maintenance_protects_relocated_frozen_preflight(tmp_path):
+    from lithiumscope.results.packaging.cache_cleanup import _preflight_protection
+
+    previous = "results/generalization/model_1_integral_spatial_recovery/run/predictions.csv"
+    current = "results/model_1/experiments/integration/spatial_recovery/run/predictions.csv"
+    payload = put(tmp_path, current, "truth,prediction\n1,2\n")
+    digest = file_sha256(payload)
+    report = put(tmp_path, "results/model_1/fine_tuning/preflight_test/preflight.json",
+                 {"state": "complete", "fits": 0, "inputs": {previous: digest}})
+    original = file_sha256(report)
+    rows = [{"path": report.relative_to(tmp_path).as_posix(), "hash_state": "verified",
+             "sha256": original, "mtime_ns": str(report.stat().st_mtime_ns)}]
+    protected, latest = _preflight_protection(tmp_path, rows)
+    assert {previous, current} <= protected
+    assert latest[current] == digest
+    assert previous not in latest
+    assert file_sha256(report) == original
+    payload.write_text("changed", encoding="utf-8")
+    with pytest.raises(ValueError, match="Changed or unsafe file"):
+        _preflight_protection(tmp_path, rows)
+
+
+def test_maintenance_rejects_conflicting_relocated_digests(tmp_path):
+    from lithiumscope.results.packaging.cache_cleanup import _preflight_protection
+
+    previous = "results/model_1/final_data_preparation/run/manifest.json"
+    current = "results/model_1/data_preparation/preparation/run/manifest.json"
+    report = put(tmp_path, "results/model_1/fine_tuning/preflight_test/preflight.json",
+                 {"state": "complete", "fits": 0, "inputs": {previous: "a" * 64, current: "b" * 64}})
+    rows = [{"path": report.relative_to(tmp_path).as_posix(), "hash_state": "verified",
+             "sha256": file_sha256(report), "mtime_ns": str(report.stat().st_mtime_ns)}]
+    with pytest.raises(ValueError, match="Conflicting digests"):
+        _preflight_protection(tmp_path, rows, verify_live=False)
