@@ -6,6 +6,7 @@ from pathlib import Path
 
 from lithiumscope.results.packaging.inventory import reparse
 from lithiumscope.core.hashing import file_sha256
+from lithiumscope.results.organization.relocations import canonical_reference
 
 
 def _config(root, rows):
@@ -56,7 +57,7 @@ def review_dependencies(root, rows, missing):
         classification = "unresolved_requires_review"
         if (edge["kind"] == "configuration_reference" and edge["status"] == "missing"
                 and edge["owner"].startswith("results/model_2/eda/")):
-            classification = routes.get(edge["target"], classification)
+            classification = routes.get(canonical_reference(edge["target"]), classification)
         reviewed.append({**edge, "classification": classification,
                          "historical_availability_verified": False,
                          "deletion_authorized": False})
