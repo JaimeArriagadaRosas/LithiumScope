@@ -1,4 +1,4 @@
-"""Orchestrate a separate academic run; authorization remains disabled."""
+"""Orchestrate a separate academic run with explicit development authorization."""
 from __future__ import annotations
 
 from dataclasses import asdict
@@ -18,8 +18,10 @@ def run_academic(device):
     return execute_verified_academic(verify_preflight(), device)
 
 
-def execute_verified_academic(verified, device):
-    """Private orchestration for the future authorized phase, independent of spatial results."""
+def execute_verified_academic(verified, device, *, confirmed=False):
+    """Authorized development orchestration, independent of spatial results."""
+    if confirmed is not True:
+        raise RuntimeError("Academic refinement execution is not authorized")
     from lithiumscope.core.execution.tracker import ExperimentTracker
     from lithiumscope.core.states import RunState
     from lithiumscope.core.logging.session import run_log
@@ -31,14 +33,13 @@ def execute_verified_academic(verified, device):
     from lithiumscope.model_1.fine_tuning.academic.protocol import FOLDS, TRIALS
     from lithiumscope.core.paths import project_relative_path
 
-    if not academic_contract()["execution_authorized"]:
-        raise RuntimeError("Academic refinement execution is not authorized")
     root = PROJECT_ROOT.resolve()
     data = verified.academic
     contract = json.loads(json.dumps({"academic": data.report, "source_sha256": verified.report["source_sha256"],
                                      "code_signature": verified.report["code_signature"],
                                      "environment": verified.report["environment"],
-                                     "device": asdict(device)}, allow_nan=False))
+                                     "device": asdict(device), "execution_authorized": True,
+                                     "authorization_scope": "development_only"}, allow_nan=False))
     identity = canonical_json_hash(contract)
     directory = _safe_directory(root / "results/model_1/fine_tuning" / f"academic_{identity[:20]}", root)
     with exclusive_study(directory / "execution"):
