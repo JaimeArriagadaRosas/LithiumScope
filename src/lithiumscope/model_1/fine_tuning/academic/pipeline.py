@@ -1,9 +1,6 @@
 """Orchestrate a separate academic run with explicit development authorization."""
 from __future__ import annotations
 
-from dataclasses import asdict
-import json
-
 from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.core.reproducibility import canonical_json_hash
 from lithiumscope.model_1.fine_tuning.academic.protocol import academic_contract
@@ -25,7 +22,7 @@ def execute_verified_academic(verified, device, *, confirmed=False):
     from lithiumscope.core.execution.tracker import ExperimentTracker
     from lithiumscope.core.states import RunState
     from lithiumscope.core.logging.session import run_log
-    from lithiumscope.model_1.fine_tuning.pipeline import _safe_directory, _verify_inputs
+    from lithiumscope.model_1.fine_tuning.pipeline import _safe_directory, _verify_inputs, execution_contract
     from lithiumscope.model_1.fine_tuning.reference import Reader
     from lithiumscope.model_1.fine_tuning.academic.evaluation import evaluate_academic_family
     from lithiumscope.model_1.fine_tuning.academic.evidence import OUTPUTS, compare_academic, publish_academic
@@ -35,11 +32,7 @@ def execute_verified_academic(verified, device, *, confirmed=False):
 
     root = PROJECT_ROOT.resolve()
     data = verified.academic
-    contract = json.loads(json.dumps({"academic": data.report, "source_sha256": verified.report["source_sha256"],
-                                     "code_signature": verified.report["code_signature"],
-                                     "environment": verified.report["environment"],
-                                     "device": asdict(device), "execution_authorized": True,
-                                     "authorization_scope": "development_only"}, allow_nan=False))
+    contract = execution_contract(verified, device, "academic")
     identity = canonical_json_hash(contract)
     directory = _safe_directory(root / "results/model_1/fine_tuning" / f"academic_{identity[:20]}", root)
     with exclusive_study(directory / "execution"):
@@ -57,6 +50,7 @@ def execute_verified_academic(verified, device, *, confirmed=False):
             for name, digest in manifest["outputs"].items():
                 reader.checked(manifest_path.parent / name, digest)
             reader.verify()
+            print("[RECUPERADO] Protocolo académico completo; sin nuevos ajustes.", flush=True)
             return directory
         tracker = (ExperimentTracker.load(directory) if (directory / "run.json").exists()
                    else ExperimentTracker(directory, directory.name, "model_1"))
