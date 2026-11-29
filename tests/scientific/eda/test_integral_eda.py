@@ -1,3 +1,4 @@
+from functools import partial
 import json
 import pandas as pd
 
@@ -6,7 +7,13 @@ from lithiumscope.model_2.eda.pipeline import run_eda as run_m2
 from lithiumscope.results.eda_artifacts import verify_eda
 
 
-def test_m1_eda_reuses_preparation_and_audits_exclusions(tmp_path):
+def test_m1_eda_reuses_preparation_and_audits_exclusions(tmp_path, monkeypatch):
+    from lithiumscope.model_1.eda import pipeline
+    from lithiumscope.results.organization.layout import source_reference
+
+    # The test runner may place tmp_path inside the real checkout. Use an
+    # explicit workspace boundary so this fixture always exercises external input.
+    monkeypatch.setattr(pipeline, "source_reference", partial(source_reference, root=tmp_path / "workspace"))
     data = tmp_path / "samples.csv"
     pd.DataFrame({
         "Li_icpms": [0, 10, -1, 1000, 5],
@@ -41,6 +48,9 @@ def test_m1_eda_reuses_preparation_and_audits_exclusions(tmp_path):
 
 def test_m2_eda_preserves_manifest_identity_and_reports_quality(tmp_path, monkeypatch):
     from lithiumscope.model_2.eda import pipeline
+    from lithiumscope.results.organization.layout import source_reference
+
+    monkeypatch.setattr(pipeline, "source_reference", partial(source_reference, root=tmp_path / "workspace"))
     manifest_path = tmp_path / "manifest.csv"
     pd.DataFrame({
         "sample_id": ["a", "b"], "Li_icpms": [10, 20],
@@ -112,3 +122,18 @@ def test_m1_identity_and_buffer_diagnostics_preserve_frozen_folds(tmp_path):
     assert len(sensitivity) == 20 and not sensitivity.applied_to_training.any()
     assert sensitivity.groupby("nominal_buffer_m").test_rows_unchanged.sum().eq(6).all()
     assert len(result["outer_chemical_support"]) == 6
+
+
+def test_source_reference_distinguishes_workspace_and_external_inputs(tmp_path):
+    from lithiumscope.results.organization.layout import source_reference
+
+    workspace = tmp_path / "workspace"
+    internal = workspace / "data/samples.csv"
+    internal.parent.mkdir(parents=True)
+    internal.write_text("Li_icpms\n1\n", encoding="utf-8")
+    external = tmp_path / "samples.csv"
+    external.write_bytes(internal.read_bytes())
+    assert source_reference(internal, root=workspace) == {
+        "source_path": "data/samples.csv", "source_name": "samples.csv", "source_scope": "workspace"}
+    assert source_reference(external, root=workspace) == {
+        "source_path": None, "source_name": "samples.csv", "source_scope": "external"}
