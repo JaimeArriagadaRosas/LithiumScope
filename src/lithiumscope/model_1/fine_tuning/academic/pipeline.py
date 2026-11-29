@@ -50,7 +50,8 @@ def execute_verified_academic(verified, device):
             if (manifest["contract"] != contract or manifest["state"] != "complete"
                     or set(manifest["outputs"]) != OUTPUTS
                     or any(manifest[k] is not False for k in ("promotion", "release_eligible",
-                                                             "direct_comparability", "full_cohort_fit"))):
+                                                             "direct_comparability", "full_cohort_fit",
+                                                             "independent_holdout", "models_saved"))):
                 raise ValueError("Completed academic evidence contract differs")
             for name, digest in manifest["outputs"].items():
                 reader.checked(manifest_path.parent / name, digest)
