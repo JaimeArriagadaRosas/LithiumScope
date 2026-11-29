@@ -13,6 +13,7 @@ from lithiumscope.core.hashing import file_sha256
 from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.core.reproducibility import canonical_json_hash
 from lithiumscope.results.atomic_exports import write_json
+from lithiumscope.results.organization.relocations import canonical_reference
 from lithiumscope.results.packaging.cache_policy import assert_idle, cache_category, safe_path, verified_file
 from lithiumscope.results.packaging.inventory import git_tracked
 from lithiumscope.results.packaging.residual_directories import plan_directories, remove_empty, permitted
@@ -65,8 +66,17 @@ def _preflight_protection(root, rows, *, verify_live=True):
         if report["state"] != "complete" or report["fits"] != 0 or not report["inputs"]:
             raise ValueError("Invalid preflight")
         protected.add(row["path"])
-        protected.update(report["inputs"])
-        latest = {**report["inputs"], row["path"]: row["sha256"]}
+        # Preserve frozen logical identities, but verify/protect their current physical paths.
+        current = {}
+        for logical, digest in report["inputs"].items():
+            physical = canonical_reference(logical)
+            if physical in current and current[physical] != digest:
+                raise ValueError("Conflicting digests for relocated preflight input")
+            current[physical] = digest
+            protected.update((logical, physical))
+        if row["path"] in current and current[row["path"]] != row["sha256"]:
+            raise ValueError("Conflicting preflight report identity")
+        latest = {**current, row["path"]: row["sha256"]}
     if verify_live:
         for path, digest in latest.items():
             verified_file(root, path, digest)
