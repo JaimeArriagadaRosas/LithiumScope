@@ -1,6 +1,6 @@
 """M2 v4 real imagery: separately cached 170-D dataset, resumable and strict.
 
-Usage: python scripts/scientific/m2_rededge_v4_build.py --cohort 706 --limit 3
+Usage: python scripts/scientific/model_2/rededge_v4/m2_rededge_v4_build.py --cohort 706 --limit 3
 Then without --limit to complete. A partial dataset CANNOT train a model.
 """
 

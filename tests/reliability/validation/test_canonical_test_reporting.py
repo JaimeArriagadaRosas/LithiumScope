@@ -1,11 +1,11 @@
 """Evidence reporting: category, overlapping scopes and full-suite reconciliation."""
 import json
 
-from scripts.pytest_console import group_of
-from scripts.software_checks import validation_outcome
-from scripts.test_reporting.architecture import audit, CATEGORIES, SCOPES
-from scripts.test_reporting.evidence import collection_evidence
-from scripts.test_reporting.outcomes import report_details
+from scripts.validation.pytest_console import group_of
+from scripts.validation.software_checks import validation_outcome
+from scripts.validation.test_reporting.architecture import audit, CATEGORIES, SCOPES
+from scripts.validation.test_reporting.evidence import collection_evidence
+from scripts.validation.test_reporting.outcomes import report_details
 
 
 def test_static_architecture_accepts_complete_catalog_then_detects_duplicate(tmp_path):

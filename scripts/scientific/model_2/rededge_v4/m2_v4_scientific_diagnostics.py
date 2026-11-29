@@ -19,7 +19,7 @@ from sklearn.metrics import (
 )
 
 from lithiumscope.core.paths import PROJECT_ROOT
-from scripts.scientific.m2_rededge_v4_competition import ARMS, RUNS
+from scripts.scientific.model_2.rededge_v4.m2_rededge_v4_competition import ARMS, RUNS
 
 
 FOLDERS = {"fixed": "comparison_706", "nested": "nested_170_706"}

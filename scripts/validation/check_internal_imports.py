@@ -80,7 +80,7 @@ def find_obsolete_imports(root: Path) -> list[str]:
 
 
 def main() -> int:
-    root = Path(__file__).resolve().parents[1]
+    root = Path(__file__).resolve().parents[2]
     findings = find_obsolete_imports(root)
     for finding in findings:
         print(finding)

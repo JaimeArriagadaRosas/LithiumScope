@@ -10,7 +10,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from scripts.pytest_classification import CATEGORIES, classify, pytest_collection_modifyitems
+from scripts.validation.pytest_classification import CATEGORIES, classify, pytest_collection_modifyitems
 
 
 def test_classification_uses_canonical_path_and_scope(tmp_path):
@@ -29,7 +29,7 @@ def test_noncanonical_tests_fail_explicitly(tmp_path):
 
 def test_collection_sets_category_and_preserves_explicit_markers(tmp_path, monkeypatch):
     relative = "tests/integration/training/test_example.py"
-    monkeypatch.setattr("scripts.pytest_classification.load_scopes",
+    monkeypatch.setattr("scripts.validation.pytest_classification.load_scopes",
                         lambda _: {relative: ["m2", "training"]})
     added = []
     item = SimpleNamespace(path=tmp_path / relative, nodeid=relative,

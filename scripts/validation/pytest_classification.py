@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts.test_reporting.architecture import CATEGORIES as PRIMARY_CATEGORIES, SCOPES
+from scripts.validation.test_reporting.architecture import CATEGORIES as PRIMARY_CATEGORIES, SCOPES
 
 CATEGORIES = frozenset(PRIMARY_CATEGORIES)
 CROSS_MARKERS = frozenset(SCOPES)

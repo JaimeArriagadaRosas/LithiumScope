@@ -26,7 +26,7 @@ from lithiumscope.model_2.training.calibration.policy import (
 from lithiumscope.model_2.training.factory import create_model
 from lithiumscope.model_2.validation.quality import training_quality_mask
 
-from scripts.scientific.m2_rededge_v4_competition import ARMS
+from scripts.scientific.model_2.rededge_v4.m2_rededge_v4_competition import ARMS
 
 
 def train_final(*, root: Path = PROJECT_ROOT) -> dict:

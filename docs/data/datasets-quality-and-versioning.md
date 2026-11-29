@@ -52,7 +52,7 @@ review; the absence of detected overlap does not establish independence.
 
 ## Validation
 
-The full software validation menu runs python scripts/check_internal_imports.py automatically. The script can also be invoked independently. This static check scans
+The full software validation menu runs python scripts/validation/check_internal_imports.py automatically. The script can also be invoked independently. This static check scans
 source, scripts and tests for retired dataset and analysis imports from the
 relocation catalog. It does not import packages, resolve every dynamic or
 relative import, run tests, or prove runtime behavior.

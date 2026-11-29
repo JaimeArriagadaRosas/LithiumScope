@@ -1,5 +1,5 @@
-from scripts import software_checks
-from scripts.pytest_console import report_details
+from scripts.validation import software_checks
+from scripts.validation.pytest_console import report_details
 
 
 def test_full_validation_cannot_pass_with_failed_preflight_or_missing_coverage():
@@ -35,9 +35,9 @@ def test_preflight_executes_script_and_keeps_independent_checks(tmp_path, monkey
         return {"state": "ERROR" if name == "retired_imports" else "OK"}
     monkeypatch.setattr(software_checks, "_command", fake)
     results = software_checks.run_preflight(tmp_path, tmp_path, {}, show=False)
-    assert calls[0] == ("retired_imports", ["scripts/check_internal_imports.py"])
+    assert calls[0] == ("retired_imports", ["scripts/validation/check_internal_imports.py"])
     assert len(results) == 7 and results["startup_imports"]["state"] == "OK"
-    assert ("portability", ["scripts/check_portability.py", "--report",
+    assert ("portability", ["scripts/validation/check_portability.py", "--report",
                             str(tmp_path / "portability.json")]) in calls
 
 
@@ -50,7 +50,7 @@ def test_protected_artifact_change_is_not_certified():
 def test_code_size_has_no_exception_and_includes_root_entrypoints(tmp_path):
     import subprocess
 
-    from scripts.check_code_size import code_size_audit
+    from scripts.validation.check_code_size import code_size_audit
 
     subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
     for name in ("main.py", "setup.py", "src/example.py", "tests/example.py"):

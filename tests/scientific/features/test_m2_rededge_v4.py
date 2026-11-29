@@ -20,9 +20,9 @@ from lithiumscope.model_2.preparation.features.rededge import (
     append_rededge_features,
 )
 from lithiumscope.tools.acquisition.sentinel2 import rededge as ac
-from scripts.scientific import m2_rededge_v4_build as builder
-from scripts.scientific import m2_rededge_v4_competition as competition
-from scripts.scientific.m2_rededge_v4_report import paired_group_ci
+from scripts.scientific.model_2.rededge_v4 import m2_rededge_v4_build as builder
+from scripts.scientific.model_2.rededge_v4 import m2_rededge_v4_competition as competition
+from scripts.scientific.model_2.rededge_v4.m2_rededge_v4_report import paired_group_ci
 
 
 def test_exact_44_new_features_and_base_126_unchanged():
@@ -242,8 +242,8 @@ def test_all_six_families_can_fit_170_features(family):
 
 
 def test_nested_and_result_document_refuse_partial_data(tmp_path):
-    from scripts.scientific.m2_rededge_v4_nested import train_all
-    from scripts.scientific.m2_v4_document_result import document
+    from scripts.scientific.model_2.rededge_v4.m2_rededge_v4_nested import train_all
+    from scripts.scientific.model_2.rededge_v4.m2_v4_document_result import document
 
     with pytest.raises(FileNotFoundError):
         train_all(706, root=tmp_path)
@@ -252,7 +252,7 @@ def test_nested_and_result_document_refuse_partial_data(tmp_path):
 
 
 def test_new_site_data_effect_requires_verified_images(tmp_path):
-    from scripts.scientific.m2_v4_new_site_effect import run
+    from scripts.scientific.model_2.rededge_v4.m2_v4_new_site_effect import run
 
     with pytest.raises(FileNotFoundError):
         run(root=tmp_path)

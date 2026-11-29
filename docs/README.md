@@ -69,4 +69,10 @@ Se preservan los 34 archivos originales. Los catálogos mantienen sus bytes; se 
 | controlled-experiment-design.md | [docs/scientific/protocols/controlled-experiment-design.md](scientific/protocols/controlled-experiment-design.md) |
 | prospective-holdout.md | [docs/scientific/protocols/prospective-holdout.md](scientific/protocols/prospective-holdout.md) |
 
-La revisión de redundancias y vigencia, la reorganización de scripts y la revisión de pruebas quedan separadas de esta migración. No se eliminan contenidos ni se alteran contratos científicos congelados.
+La revisión de redundancias y vigencia, así como la revisión de pruebas, quedan separadas de esta migración. No se eliminan contenidos ni se alteran contratos científicos congelados.
+
+## Organización adicional (A13)
+
+- [Calidad y versionamiento de datos](data/datasets-quality-and-versioning.md).
+- [Migración histórica del análisis experimental](architecture/history/experiments-analysis-migration.md).
+- [Índice de scripts](../scripts/README.md): responsabilidades, rutas y uso.

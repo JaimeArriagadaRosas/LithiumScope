@@ -58,7 +58,7 @@ def test_unchanged_stage_rejects_rewritten_payload(tmp_path):
     '{"a": {"destination": "results/a.json"}}',
 ])
 def test_invalid_recovery_map_rejected(tmp_path, raw):
-    from scripts.package_recovered_history import _mapping
+    from scripts.maintenance.recovery.package_recovered_history import _mapping
 
     (tmp_path / "map.json").write_text(raw, encoding="utf-8")
     with pytest.raises(ValueError):
@@ -67,7 +67,7 @@ def test_invalid_recovery_map_rejected(tmp_path, raw):
 
 def test_invalid_cli_flags_precede_map_access(monkeypatch):
     import sys
-    from scripts import package_recovered_history as command
+    from scripts.maintenance.recovery import package_recovered_history as command
 
     def unexpected(*args):
         pytest.fail("Recovery map accessed before argument validation")

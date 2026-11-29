@@ -29,7 +29,7 @@ NEVER_DELETE = (
     "new_sites",
     "integration_m1nov_m2sep",
 )
-LOG = Path("docs/models/M2_V4_STANDALONE_RESET_AUDIT_20261113.json")
+LOG = Path("results/packaging/migrations/model_2_resets")
 
 
 def reset(*, root: Path = PROJECT_ROOT, execute: bool = False) -> dict:
@@ -78,12 +78,11 @@ def reset(*, root: Path = PROJECT_ROOT, execute: bool = False) -> dict:
             raise RuntimeError("M2 v4 stale training output still exists: " + name)
     if not all((base / name).is_dir() for name in NEVER_DELETE):
         raise RuntimeError("M2 v4 source data was affected by the reset")
-    dest = root / LOG
+    dest = root / LOG / (datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ') + '_reset_audit.json')
     dest.parent.mkdir(parents=True, exist_ok=True)
-    dest.write_text(
-        json.dumps(plan, ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
+    with dest.open("x", encoding="utf-8") as stream:
+        json.dump(plan, stream, ensure_ascii=False, indent=2)
+    plan["receipt"] = dest.relative_to(root).as_posix()
     print("M2_V4_STANDALONE_TRAINING_CLEANED", json.dumps(plan), flush=True)
     return plan
 

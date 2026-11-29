@@ -38,7 +38,7 @@ quedan en logs/sessions/<session_id>/tests/<run_id>. No se inventan conteos,
 cobertura ni resultados cuando falta evidencia.
 
 Para consumir JSON por stdout:
-`python scripts/run_tests.py --json --preflight --coverage -- -q --continue-on-collection-errors tests`.
+`python scripts/validation/run_tests.py --json --preflight --coverage -- -q --continue-on-collection-errors tests`.
 
 Las ejecuciones parciales mediante -m/-k siguen disponibles para desarrollo,
 pero no acreditan la validación integral.

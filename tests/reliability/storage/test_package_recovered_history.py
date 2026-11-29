@@ -4,7 +4,7 @@ import json
 import pytest
 
 from lithiumscope.core.hashing import file_sha256
-from scripts import package_recovered_history as script
+from scripts.maintenance.recovery import package_recovered_history as script
 
 
 def make_map(root):

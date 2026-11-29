@@ -2,7 +2,7 @@ import csv
 import json
 
 from lithiumscope.core.hashing import file_sha256
-from scripts.sanitize_historical_evidence import migrate
+from scripts.maintenance.recovery.sanitize_historical_evidence import migrate
 
 
 def test_migration_stages_only_explicit_known_root(tmp_path):

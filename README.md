@@ -119,7 +119,7 @@ El repositorio utiliza tests automatizados, Ruff y controles estructurales; la i
 python -m pip install -e ".[dev]"
 python -m pytest -q
 python -m ruff check src tests main.py
-python scripts/check_code_size.py --check
+python scripts/validation/check_code_size.py --check
 ```
 
 Permanecen abiertos problemas científicos como la procedencia definitiva del dataset académico, extrapolación de Li extremo, independencia espacial, comparabilidad de conjuntos y validación externa de la prospectividad. El sistema **no sustituye ICP-MS, interpretación geológica, trabajo de terreno ni evaluación económica**.

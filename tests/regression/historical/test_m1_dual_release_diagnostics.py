@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from scripts.scientific.m1_dual_release_diagnostics import (
+from scripts.scientific.model_1.m1_dual_release_diagnostics import (
     VERSIONS,
     four,
     met,

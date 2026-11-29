@@ -11,7 +11,7 @@ from uuid import uuid4
 
 from lithiumscope.core.hashing import file_sha256
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 MANIFEST = Path("data/processed/model_2/training_manifest.csv")
 INVENTORY = Path("results/model_2/experiments/representation/sentinel_methodology/inventory/local_patch_inventory_783.csv")
 V4 = Path("results/model_2/experiments/representation/rededge_v4/cohort_706")

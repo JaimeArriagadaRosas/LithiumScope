@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 from zipfile import ZipFile
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[3]
 MAP=ROOT/"docs/scientific/continuity/2026-11-26/restore_map.json"
 
 

@@ -19,7 +19,7 @@ from lithiumscope.model_2.training.execution.fold_utilities import _fit_estimato
 from lithiumscope.model_2.validation.quality import training_quality_mask
 from lithiumscope.model_2.methodology.spectral.rededge_training import combine_quality_masks
 
-from scripts.scientific.m2_rededge_v4_competition import ARMS, _splits
+from scripts.scientific.model_2.rededge_v4.m2_rededge_v4_competition import ARMS, _splits
 
 
 def audit(*, root: Path = PROJECT_ROOT) -> pd.DataFrame:

@@ -22,12 +22,12 @@ from lithiumscope.model_2.training.execution.cv_runner import run_classification
 from lithiumscope.model_2.validation.quality import training_quality_mask
 from lithiumscope.model_2.validation.spatial import scientific_labels
 
-from scripts.scientific.m2_rededge_v4_competition import (
+from scripts.scientific.model_2.rededge_v4.m2_rededge_v4_competition import (
     ARMS,
     RUNS,
     _splits,
 )
-from scripts.scientific.m2_rededge_v4_report import write_release_comparison
+from scripts.scientific.model_2.rededge_v4.m2_rededge_v4_report import write_release_comparison
 
 
 def _score(y, p):

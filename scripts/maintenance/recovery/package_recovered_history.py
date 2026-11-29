@@ -10,7 +10,7 @@ from lithiumscope.core.hashing import file_sha256
 from lithiumscope.results.packaging.cache_policy import safe_path, verified_file
 from lithiumscope.results.packaging.history.historical_portability import _unique_object
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 MAP = "docs/scientific/continuity/2026-11-26/restore_map.json"
 
 

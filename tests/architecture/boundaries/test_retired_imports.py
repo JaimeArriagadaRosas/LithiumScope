@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from scripts.check_internal_imports import find_obsolete_imports
+from scripts.validation.check_internal_imports import find_obsolete_imports
 
 
 def test_no_retired_dataset_or_analysis_imports():

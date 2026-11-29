@@ -5,7 +5,7 @@ import argparse
 import subprocess
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 EXTENSIONS = {".py", ".ts", ".tsx", ".js", ".jsx", ".ps1", ".bat", ".cmd", ".sql", ".mjs", ".cjs", ".css", ".scss", ".html", ".sh"}
 def code_size_audit(
     root: Path,

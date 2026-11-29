@@ -1,7 +1,7 @@
 from hashlib import sha256
 from zipfile import ZipFile
 import pytest
-from scripts.restore_scientific_evidence import restore
+from scripts.maintenance.recovery.restore_scientific_evidence import restore
 
 
 def test_restore_dry_run_and_no_overwrite(tmp_path):

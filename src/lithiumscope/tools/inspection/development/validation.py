@@ -103,7 +103,7 @@ def junit_breakdown(path: Path) -> dict:
 
 
 def run_pytest(root: Path, logs: Path, current_commit: str | None) -> dict:
-    runner = local_path(root, "scripts/run_tests.py")
+    runner = local_path(root, "scripts/validation/run_tests.py")
     env = os.environ.copy()
     env["PYTHONIOENCODING"] = "utf-8"
     env.pop("PYTEST_ADDOPTS", None)
@@ -222,7 +222,7 @@ def run_development_validation(root: Path, *, include_benchmark=False) -> dict:
     checks = (
         ("syntax", lambda: syntax_check(root, tracked_python(root))),
         ("lint", lambda: command_check(root, logs, "ruff", ["-m", "ruff", "check", "--no-cache", "main.py", "src", "tests", "scripts"])),
-        ("architecture", lambda: command_check(root, logs, "architecture", ["scripts/check_code_size.py", "--check"])),
+        ("architecture", lambda: command_check(root, logs, "architecture", ["scripts/validation/check_code_size.py", "--check"])),
         ("imports", lambda: _check_dependencies(root)),
         ("pytest", lambda: run_pytest(root, logs, identity.get("commit"))),
         ("historical_parity", lambda: _historical_parity_check(root,logs)),

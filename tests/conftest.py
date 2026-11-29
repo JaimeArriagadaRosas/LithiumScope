@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import stat
 
-from scripts.pytest_classification import pytest_collection_modifyitems  # noqa: F401
+from scripts.validation.pytest_classification import pytest_collection_modifyitems  # noqa: F401
 
 @pytest.fixture
 def synthetic_binary_rows():

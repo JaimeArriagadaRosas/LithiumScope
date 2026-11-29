@@ -3,7 +3,7 @@ from pathlib import Path
 import sys
 import time
 
-from scripts.pytest_console import Progress, monitor, report_details, print_summary
+from scripts.validation.pytest_console import Progress, monitor, report_details, print_summary
 
 
 def test_progress_counts_once_and_distinguishes_setup_error():
@@ -54,7 +54,7 @@ def test_observer_subprocess_preserves_junit_and_log(tmp_path,capsys):
     log, progress, junit = (tmp_path / name for name in ("pytest.log","progress.jsonl","junit.xml"))
     env = dict(os.environ, LITHIUMSCOPE_PYTEST_PROGRESS=str(progress), PYTEST_DISABLE_PLUGIN_AUTOLOAD="1")
     env.pop("PYTEST_ADDOPTS", None)
-    code = monitor([sys.executable,"-m","pytest","-p","scripts.pytest_progress",
+    code = monitor([sys.executable,"-m","pytest","-p","scripts.validation.pytest_progress",
                     str(fixture),"-q","--junitxml",str(junit)],
                    cwd=root,env=env,log=log,progress_file=progress)
     assert code == 1
@@ -66,7 +66,7 @@ def test_observer_subprocess_preserves_junit_and_log(tmp_path,capsys):
 
 def test_live_line_rewrites_clears_and_never_wraps():
     from io import StringIO
-    from scripts.pytest_console import LiveLine
+    from scripts.validation.pytest_console import LiveLine
     stream = StringIO()
     live = LiveLine(stream, columns=lambda: 20)
     live.update("12345678901234567890123456789", flush=True)

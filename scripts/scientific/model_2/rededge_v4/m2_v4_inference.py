@@ -7,7 +7,7 @@ import numpy as np
 
 from lithiumscope.model_2.prediction.predictor import score_model_2_image
 from lithiumscope.model_2.prediction.spectral_contract import _source_metadata, SpectralAbstention
-from scripts.scientific.m2_rededge_v4_competition import ARMS
+from scripts.scientific.model_2.rededge_v4.m2_rededge_v4_competition import ARMS
 
 
 def score_candidate(

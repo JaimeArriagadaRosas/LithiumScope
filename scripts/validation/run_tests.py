@@ -30,7 +30,7 @@ else:
     from software_checks import run_preflight, artifact_snapshot, compare_artifacts, validation_outcome
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 # Direct script execution and module execution use the same local source contract.
 sys.path.insert(0, str(ROOT / "src"))
@@ -179,7 +179,7 @@ def _run_validation(args, *, json_output, preflight_requested, coverage_requeste
         temporary_root = cache / "pytest" / "temporary"
         temporary_root.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix="pytest-", dir=temporary_root) as tmp:
-            command = [sys.executable, "-m", "pytest", "-p", "scripts.pytest_progress", *args,
+            command = [sys.executable, "-m", "pytest", "-p", "scripts.validation.pytest_progress", *args,
                        "--basetemp", tmp, "--junitxml", str(report)]
             code = monitor(command, cwd=ROOT, env=env, log=logs / "operation.log",
                            progress_file=progress_file, show=not json_output)

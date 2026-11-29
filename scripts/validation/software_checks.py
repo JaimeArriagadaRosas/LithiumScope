@@ -52,11 +52,11 @@ def run_preflight(root: Path, logs: Path, env: dict, *, show: bool = True) -> di
     env = {**env, "PYTHONPATH": str(root / "src")}
     env.pop("LITHIUMSCOPE_HOME", None)
     checks = {
-        "retired_imports": ["scripts/check_internal_imports.py"],
+        "retired_imports": ["scripts/validation/check_internal_imports.py"],
         "syntax": ["-c", "from pathlib import Path; from lithiumscope.tools.inspection.development.validation import tracked_python, syntax_check; p=Path.cwd(); r=syntax_check(p,tracked_python(p)); print(r); raise SystemExit(r['state']!='OK')"],
         "dependency_graph": ["-c", "import json; from pathlib import Path; from lithiumscope.tools.inspection.development.validation import _check_dependencies; r=_check_dependencies(Path.cwd()); print(json.dumps(r,indent=2)); raise SystemExit(r['state']!='OK')"],
-        "code_size": ["scripts/check_code_size.py", "--check"],
-        "portability": ["scripts/check_portability.py", "--report", str(logs / "portability.json")],
+        "code_size": ["scripts/validation/check_code_size.py", "--check"],
+        "portability": ["scripts/validation/check_portability.py", "--report", str(logs / "portability.json")],
         "startup_imports": ["-c", "import lithiumscope.runtime.lifecycle; import lithiumscope.cli.menu; print('Startup imports OK (no launch)')"],
         "lint": ["-m", "ruff", "check", "--no-cache", "main.py", "src", "tests", "scripts"],
     }

@@ -14,8 +14,8 @@ import pandas as pd
 from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score
 
 from lithiumscope.core.paths import PROJECT_ROOT
-from scripts.scientific.m2_rededge_v4_competition import ARMS
-from scripts.scientific.m2_rededge_v4_report import paired_group_ci
+from scripts.scientific.model_2.rededge_v4.m2_rededge_v4_competition import ARMS
+from scripts.scientific.model_2.rededge_v4.m2_rededge_v4_report import paired_group_ci
 
 
 def compare(*, root: Path = PROJECT_ROOT) -> pd.DataFrame:

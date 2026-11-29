@@ -108,7 +108,7 @@ Estas son **pautas de diseño**, no una certificación formal de los cinco princ
 - El preprocesamiento y ajuste de hiperparámetros deben respetar las particiones de validación.
 - Semillas, fingerprints científicos, commits, dataset hashes, esquemas de features y `run_id` deben permitir auditar una ejecución.
 - Ninguna mejora visual o documental debería sobrescribir la evidencia de un entrenamiento histórico.
-- `tests/core/test_architecture.py` y `scripts/check_code_size.py` protegen algunas decisiones estructurales, **no definen la calidad de una arquitectura por su número de líneas**.
+- `tests/core/test_architecture.py` y `scripts/validation/check_code_size.py` protegen algunas decisiones estructurales, **no definen la calidad de una arquitectura por su número de líneas**.
 - El laboratorio de inspección separa adquisición, HTTP, parsing, verificación de datos, reportes y diagnóstico de GPU. No debe concentrar esas funciones en el menú.
 
 ## Pruebas y limitaciones

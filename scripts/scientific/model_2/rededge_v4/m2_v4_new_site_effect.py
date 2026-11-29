@@ -26,8 +26,8 @@ from lithiumscope.model_2.methodology.spectral.rededge_training import (
 )
 from lithiumscope.model_2.preparation.training_matrix import build_training_set
 from lithiumscope.model_2.validation.quality import training_quality_mask
-from scripts.scientific.m2_rededge_v4_competition import ARMS, _metrics, _splits
-from scripts.scientific.m2_rededge_v4_report import write_release_comparison
+from scripts.scientific.model_2.rededge_v4.m2_rededge_v4_competition import ARMS, _metrics, _splits
+from scripts.scientific.model_2.rededge_v4.m2_rededge_v4_report import write_release_comparison
 
 ROOT = PROJECT_ROOT
 WORK = ROOT / "results/model_2/experiments/representation/rededge_v4"

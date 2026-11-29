@@ -255,7 +255,7 @@ def compare(cohort: int, *, root: Path = PROJECT_ROOT) -> pd.DataFrame:
     result.to_csv(out / "six_algorithm_170_vs_126.csv", index=False)
     release_evidence = None
     if cohort == 706:
-        from scripts.scientific.m2_rededge_v4_report import write_release_comparison
+        from scripts.scientific.model_2.rededge_v4.m2_rededge_v4_report import write_release_comparison
 
         release_evidence = write_release_comparison(out, prior, ARMS, manifest)
     meta = {

@@ -2,7 +2,7 @@
 
 El control estático se ejecuta en el CI existente, solo en push a main, y en la validación local 5 → 3 → 1. No requiere entrenamiento ni depende de la ubicación del clon. Invocación desde un entorno con LithiumScope instalado (editable o PYTHONPATH apuntando a src):
 
-    python scripts/check_portability.py --report .cache/portability/report.json
+    python scripts/validation/check_portability.py --report .cache/portability/report.json
 
 Se enumeran los archivos registrados en el índice Git y se lee su contenido de trabajo actual. Se detectan rutas absolutas Windows, UNC, file URI, raíces POSIX locales y candidatos POSIX ambiguos. Los literales Python se decodifican mediante AST y los comentarios se inspeccionan por separado. Los archivos de texto se inspeccionan también por patrones; URLs remotas reconocidas se excluyen.
 
