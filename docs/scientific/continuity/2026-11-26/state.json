@@ -2053,7 +2053,7 @@
     },
     "hito_C": "pending_after_m1",
     "hito_D": "deferred_until_both_models_closed",
-    "next": "run_paired_lifecycle_audit_and_review_primary_macusani_and_mamani_raw_sources",
+    "next": "resolve_analytical_qc_basis_mamani_duplicate_conflicts_and_versioned_category_and_csv_contract_before_ablations",
     "configuration_audit": {
       "date": "2026-11-29",
       "source_commit": "035de6ead2e60790b365f5baee3c59d25ca8bf1b",
@@ -2110,9 +2110,9 @@
       "historical_blocker": "remote_quota",
       "configuration_scientific_changes_blocker": "campaign_sealed; new_scientific_identity_requires_review",
       "next_decision_inputs": [
-        "paired_lifecycle_audit",
-        "macusani_primary_table_3778",
-        "mamani_original_mirror",
+        "primary_analytical_qc_policy",
+        "mamani_duplicate_and_field_reconciliation",
+        "versioned_category_csv_contract",
         "configuration_consumer_audit"
       ]
     },
@@ -2279,8 +2279,8 @@
       },
       "data_lifecycle_audit": {
         "id": "B11",
-        "state": "paired_audit_implemented_pending_local_execution",
-        "scope": "all_m1_sources_acquisition_to_fold_matrix",
+        "state": "paired_audit_verified_full_lifecycle_open",
+        "scope": "full_m1_data_and_model_lifecycle_including_training_from_scratch",
         "reason": "historical_metadata_loss_not_detected_by_processed_data_checks",
         "requires_field_level_lineage": true,
         "training_authorized": false,
@@ -2296,8 +2296,31 @@
           "unknown": 430
         },
         "primary_workbook": "data/raw/model_1/primary_sources/macusani/3778-1_EC_BulkSample_Analyses_TorroetalMACUSANI.xlsx",
-        "primary_workbook_received": false,
-        "mamani_raw_received": false
+        "primary_workbook_received": true,
+        "mamani_raw_received": true,
+        "validated_commit": "313e22ca1c28b9300c368c487a347e812e2bed85",
+        "run_id": "audit_9c9c8250d8ca4abf8c2d2bf9bece2c31",
+        "focused_tests_passed": 3,
+        "checks_passed": 11,
+        "artifact_hashes_verified": 9,
+        "prepared_rows": 3420,
+        "predictors": 33,
+        "spatial_groups": 244,
+        "changed_predictors": [
+          "Rock_type"
+        ],
+        "inference_deterministic_parity": true,
+        "csv_mixed_dtype_warning": true,
+        "primary_workbook_sha256": "ee8a26efb260015035930bc5199e4f94fd078b8dabccfd839aaeec9305ba1666",
+        "macusani_primary_rows": 29,
+        "macusani_historical_matches": 20,
+        "macusani_excluded_with_loi": 5,
+        "mamani_raw_sha256": "8aa9c04aa5ad3837ae70bc0e9f9c1e37b4012f0e293e47c1ffe855ee13c56d7a",
+        "mamani_raw_rows": 1788,
+        "mamani_combined_rows": 1779,
+        "mamani_removed_rows_in_nonidentical_groups": 7,
+        "historical_contracts_preserved": true,
+        "new_training_identity_required": true
       }
     }
   }

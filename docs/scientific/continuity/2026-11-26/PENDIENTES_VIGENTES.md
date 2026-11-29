@@ -83,3 +83,7 @@ Candidato 10ba552ad7e7fa580968319b9483070fffc43c8a278e13e029256bcb896d46a5: iden
 ### B11 — auditoría de preparación e inferencia
 
 Implementación incremental 684fbda, pendiente ejecución local. Revisión categórica preliminar: 134/2744 GEOROC quedan en other, con litologías informadas; revisión versionada necesaria. El diagnóstico compara la matriz congelada y candidata, exclusiones y paridad de inferencia sin fits. Falta Excel Macusani (guardar bajo data/raw/model_1/primary_sources/macusani/) y espejo Mamani original; no activar candidato. Ver [auditoría B11](M1_AUDITORIA_CICLO_DATOS_B11_20261129.md).
+
+### B07/B11 — alcance del flujo completo M1 y evidencia local
+
+Auditoría 313e22c: 3 pruebas aprobadas, 11/11 comprobaciones, 9/9 hashes, 3420 filas y 33 predictores idénticos salvo Rock_type. Excel Macusani: 20/20 Li y coordenadas concordantes; cinco excluidas con LOI informada y total 97.388–99.717%, sin cambio de QC autorizado. Mamani: 1788→1779, nueve filas deduplicadas históricamente, siete pertenecen a grupos no idénticos. B11 debe resolver política de calidad, tipos mixtos de CSV, normalización y deduplicación y verificar productores/consumidores de todo el flujo, incluido entrenamiento desde cero e inferencia; versionar e invalidar evidencia derivada incompatible sin alterar históricos. B11 no cerrado por éxito de paridad determinística. Ver [auditoría y decisión transversal](M1_AUDITORIA_CICLO_DATOS_B11_20261129.md). No entrenar.
