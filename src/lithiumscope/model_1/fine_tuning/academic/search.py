@@ -59,7 +59,8 @@ def optimize_academic_train(family, x, y, groups, schema, device, *, fold, stora
                 estimator = factory(params)
                 fit_regression_estimator(estimator, x.iloc[tr], y.iloc[tr], groups.iloc[tr])
                 prediction = np.asarray(estimator.predict(x.iloc[va]), float)
-                if not np.isfinite(prediction).all() or (prediction < 0).any():
+                if (prediction.shape != (len(va),) or not np.isfinite(prediction).all()
+                        or (prediction < 0).any()):
                     raise ValueError("Invalid academic prediction")
                 rmse = regression_metrics(y.iloc[va], prediction).rmse
                 record_fold(trial, rmse, step)
