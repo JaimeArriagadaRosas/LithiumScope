@@ -21,25 +21,102 @@ from lithiumscope.model_1.fine_tuning.search_space import local_space
 from lithiumscope.model_1.validation.spatial import materialize_regression_splits
 
 
+def _lock_file(path):
+    """Reject linked lock files; the lock is never a scientific payload."""
+    if path.is_symlink() or (path.exists() and (
+            not path.is_file() or getattr(path.lstat(), "st_file_attributes", 0) & 0x400)):
+        raise ValueError(f"Unsafe refinement lock: {path}")
+
+
+@contextmanager
+def _process_mutex(path):
+    """An OS-held mutex releases on process exit, including an abrupt interruption."""
+    _lock_file(path)
+    fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o600)
+    try:
+        try:
+            if os.name == "nt":
+                import msvcrt
+                msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            raise RuntimeError(f"Refinement already running: {path}") from exc
+        yield
+    finally:
+        # Closing the descriptor releases the OS lock. Do not unlink the mutex:
+        # a concurrent opener must always see the same file identity.
+        os.close(fd)
+
+
+def _abandoned_owner(lock):
+    import psutil
+
+    try:
+        owner = json.loads(lock.read_text(encoding="utf-8"))
+        pid = owner["pid"]
+        if (owner["hostname"] != platform.node() or type(pid) is not int or pid <= 0
+                or psutil.pid_exists(pid)):
+            raise RuntimeError(f"Refinement study is locked by a live or unverified owner: {lock}")
+        return owner
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise RuntimeError(f"Cannot verify previous refinement lock owner: {lock}") from exc
+
+
 @contextmanager
 def exclusive_study(path):
-    """Do not allow concurrent writers or automatically clear abandoned locks."""
+    """Recover only locally proven abandoned writers; never steal a live lock."""
+    from lithiumscope.results.atomic_exports import write_json
+
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     lock = path.with_name(path.name + ".lock")
-    try:
+    mutex = path.with_name(path.name + ".mutex")
+    with _process_mutex(mutex):
+        _lock_file(lock)
+        previous = None
+        if lock.exists():
+            previous = _abandoned_owner(lock)
+            # Persist the abandoned owner before replacing its marker.
+            receipt = path.with_name(path.name + ".lock_recovery.json")
+            _lock_file(receipt)
+            write_json(receipt, {"previous_owner": previous, "recovered_at_utc":
+                                 datetime.now(timezone.utc).isoformat(), "new_pid": os.getpid()})
+            lock.unlink()
+            print(f"[RECUPERADO] Bloqueo de proceso finalizado: {path.name}", flush=True)
         fd = os.open(lock, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    except FileExistsError as exc:
-        raise RuntimeError("Refinement study is locked; verify previous owner before recovery") from exc
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as handle:
-            json.dump({"pid": os.getpid(), "hostname": platform.node(),
-                       "started_at_utc": datetime.now(timezone.utc).isoformat()}, handle)
-            handle.flush()
-            os.fsync(handle.fileno())
-        yield
-    finally:
-        lock.unlink()
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as handle:
+                json.dump({"pid": os.getpid(), "hostname": platform.node(),
+                           "started_at_utc": datetime.now(timezone.utc).isoformat()}, handle)
+                handle.flush()
+                os.fsync(handle.fileno())
+            yield previous is not None
+        finally:
+            lock.unlink()
+
+
+def reconcile_abandoned_trials(study, contract, *, abandoned):
+    """Consume interrupted trials as failed attempts, not replacement budget."""
+    from lithiumscope.core.scientific.optuna_contract import bind_study
+    from optuna.trial import TrialState
+
+    bind_study(study, contract)
+    trials = study.get_trials(deepcopy=False)
+    if len(trials) > contract["planned_attempts"]:
+        raise ValueError("Optuna study exceeds declared attempt budget")
+    if any(trial.state == TrialState.WAITING for trial in trials):
+        raise RuntimeError("Optuna study has unresolved WAITING trials")
+    running = [trial.number for trial in trials if trial.state == TrialState.RUNNING]
+    if running and not abandoned:
+        raise RuntimeError("Optuna study has unresolved RUNNING trials without verified abandoned owner")
+    if running:
+        history = list(study.user_attrs.get("interrupted_attempts", []))
+        study.set_user_attr("interrupted_attempts", sorted(set(history + running)))
+        for number in running:
+            study.tell(number, state=TrialState.FAIL)
+        print(f"[RECUPERADO] {len(running)} intentos interrumpidos contabilizados como fallidos.", flush=True)
 
 
 def completed_study_report(study, contract):
@@ -120,7 +197,7 @@ def optimize_outer_train(family, x, y, groups, schema, device, center, *,
                     raise optuna.TrialPruned()
         return float(np.mean(scores))
 
-    with exclusive_study(storage_path):
+    with exclusive_study(storage_path) as abandoned:
         if completed_only:
             if not storage_path.is_file():
                 raise ValueError("Missing completed optimization database")
@@ -134,6 +211,7 @@ def optimize_outer_train(family, x, y, groups, schema, device, center, *,
                 sampler=optuna.samplers.TPESampler(seed=seed, n_startup_trials=policy.startup_trials),
                 pruner=optuna.pruners.MedianPruner(n_startup_trials=policy.startup_trials,
                                                n_warmup_steps=policy.warmup_folds - 1))
+            reconcile_abandoned_trials(study, contract, abandoned=abandoned)
             report = run_bounded_study(study, objective, contract, storage_path=storage_path,
                                        progress_callback=progress_callback)
         best = next(t for t in study.trials if t.number == report["best_trial"])
