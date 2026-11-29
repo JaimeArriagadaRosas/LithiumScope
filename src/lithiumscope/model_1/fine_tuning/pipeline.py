@@ -57,6 +57,42 @@ def run_refinement(device):
     return _execute_verified(verified, device)
 
 
+def execution_contract(verified, device, protocol):
+    """One identity for discovery, checkpoint resume and publication."""
+    common = {"device": asdict(device), "execution_authorized": True,
+              "authorization_scope": "development_only"}
+    if protocol == "spatial":
+        payload = {"preflight": verified.report, **common}
+    elif protocol == "academic":
+        payload = {"academic": verified.academic.report,
+                   "source_sha256": verified.report["source_sha256"],
+                   "code_signature": verified.report["code_signature"],
+                   "environment": verified.report["environment"], **common}
+    else:
+        raise ValueError("Unknown refinement protocol")
+    return json.loads(json.dumps(payload, allow_nan=False))
+
+
+def diagnose_campaign(base, verified, device):
+    """Never silently launch another budget when an earlier identity exists."""
+    expected = {protocol: base / f"{protocol}_{canonical_json_hash(execution_contract(verified, device, protocol))[:20]}"
+                for protocol in ("spatial", "academic")}
+    for protocol, path in expected.items():
+        existing = sorted(base.glob(protocol + "_*"))
+        other = [item.name for item in existing if item != path]
+        if other:
+            raise ValueError(f"Existing {protocol} campaign has a different identity: {', '.join(other)}. "
+                             "Preserve its evidence; review changed inputs, code or environment before another campaign.")
+        if path.exists():
+            _safe_directory(path, base)
+            if (path / "evidence/manifest.json").is_file():
+                print(f"[VERIFICACIÓN] {protocol}: evidencia publicada; se comprobarán contrato y hashes.", flush=True)
+            else:
+                print(f"[REANUDACIÓN] {protocol}: se verificarán los checkpoints existentes.", flush=True)
+        else:
+            print(f"[NUEVO] {protocol}: sin ejecución previa compatible.", flush=True)
+
+
 def _execute_verified(verified, device, *, confirmed=False):
     if confirmed is not True:
         raise RuntimeError("Phase-6 execution is not authorized")
@@ -73,10 +109,7 @@ def _execute_verified(verified, device, *, confirmed=False):
     from lithiumscope.core.paths import project_relative_path
 
     root = PROJECT_ROOT.resolve()
-    # Normalize tuple-valued device fields before hashing and comparing persisted JSON.
-    contract = json.loads(json.dumps({"preflight": verified.report, "device": asdict(device),
-                                     "execution_authorized": True, "authorization_scope": "development_only"},
-                                     allow_nan=False))
+    contract = execution_contract(verified, device, "spatial")
     identity = canonical_json_hash(contract)
     directory = _safe_directory(root / "results/model_1/fine_tuning" / f"spatial_{identity[:20]}", root)
     with exclusive_study(directory / "execution"):
@@ -98,6 +131,7 @@ def _execute_verified(verified, device, *, confirmed=False):
                 reader.checked(manifest_path.parent / name, digest)
             reader.verify()
             _verify_inputs(verified.report, root)
+            print("[RECUPERADO] Protocolo espacial completo; sin nuevos ajustes.", flush=True)
             return directory
         _verify_inputs(verified.report, root)
         tracker = (ExperimentTracker.load(directory) if (directory / "run.json").exists()
@@ -169,9 +203,13 @@ def run_development_campaign(device, *, confirmed=False):
             or verified.academic is None or verified.academic.report != report.get("academic")
             or verified.academic.report.get("state") != "complete"):
         raise ValueError("Incomplete development campaign preflight")
-    _verify_inputs(report, PROJECT_ROOT.resolve())
-    _persist_preflight(verified)
-    print("[OK] Preflight M1 verificado; inicio de campaña de desarrollo.", flush=True)
-    spatial = _execute_verified(verified, device, confirmed=True)
-    academic = execute_verified_academic(verified, device, confirmed=True)
-    return consolidate_development(PROJECT_ROOT, spatial, academic)
+    root = PROJECT_ROOT.resolve()
+    base = _safe_directory(root / "results/model_1/fine_tuning", root)
+    with exclusive_study(base / "campaign"):
+        _verify_inputs(report, root)
+        diagnose_campaign(base, verified, device)
+        _persist_preflight(verified)
+        print("[OK] Preflight M1 verificado; continuación automática de campaña.", flush=True)
+        spatial = _execute_verified(verified, device, confirmed=True)
+        academic = execute_verified_academic(verified, device, confirmed=True)
+        return consolidate_development(root, spatial, academic)
