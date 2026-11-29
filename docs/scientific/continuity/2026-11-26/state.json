@@ -1877,7 +1877,7 @@
       "phase_5_4": "partial_six_evaluated_zero_eligible_no_repeat_authorized",
       "source_run": "training_20261128_113054_m0300_84bb154a",
       "parameter_recovery_inputs_verified_before_push": 46,
-      "phase_6": "interactive_campaign_enabled_explicit_confirmation_required_pending_local_regression_and_fresh_preflight",
+      "phase_6": "direct_menu_campaign_enabled_pending_local_regression",
       "phase_7": "pending_campaign_results",
       "fits_authorized": false,
       "promotion_authorized": false,
@@ -1956,8 +1956,7 @@
       "campaign_activation": {
         "state": "implemented_pending_local_verification",
         "approved_scope": "retrospective_development_only",
-        "menu": "2 -> 2 -> 1 -> 1",
-        "preparation_only_menu": "2 -> 2 -> 1 -> 2",
+        "menu": "2 -> 2 -> 1",
         "confirmed_required": true,
         "preflight_required_each_execution": true,
         "preflight_persisted_before_fits": true,
@@ -1973,17 +1972,36 @@
         "code_commits": [
           "194bc5d",
           "7b54a7b",
-          "4f8291b"
+          "4f8291b",
+          "aa92737",
+          "621a915",
+          "b6395c5",
+          "400c996",
+          "a8f7067"
         ],
         "test_commits": [
           "85ed615",
-          "33b2470"
+          "33b2470",
+          "6da8563",
+          "4fb6f50"
         ],
-        "local_tests_executed": false
+        "local_tests_executed": false,
+        "confirmation_source": "selection_of_model_1_itself_no_submenu",
+        "campaign_recovery": {
+          "automatic": true,
+          "completed_protocols": "verify_contract_and_hashes_then_reuse_without_fits",
+          "partial_protocols": "verify_and_resume_sealed_checkpoints_and_remaining_trials",
+          "concurrent_process": "block_without_second_writer",
+          "abandoned_local_lock": "verify_same_host_and_absent_pid_preserve_receipt",
+          "interrupted_optuna_trials": "count_as_failed_attempts_without_replacement_budget_only_when_abandoned_owner_verified",
+          "ambiguous_outer_fit": "diagnose_and_block_without_unverified_repetition",
+          "incompatible_identity": "diagnose_and_preserve_existing_execution_no_automatic_new_budget",
+          "menu_additions_authorized": false
+        }
       }
     },
     "hito_C": "pending_after_m1",
     "hito_D": "deferred_until_both_models_closed",
-    "next": "pull_run_focused_storage_menu_campaign_regressions_then_confirm_campaign_from_menu_only_if_passed; review_consolidated_development_evidence_before_phase7"
+    "next": "pull_run_focused_storage_menu_refinement_regressions_then_execute_direct_menu_2_2_1_if_passed; review_consolidated_results"
   }
 }
