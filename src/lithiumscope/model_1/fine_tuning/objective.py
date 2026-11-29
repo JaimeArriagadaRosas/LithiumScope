@@ -17,9 +17,14 @@ def inner_score(train_y, valid_y, prediction, policy=POLICY):
     baseline = np.abs(y - center)
     tail = y >= threshold
     floor = policy.baseline_floor_ppm
-    rmse = float(np.sqrt(np.mean(error ** 2)))
+    with np.errstate(over="ignore", invalid="ignore"):
+        squared_error = error ** 2
+        squared_baseline = baseline ** 2
+    if not np.isfinite(squared_error).all() or not np.isfinite(squared_baseline).all():
+        raise ValueError("Nonfinite inner squared error")
+    rmse = float(np.sqrt(np.mean(squared_error)))
     mae = float(error.mean())
-    rmse_ratio = rmse / max(floor, float(np.sqrt(np.mean(baseline ** 2))))
+    rmse_ratio = rmse / max(floor, float(np.sqrt(np.mean(squared_baseline))))
     mae_ratio = mae / max(floor, float(baseline.mean()))
     tail_ratio = (float(error[tail].mean()) / max(floor, float(baseline[tail].mean()))
                   if tail.any() else None)
@@ -28,6 +33,9 @@ def inner_score(train_y, valid_y, prediction, policy=POLICY):
     if tail_ratio is not None:
         score += policy.tail_mae_weight * tail_ratio
         weight += policy.tail_mae_weight
+    if not all(np.isfinite(v) for v in (score, rmse, mae, rmse_ratio, mae_ratio)) or (
+            tail_ratio is not None and not np.isfinite(tail_ratio)):
+        raise ValueError("Nonfinite inner objective")
     return {"score": score / weight, "rmse": rmse, "mae": mae,
             "train_q90_ppm": threshold, "train_median_ppm": center,
             "tail_n": int(tail.sum()), "tail_mae_ratio": tail_ratio,
