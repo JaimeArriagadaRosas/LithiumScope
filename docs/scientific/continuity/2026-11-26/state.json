@@ -1619,7 +1619,7 @@
     "maintenance_verification": {
       "stage": "E3.4",
       "state": "post_maintenance_integrity_comparison_implemented_pending_local_validation",
-      "report": "results/packaging/migrations/closure_<id>/verification.json",
+      "report": "results/packaging/migrations/closure_b7758ee6cba64be19701a3e65d8dfe5b/verification.json",
       "fine_tuning_authorized": false,
       "final_packaging_authorized": false,
       "static_review": {
@@ -1664,7 +1664,7 @@
       "reviewed_producers": [
         "model_1/eda/pipeline.py",
         "model_2/eda/pipeline.py",
-        "results/eda_artifacts.py",
+        "src/lithiumscope/results/eda_artifacts.py",
         "core/logging/session_manifest.py",
         "runtime/preboot_save_report.py",
         "reporting/workbook.py"
@@ -1754,7 +1754,7 @@
     "branch": "feat/m1-fine-tuning",
     "baseline_commit": "d76e6e97aa3a9d56c8f6848c5369c5c672316842",
     "hito_A": {
-      "state": "maintenance_integrity_verified_dependency_review_pending",
+      "state": "maintenance_integrity_verified_reviewed_pending_local_resolution_tests",
       "critical_inputs_verified_before_push": 102,
       "focused_tests_before_push": 44,
       "integral_validation_pending": true,
@@ -1819,7 +1819,39 @@
         "directories_removed": 715,
         "scientific_files_removed": 0,
         "layout_review_groups": 4,
-        "fine_tuning_authorized": false
+        "fine_tuning_authorized": false,
+        "dependency_review": {
+          "state": "sealed_inventory_reviewed_corrections_pending_local_verification",
+          "audit": "audit_20261129T120828Z_a1dbe7ff",
+          "sealed_outputs_verified": true,
+          "original_unresolved_references": 88,
+          "relocated_targets_present_with_inventory_hashes": 51,
+          "relocated_breakdown": {
+            "prediction": 37,
+            "robustness": 12,
+            "version_comparison": 2
+          },
+          "historical_m2_config_reclassified": 8,
+          "documentation_references": 3,
+          "already_classified_optional_or_acquisition": 26,
+          "manual_history_verification_pending": true,
+          "placeholder_groups": [
+            "model_1/figures",
+            "model_1/metrics",
+            "model_2/figures",
+            "model_2/metrics"
+          ],
+          "placeholder_groups_files": 4,
+          "placeholder_groups_bytes": 0,
+          "missing_active_m1_preflight_dependencies_identified": 0,
+          "correction_commits": [
+            "cbf7abb",
+            "43f4742",
+            "38a9fd7"
+          ],
+          "local_regressions_pending": true,
+          "notes": "51 present destinations are supported by sealed inventory, not a new live hash comparison against old source manifests. Current M2 disabled routes do not certify historical availability. No evidence deleted or manifests rewritten."
+        }
       }
     },
     "historical": {
@@ -1845,7 +1877,7 @@
       "phase_5_4": "partial_six_evaluated_zero_eligible_no_repeat_authorized",
       "source_run": "training_20261128_113054_m0300_84bb154a",
       "parameter_recovery_inputs_verified_before_push": 46,
-      "phase_6": "preflight_complete_execution_authorization_pending_dependency_review",
+      "phase_6": "preflight_complete_dependency_review_no_identified_m1_blocker_execution_not_authorized",
       "phase_7": "pending",
       "fits_authorized": false,
       "promotion_authorized": false,
@@ -1924,6 +1956,6 @@
     },
     "hito_C": "pending_after_m1",
     "hito_D": "deferred_until_both_models_closed",
-    "next": "review_existing_dependency_review_missing_artifacts_and_results_layout_before_authorizing_phase6; confirm new menu regressions locally"
+    "next": "pull_and_run_focused_dependency_and_menu_tests_then_decide_explicit_scientific_execution_authorization; manual_history_deferred"
   }
 }
