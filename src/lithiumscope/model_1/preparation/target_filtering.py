@@ -54,3 +54,33 @@ def filter_target(
         high,
     )
     return result, target
+
+
+def trim_target_domain(frame, target, lower_quantile, upper_quantile):
+    """Define the OASIS-like population before QC; not a fitted TEST filter."""
+    if frame.empty or not 0 <= lower_quantile < upper_quantile <= 1:
+        raise ValueError("Invalid target-domain population or quantiles")
+    low, high = frame[target].quantile([lower_quantile, upper_quantile])
+    if not np.isfinite([low, high]).all() or low >= high:
+        raise ValueError("Invalid M1 target-domain bounds")
+    keep = frame[target].between(low, high, inclusive="both")
+    excluded = [{"row_index": str(i), "column": target, "original": str(frame.at[i, target]),
+                 "reason": "outside_declared_target_domain"} for i in frame.index[~keep]]
+    return frame.loc[keep].copy(), excluded, (float(low), float(high))
+
+
+def remove_confirmed_duplicates(frame):
+    """Exact payload duplicates only; unknown sample/source is not identity."""
+    def known(values):
+        return ~values.fillna("").astype(str).str.strip().str.casefold().isin(
+            ["", "unknown", "none", "nan", "null", "na", "n/a", "-", "<na>"])
+    if "source_dataset" not in frame:
+        return frame, []
+    sample = frame.get("source_sample", pd.Series("", index=frame.index))
+    fallback = frame.get("Sample", pd.Series("", index=frame.index))
+    identified = known(frame.source_dataset) & (known(sample) | known(fallback))
+    duplicates = frame.loc[identified].duplicated(keep="first")
+    removed = duplicates.index[duplicates]
+    return frame.drop(index=removed), [
+        {"row_index": str(i), "column": "source_sample", "original": str(sample.loc[i]),
+         "reason": "confirmed_exact_duplicate"} for i in removed]

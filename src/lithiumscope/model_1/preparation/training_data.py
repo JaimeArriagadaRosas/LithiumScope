@@ -47,11 +47,13 @@ class PreparedModel1Data:
     outer_splits: list[tuple[np.ndarray, np.ndarray]] | None = None
     validation_strategy: str | None = None
     coordinate_evidence: pd.DataFrame | None = None
+    target_domain: tuple[float, float] | None = None
 
 
 def prepare_training_data(path: Path, model_family: str = "common", *,
                           csv_policy: str | None = None,
-                          preparation_policy: str | None = None) -> PreparedModel1Data:
+                          preparation_policy: str | None = None,
+                          reduced_domain: bool = False) -> PreparedModel1Data:
     config = load_config("model_1")
     data_cfg = config["data"]
     audit = PipelineAudit(dataset_sha256=file_sha256(path))
@@ -116,6 +118,13 @@ def prepare_training_data(path: Path, model_family: str = "common", *,
         exclusion_reasons=frame.attrs.get("target_exclusions",[]),
     )
 
+    target_domain = None
+    if reduced_domain:
+        from lithiumscope.model_1.preparation.target_filtering import trim_target_domain
+        frame, removed, target_domain = trim_target_domain(
+            frame, target, float(data_cfg["target_lower_quantile"]), float(data_cfg["target_upper_quantile"]))
+        audit.capture("05b_target_domain", frame, f"fixed population bounds={target_domain}",
+                      exclusion_reasons=removed)
     frame = apply_quality_control(
         frame,
         candidates=[BALANCE_COLUMN] if policy is not None and policy.qc_policy == QC_POLICY else list(data_cfg["quality_column_candidates"]),
@@ -123,6 +132,10 @@ def prepare_training_data(path: Path, model_family: str = "common", *,
         maximum=float(data_cfg["quality_max"]),
     )
     audit.capture("06_quality_control", frame, exclusion_reasons=frame.attrs.get("qc_exclusions",[]))
+    if reduced_domain:
+        from lithiumscope.model_1.preparation.target_filtering import remove_confirmed_duplicates
+        frame, removed = remove_confirmed_duplicates(frame)
+        audit.capture("06b_confirmed_duplicates", frame, exclusion_reasons=removed)
     # Diagnostic coverage is not allowed to decide the predictor schema from TEST.
     include_age = bool(data_cfg.get("include_age", False))
     age_column = find_age_column(frame)
@@ -220,4 +233,5 @@ def prepare_training_data(path: Path, model_family: str = "common", *,
         groups=groups,
         coordinate_report=coordinate_report,
         coordinate_evidence=coordinate_evidence,
+        target_domain=target_domain,
     )

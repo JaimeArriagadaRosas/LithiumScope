@@ -41,6 +41,12 @@ PROFILE = "refinement_v1"
 def search_space(algorithm, base, profile):
     if profile=="legacy":
         return base
+    if profile == "reduced_nonnegative_v1":
+        if algorithm not in OPTIONS:
+            raise ValueError("Unknown M1 algorithm")
+        def fixed_space(trial):
+            return {**base(trial), "treatment_policy": trial.suggest_categorical("treatment_policy", ["nonnegative"])}
+        return fixed_space
     if profile!=PROFILE or algorithm not in OPTIONS:
         raise ValueError("Unknown M1 treatment search profile")
     def space(trial):
