@@ -70,8 +70,22 @@ def run(*, preview_only: bool = False) -> None:
             print(f"  Informes: {report['directory']}")
             for key, item in report["reports"].items():
                 print(f"    {key}: {item['state']} | omisiones: {len(item['omissions'])}")
-        heading("[ETAPA 4] VERIFICACIÓN DE INFORMES")
-        print("  Histórico y fuentes originales: sin cambios.")
+        heading("[ETAPA 4] COMPACTACIÓN OPERATIVA REVERSIBLE")
+        if not preview_only and report["state"] == "complete":
+            from lithiumscope.results.packaging.operational_retention import compact_operational
+            compact_path, compact = compact_operational(directory, report["selected"])
+            if compact_path is not None:
+                receipts.append(("operational", compact_path))
+                _require_complete(compact, compact_path)
+                print(f"  Originales compactados: {compact['removed']} | Tablas nuevas: {compact['generated']}")
+                print(f"  ZIP recuperable y recibo: {compact_path}")
+                # Refresh the view from the new compact files, not removed source paths.
+                refreshed, _ = run_audit(progress=progress)
+                report = refresh_operational_views(refreshed, progress=progress)
+                progress.finish(success=report["state"] == "complete")
+            else:
+                print("  No hay candidatos seguros de compactación.")
+        print("  Histórico, modelos y fuentes científicas protegidas: sin cambios.")
         if report["state"] == "partial":
             print("[AVISO] Algunas tablas no se pudieron reconstruir; revise Omisiones y manifest.json.")
         heading("[ETAPA 5] VERIFICACIÓN INTEGRAL")

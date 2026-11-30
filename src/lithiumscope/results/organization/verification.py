@@ -17,11 +17,11 @@ from lithiumscope.results.packaging.provenance import discover
 _RECEIPTS = {
     "cache": "receipt.json", "log_copy": "copy_receipt.json",
     "log_retirement": "retirement_receipt.json", "fixtures": "receipt.json",
-    "results": "receipt.json",
+    "results": "receipt.json", "operational": "receipt.json",
 }
 _PREFIXES = {
     "cache": "cache_", "log_copy": "log_preview_", "log_retirement": "log_retirement_",
-    "fixtures": "fixture_archive_", "results": "result_relocation_",
+    "fixtures": "fixture_archive_", "results": "result_relocation_", "operational": "operational_compact_",
 }
 
 
@@ -43,6 +43,13 @@ def _load_receipts(root, receipts, baseline_digest):
             raise ValueError("Maintenance receipt does not match baseline")
         operations.append({"kind": kind, "path": receipt_path.relative_to(root).as_posix(),
                            "sha256": file_sha256(receipt_path), "state": receipt["state"]})
+        if kind == "operational":
+            from lithiumscope.results.packaging.operational_retention import verify_retention_receipt
+            verified = verify_retention_receipt(root, Path(directory), plan, receipt)
+            if mappings.keys() & verified.keys():
+                raise ValueError("Duplicate operational mapping")
+            mappings.update(verified)
+            continue
         if kind == "cache":
             if receipt["state"] == "complete" and (
                     receipt.get("critical_inputs_verified") is not True
@@ -147,6 +154,8 @@ def verify_maintenance(audit, receipts=(), root=PROJECT_ROOT, *, progress=None, 
         if (not old or old["sha256"] != item["sha256"]
                 or int(old["size_bytes"]) != item["size_bytes"]):
             findings.append({"path": source, "reason": "relocation_not_bound_to_baseline"})
+        if item.get("archived") and item.get("kind") == "test" and old and old["retention"] != "review_superseded_test":
+            findings.append({"path": source, "reason": "test_retirement_not_eligible"})
         if source in index:
             findings.append({"path": source, "reason": "relocated_source_still_present"})
     for item in copies:
@@ -157,6 +166,7 @@ def verify_maintenance(audit, receipts=(), root=PROJECT_ROOT, *, progress=None, 
     if len({item["destination"] for item in copies}) != len(copies):
         findings.append({"path": "logs/sessions/", "reason": "duplicate_copy_destination"})
     allowed_new = {item["destination"] for item in mappings.values()}
+    allowed_new.update(new["path"] for item in mappings.values() for new in item.get("generated", []))
     for item in mappings.values():
         if item["source"].startswith(".pytest_tmp/") and item["destination"].startswith(
                 "results/tests/historical_fixtures/"):
@@ -170,6 +180,8 @@ def verify_maintenance(audit, receipts=(), root=PROJECT_ROOT, *, progress=None, 
         path = row["path"]
         target = mappings[path]["destination"] if path in mappings else path
         current = index.get(target)
+        if path in mappings and mappings[path].get("archived"):
+            continue  # Exact original bytes were verified inside the archive receipt.
         if current is None:
             findings.append({"path": path, "reason": "unexpected_missing_file"})
         elif row["hash_state"] != "verified":

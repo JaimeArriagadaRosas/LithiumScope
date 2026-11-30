@@ -67,7 +67,10 @@ def select_runs(root, rows, protected_run=None):
             if area == "training" and record.get("summary", {}).get("refinement_source"):
                 area = "fine_tuning"
             if model == "tests":
-                good = record.get("pytest_exit_code") == 0 and record.get("exit_code") == 0
+                from lithiumscope.results.validation_storage import profile, pytest_passed
+                from hashlib import sha256
+                good = pytest_passed(record) and record.get("exit_code") == 0
+                area = area + "/" + sha256(profile(record).encode()).hexdigest()[:10]
             stamp = record.get("completed_at_utc") or record.get("created_at_utc")
             order = datetime.fromisoformat(stamp.replace("Z", "+00:00")).timestamp() if stamp else int(row["mtime_ns"]) / 1e9
             groups[model, area].append((order, row["path"], good, record))
