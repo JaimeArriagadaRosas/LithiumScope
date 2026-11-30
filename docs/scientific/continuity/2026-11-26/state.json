@@ -2053,7 +2053,11 @@
     },
     "hito_C": "pending_after_m1",
     "hito_D": "deferred_until_both_models_closed",
-    "next": "acquire_registered_primary_originals_then_review_actual_tables_and_overlap",
+    "next": [
+      "implement_approved_m1_selection_reduction_plan",
+      "validate_selection_and_partition_isolation",
+      "review_reduced_cohorts_before_new_fit_authorization"
+    ],
     "configuration_audit": {
       "date": "2026-11-29",
       "source_commit": "035de6ead2e60790b365f5baee3c59d25ca8bf1b",
@@ -2110,10 +2114,10 @@
       "historical_blocker": "remote_quota",
       "configuration_scientific_changes_blocker": "campaign_sealed; new_scientific_identity_requires_review",
       "next_decision_inputs": [
-        "new_primary_originals_and_intake_inventory",
-        "deposit_and_publication_grouping_protocol",
-        "academic_comparable_evaluation",
-        "new_experiment_authorization"
+        "reuse_existing_eda_and_B07_B11",
+        "define_target_domain_and_row_selection_ledger",
+        "materialize_reduced_research_cohorts",
+        "predeclare_common_evaluation_and_authorize_new_execution"
       ]
     },
     "documentation_reorganization": {
@@ -2669,7 +2673,7 @@
           "independent_validation": false
         },
         "directed_primary_intake": {
-          "state": "registered_pending_local_acquisition_and_original_review",
+          "state": "suspended_acquisition_user_approved_reduction_priority",
           "sources": [
             "mcdermitt_2026",
             "dutt_2026",
@@ -2680,7 +2684,47 @@
           "approved_rows": 0,
           "training_authorized": false,
           "entrypoint": "lithiumscope.experiments.data_lab.source_studies.directed_intake",
-          "tests_pending": 1
+          "tests_pending": 0,
+          "local_tests_passed_user_console": 8,
+          "local_inspected_files_user_console": 2,
+          "dutt_archive_download_reported": true,
+          "leinster_article_pdf_not_dataset": true,
+          "leinster_supplement_404_reported": true
+        },
+        "selection_reduction": {
+          "state": "approved_plan_documented_implementation_pending",
+          "date": "2026-11-29",
+          "plan": "M1_SELECCION_REDUCCION_DATOS_20261129.md",
+          "priority": "select_existing_training_rows",
+          "acquisition_suspended": true,
+          "minimum_training_rows": null,
+          "historical_rows": 3420,
+          "orientative_sizes": [
+            2000,
+            1500,
+            1000,
+            681,
+            800
+          ],
+          "techniques": [
+            "domain_selection",
+            "analytical_quality",
+            "confirmed_deduplication",
+            "target_tail_trimming",
+            "representative_undersampling"
+          ],
+          "initial_families": [
+            "random_forest",
+            "hist_gradient_boosting"
+          ],
+          "historical_test_preserved": true,
+          "selection_train_only": true,
+          "academic_and_spatial_evaluation_separate": true,
+          "actual_excluded_rows": null,
+          "implementation_complete": false,
+          "training_authorized": false,
+          "production_changed": false,
+          "release_authorized": false
         }
       }
     }
