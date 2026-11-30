@@ -139,3 +139,8 @@ ca9696f: 2/2 pruebas y diagnóstico review_complete tras configurar PYTHONPATH; 
 ### Corrección de ubicación de pruebas de campaña
 
 93aa166: pytest detuvo colección antes de ejecutar pruebas por ruta no canónica tests/scientific/refinement/paired_study/test_execution_contract.py (cinco componentes; se requieren cuatro). Se trasladan pruebas de plan y ejecución a tests/scientific/experiments/test_m1_paired_plan.py y test_m1_paired_execution_contract.py, respectivamente. refinement tenía 21 módulos; ahora 20, experiments pasa de 18 a 20. Se actualizan referencias de comandos y scopes m1/training. No se cambia código científico, configuración, plan ni guardas; no se ejecutó preflight ni ajuste. Pendiente validar 15 pruebas y preflight sin fits.
+
+
+### B11 — ejecutor validado; autorización pendiente
+
+7d4b292: validación local satisfactoria según consola recibida: 15/15 pruebas en 2.90 s y execution_preflight_passed. Plan 776a70d6033d2a62bcebd4ca248e0387e4f0fd9df41bcf34d91b61b82ab25f67; firma del ejecutor ba9426104987356f54e6681bc4dca1c10f43b2c98cad9719589a22846f0d8b19. Cuatro matrices reconstruidas, 3420 filas comunes, 3423 analíticas, 239 grupos del candidato. DtypeWarning histórico del brazo B esperado. 40 ajustes previstos, cero ejecutados, sin admisión ni cambios de producción. No hace falta repetir plan o preflight ni enviar archivos adicionales. Pendiente autorización expresa del usuario para ejecutar exclusivamente la campaña de desarrollo pareada RF/HGB. No autorizar entrenamiento ordinario, ajuste final, Optuna, promoción ni workflows. La independencia bibliográfica y física sigue sin certificarse.
