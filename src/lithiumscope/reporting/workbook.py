@@ -27,7 +27,7 @@ def write_workbook(
             "correlaciones": correlations,
             "concordancia": concordance,
             "training_vs_external": training_vs_external,
-        })
+        }, include_index=True)
         logger.info("Prediction workbook written: %s", path.name)
     except Exception:
         logger.exception("Prediction workbook failed: %s", path.name)

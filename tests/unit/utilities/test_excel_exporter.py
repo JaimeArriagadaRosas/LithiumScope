@@ -17,7 +17,7 @@ def test_workbook_index_and_literal_values(tmp_path):
                            "text": pd.DataFrame({"sample": ["=1+1"]})}, include_index=True)
     with path.open("rb") as stream:
         book = load_workbook(stream)
-        assert book.sheetnames == ["index", "folds", "text"]
+        assert book.sheetnames == ["index", "folds", "text", "Diccionario"]
         assert book["index"]["C2"].value == 2
         assert book["folds"].freeze_panes == "A2"
         assert book["folds"].auto_filter.ref == "A1:B3"
@@ -86,3 +86,39 @@ def test_m1_report_groups_variants_and_keeps_baseline_separate(monkeypatch):
     assert sheets["final_parameters"]["value_json"].tolist() == ["3", "3"]
     assert "baseline_oof" in sheets and "pred_rf" not in sheets
     assert sheets["ranking"].equals(ranking)
+
+
+def test_csv_workbook_preserves_columns_identifiers_and_types(tmp_path):
+    from openpyxl import load_workbook
+    from lithiumscope.results.excel_exporter import export_csv_workbook
+    source = tmp_path / "metrics.csv"
+    source.write_text('sample_id,rmse,reason,mtime_ns\n0001,5.21,"texto, con coma",1777777777777777777\n0002,3.0,=1+1,1777777777777777778\n', encoding="utf-8")
+    original = source.read_bytes()
+    result = export_csv_workbook(tmp_path / "report.xlsx", [source])
+    book = load_workbook(result)
+    try:
+        sheet = book["metrics"]
+        assert [cell.value for cell in sheet[1]] == ["sample_id", "rmse", "reason", "mtime_ns"]
+        assert sheet["A2"].value == "0001" and sheet["B2"].value == 5.21
+        assert sheet["C2"].value == "texto, con coma"
+        assert sheet["C3"].value == "=1+1" and sheet["C3"].data_type == "s"
+        assert sheet["D2"].value == "1777777777777777777"
+        assert sheet["A1"].font.bold and sheet.freeze_panes == "A2"
+        assert sheet.auto_filter.ref == "A1:D3"
+        assert "rmse" in [row[1].value for row in book["Diccionario"].iter_rows(min_row=2)]
+    finally:
+        book.close()
+    assert source.read_bytes() == original
+
+
+def test_malformed_csv_cannot_overwrite_workbook(tmp_path):
+    import pytest
+    from lithiumscope.results.excel_exporter import export_csv_workbook
+    path = tmp_path / "report.xlsx"
+    export_workbook(path, {"valid": pd.DataFrame({"value": [1]})})
+    before = path.read_bytes()
+    source = tmp_path / "bad.csv"
+    source.write_text("a,b\\n1,2,3\\n".replace("\\n", "\n"), encoding="utf-8")
+    with pytest.raises(ValueError, match="Malformed CSV"):
+        export_csv_workbook(path, [source])
+    assert path.read_bytes() == before

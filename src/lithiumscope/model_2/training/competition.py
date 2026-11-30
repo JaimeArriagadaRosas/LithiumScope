@@ -17,7 +17,7 @@ from lithiumscope.core.states import RunState
 from lithiumscope.model_2.evaluation.plots import save_competition_chart
 from lithiumscope.model_2.training.postprocess import finalize_reports
 from lithiumscope.results.dashboard import build_dashboard
-from lithiumscope.results.excel_exporter import export_workbook
+from lithiumscope.results.excel_exporter import export_csv_workbook
 from lithiumscope.runtime.graceful_shutdown import get_shutdown_manager
 
 from lithiumscope.model_2.training.execution.contracts import CompetitionOutcome, CompetitionOptions, CandidateEvidence
@@ -172,10 +172,9 @@ def run_model_2_competition(
 
     if candidates.empty:
         logger.error("No eligible M2 candidate: %s", context.run_id)
-        export_workbook(
-            context.exports / "model_2_results.xlsx",
-            competition_workbook_sheets(ranking, results, y, baseline, context.tables),
-            include_index=True,
+        export_csv_workbook(
+            context.exports / "model_2_results.xlsx", context.tables.glob("*.csv"),
+            existing=competition_workbook_sheets(ranking, results, y, baseline, context.tables),
         )
         build_dashboard(context.root, "LithiumScope — Modelo 2")
         context.tracker.set_state(
