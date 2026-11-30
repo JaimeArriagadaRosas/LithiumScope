@@ -11,9 +11,13 @@ Fecha: 29/11/2026 (Chile). Rama: feat/m1-fine-tuning. Base de revisión: d424a1b
 
 Fuentes internas: [B07](M1_FASE6_DIAGNOSTICO_QUIMICO_B07_20261129.md), [B11](M1_AUDITORIA_CICLO_DATOS_B11_20261129.md), [expansión y campaña académica](M1_EXPANSION.md), comparación histórica de la biblioteca y memoria original.
 
+## Cierre de adquisición ratificado
+
+La búsqueda y ampliación ya se cerraron el 26/11: [catálogo y cierre](M1_FUENTES_Y_CIERRE.md), [resultados verificados](M1_CIERRE_DATOS_RESULTADOS.md) y [augmentación](M1_AUGMENTATION.md). Se agotó la línea de adquisición útil investigada para este proyecto (no una afirmación de inexistencia universal de datos). La política C2 mejoró RMSE medio de 7.074911 a 7.053262 ppm (~0.31%), empeoró RMSE de cola de 24.888575 a 25.093647 ppm y no superó las guardas; cero filas nuevas aprobadas. La reapertura posterior con McDermitt, Dutt y Leinster queda rechazada como línea de trabajo vigente, no simplemente pausada. Sus archivos y resultados se conservan como historial; no completar descarga, mapeo, licencias ni admisión como pendientes. Esto no implica que cada archivo no inspeccionado haya sido demostrado incompatible. La reducción usa los datos ya disponibles; no depende de nuevas adquisiciones.
+
 ## Decisión operativa
 
-1. Suspender B08: no buscar, descargar, armonizar ni admitir nuevas fuentes por defecto. No hay tamaño mínimo de entrenamiento; no es necesario mantener 3420 filas ni alcanzar ninguna cuota.
+1. Ratificar el cierre de B08 y rechazar su reapertura: no buscar, descargar, armonizar ni admitir nuevas fuentes para M1 en este plan. No hay tamaño mínimo de entrenamiento; no es necesario mantener 3420 filas ni alcanzar ninguna cuota.
 2. Reutilizar EDA y correcciones verificadas B07/B11, sin repetir auditorías completas. Selección efectiva sobre datos existentes: eliminar duplicados confirmados y registros inválidos; excluir dominios incompatibles con el objetivo principal; recortar extremos con criterio declarado; reducir redundancia de concentración, geología y espacio, priorizando calidad/completitud y diversidad. No confundir concentración extrema válida con error analítico. No borrar originales, históricos o releases; exclusión de entrenamiento es una decisión de población, no una eliminación física.
 3. Depósitos mineralizados fuera del dominio ordinario (incluidos Macusani/San Rafael cuando corresponda por criterios geológicos y soporte, no por error observado) pasan a evaluación separada o exclusión explícita del entrenamiento principal. No excluir automáticamente los 73 registros solo por SSE. Resolver identidad por depósito/publicación relacionada, y agrupar coincidencias sin unión indiscriminada de códigos. No imputar metadatos desconocidos.
 4. Despriorizar sobremuestreo, sintéticos, ponderación de cola, ingeniería adicional y búsqueda intensiva; log1p queda como opción de tratamiento TRAIN. No se necesitan nuevas campañas exhaustivas para justificar las decisiones de depuración.
@@ -32,10 +36,10 @@ Los tamaños y técnicas son decisiones de diseño aprobadas como plan, no resul
 ## Fuentes descargadas: estado al cierre
 
 - McDermitt: consola del usuario muestra XLSX y DOCX descargados e inspeccionados, no mapeados; cero filas aprobadas.
-- Dutt: usuario informa descarga de all_dataset_4498.tar.gz. El intake no admite .tar.gz ni subdirectorios; extracción del XLS de roca total necesaria solo si se reabre B08. Ubicación final y contenido no verificados.
+- Dutt: usuario informa descarga de all_dataset_4498.tar.gz. El intake no admite .tar.gz ni subdirectorios; extracción del XLS de roca total no requerida: B08 cerrado y reapertura rechazada. Ubicación final y contenido no verificados.
 - Leinster: PDF del artículo (no tabla S1); suplemento enlazado devuelve 404 según captura del usuario. No insistir en obtenerlo. Mantener referencia, sin admitir datos.
-- Intake d424a1b: 8/8 pruebas focalizadas aprobadas según consola. No ejecutar más intake ni solicitar evidencias de estas fuentes por defecto.
+- Intake d424a1b: 8/8 pruebas focalizadas aprobadas según consola. No ejecutar más intake ni solicitar evidencias de estas fuentes. No son pendientes ni bloqueantes de M1.
 
 ## Pendientes vigentes
 
-B07 reutilizar diagnóstico; B08 suspendido; B09 selección/reducción prioritaria; B10 optimización posterior; B11 reutilizar políticas verificadas y resolver únicamente dependencias necesarias para selección y evaluación; fase 7 pendiente. M2 congelado. No ejecutar workflows, merge, release ni entrenamientos por esta actualización. Mantener el historial y los resultados negativos.
+B07 reutilizar diagnóstico; B08 cerrado; reapertura rechazada; B09 selección/reducción prioritaria; B10 optimización posterior; B11 reutilizar políticas verificadas y resolver únicamente dependencias necesarias para selección y evaluación; fase 7 pendiente. M2 congelado. No ejecutar workflows, merge, release ni entrenamientos por esta actualización. Mantener el historial y los resultados negativos.
