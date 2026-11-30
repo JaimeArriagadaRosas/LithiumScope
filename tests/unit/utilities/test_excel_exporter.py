@@ -122,3 +122,26 @@ def test_malformed_csv_cannot_overwrite_workbook(tmp_path):
     with pytest.raises(ValueError, match="Malformed CSV"):
         export_csv_workbook(path, [source])
     assert path.read_bytes() == before
+
+
+def test_historical_export_is_separate_and_sealed(tmp_path):
+    import importlib.util
+    import json
+    from pathlib import Path
+    import pytest
+    script = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file()) / "scripts/maintenance/recovery/export_historical_workbooks.py"
+    spec = importlib.util.spec_from_file_location("history_excel_test", script)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    source = tmp_path / "run"
+    source.mkdir()
+    table = source / "ranking.csv"
+    table.write_text("algorithm,rmse\nrf,5.2\n", encoding="utf-8")
+    before = table.read_bytes()
+    output = module.export_history(source, tmp_path / "view")
+    assert output.is_file()
+    record = json.loads((output.parent / "manifest.json").read_text())
+    assert record["fits"] == 0 and record["originals_modified"] is False
+    assert list(source.iterdir()) == [table] and table.read_bytes() == before
+    with pytest.raises(ValueError):
+        module.export_history(source, source / "bad")

@@ -136,3 +136,32 @@ def write_report(path, summary, criteria):
     temporary = path.with_name("." + path.name + ".tmp")
     temporary.write_text("\n".join(lines) + "\n", encoding="utf-8")
     temporary.replace(path)
+
+
+def write_workbook(path, summary, criteria, cases):
+    """Presentation only: original JUnit, coverage and criterion evidence remain authoritative."""
+    import pandas as pd
+    from lithiumscope.results.excel_exporter import export_workbook
+
+    details = summary["details"]
+    overview = {key: summary.get(key) for key in
+                ("run_id", "git_commit", "git_branch", "state", "duration_seconds", "pytest_exit_code")}
+    overview.update(summary["counts"])
+    overview["line_coverage_pct"] = details["line_coverage_pct"]
+    sheets = {
+        "resumen": pd.DataFrame([overview]),
+        "pruebas": pd.DataFrame(cases, columns=["module", "test", "outcome", "path", "markers",
+                                                "canonical_identity", "phase"]),
+        "comprobaciones": pd.DataFrame([{"check": name, "state": record.get("state")}
+                                        for name, record in summary["checks"].items()], columns=["check", "state"]),
+        "incidencias": pd.DataFrame(details["nonpassing"], columns=["test", "state", "message", "phase"]),
+        "mas_lentas": pd.DataFrame(details["slowest"], columns=["test", "seconds"]),
+        "criterios": pd.DataFrame([{"criterion": name, "state": row["state"],
+                                   "missing_modules": "; ".join(row.get("missing_modules", []))}
+                                  for name, row in criteria.get("criteria", {}).items()],
+                                 columns=["criterion", "state", "missing_modules"]),
+    }
+    for key in ("categories", "responsibilities", "scopes"):
+        sheets[key] = pd.DataFrame([{"area": name, **{status: counts.get(status, 0)
+            for status in ("passed", "failure", "error", "skipped")}} for name, counts in details[key].items()])
+    return export_workbook(path, sheets, include_index=True)

@@ -19,13 +19,13 @@ import xml.etree.ElementTree as ET
 if __package__:
     from .test_reporting.log_layout import validation_operation
     from .test_reporting.architecture import audit
-    from .test_reporting.evidence import collection_evidence, criterion_evidence, write_json, write_report
+    from .test_reporting.evidence import collection_evidence, criterion_evidence, write_json, write_report, write_workbook
     from .pytest_console import monitor, print_summary, report_details
     from .software_checks import run_preflight, artifact_snapshot, compare_artifacts, validation_outcome
 else:
     from test_reporting.log_layout import validation_operation
     from test_reporting.architecture import audit
-    from test_reporting.evidence import collection_evidence, criterion_evidence, write_json, write_report
+    from test_reporting.evidence import collection_evidence, criterion_evidence, write_json, write_report, write_workbook
     from pytest_console import monitor, print_summary, report_details
     from software_checks import run_preflight, artifact_snapshot, compare_artifacts, validation_outcome
 
@@ -232,6 +232,12 @@ def _run_validation(args, *, json_output, preflight_requested, coverage_requeste
         if preflight_requested and code == 0:
             state, code = "incomplete", 10
             summary.update(state=state, exit_code=code)
+    try:
+        write_workbook(results / "validation_report.xlsx", summary, criteria, cases)
+        summary["excel_report"] = "validation_report.xlsx"
+    except (ImportError, OSError, ValueError, TypeError, KeyError) as exc:
+        summary["excel_report_error"] = f"{type(exc).__name__}: {exc}"
+        print(f"Excel report unavailable: {exc}", file=sys.stderr)
     write_json(results / "summary.json", summary)
     event(state, exit_code=code, duration_seconds=summary["duration_seconds"], error=error)
     if json_output:

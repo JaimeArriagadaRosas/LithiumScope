@@ -124,6 +124,15 @@ def _treatment_experiments(*, groups=("model_1", "model_2")) -> bool:
                 else:
                     raise ValueError("Unknown model group")
             manifest=json.loads((path/"manifest.json").read_text(encoding="utf-8"))
+            try:
+                from lithiumscope.results.excel_exporter import export_csv_workbook
+                sources = sorted(path.glob("*.csv"))
+                if sources:
+                    report = export_csv_workbook(path.parent / "exports" / path.name / "experiment_results.xlsx", sources)
+                    print(f"Excel de revisión: {report}")
+            except (OSError, ValueError, TypeError, ImportError) as exc:
+                get_logger("cli.scientific_lab").warning("Excel report unavailable: %s", exc)
+                print(f"[AVISO] Excel de revisión no disponible: {exc}")
             records.append({"model": group, "state": manifest["state"], "scope": manifest.get("scope"), "run": path})
         except Exception as exc:
             get_logger("cli.scientific_lab").exception("Treatment evaluation blocked: %s",group)

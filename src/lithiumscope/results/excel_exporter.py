@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import csv
 from hashlib import sha256
+from os.path import commonpath
 from pathlib import Path
 import re
 from uuid import uuid4
@@ -10,6 +11,8 @@ from uuid import uuid4
 import pandas as pd
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
+
+from lithiumscope.core.hashing import file_sha256
 
 EXCEL_ROWS = 1_048_576
 EXCEL_COLUMNS = 16_384
@@ -86,6 +89,19 @@ FIELDS = {
     "missing_fraction": ("Fracción de valores faltantes", "1"),
     "feature": ("Nombre del predictor", "—"),
     "variable": ("Nombre de la variable", "—"),
+    "row_label": ("Etiqueta original de la fila", "—"),
+    "sheet": ("Nombre de la hoja del libro", "—"),
+    "table": ("Nombre lógico de la tabla", "—"),
+    "archivo": ("Archivo técnico de origen, ruta relativa", "—"),
+    "hoja": ("Hoja del libro correspondiente", "—"),
+    "test": ("Identificador de la prueba", "—"),
+    "module": ("Módulo de la prueba", "—"),
+    "phase": ("Fase de recopilación o ejecución", "—"),
+    "seconds": ("Duración medida", "s"),
+    "criterion": ("Identificador del criterio evaluado", "—"),
+    "actual": ("Valor observado de la variable objetivo", "según objetivo"),
+    "truth": ("Valor observado de la variable objetivo", "según objetivo"),
+    "prediction": ("Predicción de la variable objetivo", "según objetivo"),
 }
 
 
@@ -185,7 +201,7 @@ def _style_sheet(worksheet):
             elif cell.row % 2 == 0:
                 cell.fill = stripe_fill
             if cell.data_type == "n" and isinstance(cell.value, float):
-                cell.number_format = "0.######"
+                cell.number_format = "0.000000E+00" if 0 < abs(cell.value) < 1e-6 else "0.######"
             size = len(str(cell.value)) if cell.value is not None else 0
             widths[cell.column] = min(45, max(widths.get(cell.column, 10), size + 2))
     worksheet.row_dimensions[1].height = 30
@@ -244,17 +260,27 @@ def _csv_frame(path):
 def csv_sheets(paths, *, existing=None):
     """Collect tables with deterministic, collision-safe sheet names."""
     sheets = dict(existing or {})
-    used = {_sheet_name(k).casefold() for k in sheets} | {"index", "diccionario"}
-    for path in sorted(map(Path, paths)):
+    used = {_sheet_name(k).casefold() for k in sheets} | {"index", "diccionario", "fuentes"}
+    paths = sorted(map(Path, paths))
+    source_root = Path(commonpath([p.resolve().parent for p in paths])) if paths else None
+    sources = []
+    for path in paths:
+        relative = path.resolve().relative_to(source_root).as_posix()
         raw = path.stem
         name = _sheet_name(raw)
         if name.casefold() in used:
-            token = sha256(path.name.encode("utf-8")).hexdigest()[:8]
+            token = sha256(relative.encode("utf-8")).hexdigest()[:8]
             name = _sheet_name(raw[:22] + "_" + token)
         if name.casefold() in used:
             raise ValueError(f"Repeated spreadsheet source: {path}")
+        digest = file_sha256(path)
         sheets[name] = _csv_frame(path)
+        if file_sha256(path) != digest:
+            raise ValueError(f"Source changed during export: {path}")
+        sources.append({"hoja": name, "archivo": relative, "sha256": digest})
         used.add(name.casefold())
+    if sources:
+        sheets["Fuentes"] = pd.DataFrame(sources)
     return sheets
 
 
