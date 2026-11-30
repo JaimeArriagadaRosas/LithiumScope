@@ -206,3 +206,19 @@ python -m lithiumscope.experiments.model_1.studies.refinement.paired_plan
 ```
 
 Enviar la consola y tres archivos plan.json, report.json y manifest.json de la carpeta indicada por el diagnóstico. No ejecutar entrenamientos, workflows ni merge.
+
+
+## Plan pareado verificado y ejecutor aislado pendiente de autorización
+
+92242db: cinco pruebas aprobadas (2.91 s). Plan plan_c6272244ce8346e59e9fc86e227a9019, identidad canónica recalculada 776a70d6033d2a62bcebd4ca248e0387e4f0fd9df41bcf34d91b61b82ab25f67. Dos hashes de artefactos verificados: plan.json 696e47414e55787e047e60e54810bf986c2a5eb99f60e0239d600af42d7e4dbd, report.json c359ff2e8f36ddaa0fdae984ac3c8c5cd55ee20bef829953ba240b7cd7f0d1e3. Cotejo externo de todas las particiones con group_mapping.csv previo: 3420 posiciones TEST exactamente una vez, cinco TRAIN 2736 y TEST 684, 0 intersecciones de grupos incluso con las tres filas adicionales de D. Las posiciones 3749–3751 entran a TRAIN solo en folds 1–4 y se reservan en fold 5. Grupos TEST 43,48,48,50,50. DtypeWarning del brazo B esperado (lector histórico); no implica cambio de valores de predictores. No se requiere repetir el plan ni enviar nuevamente los archivos.
+
+596859e: paired_contract.py verifica manifiesto, identidad aprobada del plan, hashes, código y entorno originales, reconstrucción de matrices, objetivos, grupos, esquemas y particiones; rechaza divergencias. paired_execution.py por defecto realiza preflight sin ajustes ni escritura de resultados; ejecución real exige --execute y --authorize-plan con identidad exacta, no habilitar hasta autorización expresa del usuario. Se mantiene research-only y guardas de los consumidores ordinarios. El ejecutor de desarrollo aislado emplea los mismos componentes stable_v1 (imputador mediana con keep_empty_features y ExplicitCategoryEncoder) y RF/HGB de sklearn con parámetros del plan. La composición explícita está limitada al estudio, no elimina preparation_policy ni modifica fábrica ordinaria. Cuatro hilos, secuencial, sin Optuna ni ajuste final, monitorización de recursos (no límite duro RAM). Evidencias por fila, predicciones y tiempos persistidos por ajuste, métricas OOF, promedio folds, grupo, cola alta, deltas pareados, soporte descriptivo TRAIN, reservas adicionales separadas. Reporte de estado parcial ante interrupción/error, manifiesto de archivos; sin reanudación automática. Firma del ejecutor adicional al plan, sin alterar huella científica original de preparación. El plan no representa una autorización. Diez pruebas focalizadas nuevas (incluyen mocks sin ajustar estimadores, comprobación de componentes, verificación de plan, aislamiento y evidencia OOF). No ejecutadas aún en Windows. No se ha medido RMSE nuevo ni certificado independencia bibliográfica.
+
+Validar desde raíz (no entrena):
+```cmd
+git pull --ff-only
+set "PYTHONPATH=%CD%\src;%CD%"
+python -m pytest tests/scientific/refinement/paired_study/test_execution_contract.py tests/scientific/refinement/test_m1_paired_plan.py -q
+python -m lithiumscope.experiments.model_1.studies.refinement.paired_execution --plan "%CD%\results\model_1\diagnostics\paired_ablation_plan\plan_c6272244ce8346e59e9fc86e227a9019"
+```
+Enviar solo consola. Tras preflight y autorización explícita, proporcionar comando de campaña de 40 fits de desarrollo. Mantener fuera de producción, no workflows ni merge.

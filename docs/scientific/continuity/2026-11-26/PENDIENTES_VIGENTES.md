@@ -131,3 +131,7 @@ ca9696f: 2/2 pruebas y diagnóstico review_complete tras configurar PYTHONPATH; 
 ### B11 — consumidores focalizados aprobados y plan pareado
 
 7cc1720: 24/24 pruebas, 3.71 s. f966ed3: plan no-fitting de cuatro brazos RF/HGB y cinco folds comunes, 3420 TEST OOF comparables, tres adicionales solo TRAIN según grupo, 40 ajustes propuestos. Cinco pruebas y ejecución del plan pendientes local. No se habilita entrenamiento; falta ejecutor aislado, autorización, validación de identidad y evidencia de rendimiento. Ver auditoría B11.
+
+### B11 — plan pareado verificado y ejecutor listo para preflight
+
+92242db: cinco pruebas y dos hashes, identidad canónica correcta, 3420 TEST únicos y sin cruces de grupos; extras TRAIN folds 1–4, reservadas fold 5. 596859e: ejecutor experimental aislado implementado, preflight sin fits por defecto y autorización explícita vinculada al plan. Diez pruebas nuevas pendientes local. Sin nueva evaluación, sin entrenamiento ordinario ni promoción. Enviar solo consola del preflight; autorización posterior.

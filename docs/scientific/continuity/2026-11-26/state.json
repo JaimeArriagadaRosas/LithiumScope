@@ -2053,7 +2053,7 @@
     },
     "hito_C": "pending_after_m1",
     "hito_D": "deferred_until_both_models_closed",
-    "next": "validate_paired_plan_then_request_explicit_experimental_fit_authorization",
+    "next": "verify_paired_executor_preflight_then_obtain_explicit_authorization_for_40_development_fits",
     "configuration_audit": {
       "date": "2026-11-29",
       "source_commit": "035de6ead2e60790b365f5baee3c59d25ca8bf1b",
@@ -2110,9 +2110,8 @@
       "historical_blocker": "remote_quota",
       "configuration_scientific_changes_blocker": "campaign_sealed; new_scientific_identity_requires_review",
       "next_decision_inputs": [
-        "paired_plan_local_artifacts",
-        "campaign_execution_contract",
-        "new_training_authorization",
+        "paired_executor_local_tests_and_preflight",
+        "explicit_development_fit_authorization",
         "publication_and_identity_policy"
       ]
     },
@@ -2582,7 +2581,7 @@
           }
         },
         "controlled_ablation_plan": {
-          "state": "no_fit_planner_implemented_pending_local_validation",
+          "state": "plan_verified_executor_pending_local_preflight_and_authorization",
           "families": [
             "random_forest",
             "hist_gradient_boosting"
@@ -2612,8 +2611,20 @@
           "seed": 42,
           "thread_budget": 4,
           "high_li_reporting_threshold_ppm": 100,
-          "execution_implemented": false,
-          "training_authorized": false
+          "execution_implemented": true,
+          "training_authorized": false,
+          "validated_commit": "92242db0fb0bed80dd8301f519d00aca1194bf42",
+          "tests_passed": 5,
+          "artifact_hashes_verified": 2,
+          "plan_id": "776a70d6033d2a62bcebd4ca248e0387e4f0fd9df41bcf34d91b61b82ab25f67",
+          "plan_directory": "plan_c6272244ce8346e59e9fc86e227a9019",
+          "common_test_once": 3420,
+          "group_intersections": 0,
+          "extra_reserved_fold": 5,
+          "executor_commit": "596859e0ba75393a0fbe4baafe61fab4e25234f0",
+          "executor_entrypoint": "lithiumscope.experiments.model_1.studies.refinement.paired_execution",
+          "executor_tests_pending": 10,
+          "fits": 0
         }
       }
     }
