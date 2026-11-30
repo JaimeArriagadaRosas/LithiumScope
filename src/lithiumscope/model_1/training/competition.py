@@ -81,12 +81,16 @@ def _target_experiments(
 
 
 
-def run_model_1_competition(dataset_path: Path, device: DeviceInfo, *, reference_phase=False) -> CompetitionOutcome:
+def run_model_1_competition(dataset_path: Path, device: DeviceInfo, *, reference_phase=False, candidate_refinement=False) -> CompetitionOutcome:
     from lithiumscope.model_1.preparation.research_guard import require_training_source
     require_training_source(dataset_path)
     config = load_config("model_1")
     app_config = load_config("app")
-    algorithms = list(config["model"]["algorithms"])
+    refinement = None
+    if candidate_refinement:
+        from lithiumscope.model_1.fine_tuning.parameter_recovery import load_candidate_refinement
+        refinement = load_candidate_refinement(dataset_path)
+    algorithms = list(refinement["families"] if refinement else config["model"]["algorithms"])
     experiments = _target_experiments(
         algorithms,
         config,
@@ -104,12 +108,17 @@ def run_model_1_competition(dataset_path: Path, device: DeviceInfo, *, reference
         dataset_path,
         ("app", "model_1"),
     )
-    reduced = bool(reference_phase and config.get("reduced_training", {}).get("enabled", False))
+    reduced = bool(candidate_refinement or (reference_phase and config.get("reduced_training", {}).get("enabled", False)))
     if reduced:
         from lithiumscope.model_1.training.execution.reduced_protocol import effective_config, POLICY
         from lithiumscope.core.reproducibility import canonical_json_hash
         config = effective_config(config)
-        signature = canonical_json_hash({"training_signature": signature, "protocol": POLICY})
+        signature = canonical_json_hash({"training_signature": signature, "protocol": POLICY, **({"refinement": refinement} if refinement else {})})
+        if refinement:
+            config["candidate_refinement"] = refinement
+            config["model"]["algorithms"] = algorithms
+            config["optimization"]["per_algorithm_trials"] = refinement["families"]
+            config["robustness"]["physical_scenarios_enabled"] = False
     prepared = None
     references = None
     reference_evidence = None
@@ -158,7 +167,7 @@ def run_model_1_competition(dataset_path: Path, device: DeviceInfo, *, reference
             previous_state=context.tracker.state.value,
         )
     context.tracker.set_state(RunState.RUNNING)
-    context.tracker.attach_summary(compact_tables=True)
+    context.tracker.attach_summary(compact_tables=True, **({"refinement_source": refinement["source_run"]} if refinement else {}))
     get_shutdown_manager().register_cleanup(context.tracker.cancel_if_active)
     print("Preparando dataset común...")
 
@@ -175,7 +184,12 @@ def run_model_1_competition(dataset_path: Path, device: DeviceInfo, *, reference
         context,
     )
 
-    if reduced:
+    if refinement:
+        from lithiumscope.model_1.fine_tuning.parameter_recovery import verify_candidate_population
+        from lithiumscope.model_1.training.execution.reduced_protocol import reuse_reviewed_treatment
+        verify_candidate_population(prepared, config)
+        config = reuse_reviewed_treatment(config, context)
+    elif reduced:
         from lithiumscope.model_1.training.execution.reduced_protocol import screen_treatments
         config = screen_treatments(prepared, config, device, context)
     elif reference_phase:

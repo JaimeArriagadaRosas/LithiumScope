@@ -41,7 +41,7 @@ def save_dataset_artifacts(prepared, run_context) -> dict[str, Path | None]:
 
     correlations = prepared.frame.select_dtypes(include=[np.number]).corr(numeric_only=True)
     correlation_path = run_context.tables / "numeric_correlations.csv"
-    correlations.to_csv(correlation_path)
+    correlations.to_csv(correlation_path, index_label="variable")
 
     return {
         "audit": audit_path,
@@ -69,7 +69,20 @@ def save_algorithm_tables(prepared, cv_result, run_context) -> dict[str, Path]:
     predictions.to_csv(prediction_path, index=False)
 
     artifacts={"folds": fold_path, "predictions": prediction_path}
-    from lithiumscope.model_1.diagnostics.high_lithium import save_high_lithium_diagnostics
+    from lithiumscope.model_1.diagnostics.high_lithium import save_high_lithium_diagnostics, high_lithium_diagnostics
+    if getattr(run_context, "tracker", None) is not None and run_context.tracker.payload.get("summary", {}).get("compact_tables"):
+        confusion, strata = high_lithium_diagnostics(predictions)
+        for name, frame in (("high_lithium_confusion", confusion), ("high_lithium_residuals", strata),
+                            ("robustness", cv_result.robustness_table)):
+            if frame is not None and not frame.empty:
+                artifacts[name] = _upsert_table(run_context.tables / f"{name}.csv", _identified(frame, artifact_key, cv_result), artifact_key)
+        if cv_result.preprocessing_records:
+            from lithiumscope.results.atomic_exports import write_json
+            path = run_context.tables / "preprocessing.json"
+            records = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+            records[artifact_key] = cv_result.preprocessing_records
+            artifacts["preprocessing"] = write_json(path, records)
+        return artifacts
     confusion_path=run_context.tables/f"high_lithium_confusion_{artifact_key}.csv"
     strata_path=run_context.tables/f"high_lithium_residuals_{artifact_key}.csv"
     save_high_lithium_diagnostics(predictions,confusion_path,strata_path)
@@ -152,3 +165,24 @@ def competition_workbook_sheets(prepared, ranking: pd.DataFrame, results: dict[s
         if frames:
             sheets[name] = pd.concat(frames, ignore_index=True, sort=False)
     return sheets
+
+
+def _upsert_table(path, frame, variant):
+    """Consolidate homogeneous diagnostics; replace only this variant on resume."""
+    from lithiumscope.results.atomic_exports import write_table
+    if path.exists():
+        old = pd.read_csv(path, float_precision="round_trip")
+        if "variant_id" not in old:
+            raise ValueError("Consolidated table lacks variant identity")
+        frame = pd.concat([old.loc[old.variant_id.ne(variant)], frame], ignore_index=True, sort=False)
+    return write_table(path, frame)
+
+
+def competition_workbook_sources(context):
+    """Do not repeat tables already represented in the consolidated workbook."""
+    covered = {"competition_ranking.csv", "pipeline_steps.csv", "dataset_describe.csv",
+               "numeric_correlations.csv", "baseline_fold_metrics.csv", "baseline_oof_predictions.csv",
+               "robustness.csv"}
+    return [p for p in sorted(context.tables.glob("*.csv"))
+            if p.name not in covered and not p.name.startswith(("fold_metrics_", "oof_predictions_", "robustness_"))] + list(
+                sorted((context.root / "scientific_diagnostics").glob("*.csv")))

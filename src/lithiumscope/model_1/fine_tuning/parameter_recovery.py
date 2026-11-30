@@ -78,3 +78,77 @@ if __name__ == "__main__":
     _safe_directory(destination.parent, PROJECT_ROOT.resolve())
     destination.mkdir(parents=True, exist_ok=False)
     print(f"Parámetros verificados: {write_json(destination / 'parameter_recovery.json', report)}")
+
+
+def load_candidate_refinement(dataset_path):
+    """Bind the exact reviewed closing-cycle run and TRAIN-only parameter centers."""
+    from lithiumscope.core.config import load_config
+    from lithiumscope.core.paths import PROJECT_ROOT
+    from lithiumscope.core.hashing import file_sha256
+    from lithiumscope.model_1.fine_tuning.configuration.policy import validate_candidate_policy
+    from lithiumscope.model_1.fine_tuning.reference import Reader
+    policy = validate_candidate_policy(load_config("model_1_fine_tuning")["candidate"])
+    reader = Reader(PROJECT_ROOT)
+    run_id = policy["source_run"]
+    folder = reader.root / "results/model_1/runs" / run_id
+    record = reader.json(folder / "run.json")
+    summary = record["summary"]
+    if (record["run_id"] != run_id or record["state"] != "completed"
+            or record["model_group"] != "model_1" or summary["training_signature"] != policy["source_signature"]
+            or summary["dataset_sha256"] != policy["source_sha256"]
+            or file_sha256(dataset_path) != policy["source_sha256"]
+            or summary["winner"] != "xgboost__identity"):
+        raise ValueError("Candidate source run or dataset differs")
+    report = reader.json(folder / "manifests/reduced_training.json")
+    if (report != summary["reduced_training"] or report["selected_treatment"] != "trim_only"
+            or report["selected_target"] is not None or report["identity"]["rows"] != 3263
+            or report["identity"]["training_signature"] != policy["source_signature"]):
+        raise ValueError("Reviewed trim-only treatment differs")
+    for name, digest in policy["evidence"].items():
+        reader.checked(folder / "tables" / name, digest)
+    tables = {family + "__identity": reader.csv(folder / "tables" / f"oof_predictions_{family}__identity.csv")
+              for family in policy["families"]}
+    centers = recover_fold_centers(reader, run_id, tables, families=tuple(policy["families"]))
+    for family in policy["families"]:
+        directory = folder / "checkpoints" / (family + "__identity")
+        marker = read_checkpoint_evidence(reader.checked(directory / "checkpoint_identity.json"))
+        final = read_checkpoint_evidence(reader.checked(directory / "algorithm.json"))
+        if final["_evaluation_identity"] != marker["identity"] or final["algorithm"] != family:
+            raise ValueError("Final candidate parameters not bound to source")
+        centers[family]["final"] = final["final_params"]
+        if any(params.get("treatment_policy") != "nonnegative" for params in centers[family].values()):
+            raise ValueError("Source treatment differs")
+    for path in ("search_space.py", "parameter_recovery.py"):
+        reader.checked(reader.root / "src/lithiumscope/model_1/fine_tuning" / path)
+    reader.verify()
+    return {**policy, "centers": centers, "inputs": reader.hashes, "source_treatment": report,
+            "independent_holdout": False}
+
+
+def verify_candidate_population(prepared, config):
+    """A rerun may fit only the exact same observation and fold assignment."""
+    import pandas as pd
+    from lithiumscope.core.paths import PROJECT_ROOT
+    from lithiumscope.model_1.fine_tuning.reference import Reader
+    ref = config["candidate_refinement"]
+    reader = Reader(PROJECT_ROOT)
+    for name, digest in ref["inputs"].items():
+        reader.checked(reader.root / name, digest)
+    folder = reader.root / "results/model_1/runs" / ref["source_run"] / "tables"
+    manifest = reader.csv(folder / "outer_fold_manifest.csv")
+    actual = np.full(len(prepared.y), -1)
+    for fold, (_, test) in enumerate(prepared.outer_splits, 1):
+        actual[test] = fold
+    if (len(prepared.y) != 3263 or prepared.x.shape[1] != 33
+            or not np.array_equal(manifest.row_position, np.arange(len(actual)))
+            or not np.array_equal(manifest.row_index.astype(str), prepared.y.index.astype(str))
+            or not np.array_equal(manifest.outer_fold, actual)
+            or not np.array_equal(manifest.spatial_group.astype(str), prepared.groups.astype(str))):
+        raise ValueError("Candidate cohort or outer partition differs")
+    for family in ref["families"]:
+        table = reader.csv(folder / f"oof_predictions_{family}__identity.csv").sort_values("row_position")
+        if (not np.array_equal(table.row_index.astype(str), prepared.y.index.astype(str))
+                or not np.array_equal(table.outer_fold, actual)
+                or not np.allclose(table.Li_icpms_real, prepared.y, atol=1e-8, rtol=0)):
+            raise ValueError("Source OOF identity differs")
+    reader.verify()

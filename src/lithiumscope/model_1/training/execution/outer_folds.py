@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-
 @dataclass(frozen=True)
 class OuterFoldOptions:
     algorithm: str
@@ -18,6 +17,7 @@ class OuterFoldOptions:
     physical_scenarios_enabled: bool
     parameter_space: object = None
     training_selection: object = None
+    fold_space: object = None
 
 
 @dataclass(frozen=True)
@@ -141,7 +141,7 @@ def evaluate_outer_folds(prepared, checkpoint, partition: OuterFoldPartition,
                     )
                     params = optimize_with_optuna(
                         factory,
-                        parameter_space or spec.module.optuna_space,
+                        options.fold_space(str(fold)) if options.fold_space else parameter_space or spec.module.optuna_space,
                         x_train,
                         y_train,
                         inner_splits,

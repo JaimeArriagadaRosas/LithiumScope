@@ -9,7 +9,7 @@ CONFIG_SECTIONS = {
     "demonstration.yaml": ("demonstration",),
     "models/model_1/data.yaml": ("data_sources", "data"),
     "models/model_1/training.yaml": ("model", "validation", "optimization", "competition", "baseline", "robustness", "reduced_training"),
-    "models/model_1/fine_tuning.yaml": ("spatial", "search_spaces", "objective", "pruning", "academic", "treatments", "extrapolation", "robustness", "references"),
+    "models/model_1/fine_tuning.yaml": ("spatial", "search_spaces", "objective", "pruning", "academic", "treatments", "extrapolation", "robustness", "references", "candidate"),
     "models/model_2/data.yaml": ("training", "quality_training"),
     "models/model_2/imagery.yaml": ("imagery",),
     "models/model_2/training.yaml": ("model", "validation", "optimization", "decision_threshold", "competition", "release_gate", "baseline", "prospective_evaluation"),

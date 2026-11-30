@@ -129,6 +129,14 @@ def run_nested_cv(
                                          (groups is None and training_selection is None)):
         raise ValueError("Treatment search requires Optuna, grouped CV and identity variant")
     parameter_space=search_space(algorithm,spec.module.optuna_space,treatment_profile)
+    refinement = config.get("candidate_refinement")
+    if refinement:
+        from functools import partial
+        from lithiumscope.model_1.fine_tuning.search_space import candidate_space
+        fold_space = partial(candidate_space, algorithm, spec.module.optuna_space, refinement)
+        parameter_space = fold_space("final")
+    else:
+        fold_space = None
     if treatment_profile!="legacy":
         label += " · tratamientos TRAIN"
     checkpoint = (
@@ -164,7 +172,7 @@ def run_nested_cv(
             pruning=pruning, seed=seed, spec=spec, target_transform=target_transform,
             trials=trials, validation=validation,
             physical_scenarios_enabled=bool(config.get("robustness", {}).get("physical_scenarios_enabled", True)),
-            parameter_space=parameter_space, training_selection=training_selection,
+            parameter_space=parameter_space, training_selection=training_selection, fold_space=fold_space,
         ),
         OuterFoldEvidence(predictions, folds, robustness_records, preprocessing_records),
     )

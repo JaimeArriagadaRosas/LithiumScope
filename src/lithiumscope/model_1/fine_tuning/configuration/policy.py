@@ -105,6 +105,9 @@ def _check_shape(value, expected, location):
 
 
 def validate_policy(value):
+    if "candidate" in value:
+        validate_candidate_policy(value["candidate"])
+        value = {key: item for key, item in value.items() if key != "candidate"}
     _check_shape(value, APPROVED, NAME)
     # This identity continues to depend on frozen phase-5/academic partitions,
     # the established search-space definitions and the sealed robustness suite.
@@ -143,3 +146,21 @@ def load_policy(path=None):
     if not path.is_file() or path.is_symlink():
         raise FileNotFoundError(f"Fine-tuning configuration missing or linked: {path}")
     return validate_policy(read_config(path))
+
+
+def validate_candidate_policy(value):
+    expected = {"source_run", "source_signature", "families", "linear_radius_fraction",
+                "log_factor", "source_sha256", "evidence"}
+    if set(value) != expected or list(value["families"]) != ["xgboost", "hist_gradient_boosting"]:
+        raise ValueError("Invalid candidate refinement policy")
+    name = value["source_run"]
+    if not name.startswith("training_") or not name.replace("_", "").isalnum():
+        raise ValueError("Invalid candidate source")
+    if any(type(v) is not int or not 1 <= v <= 100 for v in value["families"].values()):
+        raise ValueError("Invalid refinement budget")
+    if not 0 < value["linear_radius_fraction"] <= 1 or value["log_factor"] < 1:
+        raise ValueError("Invalid refinement radius")
+    for digest in [value["source_signature"], value["source_sha256"], *value["evidence"].values()]:
+        if not isinstance(digest, str) or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+            raise ValueError("Invalid refinement evidence hash")
+    return value

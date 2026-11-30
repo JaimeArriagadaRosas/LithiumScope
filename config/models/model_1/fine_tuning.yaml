@@ -40,3 +40,22 @@ robustness:
 references:
   source_run: training_20261128_113054_m0300_84bb154a
   diagnosis: diagnosis_20261128T181658Z_b30f7f5e
+
+# Closing-cycle refinement: completed restricted-domain candidate, no new cohort.
+candidate:
+  source_run: training_20261130_072318_m0300_4f385550
+  source_signature: d3b6e8090cdab78591e5ce52a21b0874536d18882ae843308b447f490c08b7ab
+  families:
+    xgboost: 32
+    hist_gradient_boosting: 20
+  linear_radius_fraction: 0.35
+  log_factor: 3.0
+  source_sha256: 94e78b2662b002184bcfd550be0aacc522f5eec73283d0c12f75be29599bcc94
+  evidence:
+    competition_ranking.csv: 392164226ca275b4cb41e7dc68054ff03b7c1afb3da12490950dfb7e778ba78e
+    outer_fold_manifest.csv: 232d58013a6bc41bebfb11f67697cd17698b2590b32a0b832a686c5766083c24
+    reduced_treatment_screen.csv: 48125838a8ad678519f63c0e262157da1444a154c422f4ca2103397259c3e8f1
+    final_training_selection.csv: 812523b019b27bb8c58b2216d726e57898f0694c3610d8e231e11e06fd72af86
+    oof_predictions_xgboost__identity.csv: e08077025686934d96b6fe13910134ce3c86b2cdf4340e0729d1203f3655efbc
+    oof_predictions_hist_gradient_boosting__identity.csv: 055e850818275d0461734683a30b9958d0a7504286fe7790715df79da4b2f4ca
+    reduced_spatial_oof.csv: 7c7e9c4a78cb91e158ab6484f8ff2db6616834a3ddd2eeeab5bf791e095f9412

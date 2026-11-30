@@ -74,3 +74,24 @@ def local_space(algorithm, base, center, policy=POLICY):
         return params
 
     return space
+
+
+def candidate_space(algorithm, base, settings, fold):
+    """Same-fold centers plus extra XGB regularization, selected on inner TRAIN only."""
+    from types import SimpleNamespace
+    center = settings["centers"][algorithm][str(fold)]
+    radius = SimpleNamespace(linear_radius_fraction=settings["linear_radius_fraction"],
+                             log_factor=settings["log_factor"])
+
+    def space(trial):
+        proxy = LocalTrial(trial, center, radius)
+        params = base(proxy)
+        if proxy.seen != set(center) - {"treatment_policy"}:
+            raise ValueError("Candidate parameter identity differs")
+        if algorithm == "xgboost":
+            params.update(min_child_weight=trial.suggest_float("min_child_weight", 0.5, 20., log=True),
+                          gamma=trial.suggest_float("gamma", 0., 5.),
+                          reg_alpha=trial.suggest_float("reg_alpha", 0., 5.),
+                          reg_lambda=trial.suggest_float("reg_lambda", 0.1, 30., log=True))
+        return {**params, "treatment_policy": trial.suggest_categorical("treatment_policy", ["nonnegative"])}
+    return space

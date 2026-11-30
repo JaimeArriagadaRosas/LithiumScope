@@ -195,8 +195,11 @@ def final_training_inputs(prepared, config, device, context, winner_result, seed
 
 def verify_completed_reduced(context):
     report = json.loads((context.manifests / "reduced_training.json").read_text(encoding="utf-8"))
+    source_run = report.get("reused_from")
+    screen = (RESULTS_DIR / "model_1/runs" / source_run / "tables/reduced_treatment_screen.csv"
+              if source_run else context.tables / "reduced_treatment_screen.csv")
     if (report["identity"]["training_signature"] != context.tracker.payload["summary"]["training_signature"]
-            or file_sha256(context.tables / "reduced_treatment_screen.csv") != report["table_sha256"]):
+            or file_sha256(screen) != report["table_sha256"]):
         raise ValueError("Completed treatment evidence differs")
     artifact = MODELS_DIR / "model_1/trained" / context.run_id
     integrity = json.loads((artifact / "artifact_integrity.json").read_text(encoding="utf-8"))["files"]
@@ -205,3 +208,21 @@ def verify_completed_reduced(context):
     for name, digest in integrity.items():
         if "/" in name or chr(92) in name or file_sha256(artifact / name) != digest:
             raise ValueError("Completed M1 artifact integrity differs")
+
+
+def reuse_reviewed_treatment(config, context):
+    """Reference the completed screen, never rerun or duplicate its table."""
+    import yaml
+    from lithiumscope.results.atomic_exports import write_text
+    cfg = deepcopy(config)
+    source = cfg["candidate_refinement"]
+    report = deepcopy(source["source_treatment"])
+    report["identity"]["training_signature"] = context.tracker.payload["summary"]["training_signature"]
+    report["reused_from"] = source["source_run"]
+    report["fits_this_run"] = 0
+    cfg["reduced_training"].update(active=True, selected_target=None)
+    write_json(context.manifests / "reduced_training.json", report)
+    write_text(context.manifests / "reduced_effective_config.yaml", yaml.safe_dump(cfg, sort_keys=False, allow_unicode=True))
+    context.tracker.attach_summary(reduced_training=report)
+    print("[OK] Tratamiento trim_only verificado y reutilizado; 0 ajustes de cribado.")
+    return cfg

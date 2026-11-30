@@ -222,3 +222,13 @@ def run_development_campaign(device, *, confirmed=False):
         spatial = _execute_verified(verified, device, confirmed=True)
         academic = execute_verified_academic(verified, device, confirmed=True)
         return consolidate_development(root, spatial, academic)
+
+
+def run_candidate_refinement(device):
+    """The current menu refines the reviewed candidate through canonical training."""
+    from lithiumscope.runtime.preboot import require_full_training_environment
+    from lithiumscope.datasets.management.sources.local import local_training_source
+    from lithiumscope.model_1.training.competition import run_model_1_competition
+    require_full_training_environment("model_1")
+    return run_model_1_competition(local_training_source("model_1"), device,
+                                   reference_phase=True, candidate_refinement=True)

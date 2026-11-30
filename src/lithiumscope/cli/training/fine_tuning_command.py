@@ -8,37 +8,17 @@ from lithiumscope.cli.prompts import choose
 def _run_m1():
     from lithiumscope.core.logging.session import run_log, get_logger
 
-    print("FINE-TUNING M1 | DESARROLLO CIENTÍFICO")
-    print("Sin promoción ni ajuste final sobre toda la cohorte.")
+    print("FINE-TUNING M1 | CANDIDATO XGBOOST / HGB")
+    print("Misma población y particiones; ajuste final sin promoción.")
     try:
-        from lithiumscope.model_1.fine_tuning.pipeline import run_development_campaign
-        from lithiumscope.model_1.fine_tuning.contracts import POLICY
-        from lithiumscope.model_1.fine_tuning.academic.protocol import academic_contract
-        from lithiumscope.model_1.fine_tuning.extrapolation.protocol import extrapolation_contract
-        from lithiumscope.model_1.fine_tuning.robustness import robustness_contract
-
-        maximum = sum(contract["max_inner_fits"] + contract["max_outer_fits"] for contract in
-                      (POLICY.contract(), academic_contract(), extrapolation_contract()))
-        maximum += robustness_contract()["additional_fits_max"]
-        print(f"Máximo: {maximum:,} ajustes.".replace(",", "."))
+        from lithiumscope.model_1.fine_tuning.pipeline import run_candidate_refinement
+        from lithiumscope.cli.train_command import _print_outcome
         from lithiumscope.resources.detection.device import detect_device
-
         device = detect_device(prefer_gpu=False)
         device_summary(device)
-        from lithiumscope.cli.training.refinement_console import compact_refinement_console
-
-        with run_log("training", "model_1_development_campaign"):
-            with compact_refinement_console():
-                directory = run_development_campaign(device, confirmed=True)
-        print(f"[OK] Evidencia de desarrollo M1 verificada: {directory}")
-        from lithiumscope.cli.training.refinement_summary import show_campaign_summary
-
-        try:
-            show_campaign_summary(directory)
-        except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
-            get_logger("cli.fine_tuning").warning("Unable to display consolidated summary: %s", exc)
-            print(f"[AVISO] Resumen de consola no disponible: {exc}. Consulte los informes guardados.")
-        print("Revise la evidencia consolidada antes de seleccionar un candidato.")
+        with run_log("training", "model_1_candidate_refinement"):
+            outcome = run_candidate_refinement(device)
+        _print_outcome(outcome, "Fine-tuning M1")
     except (OSError, ValueError, RuntimeError, KeyError, ImportError, AssertionError, TypeError) as exc:
         get_logger("cli.fine_tuning").exception("M1 refinement failed")
         print(f"[BLOQUEADO] Fine-tuning M1: {exc}")
