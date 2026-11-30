@@ -119,4 +119,4 @@ def run(*, preview_only: bool = False) -> None:
                 print("Conserve el inventario inicial, los journals y los comprobantes.")
     seconds = int(monotonic() - started)
     print(f"\nDuración total: {seconds // 60:02d}:{seconds % 60:02d}")
-    print("\nFine-tuning y empaquetado definitivo aplazados hasta validar el mantenimiento.")
+    print("\nEmpaquetado definitivo aplazado hasta cerrar ambos modelos. El fine-tuning se valida por separado.")

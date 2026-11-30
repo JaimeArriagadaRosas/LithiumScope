@@ -59,7 +59,8 @@ def test_packaging_menu_dispatch_is_explicit(monkeypatch):
 
 def test_packaging_runs_after_single_menu_selection(monkeypatch, tmp_path, capsys):
     from lithiumscope.cli.results import packaging_command
-    from lithiumscope.results.packaging import audit, cache_cleanup, log_migration, log_retirement
+    from lithiumscope.results.packaging import audit, cache_cleanup, operational_repair, operational_retention
+    from lithiumscope.results.packaging import log_migration, log_retirement, log_copy
     from lithiumscope.results.organization import fixtures, migration, verification
 
     choices = iter(["6"])
@@ -78,26 +79,15 @@ def test_packaging_runs_after_single_menu_selection(monkeypatch, tmp_path, capsy
         return tmp_path, {"files": 0, "bytes": 0, "directories": [], "critical_inputs": {},
                           "skipped": {}, "categories": {}}, "identity"
 
-    def log_plan(directory, *, progress):
-        assert directory == tmp_path and callable(progress)
-        calls.append("logs")
-        return tmp_path, {"group_count": 0, "copy_preview_groups": 0, "copy_preview_files": 0,
-                          "copy_preview_bytes": 0, "blocked_groups": 0, "fixture_review_groups": 0}
+    def repair(directory, *, preview_only, progress):
+        assert directory == tmp_path and preview_only is False and callable(progress)
+        calls.append("repair")
+        return {"state": "complete", "selected": {}, "reports": {}, "directory": tmp_path}
 
-    def retirement_plan(directory, *, progress):
-        assert directory == tmp_path and callable(progress)
-        calls.append("retirement")
-        return tmp_path, {"groups_reviewed": 0, "groups_for_manual_retirement_review": 0}, "identity"
-
-    def fixture_plan(directory):
-        assert directory == tmp_path
-        calls.append("fixtures")
-        return tmp_path, {"eligible_groups": 0}, "identity"
-
-    def result_plan(directory):
-        assert directory == tmp_path
-        calls.append("results")
-        return tmp_path, {"eligible_groups": 0}, "identity"
+    def compact(directory, selected, *, reports):
+        assert directory == tmp_path and selected == {} and reports == {}
+        calls.append("compact")
+        return None, {"state": "complete", "removed": 0, "generated": 0}
 
     def close(directory, receipts, *, progress, interrupted=False):
         assert directory == tmp_path and receipts == [] and callable(progress)
@@ -115,14 +105,16 @@ def test_packaging_runs_after_single_menu_selection(monkeypatch, tmp_path, capsy
     monkeypatch.setattr(audit, "run_audit", run_audit)
     monkeypatch.setattr(cache_cleanup, "plan_cache_cleanup", cache_plan)
     monkeypatch.setattr(cache_cleanup, "apply_cache_cleanup", forbidden)
-    monkeypatch.setattr(log_migration, "plan_log_migration", log_plan)
-    monkeypatch.setattr(log_retirement, "plan_log_retirement", retirement_plan)
-    monkeypatch.setattr(fixtures, "plan_fixtures", fixture_plan)
-    monkeypatch.setattr(fixtures, "archive_fixtures", forbidden)
-    monkeypatch.setattr(migration, "plan_result_migration", result_plan)
+    monkeypatch.setattr(operational_repair, "refresh_operational_views", repair)
+    monkeypatch.setattr(operational_retention, "compact_operational", compact)
+    for module, name in ((log_migration, "plan_log_migration"), (log_copy, "apply_log_copy"),
+                         (log_retirement, "plan_log_retirement"), (log_retirement, "apply_log_retirement"),
+                         (fixtures, "plan_fixtures"), (fixtures, "archive_fixtures"),
+                         (migration, "plan_result_migration")):
+        monkeypatch.setattr(module, name, forbidden)
     monkeypatch.setattr(verification, "verify_maintenance", close)
     assert results_command.run() is None
-    assert calls == ["audit", "cache", "logs", "retirement", "fixtures", "results", "closure"]
+    assert calls == ["audit", "cache", "repair", "compact", "closure"]
     out = capsys.readouterr().out
     assert all(f"[ETAPA {i}]" in out for i in range(1, 6))
     assert "[BLOQUEADO]" not in out

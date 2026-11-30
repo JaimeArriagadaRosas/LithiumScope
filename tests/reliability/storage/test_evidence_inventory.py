@@ -63,34 +63,62 @@ def test_external_link_not_followed(tmp_path):
     assert rows[0]["hash_state"] == "link_skipped"
 
 
+def _forbid_historical(monkeypatch):
+    from lithiumscope.results.packaging import log_migration, log_copy, log_retirement
+    from lithiumscope.results.organization import fixtures, migration, relocation
+    def forbidden(*args, **kwargs):
+        pytest.fail("Historical maintenance must not run")
+    for module, name in ((log_migration, "plan_log_migration"), (log_copy, "apply_log_copy"),
+                         (log_retirement, "plan_log_retirement"), (log_retirement, "apply_log_retirement"),
+                         (fixtures, "plan_fixtures"), (fixtures, "archive_fixtures"),
+                         (migration, "plan_result_migration"), (relocation, "apply_result_migration")):
+        monkeypatch.setattr(module, name, forbidden)
+    return forbidden
+
+
+def _empty_maintenance(monkeypatch, tmp_path, calls, preview):
+    from lithiumscope.cli.results import packaging_command
+    from lithiumscope.results.packaging import audit, cache_cleanup, operational_repair, operational_retention
+    from lithiumscope.results.organization import verification
+    forbidden = _forbid_historical(monkeypatch)
+    monkeypatch.setattr(audit, "run_audit", lambda **kwargs: (
+        calls.append("audit") or tmp_path, {"state": "complete", "files": 0, "dependency_links": 0}))
+    monkeypatch.setattr(cache_cleanup, "plan_cache_cleanup", lambda *a, **k: (
+        tmp_path, {"files": 0, "directories": [], "bytes": 0, "critical_inputs": {},
+                   "skipped": {}, "categories": {}}, "test"))
+    monkeypatch.setattr(cache_cleanup, "apply_cache_cleanup", forbidden)
+    monkeypatch.setattr(packaging_command, "clear_screen", lambda: calls.append("clear"))
+    def repair(directory, *, preview_only, progress):
+        assert directory == tmp_path and preview_only is preview and callable(progress)
+        calls.append("repair")
+        return {"state": "preview" if preview else "complete", "selected": {},
+                "reports": {}, "directory": tmp_path}
+    def compact(directory, selected, *, reports):
+        assert not preview and directory == tmp_path and selected == {} and reports == {}
+        calls.append("compact")
+        return None, {"state": "complete", "removed": 0, "generated": 0}
+    def close(directory, receipts, *, progress, interrupted=False):
+        assert directory == tmp_path and receipts == [] and not interrupted
+        calls.append("closure")
+        return tmp_path, {"state": "complete", "stable_baseline_files": 0,
+                          "critical_inputs_verified": 0, "critical_input_count": 0,
+                          "relocated_files_verified": 0, "copied_logs_verified": 0,
+                          "unexpected_changes": [], "remaining_dependencies": 0,
+                          "new_unresolved_dependencies": [], "new_inventory_or_record_issues": []}
+    monkeypatch.setattr(operational_repair, "refresh_operational_views", repair)
+    monkeypatch.setattr(operational_retention, "compact_operational", forbidden if preview else compact)
+    monkeypatch.setattr(verification, "verify_maintenance", close)
+
+
 def test_packaging_diagnostic_dispatch(monkeypatch, tmp_path, capsys):
     from lithiumscope.cli.results import packaging_command
-    from lithiumscope.results.packaging import audit
-    monkeypatch.setattr(audit, "run_audit", lambda **kwargs: (Path(tmp_path), {
-        "state": "complete", "files": 0, "dependency_links": 0, "review_test_runs": 0}))
-    from lithiumscope.results.packaging import cache_cleanup
-    monkeypatch.setattr(cache_cleanup, "plan_cache_cleanup", lambda *a, **k: (tmp_path, {"files": 0, "directories": [], "bytes": 0, "critical_inputs": {}, "skipped": {}, "categories": {}}, "test"))
-    from lithiumscope.results.packaging import log_migration
-    monkeypatch.setattr(log_migration, "plan_log_migration", lambda *a, **k: (tmp_path, {
-        "group_count": 0, "copy_preview_groups": 0, "copy_preview_files": 0, "copy_preview_bytes": 0,
-        "blocked_groups": 0, "fixture_review_groups": 0}))
-    from lithiumscope.results.packaging import log_retirement
-    monkeypatch.setattr(log_retirement, "plan_log_retirement", lambda *a, **k: (
-        tmp_path, {"groups_reviewed": 0, "groups_for_manual_retirement_review": 0}, "test"))
-    from lithiumscope.results.organization import migration
-    monkeypatch.setattr(migration, "plan_result_migration", lambda *a, **k: (
-        tmp_path, {"eligible_groups": 0, "groups": []}, "test"))
-    from lithiumscope.results.organization import fixtures
-    monkeypatch.setattr(fixtures, "plan_fixtures", lambda *a, **k: (
-        tmp_path, {"eligible_groups": 0, "groups": []}, "test"))
-    from lithiumscope.results.organization import verification
-    monkeypatch.setattr(verification, "verify_maintenance", lambda *a, **k: (tmp_path, {
-        "state": "complete", "stable_baseline_files": 0, "critical_inputs_verified": 0,
-        "critical_input_count": 0, "relocated_files_verified": 0, "copied_logs_verified": 0,
-        "unexpected_changes": [], "remaining_dependencies": 0, "new_unresolved_dependencies": [],
-        "new_inventory_or_record_issues": []}))
-    packaging_command.run()
-    assert "No se eliminaron" in capsys.readouterr().out
+    calls = []
+    _empty_maintenance(monkeypatch, tmp_path, calls, True)
+    packaging_command.run(preview_only=True)
+    output = capsys.readouterr().out
+    assert calls == ["clear", "audit", "repair", "closure"]
+    assert "No se eliminaron" in output and "[ETAPA 5]" in output
+    assert "[BLOQUEADO]" not in output
 
 
 def test_retention_keeps_latest_failed_latest_valid_and_referenced_runs():
@@ -127,45 +155,17 @@ def test_hash_conflict_is_not_a_verified_historical_reference(tmp_path):
 
 def test_packaging_flow_has_no_submenu(monkeypatch, tmp_path, capsys):
     from lithiumscope.cli.results import packaging_command
-    from lithiumscope.results.packaging import audit
     from lithiumscope.cli import prompts
-    import pytest
-
     calls = []
     monkeypatch.setattr(prompts, "choose", lambda *_: pytest.fail("Unexpected submenu"))
     monkeypatch.setattr("builtins.input", lambda *_: pytest.fail("Unexpected prompt"))
-    monkeypatch.setattr(audit, "run_audit", lambda **kwargs: (
-        calls.append("audit") or tmp_path,
-        {"state": "complete", "files": 0, "dependency_links": 0, "review_test_runs": 0},
-    ))
-    from lithiumscope.results.packaging import cache_cleanup
-    monkeypatch.setattr(cache_cleanup, "plan_cache_cleanup", lambda *a, **k: (tmp_path, {"files": 0, "directories": [], "bytes": 0, "critical_inputs": {}, "skipped": {}, "categories": {}}, "test"))
-    monkeypatch.setattr(packaging_command, "clear_screen", lambda: calls.append("clear"))
-    from lithiumscope.results.packaging import log_migration
-    monkeypatch.setattr(log_migration, "plan_log_migration", lambda *a, **k: (tmp_path, {
-        "group_count": 0, "copy_preview_groups": 0, "copy_preview_files": 0, "copy_preview_bytes": 0,
-        "blocked_groups": 0, "fixture_review_groups": 0}))
-    from lithiumscope.results.packaging import log_retirement
-    monkeypatch.setattr(log_retirement, "plan_log_retirement", lambda *a, **k: (
-        tmp_path, {"groups_reviewed": 0, "groups_for_manual_retirement_review": 0}, "test"))
-    from lithiumscope.results.organization import migration
-    monkeypatch.setattr(migration, "plan_result_migration", lambda *a, **k: (
-        tmp_path, {"eligible_groups": 0, "groups": []}, "test"))
-    from lithiumscope.results.organization import fixtures
-    monkeypatch.setattr(fixtures, "plan_fixtures", lambda *a, **k: (
-        tmp_path, {"eligible_groups": 0, "groups": []}, "test"))
-    from lithiumscope.results.organization import verification
-    monkeypatch.setattr(verification, "verify_maintenance", lambda *a, **k: (tmp_path, {
-        "state": "complete", "stable_baseline_files": 0, "critical_inputs_verified": 0,
-        "critical_input_count": 0, "relocated_files_verified": 0, "copied_logs_verified": 0,
-        "unexpected_changes": [], "remaining_dependencies": 0, "new_unresolved_dependencies": [],
-        "new_inventory_or_record_issues": []}))
+    _empty_maintenance(monkeypatch, tmp_path, calls, False)
     packaging_command.run()
-    assert calls == ["clear", "audit"]
+    assert calls == ["clear", "audit", "repair", "compact", "closure"]
     output = capsys.readouterr().out
-    assert "[ETAPA 1]" in output
     assert "No se eliminaron" in output
-    assert "[ETAPA 5]" in output
+    assert all(f"[ETAPA {i}]" in output for i in range(1, 6))
+    assert "[BLOQUEADO]" not in output
 
 
 def test_storage_diagnosis_includes_unknown_roots_caches_and_empty_logs(tmp_path):
@@ -248,8 +248,8 @@ def test_inventory_includes_operational_root_files(tmp_path):
 @pytest.mark.parametrize("preview_only", [False, True])
 def test_maintenance_automatic_conservative_policy(monkeypatch, tmp_path, preview_only):
     from lithiumscope.cli.results import packaging_command
-    from lithiumscope.results.packaging import audit, cache_cleanup, log_migration, log_copy, log_retirement
-    from lithiumscope.results.organization import fixtures, migration, relocation, verification
+    from lithiumscope.results.packaging import audit, cache_cleanup
+    from lithiumscope.results.organization import verification
 
     calls = []
     def forbidden(*args, **kwargs):
@@ -266,30 +266,32 @@ def test_maintenance_automatic_conservative_policy(monkeypatch, tmp_path, previe
     monkeypatch.setattr(cache_cleanup, "plan_cache_cleanup",
                         lambda *a, **kw: (tmp_path, {"files": 1, "directories": []}, "id"))
     monkeypatch.setattr(cache_cleanup, "apply_cache_cleanup", apply("cache"))
-    monkeypatch.setattr(log_migration, "plan_log_migration",
-                        lambda *a, **kw: (tmp_path, {"copy_preview_groups": 1}))
-    monkeypatch.setattr(log_retirement, "plan_log_retirement", lambda *a, **kw:
-                        (tmp_path, {"groups_reviewed": 1, "groups_for_manual_retirement_review": 1}, "id"))
-    monkeypatch.setattr(log_retirement, "apply_log_retirement", forbidden)
-    monkeypatch.setattr(log_copy, "apply_log_copy", apply("log_copy"))
-    monkeypatch.setattr(fixtures, "plan_fixtures",
-                        lambda *a, **kw: (tmp_path, {"eligible_groups": 1, "groups": []}, "id"))
-    def archive(*args, **kwargs):
-        calls.append("fixtures")
-        return {"state": "complete", "files_moved": 1}
-    monkeypatch.setattr(fixtures, "archive_fixtures", archive)
-    monkeypatch.setattr(migration, "plan_result_migration",
-                        lambda *a, **kw: (tmp_path, {"eligible_groups": 1, "groups": []}, "id"))
-    monkeypatch.setattr(relocation, "apply_result_migration", forbidden)
+    _forbid_historical(monkeypatch)
+    from lithiumscope.results.packaging import operational_repair, operational_retention
+    selected = {"model_1/training/latest": {"run_id": "training_example"}}
+    reports = {"model_1/training/latest": {"state": "complete", "omissions": []}}
+    def repair(directory, *, preview_only=False, progress):
+        assert directory == tmp_path and callable(progress)
+        calls.append("preview" if preview_only else "repair")
+        return {"state": "preview" if preview_only else "complete", "selected": selected,
+                "reports": reports, "directory": tmp_path}
+    def compact(directory, selection, *, reports):
+        assert directory == tmp_path and selection == selected
+        assert reports["model_1/training/latest"]["state"] == "complete"
+        calls.append("compact")
+        return tmp_path, {"state": "complete", "removed": 2, "generated": 1}
+    monkeypatch.setattr(operational_repair, "refresh_operational_views", repair)
+    monkeypatch.setattr(operational_retention, "compact_operational", forbidden if preview_only else compact)
     from lithiumscope.cli.results import packaging_display
     for name in ("audit_summary", "plan_summary", "receipt_summary"):
         monkeypatch.setattr(packaging_command, name, lambda *a: None)
     for name in ("migration_summary", "copy_summary", "closure_summary"):
         monkeypatch.setattr(packaging_display, name, lambda *a: None)
     def close(audit_path, receipts, **kwargs):
-        assert [kind for kind, _ in receipts] == ([] if preview_only else ["cache", "log_copy", "fixtures"])
+        assert kwargs.get("interrupted", False) is False
+        assert [kind for kind, _ in receipts] == ([] if preview_only else ["cache", "operational"])
         calls.append("closure")
         return tmp_path, {"state": "complete"}
     monkeypatch.setattr(verification, "verify_maintenance", close)
     packaging_command.run(preview_only=preview_only)
-    assert calls == (["closure"] if preview_only else ["cache", "log_copy", "fixtures", "closure"])
+    assert calls == (["preview", "closure"] if preview_only else ["cache", "repair", "compact", "repair", "closure"])
