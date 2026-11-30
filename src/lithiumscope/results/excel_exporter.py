@@ -1,14 +1,92 @@
-"""Shared atomic writer for human-readable workbooks; source evidence stays separate."""
+"""Atomic human-readable workbooks; technical tables and hashes stay unchanged."""
 from __future__ import annotations
 
+import csv
+from hashlib import sha256
 from pathlib import Path
 import re
 from uuid import uuid4
 
 import pandas as pd
+from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.utils import get_column_letter
 
 EXCEL_ROWS = 1_048_576
 EXCEL_COLUMNS = 16_384
+TEXT_LIMIT = 32_767
+
+# Canonical labels are kept in the data sheets. Definitions belong to the dictionary.
+FIELDS = {
+    "algorithm": ("Algoritmo utilizado", "—"),
+    "base_algorithm": ("Familia del algoritmo", "—"),
+    "variant_id": ("Identificador de la variante evaluada", "—"),
+    "fold": ("Partición de validación", "—"),
+    "outer_fold": ("Partición exterior de validación", "—"),
+    "inner_fold": ("Partición interior de validación", "—"),
+    "rmse": ("Raíz del error cuadrático medio", "ppm (M1)"),
+    "mae": ("Error absoluto medio", "ppm (M1)"),
+    "r2": ("Coeficiente de determinación", "1"),
+    "bias": ("Sesgo medio de predicción", "ppm (M1)"),
+    "median_ae": ("Mediana del error absoluto", "ppm (M1)"),
+    "p90_ae": ("Percentil 90 del error absoluto", "ppm (M1)"),
+    "roc_auc": ("Área bajo la curva ROC", "1"),
+    "average_precision": ("Precisión promedio de la curva precisión-recall", "1"),
+    "balanced_accuracy": ("Promedio de sensibilidad y especificidad", "1"),
+    "accuracy": ("Proporción de clasificaciones correctas", "1"),
+    "f1": ("Media armónica de precisión y sensibilidad", "1"),
+    "precision": ("Proporción de positivos predichos que son positivos reales", "1"),
+    "recall": ("Proporción de positivos reales detectados", "1"),
+    "brier": ("Error cuadrático de probabilidades de clasificación", "1"),
+    "n_train": ("Número de muestras de entrenamiento antes de selección", "muestras"),
+    "n_train_retained": ("Muestras conservadas para el ajuste", "muestras"),
+    "train_retained": ("Muestras conservadas para el ajuste", "muestras"),
+    "n_test": ("Número de muestras de evaluación", "muestras"),
+    "test_rows": ("Número de muestras de evaluación", "muestras"),
+    "rows": ("Número de filas", "filas"),
+    "columns": ("Número de columnas", "columnas"),
+    "row_index": ("Índice original de la observación", "—"),
+    "row_position": ("Posición de la observación en la población", "—"),
+    "row_id": ("Identidad de la observación", "—"),
+    "sample_id": ("Identificador de muestra", "—"),
+    "source_dataset": ("Dataset de procedencia", "—"),
+    "source_sample": ("Identificación de la muestra en la fuente", "—"),
+    "source_publication": ("Referencia bibliográfica de procedencia", "—"),
+    "spatial_group": ("Grupo espacial asignado a la muestra", "—"),
+    "group": ("Grupo de observaciones", "—"),
+    "rock_type": ("Clasificación litológica", "—"),
+    "li_icpms": ("Concentración de litio medida por ICP-MS", "ppm"),
+    "li_ppm": ("Concentración de litio", "ppm"),
+    "li_icpms_real": ("Concentración observada de litio", "ppm"),
+    "li_icpms_predicted": ("Concentración estimada de litio", "ppm"),
+    "prospectivity_score": ("Puntuación de prospectividad del clasificador", "1"),
+    "y_true": ("Etiqueta de clase observada", "—"),
+    "predicted_class_0_5": ("Clase predicha usando umbral 0,5", "—"),
+    "label_threshold_ppm": ("Umbral de concentración para definir la clase positiva", "ppm"),
+    "longitude": ("Longitud geográfica", "grados"),
+    "latitude": ("Latitud geográfica", "grados"),
+    "treatment": ("Tratamiento de datos evaluado", "—"),
+    "retained": ("Indica si la fila se conservó", "—"),
+    "reason": ("Motivo registrado de la decisión", "—"),
+    "stage": ("Etapa del procedimiento", "—"),
+    "status": ("Estado registrado", "—"),
+    "state": ("Estado registrado", "—"),
+    "path": ("Ruta del archivo o recurso", "—"),
+    "sha256": ("Huella SHA-256 del archivo", "—"),
+    "size_bytes": ("Tamaño del archivo", "bytes"),
+    "mtime_ns": ("Fecha de modificación en nanosegundos Unix", "ns"),
+    "hash_state": ("Estado de verificación de la huella", "—"),
+    "tracked": ("Indica si Git registra el archivo", "—"),
+    "retention": ("Clasificación de conservación", "—"),
+    "privacy_state": ("Estado de revisión de privacidad", "—"),
+    "parameter": ("Nombre del hiperparámetro", "—"),
+    "value_json": ("Valor original del hiperparámetro serializado como JSON", "—"),
+    "outcome": ("Resultado de la prueba", "—"),
+    "duration_seconds": ("Duración de la operación", "s"),
+    "missing_count": ("Cantidad de valores faltantes", "filas"),
+    "missing_fraction": ("Fracción de valores faltantes", "1"),
+    "feature": ("Nombre del predictor", "—"),
+    "variable": ("Nombre de la variable", "—"),
+}
 
 
 def _sheet_name(raw: str) -> str:
@@ -16,52 +94,169 @@ def _sheet_name(raw: str) -> str:
     return name or "Sheet"
 
 
-def _prepare(sheets, include_index):
+def _definition(column):
+    key = str(column).casefold()
+    if key in FIELDS:
+        return (*FIELDS[key], "documentada")
+    for suffix, label in (("_mean", "Promedio"), ("_std", "Desviación estándar"),
+                          ("_median", "Mediana"), ("_min", "Mínimo"), ("_max", "Máximo")):
+        base = key.removesuffix(suffix)
+        if base != key and base in FIELDS:
+            description, unit = FIELDS[base]
+            return (f"{label}: {description}", unit, "documentada")
+    if key.endswith("_ppm"):
+        return (str(column).replace("_", " ") + " (concentración)", "ppm", "unidad explícita")
+    if key.endswith("_pct"):
+        return (str(column).replace("_", " "), "%", "unidad explícita")
+    return (str(column).replace("_", " "), "no declarada", "definición específica pendiente")
+
+
+def _normalize_frame(frame):
+    if not isinstance(frame, pd.DataFrame):
+        raise TypeError("Workbook sheets must be DataFrames")
+    if isinstance(frame.columns, pd.MultiIndex):
+        raise ValueError("Flatten multi-level headers in the producer first")
+    frame = frame.copy()
+    labels = [str(c).strip() for c in frame.columns]
+    labels = [("row_label" if not c or c.startswith("Unnamed:") else c) for c in labels]
+    if len(set(labels)) != len(labels):
+        raise ValueError("Duplicate workbook column names")
+    frame.columns = labels
+    if not len(labels):
+        frame = pd.DataFrame({"estado_tabla": ["Sin columnas en la fuente"]})
+    return frame
+
+
+def _prepare(sheets, include_index, include_dictionary):
     if not sheets:
         raise ValueError("A workbook requires at least one table")
-    normalized = {}
-    used = set()
-    index = []
+    normalized, used, index, definitions = {}, set(), [], []
+    reserved = ({"index"} if include_index else set()) | ({"diccionario"} if include_dictionary else set())
     for raw_name, frame in sheets.items():
         name = _sheet_name(raw_name)
-        if name.casefold() in used or (include_index and name.casefold() == "index"):
+        if name.casefold() in used or name.casefold() in reserved:
             raise ValueError(f"Duplicate or reserved workbook sheet name: {name}")
-        if not isinstance(frame, pd.DataFrame):
-            raise TypeError("Workbook sheets must be DataFrames")
-        if len(frame) + 1 > EXCEL_ROWS or len(frame.columns) > EXCEL_COLUMNS:
-            raise ValueError(f"Excel limits exceeded in {name}; retain the machine-readable source")
+        original_rows, original_columns = len(frame), len(frame.columns)
+        frame = _normalize_frame(frame)
         used.add(name.casefold())
         normalized[name] = frame
-        index.append({"sheet": name, "table": str(raw_name), "rows": len(frame),
-                      "columns": len(frame.columns)})
+        index.append({"sheet": name, "table": str(raw_name), "rows": original_rows,
+                      "columns": original_columns})
+        for column, dtype in frame.dtypes.items():
+            description, unit, state = _definition(column)
+            definitions.append({"hoja": name, "columna": column, "descripcion": description,
+                                "unidad": unit, "tipo_origen": str(dtype), "estado_definicion": state})
     if include_index:
-        return {"index": pd.DataFrame(index), **normalized}
+        normalized = {"index": pd.DataFrame(index), **normalized}
+    if include_dictionary:
+        normalized["Diccionario"] = pd.DataFrame(definitions)
+    for name, frame in normalized.items():
+        if len(frame) + 1 > EXCEL_ROWS or len(frame.columns) > EXCEL_COLUMNS:
+            raise ValueError(f"Excel limits exceeded in {name}; retain machine-readable source")
     return normalized
 
 
-def export_workbook(path: Path, sheets: dict[str, pd.DataFrame], *, include_index: bool = False) -> Path:
-    """Publish complete XLSX atomically; never truncate data or overwrite a prior file on error."""
+def _excel_value(value):
+    # Excel cannot exactly store long integers or text above its cell limit.
+    from numbers import Integral
+    if isinstance(value, Integral) and not isinstance(value, bool) and abs(value) >= 10**15:
+        return str(value)
+    if isinstance(value, str) and len(value) > TEXT_LIMIT:
+        raise ValueError("Excel text limit exceeded; original table retained")
+    return value
+
+
+def _style_sheet(worksheet):
+    worksheet.freeze_panes = "A2"
+    worksheet.auto_filter.ref = worksheet.dimensions
+    header_fill = PatternFill("solid", fgColor="285F48")
+    stripe_fill = PatternFill("solid", fgColor="EDF5EF")
+    header_font = Font(bold=True, color="FFFFFF")
+    widths = {}
+    for row in worksheet.iter_rows():
+        for cell in row:
+            # Treat formula-like and error-like source strings as data.
+            if cell.data_type in {"f", "e"}:
+                cell.data_type = "s"
+            if cell.row == 1:
+                cell.font = header_font
+                cell.fill = header_fill
+                cell.alignment = Alignment(vertical="center", wrap_text=True)
+            elif cell.row % 2 == 0:
+                cell.fill = stripe_fill
+            if cell.data_type == "n" and isinstance(cell.value, float):
+                cell.number_format = "0.######"
+            size = len(str(cell.value)) if cell.value is not None else 0
+            widths[cell.column] = min(45, max(widths.get(cell.column, 10), size + 2))
+    worksheet.row_dimensions[1].height = 30
+    for i, width in widths.items():
+        worksheet.column_dimensions[get_column_letter(i)].width = width
+
+
+def export_workbook(path: Path, sheets: dict[str, pd.DataFrame], *, include_index: bool = False,
+                    include_dictionary: bool = True) -> Path:
+    """Publish complete XLSX atomically; no partial overwrite or silent truncation."""
     path = Path(path)
-    normalized = _prepare(sheets, include_index)
+    normalized = _prepare(sheets, include_index, include_dictionary)
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(f".{path.stem}.{uuid4().hex}.xlsx")
     try:
         with pd.ExcelWriter(temporary, engine="openpyxl") as writer:
             for name, frame in normalized.items():
-                frame.to_excel(writer, sheet_name=name, index=False)
-                worksheet = writer.book[name]
-                worksheet.freeze_panes = "A2"
-                if len(frame.columns):
-                    worksheet.auto_filter.ref = worksheet.dimensions
-                for column_cells in worksheet.columns:
-                    # Export data, not executable spreadsheet formulas.
-                    for cell in column_cells:
-                        if cell.data_type == "f":
-                            cell.data_type = "s"
-                    width = min(max((len(str(cell.value)) if cell.value is not None else 0)
-                                    for cell in column_cells) + 2, 45)
-                    worksheet.column_dimensions[column_cells[0].column_letter].width = max(width, 10)
+                data = frame.apply(lambda column: column.map(_excel_value))
+                data.to_excel(writer, sheet_name=name, index=False)
+                _style_sheet(writer.book[name])
         temporary.replace(path)
     finally:
         temporary.unlink(missing_ok=True)
     return path
+
+
+def _csv_frame(path):
+    """Read CSV with literal identifiers and validate the physical column count."""
+    with Path(path).open(encoding="utf-8-sig", newline="") as stream:
+        reader = csv.reader(stream, strict=True)
+        header = next(reader, [])
+        if not header:
+            return pd.DataFrame()
+        records = []
+        for record in reader:
+            if len(record) != len(header):
+                raise ValueError(f"Malformed CSV row in {path}: {reader.line_num}")
+            records.append(record)
+    frame = _normalize_frame(pd.DataFrame(records, columns=header))
+    for name in frame:
+        key = name.casefold()
+        if (key in {"sample", "row_label", "group", "mtime_ns"} or
+                re.search(r"(^id$|_id$|^id_|index|sha256|sample|code|path|source|publication)", key)):
+            continue
+        values = frame[name]
+        present = values[values.ne("")]
+        # Preserve leading zeros, long integers, literal NA, mixed text and identifiers.
+        if len(present) and present.str.fullmatch(r"[+-]?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?").all():
+            if not present.str.fullmatch(r"[+-]?\d{16,}").any():
+                numeric = pd.to_numeric(values.where(values.ne("")), errors="coerce")
+                if numeric.loc[present.index].notna().all() and not numeric.isin([float("inf"), -float("inf")]).any():
+                    frame[name] = numeric
+    return frame
+
+
+def csv_sheets(paths, *, existing=None):
+    """Collect tables with deterministic, collision-safe sheet names."""
+    sheets = dict(existing or {})
+    used = {_sheet_name(k).casefold() for k in sheets} | {"index", "diccionario"}
+    for path in sorted(map(Path, paths)):
+        raw = path.stem
+        name = _sheet_name(raw)
+        if name.casefold() in used:
+            token = sha256(path.name.encode("utf-8")).hexdigest()[:8]
+            name = _sheet_name(raw[:22] + "_" + token)
+        if name.casefold() in used:
+            raise ValueError(f"Repeated spreadsheet source: {path}")
+        sheets[name] = _csv_frame(path)
+        used.add(name.casefold())
+    return sheets
+
+
+def export_csv_workbook(path, sources, *, existing=None):
+    return export_workbook(path, csv_sheets(sources, existing=existing), include_index=True)
