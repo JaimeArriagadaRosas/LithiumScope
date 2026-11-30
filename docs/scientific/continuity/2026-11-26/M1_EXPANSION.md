@@ -1,5 +1,8 @@
 # Continuación M1 — expansión con datos reales
 
+> **Actualización vigente (29/11/2026, Chile):** el usuario aprobó priorizar la [selección y reducción de datos M1](M1_SELECCION_REDUCCION_DATOS_20261129.md). B08 queda suspendido; no ejecutar instrucciones previas de adquisición, ni repetir campañas. Este documento conserva evidencia histórica y las correcciones verificadas; las propuestas de expansión inferiores ya no son la siguiente acción.
+
+
 ## Decisión vigente
 El 26/11 se reabre la investigación de M1 en esta rama. La decisión anterior de no incorporar las fuentes corresponde al cierre de las campañas previas; no constituye una renuncia a estudiarlas. M2 queda congelado; no entrenamiento, promoción, release ni merge. Se preservan todos los modelos y datos históricos.
 
