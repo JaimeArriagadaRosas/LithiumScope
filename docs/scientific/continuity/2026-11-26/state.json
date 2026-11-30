@@ -2053,7 +2053,7 @@
     },
     "hito_C": "pending_after_m1",
     "hito_D": "deferred_until_both_models_closed",
-    "next": "verify_second_consumer_boundary_then_finalize_controlled_ablation_execution_contract",
+    "next": "validate_paired_plan_then_request_explicit_experimental_fit_authorization",
     "configuration_audit": {
       "date": "2026-11-29",
       "source_commit": "035de6ead2e60790b365f5baee3c59d25ca8bf1b",
@@ -2110,11 +2110,10 @@
       "historical_blocker": "remote_quota",
       "configuration_scientific_changes_blocker": "campaign_sealed; new_scientific_identity_requires_review",
       "next_decision_inputs": [
-        "second_consumer_boundary_tests",
-        "campaign_signature_and_remaining_consumers",
-        "publication_and_identity_policy",
-        "controlled_ablation_plan",
-        "new_training_authorization"
+        "paired_plan_local_artifacts",
+        "campaign_execution_contract",
+        "new_training_authorization",
+        "publication_and_identity_policy"
       ]
     },
     "documentation_reorganization": {
@@ -2557,7 +2556,7 @@
             "nested_dry_run_feasible": true
           },
           "consumer_audit": {
-            "state": "first_boundary_verified_second_boundary_pending_local_validation",
+            "state": "focused_boundaries_verified_campaign_route_pending",
             "implementation_commit": "d7aae960f1f75c404afebc65f5d9d331894d46fd",
             "ablation_policy_preserved": true,
             "training_boundary_guards": [
@@ -2567,8 +2566,7 @@
             ],
             "focused_test_count": 10,
             "pending": [
-              "second_boundary_tests",
-              "campaign_specific_identity_and_authorization",
+              "campaign_execution_identity_and_authorization",
               "integrated_file_inference",
               "other_schema_constructors",
               "configuration_consumers",
@@ -2578,11 +2576,13 @@
             "validated_commit": "143fd502627fd51e4d732818b1cad43237db193c",
             "tests_passed": 20,
             "second_implementation_commit": "8f841acdc1c77f6e10ad08cf00ceb991c7487423",
-            "second_test_count": 7
+            "second_test_count": 7,
+            "second_validated_commit": "7cc1720e7a9cc9a1d4b1ea7877496b2eda283277",
+            "second_tests_passed": 24
           }
         },
         "controlled_ablation_plan": {
-          "state": "proposed_not_implemented_or_authorized",
+          "state": "no_fit_planner_implemented_pending_local_validation",
           "families": [
             "random_forest",
             "hist_gradient_boosting"
@@ -2597,7 +2597,23 @@
           "outer_folds": 5,
           "proposed_fits": 40,
           "tuning": false,
-          "promotion": false
+          "promotion": false,
+          "implementation_commit": "f966ed3f5070edd8e20ada9d810eae56da9ea94f",
+          "entrypoint": "lithiumscope.experiments.model_1.studies.refinement.paired_plan",
+          "focused_tests": 5,
+          "extended_rows": 3423,
+          "expected_groups": 239,
+          "additional_rows": [
+            3749,
+            3750,
+            3751
+          ],
+          "extra_rows_primary_test": false,
+          "seed": 42,
+          "thread_budget": 4,
+          "high_li_reporting_threshold_ppm": 100,
+          "execution_implemented": false,
+          "training_authorized": false
         }
       }
     }

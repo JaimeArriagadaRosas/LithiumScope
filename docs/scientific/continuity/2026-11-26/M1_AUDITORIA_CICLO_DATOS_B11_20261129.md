@@ -188,3 +188,21 @@ python -m pytest tests/scientific/data_quality/test_m1_policy_persistence.py tes
 ```
 
 Solo consola; no repetir auditorías ni pedir archivos anteriores.
+
+
+## Segunda frontera verificada y predeclaración de campaña pareada
+
+7cc1720: 24/24 pruebas aprobadas en 3.71 s (consumidores, persistencia y deserialización histórica). Se cierra la validación focalizada de las fronteras implementadas; no equivale a auditoría exhaustiva de toda configuración ni a certificación de independencia física/bibliográfica. No repetir diagnósticos de preparación ni solicitar evidencia anterior.
+
+f966ed3: implementación no-fitting de experiments/model_1/studies/refinement/paired_plan.py y cinco pruebas focalizadas. Verifica fuentes selladas exactas y reproducción de referencia histórica, prepara cuatro brazos A congelado, B metadatos, C clasificación y CSV estable, D candidato analítico con agrupación conservadora. Exige mismas 3420 posiciones originales, mismos targets y 33 predictores, tres nuevas filas 3749–3751, cambios A→B y B→C solo Rock_type, C→D entre comunes solo MgO/Mg_Number. D agrupa en 239 grupos y no fragmenta grupos históricos. Cinco folds GroupKFold sobre las posiciones comunes y etiquetas de D, sin utilizar Li ni métricas para asignar. Las tres filas adicionales de D se asignan a TRAIN o reserva según grupo completo; nunca entran al TEST principal. Cada fila común y adicional queda reservada exactamente una vez. Se separa el efecto de datos del cambio de agrupación; no comparar directamente con fases históricas de folds distintos.
+
+Presupuesto predeclarado 40 ajustes (RF 350 árboles, HGB 350 iteraciones sin early stopping, semilla 42, hiperparámetros fijos, presupuesto cuatro hilos, target identity y preprocesamiento stable_v1 TRAIN-only), sin Optuna, sintetización, ajuste final, selección por TEST o promoción. Métricas: RMSE OOF global, RMSE promedio por fold, MAE, R², RMSE por grupo y MAE de Li >=100 ppm (umbral descriptivo fijo, no selección). Se mantienen análisis de soporte y resultados adicionales como obligaciones de la futura ejecución. El plan contiene huellas de matrices, objetivo, grupos, insumos, configuración, código, entorno, esquemas y particiones, plan_id de JSON canónico y manifiesto de hashes. Se materializa únicamente bajo results/model_1/diagnostics/paired_ablation_plan, no en rutas entrenables. La implementación no crea estimadores ni habilita guardas research-only. Parámetros y umbral son decisiones de diseño propuestas, deben revisarse antes de autorizar. La ejecución efectiva, validación de identidad al arrancar, registro de recursos/predicciones y autorización siguen pendientes. No usar los 40 fits para declarar superioridad frente al RMSE académico 5.361 ppm ni independencia externa. El objetivo inmediato es medir el impacto incremental, antes de más búsqueda de hiperparámetros o ampliación de datos.
+
+```cmd
+git pull --ff-only
+set "PYTHONPATH=%CD%\src;%CD%"
+python -m pytest tests/scientific/refinement/test_m1_paired_plan.py -q
+python -m lithiumscope.experiments.model_1.studies.refinement.paired_plan
+```
+
+Enviar la consola y tres archivos plan.json, report.json y manifest.json de la carpeta indicada por el diagnóstico. No ejecutar entrenamientos, workflows ni merge.

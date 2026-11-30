@@ -127,3 +127,7 @@ ca9696f: 2/2 pruebas y diagnóstico review_complete tras configurar PYTHONPATH; 
 ### B11 — manifiesto analítico completo y segunda frontera de consumidores
 
 143fd50: 20/20 pruebas aprobadas. Manifiesto y decisiones originales cotejados, identidad canónica y hash de decisiones correctos; CSV no recibido, hash informado coincide con diagnóstico local. 8f841ac: aislamiento de snapshots preparados y caché EDA M1, lector individual por política, siete pruebas nuevas pendientes local. Primera campaña propuesta de 40 fits RF/HGB con cuatro brazos y folds comunes, sin tuning ni promoción, requiere firma específica y autorización expresa. No ejecutar entrenamiento. Ver auditoría B11.
+
+### B11 — consumidores focalizados aprobados y plan pareado
+
+7cc1720: 24/24 pruebas, 3.71 s. f966ed3: plan no-fitting de cuatro brazos RF/HGB y cinco folds comunes, 3420 TEST OOF comparables, tres adicionales solo TRAIN según grupo, 40 ajustes propuestos. Cinco pruebas y ejecución del plan pendientes local. No se habilita entrenamiento; falta ejecutor aislado, autorización, validación de identidad y evidencia de rendimiento. Ver auditoría B11.
