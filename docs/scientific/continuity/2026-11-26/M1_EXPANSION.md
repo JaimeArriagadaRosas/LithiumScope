@@ -1,6 +1,6 @@
 # Continuación M1 — expansión con datos reales
 
-> **Actualización vigente (29/11/2026, Chile):** el usuario aprobó priorizar la [selección y reducción de datos M1](M1_SELECCION_REDUCCION_DATOS_20261129.md). B08 queda suspendido; no ejecutar instrucciones previas de adquisición, ni repetir campañas. Este documento conserva evidencia histórica y las correcciones verificadas; las propuestas de expansión inferiores ya no son la siguiente acción.
+> **Actualización vigente (29/11/2026, Chile):** el usuario aprobó priorizar la [selección y reducción de datos M1](M1_SELECCION_REDUCCION_DATOS_20261129.md). B08 queda cerrado y su reapertura rechazada; no ejecutar instrucciones previas de adquisición, ni repetir campañas. Este documento conserva evidencia histórica y las correcciones verificadas; las propuestas de expansión inferiores ya no son la siguiente acción.
 
 
 ## Decisión vigente
