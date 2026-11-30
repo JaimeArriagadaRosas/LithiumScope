@@ -2,6 +2,22 @@
 
 Fuente operativa: [PLAN_CIERRE_INTEGRAL.md](PLAN_CIERRE_INTEGRAL.md) y state.json. Este registro resume los compromisos de las intervenciones recientes; no sustituye los criterios científicos ni la trazabilidad histórica de los 166 criterios. Actualizar estados y evidencia al cerrar cada elemento, sin confundir implementación con validación. No abrir nuevos menús, iniciar entrenamientos, modificar modelos activos, publicar releases, fusionar main ni activar workflows sin autorización correspondiente.
 
+## Decisión vigente — selección y reducción M1 (29/11/2026)
+
+El usuario aprobó documentar el cambio de prioridad. Ver [plan de selección y reducción](M1_SELECCION_REDUCCION_DATOS_20261129.md). Este bloque prevalece sobre instrucciones anteriores de ampliación, adquisición y repetición de campañas; las entradas inferiores se conservan como historial.
+
+| ID | Estado vigente | Próxima acción |
+|---|---|---|
+| B07 | Evidencia reutilizable | Aplicar diagnóstico químico existente a la selección. |
+| B08 | Suspendido | No descargar ni incorporar nuevas fuentes. McDermitt inspeccionado, Dutt archivo comprimido informado, Leinster PDF sin tabla; 8/8 tests de intake según consola. Cero filas admitidas. |
+| B09 | Plan de reducción aprobado, implementación pendiente | Seleccionar y excluir registros de TRAIN por calidad, dominio, extremos y redundancia; ledger y cohortes sin mínimo de filas. |
+| B10 | Aplazado | Optimización después de seleccionar el tratamiento. |
+| B11 | Correcciones verificadas reutilizables, no cerrado integralmente | Resolver solo dependencias necesarias, preservar políticas y paridad. |
+| B06 / fase 7 | Pendiente | Evaluación acotada RF/HGB, luego fine-tuning bajo nuevo plan; no ejecución autorizada por este registro. |
+| C01 / M2 | Congelado | Sin cambios. |
+
+No se exige conservar 3420 muestras. Mantener originales y controles históricos; no seleccionar por errores de TEST ni confundir dominios académicos y espaciales. No workflows, merge, release, cambios de datos ni fits.
+
 ## Condición de continuidad
 
 Fase 6 M1 concluida; consola y Finetuning.zip recibidos. 480 intentos terminales, cero candidatos espaciales y cero candidatos académicos con ambos objetivos. Ver [cierre y continuidad aprobada](M1_FASE6_CIERRE_Y_CONTINUIDAD_20261129.md). Migración v2 completada y comprobada localmente; no iniciar otra campaña ni alterar evidencia sellada.
