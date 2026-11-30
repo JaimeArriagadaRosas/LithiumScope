@@ -9,14 +9,15 @@ def put(root, name, content):
 
 
 def test_current_disabled_configuration_does_not_resolve_missing_history(tmp_path):
-    put(tmp_path, "config/model_2.yaml", """training:
-  frozen_expected_rows: 706
-  expansion:
-    enabled: false
-    patch_dir: data/raw/model_2/alternate/patches
-  spectral_v4:
-    expanded_783: results/alternate/783
-""")
+    from lithiumscope.core.configuration.layout import CONFIG_GROUPS, CONFIG_SECTIONS
+    import yaml
+    for relative in CONFIG_GROUPS["model_2"]:
+        payload = {"schema_version": 1, **{key: {} for key in CONFIG_SECTIONS[relative]}}
+        if "training" in payload:
+            payload["training"] = {"frozen_expected_rows": 706, "expansion": {
+                "enabled": False, "patch_dir": "data/raw/model_2/alternate/patches"},
+                "spectral_v4": {"expanded_783": "results/alternate/783"}}
+        put(tmp_path, "config/" + relative, yaml.safe_dump(payload))
     put(tmp_path, "results/model_2/eda/old/manifest.json", json.dumps({
         "effective_config": {"training": {"patch_dir": "data/raw/model_2/alternate/patches",
                                           "other": "results/alternate/783"}},

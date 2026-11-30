@@ -118,7 +118,8 @@ def test_training_parent_cancel_creates_no_session(monkeypatch):
 @pytest.mark.parametrize("choice", ["1", "2", "3", "0"])
 def test_fine_tuning_dispatches_only_implemented_campaign(monkeypatch, choice, capsys, tmp_path):
     from contextlib import nullcontext
-    from lithiumscope.cli.training import fine_tuning_command, refinement_summary
+    from lithiumscope.cli.training import fine_tuning_command
+    from lithiumscope.cli import train_command
     from lithiumscope.model_1.fine_tuning import pipeline
     from lithiumscope.core.logging import session
     from lithiumscope.resources.detection import device
@@ -132,13 +133,18 @@ def test_fine_tuning_dispatches_only_implemented_campaign(monkeypatch, choice, c
     monkeypatch.setattr(pipeline, "prepare_refinement", lambda: pytest.fail("Unexpected separate preflight"))
     monkeypatch.setattr(pipeline, "run_refinement", lambda *a: pytest.fail("Unexpected direct fit"))
 
-    def campaign(selected_device, *, confirmed):
-        assert selected_device == "device" and confirmed is True
+    def campaign(selected_device):
+        assert selected_device == "device"
         calls.append("campaign")
         return tmp_path
 
-    monkeypatch.setattr(pipeline, "run_development_campaign", campaign)
-    monkeypatch.setattr(refinement_summary, "show_campaign_summary", lambda path: calls.append("summary"))
+    monkeypatch.setattr(pipeline, "run_candidate_refinement", campaign)
+    def show(outcome, name):
+        assert outcome == tmp_path and name == "Fine-tuning M1"
+        calls.append("summary")
+        print("[OK] Candidato revisado")
+    monkeypatch.setattr(train_command, "_print_outcome", show)
+    monkeypatch.setattr(pipeline, "run_development_campaign", lambda *a, **k: pytest.fail("Historical campaign must not run"))
     outcome = fine_tuning_command.run()
     assert calls == (["campaign", "summary"] if choice == "1" else [])
     assert (outcome is False) == (choice == "0")
@@ -146,7 +152,7 @@ def test_fine_tuning_dispatches_only_implemented_campaign(monkeypatch, choice, c
     if choice in ("2", "3"):
         assert "[PENDIENTE]" in out
     elif choice == "1":
-        assert "[OK] Evidencia de desarrollo M1 verificada" in out
+        assert "[OK] Candidato revisado" in out
 
 
 def test_fine_tuning_reports_preflight_failure(monkeypatch, capsys):
@@ -164,7 +170,7 @@ def test_fine_tuning_reports_preflight_failure(monkeypatch, capsys):
     monkeypatch.setattr(fine_tuning_command, "device_summary", lambda *_: None)
     monkeypatch.setattr(device, "detect_device", lambda **_: "device")
     monkeypatch.setattr(session, "run_log", lambda *args: nullcontext())
-    monkeypatch.setattr(pipeline, "run_development_campaign", fail)
+    monkeypatch.setattr(pipeline, "run_candidate_refinement", fail)
     assert fine_tuning_command.run() is None
     out = capsys.readouterr().out
     assert "[BLOQUEADO]" in out and "Prepared snapshot differs" in out

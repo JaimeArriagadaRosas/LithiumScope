@@ -93,9 +93,10 @@ def test_finalizer_does_not_fit_when_no_candidate_beats_baseline(tmp_path,monkey
                             tracker=SimpleNamespace(set_state=lambda state,**kw:events.append((state,kw))))
     monkeypatch.setattr(winner_finalization,"competition_workbook_sheets",lambda *a:{})
     exports = []
-    def export_report(path, sheets, *, include_index=False):
-        exports.append((path, include_index))
-    monkeypatch.setattr(winner_finalization, "export_workbook", export_report)
+    def export_report(path, sources, *, existing=None, strict=True):
+        assert existing == {} and strict is False
+        exports.append((path, True))
+    monkeypatch.setattr(winner_finalization, "export_csv_workbook", export_report)
     monkeypatch.setattr(winner_finalization,"build_dashboard",lambda *a:None)
     def forbidden(*a,**kw):
         raise AssertionError("No final fit allowed")

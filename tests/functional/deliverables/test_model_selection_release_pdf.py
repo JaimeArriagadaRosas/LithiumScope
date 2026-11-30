@@ -36,7 +36,7 @@ requires_local_release = pytest.mark.skipif(
 
 
 def test_demonstration_defaults_to_new_local_candidates_without_activation():
-    cfg = load_config("prediction")["demonstration"]["candidate_models"]
+    cfg = load_config("demonstration")["demonstration"]["candidate_models"]
     assert cfg["model_1"] == "latest_local_candidate"
     assert cfg["model_2"] == "latest_local_candidate"
 

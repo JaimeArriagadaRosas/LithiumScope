@@ -28,19 +28,25 @@ def test_fine_tuning_clears_screen_and_dispatches_directly(monkeypatch, capsys, 
         calls.append("device")
         return "device"
 
-    def campaign(selected_device, *, confirmed):
-        assert selected_device == "device" and confirmed is True
+    def campaign(selected_device):
+        assert selected_device == "device"
         calls.append("campaign")
         return tmp_path / "summary"
 
     monkeypatch.setattr(device, "detect_device", detect)
     monkeypatch.setattr(command, "device_summary", lambda _: calls.append("summary"))
-    monkeypatch.setattr(pipeline, "run_development_campaign", campaign)
+    from lithiumscope.cli import train_command
+    def show(outcome, name):
+        assert outcome == tmp_path / "summary" and name == "Fine-tuning M1"
+        print("[OK] Candidato revisado")
+    monkeypatch.setattr(train_command, "_print_outcome", show)
+    monkeypatch.setattr(pipeline, "run_candidate_refinement", campaign)
+    monkeypatch.setattr(pipeline, "run_development_campaign", lambda *a, **k: pytest.fail("Historical campaign must not run"))
     assert command.run() is result
     assert calls == expected
     out = capsys.readouterr().out
     if choice == "1":
-        assert "[OK] Evidencia de desarrollo M1 verificada" in out
+        assert "[OK] Candidato revisado" in out
         assert "Confirme operación" not in out
         assert "No se entrenó ningún modelo" not in out
 
@@ -60,7 +66,7 @@ def test_campaign_failure_never_claims_success(monkeypatch, capsys):
     def fail(*args, **kwargs):
         raise ValueError("Changed input")
 
-    monkeypatch.setattr(pipeline, "run_development_campaign", fail)
+    monkeypatch.setattr(pipeline, "run_candidate_refinement", fail)
     assert command.run() is None
     out = capsys.readouterr().out
     assert "[BLOQUEADO]" in out and "Changed input" in out

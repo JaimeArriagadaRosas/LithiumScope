@@ -18,7 +18,7 @@ def test_workbook_contains_all_prediction_tables(tmp_path):
     with pd.ExcelFile(destination) as workbook:
         assert set(workbook.sheet_names) == {
             "modelo_1", "modelo_2", "casos_emparejados", "correlaciones",
-            "concordancia", "training_vs_external",
+            "concordancia", "training_vs_external", "index", "Diccionario",
         }
         assert workbook.parse("modelo_1")["value"].tolist() == [1, 2]
 
