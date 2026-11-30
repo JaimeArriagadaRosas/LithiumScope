@@ -189,6 +189,8 @@ def final_training_inputs(prepared, config, device, context, winner_result, seed
               "evaluation_rows": len(prepared.y), "selected_cohort_target": policy.cohort_target,
               "academic_target_met": bool(target_met), "spatial_development": spatial,
               "effective_config_sha256": file_sha256(context.manifests / "reduced_effective_config.yaml")}
+    if config.get("candidate_refinement"):
+        report["refinement_comparison"] = compare_reviewed_candidate(prepared, config, context, winner_result, spatial)
     write_json(context.manifests / "reduced_final_selection.json", report)
     return x, y, groups, report
 
@@ -226,3 +228,48 @@ def reuse_reviewed_treatment(config, context):
     context.tracker.attach_summary(reduced_training=report)
     print("[OK] Tratamiento trim_only verificado y reutilizado; 0 ajustes de cribado.")
     return cfg
+
+
+def compare_reviewed_candidate(prepared, config, context, result, spatial):
+    """Keep the old candidate; report paired differences rather than automatic promotion."""
+    from lithiumscope.core.paths import PROJECT_ROOT
+    from lithiumscope.model_1.fine_tuning.reference import Reader
+    ref = config["candidate_refinement"]
+    reader = Reader(PROJECT_ROOT)
+    folder = reader.root / "results/model_1/runs" / ref["source_run"] / "tables"
+    prior = reader.csv(folder / "competition_ranking.csv", ref["evidence"]["competition_ranking.csv"])
+    row = prior.loc[prior.algorithm.eq("xgboost__identity")].iloc[0]
+    old = reader.csv(folder / "oof_predictions_xgboost__identity.csv",
+                     ref["evidence"]["oof_predictions_xgboost__identity.csv"]).sort_values("row_position")
+    current = result.fold_table
+    metrics = {name: float(current[name].mean()) for name in ("rmse", "mae", "r2")}
+    records = [{"metric": name, "before_mean": float(row[f"{name}_mean"]), "after_mean": metrics[name]}
+               for name in metrics]
+    report = {"source_run": ref["source_run"], "academic_mean": records,
+              "improves_prior_rmse": metrics["rmse"] < float(row.rmse_mean),
+              "academic_target_met": metrics["rmse"] <= config["reduced_training"]["academic_rmse_target"]
+                  and metrics["r2"] >= config["reduced_training"]["academic_r2_target"],
+              "independent_holdout": False, "promotion": False}
+    truth = prepared.y.to_numpy(float)
+    before = old.Li_icpms_predicted.to_numpy(float)
+    after = np.asarray(result.predictions, float)
+    rows = []
+    for lo, hi in ((-np.inf, 10), (10,20), (20,40), (40,60), (60,80), (80,100), (100,np.inf)):
+        mask = (truth > lo) & (truth <= hi)
+        if not mask.any():
+            continue
+        rows.append({"concentration_band_ppm": f"{lo:g}–{hi:g}", "n": int(mask.sum()),
+                     "before_rmse": float(np.sqrt(np.mean((truth[mask]-before[mask])**2))),
+                     "after_rmse": float(np.sqrt(np.mean((truth[mask]-after[mask])**2))),
+                     "before_bias": float(np.mean(before[mask]-truth[mask])),
+                     "after_bias": float(np.mean(after[mask]-truth[mask]))})
+    write_table(context.tables / "refinement_concentration_comparison.csv", pd.DataFrame(rows))
+    old_spatial = reader.csv(folder / "reduced_spatial_oof.csv", ref["evidence"]["reduced_spatial_oof.csv"])
+    new_spatial = pd.read_csv(context.tables / "reduced_spatial_oof.csv", float_precision="round_trip")
+    if (spatial["paired_release_available"] and np.array_equal(old_spatial.row_index.astype(str), new_spatial.row_index.astype(str))
+            and np.allclose(old_spatial.truth, new_spatial.truth, rtol=0, atol=1e-8)
+            and np.allclose(old_spatial.release_prediction, new_spatial.release_prediction, rtol=0, atol=1e-8)):
+        report["spatial_before"] = regression_metrics(old_spatial.truth, old_spatial.prediction).to_dict()
+        report["spatial_after"] = spatial["candidate"]
+    write_table(context.tables / "refinement_comparison.csv", pd.DataFrame(records))
+    return report

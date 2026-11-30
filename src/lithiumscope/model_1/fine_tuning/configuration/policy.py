@@ -151,7 +151,7 @@ def load_policy(path=None):
 def validate_candidate_policy(value):
     expected = {"source_run", "source_signature", "families", "linear_radius_fraction",
                 "log_factor", "source_sha256", "evidence"}
-    if set(value) != expected or list(value["families"]) != ["xgboost", "hist_gradient_boosting"]:
+    if not isinstance(value, dict) or set(value) != expected or set(value["families"]) != {"xgboost", "hist_gradient_boosting"}:
         raise ValueError("Invalid candidate refinement policy")
     name = value["source_run"]
     if not name.startswith("training_") or not name.replace("_", "").isalnum():

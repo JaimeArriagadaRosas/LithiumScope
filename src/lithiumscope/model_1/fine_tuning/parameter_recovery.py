@@ -104,10 +104,20 @@ def load_candidate_refinement(dataset_path):
             or report["selected_target"] is not None or report["identity"]["rows"] != 3263
             or report["identity"]["training_signature"] != policy["source_signature"]):
         raise ValueError("Reviewed trim-only treatment differs")
+    if report["table_sha256"] != policy["evidence"]["reduced_treatment_screen.csv"]:
+        raise ValueError("Reviewed treatment table hash differs")
     for name, digest in policy["evidence"].items():
         reader.checked(folder / "tables" / name, digest)
     tables = {family + "__identity": reader.csv(folder / "tables" / f"oof_predictions_{family}__identity.csv")
               for family in policy["families"]}
+    artifact = reader.root / "models/model_1/trained" / run_id
+    integrity = reader.json(artifact / "artifact_integrity.json")["files"]
+    if not {"model.joblib", "metadata.json", "final_fit_contract.json"} <= set(integrity):
+        raise ValueError("Source candidate artifact incomplete")
+    for name, digest in integrity.items():
+        if "/" in name or chr(92) in name or name in {".", ".."}:
+            raise ValueError("Invalid source candidate artifact name")
+        reader.checked(artifact / name, digest)
     centers = recover_fold_centers(reader, run_id, tables, families=tuple(policy["families"]))
     for family in policy["families"]:
         directory = folder / "checkpoints" / (family + "__identity")

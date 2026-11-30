@@ -179,3 +179,8 @@ Registrados McDermitt 2026, Dutt 2026 y Leinster 2022 en intake explícito. McDe
 ## 30/11 — entrenamiento completado y configuración
 
 Run training_20261130_072318_m0300_4f385550 recibido; detalle en [M1 selección y reducción](M1_SELECCION_REDUCCION_DATOS_20261129.md). A04/A05/A07/A08: reorganización física por responsabilidades publicada, valores efectivos conservados, pruebas y empaquetado pendientes. Ver [auditoría y árbol](../../../operations/CONFIGURATION_AUDIT.md). No se declara cierre de inventario exhaustivo, aliases o validación semántica. A09 permanece hito C. No nuevos fits, promoción ni CI.
+
+
+## 30/11 — ajuste final del candidato
+
+Evidencias recibidas: mejora espacial 9.31% frente al release sobre dominio restringido. RMSE académico objetivo pendiente; sobreajuste TRAIN/TEST y cola >40 ppm concentran error. Implementado ajuste dirigido XGBoost/HGB por menú existente 2 > 2 > 1, sin repetir cribado ni campaña antigua. Consolidación de diagnósticos/Excel implementada; no borrar históricos/checkpoints todavía. Pendiente validación local y ejecución; ver [decisión](M1_SELECCION_REDUCCION_DATOS_20261129.md).

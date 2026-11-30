@@ -2053,7 +2053,7 @@
     },
     "hito_C": "pending_after_m1",
     "hito_D": "deferred_until_both_models_closed",
-    "next": "validate_configuration_migration_and_review_completed_m1_candidate",
+    "next": "validate_then_run_targeted_candidate_refinement",
     "configuration_audit": {
       "date": "2026-11-29",
       "source_commit": "035de6ead2e60790b365f5baee3c59d25ca8bf1b",
@@ -2689,7 +2689,7 @@
           "acquisition_authorized": false
         },
         "selection_reduction": {
-          "state": "ordinary_training_completed_candidate_requires_review",
+          "state": "targeted_candidate_refinement_implemented_local_validation_pending",
           "date": "2026-11-29",
           "plan": "M1_SELECCION_REDUCCION_DATOS_20261129.md",
           "priority": "select_existing_training_rows",
@@ -2721,8 +2721,9 @@
           "production_changed": false,
           "release_authorized": false,
           "next_steps": [
-            "review_spatial_comparison_and_candidate_integrity",
-            "assess_targeted_adjustment_if_justified"
+            "local_software_validation",
+            "targeted_candidate_refinement",
+            "review_academic_and_paired_spatial_metrics"
           ],
           "acquisition_closed": true,
           "acquisition_reopening_rejected": true,
@@ -2765,7 +2766,26 @@
           "rmse_mean": 7.2079240371697555,
           "r2_mean": 0.617979,
           "academic_target_met": false,
-          "release_gate_pass": false
+          "release_gate_pass": false,
+          "paired_spatial_rmse": 9.09679323125078,
+          "paired_release_rmse": 10.030804452755026,
+          "paired_spatial_r2": 0.3955861437421475,
+          "paired_release_r2": 0.2650982299285549,
+          "refinement_families": {
+            "xgboost": 32,
+            "hist_gradient_boosting": 20
+          },
+          "refinement_menu": [
+            2,
+            2,
+            1
+          ],
+          "refinement_authorized": true,
+          "refinement_executed": false,
+          "screen_repeated": false,
+          "evidence_files_received": 53,
+          "compact_diagnostics": true,
+          "checkpoint_cleanup_authorized": false
         }
       }
     }

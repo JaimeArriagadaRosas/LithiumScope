@@ -38,3 +38,22 @@ def test_treatment_policy_is_consumed():
 
     assert configured_space("random_forest", lambda _: {})(Trial()) == {
         "treatment_policy": "rare_group_sqrt"}
+
+
+def test_candidate_space_reuses_train_only_center_and_adds_regularization():
+    from optuna.trial import FixedTrial
+    from lithiumscope.model_1.training.algorithms.xgboost import optuna_space
+    from lithiumscope.model_1.fine_tuning.search_space import candidate_space
+    center = {"n_estimators": 400, "learning_rate": .05, "max_depth": 6,
+              "subsample": .9, "colsample_bytree": .9, "treatment_policy": "nonnegative"}
+    settings = {"centers": {"xgboost": {"1": center}}, "linear_radius_fraction": .35, "log_factor": 3.}
+    params = {**center, "min_child_weight": 1., "gamma": 0., "reg_alpha": 0., "reg_lambda": 1.}
+    assert candidate_space("xgboost", optuna_space, settings, "1")(FixedTrial(params)) == params
+
+
+def test_candidate_policy_is_distinct_from_frozen_campaign():
+    from lithiumscope.core.config import load_config
+    from lithiumscope.model_1.fine_tuning.configuration.policy import validate_candidate_policy
+    config = load_config("model_1_fine_tuning")
+    assert validate_candidate_policy(config["candidate"])["families"] == {"xgboost": 32, "hist_gradient_boosting": 20}
+    assert load_policy() == APPROVED
