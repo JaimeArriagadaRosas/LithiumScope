@@ -51,3 +51,8 @@ El flujo de publicación debe ser explícito: selección científica, manifests,
 ## Extensión aprobada (rama feat/m1-fine-tuning)
 
 [Ciclo de vida de evidencias y diagnóstico](EVIDENCE_LIFECYCLE.md). Menú 2 → 1 entrenamiento; 2 → 2 fine-tuning; 3 → 6 empaquetado y limpieza. La ejecución científica y las operaciones destructivas quedan bloqueadas hasta revisar las evidencias.
+
+
+### Actualización 2026-11-30
+
+El flujo automático 3 → 6 se concentra en mantenimiento operativo y excluye las migraciones históricas. Véase [Mantenimiento operativo temporal](EVIDENCE_LIFECYCLE.md#mantenimiento-operativo-temporal--2026-11-30). Los libros actuales son vistas de consulta y no reemplazan los artefactos científicos protegidos. La compactación reversible solo aplica a candidatos explícitamente elegibles; el paquete definitivo permanece pendiente del cierre de M2.

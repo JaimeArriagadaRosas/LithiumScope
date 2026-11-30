@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
+import csv
 from datetime import datetime
 import json
 from pathlib import Path, PurePosixPath
@@ -194,7 +195,7 @@ def repair_tables(root, selection, rows, destination):
                 origins.append({"sheet": sheet, "path": row["path"], "sha256": row["sha256"], "rows": count})
             _verified(root, row)
             inputs[row["path"]] = row["sha256"]
-        except (OSError, ValueError, TypeError, KeyError, ElementTree.ParseError) as exc:
+        except (OSError, ValueError, TypeError, KeyError, csv.Error, ElementTree.ParseError) as exc:
             omissions.append({"path": row["path"], "reason": str(exc)})
     if not sheets:
         return {"state": "no_tables", "inputs": inputs, "omissions": omissions}
@@ -246,7 +247,7 @@ def refresh_operational_views(audit, root=PROJECT_ROOT, *, preview_only=False, p
         return {"state": "preview", "selected": selected}
     assert_idle(root)
     tracked, known = git_tracked(root)
-    if not known or any(path.startswith(CURRENT + "/") for path in tracked):
+    if not known or any(path.casefold().startswith(CURRENT.casefold() + "/") for path in tracked):
         raise ValueError("Operational view destination is tracked or unverified")
     destination = safe_path(root, CURRENT)
     stage = safe_path(root, "results/packaging/migrations/operational_" + uuid4().hex)

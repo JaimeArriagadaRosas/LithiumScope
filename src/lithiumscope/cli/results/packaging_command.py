@@ -29,7 +29,7 @@ def run(*, preview_only: bool = False) -> None:
     print("  01 Inventario y diagnóstico")
     print("  02 Limpieza regenerable y directorios residuales")
     print("  03 Selección y reparación de resultados operativos")
-    print("  04 Verificación de informes consolidados")
+    print("  04 Compactación operativa reversible")
     print("  05 Verificación integral                    [DISPONIBLE]")
     progress = MaintenanceProgress()
     receipts = []
@@ -71,9 +71,9 @@ def run(*, preview_only: bool = False) -> None:
             for key, item in report["reports"].items():
                 print(f"    {key}: {item['state']} | omisiones: {len(item['omissions'])}")
         heading("[ETAPA 4] COMPACTACIÓN OPERATIVA REVERSIBLE")
-        if not preview_only and report["state"] == "complete":
+        if not preview_only and report["state"] in {"complete", "partial"}:
             from lithiumscope.results.packaging.operational_retention import compact_operational
-            compact_path, compact = compact_operational(directory, report["selected"])
+            compact_path, compact = compact_operational(directory, report["selected"], reports=report["reports"])
             if compact_path is not None:
                 receipts.append(("operational", compact_path))
                 _require_complete(compact, compact_path)

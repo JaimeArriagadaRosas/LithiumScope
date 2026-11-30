@@ -7,7 +7,7 @@ from pathlib import Path, PurePosixPath
 import re
 import shutil
 from uuid import uuid4
-from zipfile import ZipFile, ZIP_DEFLATED
+from zipfile import BadZipFile, ZipFile, ZIP_DEFLATED
 
 import pandas as pd
 
@@ -18,7 +18,7 @@ from lithiumscope.results.atomic_exports import write_json, write_table
 from lithiumscope.results.packaging.cache_cleanup import _load_audit, _preflight_protection
 from lithiumscope.results.packaging.cache_policy import assert_idle, safe_path, verified_file
 from lithiumscope.results.packaging.inventory import git_tracked
-from lithiumscope.results.validation_retention import external_references, plan_retirement, inventory
+from lithiumscope.results.validation_retention import external_references, plan_retirement, inventory, linked_operations
 
 DIAGNOSTICS = ("high_lithium_confusion", "high_lithium_residuals", "robustness", "preprocessing")
 TEST_ROOT = "results/tests/validation/runs/"
@@ -73,8 +73,12 @@ def _test_candidates(root, rows, selected):
     if not possible:
         return []
     references = external_references(root, possible)
+    indexes = [safe_path(root, f"results/tests/{scope}/index.json") for scope in ("validation", "focused")]
+    index_bytes = [path.read_bytes() for path in indexes if path.is_file()]
     return [_entry(row, "test") for summary, members in possible.items()
-            if summary.parent.name not in references for row in members]
+            if summary.parent.name not in references
+            and not any(summary.parent.name.encode() in raw for raw in index_bytes)
+            and not list(linked_operations(root, summary.parent.name)) for row in members]
 
 
 def _diagnostic_candidates(root, rows, graph, stage):
@@ -140,7 +144,11 @@ def _archive_check(path, entries):
     expected = {row["path"]: row for row in entries}
     if len(expected) != len(entries):
         raise ValueError("Duplicate operational archive member")
-    with ZipFile(path) as archive:
+    try:
+        archive = ZipFile(path)
+    except BadZipFile as exc:
+        raise ValueError("Invalid operational ZIP") from exc
+    with archive:
         if sorted(archive.namelist()) != sorted(expected):
             raise ValueError("Operational archive member set differs")
         for name, row in expected.items():
@@ -172,7 +180,7 @@ def verify_retention_receipt(root, directory, plan, receipt):
                           "kind": row["kind"], "generated": plan["generated"]} for row in entries}
 
 
-def compact_operational(audit, selected, root=PROJECT_ROOT):
+def compact_operational(audit, selected, root=PROJECT_ROOT, *, reports=None):
     root = Path(root).resolve(strict=True)
     rows, graph, audit_hash = _load_audit(root, audit)
     assert_idle(root)
@@ -184,7 +192,10 @@ def compact_operational(audit, selected, root=PROJECT_ROOT):
     stage = directory / "staging"
     stage.mkdir()
     entries = _test_candidates(root, rows, selected)
-    diagnostics, generated = _diagnostic_candidates(root, rows, graph, stage)
+    eligible = reports is None or any(
+        item["source"].startswith("results/model_1/runs/") and reports.get(key, {}).get("state") == "complete"
+        for key, item in selected.items())
+    diagnostics, generated = _diagnostic_candidates(root, rows, graph, stage) if eligible else ([], [])
     entries.extend(diagnostics)
     if not entries:
         shutil.rmtree(directory)
