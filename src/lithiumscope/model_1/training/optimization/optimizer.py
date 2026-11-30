@@ -41,6 +41,7 @@ def optimize_with_optuna(
     warmup_folds: int = 2,
     groups=None,
     device=None,
+    training_selection=None,
 ) -> dict:
     try:
         import optuna
@@ -87,8 +88,11 @@ def optimize_with_optuna(
         train_idx,valid_idx=splits[step]
         estimator=estimator_factory(params)
         from lithiumscope.model_1.training.preprocessing.spatial_tabnet import fit_regression_estimator
-        fit_regression_estimator(estimator,_take_rows(x,train_idx),_take_rows(y,train_idx),
-                                 _take_rows(groups,train_idx) if groups is not None else None)
+        fit_x, fit_y = _take_rows(x, train_idx), _take_rows(y, train_idx)
+        fit_groups = _take_rows(groups, train_idx) if groups is not None else None
+        if training_selection is not None:
+            fit_x, fit_y, fit_groups = training_selection.select(fit_x, fit_y)
+        fit_regression_estimator(estimator, fit_x, fit_y, fit_groups)
         predictions=estimator.predict(_take_rows(x,valid_idx))
         return float(np.sqrt(mean_squared_error(_take_rows(y,valid_idx),predictions)))
 

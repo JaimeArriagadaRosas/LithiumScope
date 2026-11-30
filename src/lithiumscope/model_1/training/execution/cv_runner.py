@@ -123,7 +123,10 @@ def run_nested_cv(
     pruning = optimization.get("pruning", {})
     from lithiumscope.model_1.training.preprocessing.treatment_policy import search_space
     treatment_profile=optimization.get("treatment_search_profile","legacy")
-    if treatment_profile!="legacy" and (not optimize or target_transform!="identity" or groups is None):
+    from lithiumscope.model_1.training.preprocessing.row_selection import selection_for
+    training_selection = selection_for(prepared, config)
+    if treatment_profile!="legacy" and (not optimize or target_transform!="identity" or
+                                         (groups is None and training_selection is None)):
         raise ValueError("Treatment search requires Optuna, grouped CV and identity variant")
     parameter_space=search_space(algorithm,spec.module.optuna_space,treatment_profile)
     if treatment_profile!="legacy":
@@ -161,7 +164,7 @@ def run_nested_cv(
             pruning=pruning, seed=seed, spec=spec, target_transform=target_transform,
             trials=trials, validation=validation,
             physical_scenarios_enabled=bool(config.get("robustness", {}).get("physical_scenarios_enabled", True)),
-            parameter_space=parameter_space,
+            parameter_space=parameter_space, training_selection=training_selection,
         ),
         OuterFoldEvidence(predictions, folds, robustness_records, preprocessing_records),
     )
@@ -216,6 +219,7 @@ def run_nested_cv(
                     trials,
                     device=device,
                     groups=groups,
+                    **({'training_selection': training_selection} if training_selection is not None else {}),
                     progress_callback=final_progress,
                     storage_path=(
                         checkpoint.root / "optuna_final.db"

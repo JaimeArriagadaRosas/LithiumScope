@@ -1,7 +1,6 @@
 """Execute outer regression folds without depending on their orchestrator."""
 from __future__ import annotations
 
-
 from dataclasses import dataclass
 
 @dataclass(frozen=True)
@@ -18,6 +17,7 @@ class OuterFoldOptions:
     validation: dict
     physical_scenarios_enabled: bool
     parameter_space: object = None
+    training_selection: object = None
 
 
 @dataclass(frozen=True)
@@ -102,7 +102,6 @@ def evaluate_outer_folds(prepared, checkpoint, partition: OuterFoldPartition,
                     f"MAE={metrics['mae']:.4f} | R²={metrics['r2']:.4f}"
                 )
                 continue
-
             spinner = Spinner(
                 f"{label} · fold {fold}/{len(outer_splits)} · preparando"
             ).start()
@@ -116,7 +115,6 @@ def evaluate_outer_folds(prepared, checkpoint, partition: OuterFoldPartition,
                     if groups is not None
                     else None
                 )
-
                 params: dict = {}
                 if optimize:
                     def factory(candidate: dict):
@@ -128,13 +126,11 @@ def evaluate_outer_folds(prepared, checkpoint, partition: OuterFoldPartition,
                             candidate,
                             target_transform=target_transform,
                         )
-
                     def progress(done: int, total: int) -> None:
                         spinner.update(
                             f"{label} · fold {fold}/{len(outer_splits)} · "
                             f"Optuna {done}/{total}"
                         )
-
                     inner_splits, _ = materialize_regression_splits(
                         x_train,
                         y_train,
@@ -152,6 +148,7 @@ def evaluate_outer_folds(prepared, checkpoint, partition: OuterFoldPartition,
                         trials,
                         device=device,
                         groups=groups_train,
+                        **({'training_selection': options.training_selection} if options.training_selection is not None else {}),
                         progress_callback=progress,
                         storage_path=(
                             checkpoint.root / f"optuna_fold_{fold:02d}.db"
@@ -170,7 +167,6 @@ def evaluate_outer_folds(prepared, checkpoint, partition: OuterFoldPartition,
                             pruning.get("warmup_folds", 2)
                         ),
                     )
-
                 spinner.update(
                     f"{label} · fold {fold}/{len(outer_splits)} · ajustando"
                 )
@@ -182,10 +178,16 @@ def evaluate_outer_folds(prepared, checkpoint, partition: OuterFoldPartition,
                     params,
                     target_transform=target_transform,
                 )
-                fit_regression_estimator(estimator,x_train,y_train,groups_train)
+                fit_x, fit_y, fit_groups = x_train, y_train, groups_train
+                if options.training_selection is not None:
+                    fit_x, fit_y, fit_groups = options.training_selection.select(x_train, y_train)
+                fit_regression_estimator(estimator, fit_x, fit_y, fit_groups)
                 epoch_evidence=early_stopping_evidence(estimator)
                 from lithiumscope.model_1.training.preprocessing.evidence import preprocessing_evidence
-                prep_evidence=preprocessing_evidence(estimator,x_train,x_test)
+                prep_evidence=preprocessing_evidence(estimator,fit_x,x_test)
+                if prep_evidence is not None and options.training_selection is not None:
+                    prep_evidence['retained_train_row_ids'] = list(map(str, fit_x.index))
+                    prep_evidence['excluded_train_row_ids'] = list(map(str, x_train.index.difference(fit_x.index)))
                 if prep_evidence is not None:
                     preprocessing_records.append({'fold':fold,**prep_evidence})
                 projection = {}
@@ -199,6 +201,8 @@ def evaluate_outer_folds(prepared, checkpoint, partition: OuterFoldPartition,
                     fold_predictions,
                 ).to_dict()
                 metrics.update(projection)
+                if options.training_selection is not None:
+                    metrics['n_train_retained'] = len(fit_x)
                 if prep_evidence is not None:
                     metrics['transformed_feature_count']=prep_evidence['feature_count']
                     metrics['train_all_missing_feature_count']=len(prep_evidence['train_all_missing_columns'])
@@ -273,7 +277,6 @@ def evaluate_outer_folds(prepared, checkpoint, partition: OuterFoldPartition,
                         preprocessing=prep_evidence,
                         robustness=scenario_records,
                     )
-
                 spinner.succeed(
                     f"{label} · fold {fold}/{len(outer_splits)} | "
                     f"RMSE={metrics['rmse']:.4f} | MAE={metrics['mae']:.4f} | "
