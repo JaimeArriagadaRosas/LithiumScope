@@ -206,8 +206,8 @@ def evaluate_outer_folds(prepared, checkpoint, partition: OuterFoldPartition,
                 if prep_evidence is not None:
                     metrics['transformed_feature_count']=prep_evidence['feature_count']
                     metrics['train_all_missing_feature_count']=len(prep_evidence['train_all_missing_columns'])
-                train_predictions = estimator.predict(x_train)
-                metrics.update({f"train_{k}":v for k,v in regression_metrics(y_train,train_predictions).to_dict().items()})
+                train_predictions = estimator.predict(fit_x)
+                metrics.update({f"train_{k}":v for k,v in regression_metrics(fit_y,train_predictions).to_dict().items()})
                 if epoch_evidence is not None:
                     metrics.update({"tabnet_best_epoch":epoch_evidence["best_epoch"],"tabnet_refit_n":epoch_evidence["refit_n"],
                                     "tabnet_validation_n":epoch_evidence["n_validation"],"tabnet_validation_groups":len(epoch_evidence["validation_groups"])})
@@ -222,7 +222,7 @@ def evaluate_outer_folds(prepared, checkpoint, partition: OuterFoldPartition,
                         rng = np.random.default_rng(seed + 10000 + fold)
                         stressed = x_test.copy(deep=True)
                         noise_scale = (
-                            x_train[numeric].std(numeric_only=True)
+                            fit_x[numeric].std(numeric_only=True)
                             .fillna(0.0).to_numpy(dtype=float)
                         )
                         original = stressed[numeric].to_numpy(dtype=float)

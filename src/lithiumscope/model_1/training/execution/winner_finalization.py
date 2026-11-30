@@ -50,6 +50,11 @@ def finalize_winner(baseline, config, context, dataset_manifest, device, failed,
         write_json(context.manifests / "phase5_reference_gate.json", report)
         context.tracker.event("phase5_reference_gate_completed",
                               eligible=int(ranking.scientific_candidate_eligible.sum()))
+    reduced = config.get("reduced_training", {}).get("active", False)
+    if reduced:
+        settings = config["reduced_training"]
+        ranking["academic_target_met"] = (~ranking.is_baseline.eq(True) &
+            ranking.rmse_mean.le(settings["academic_rmse_target"]) & ranking.r2_mean.ge(settings["academic_r2_target"]))
     ranking.to_csv(context.tables / "competition_ranking.csv", index=False)
     successful = ranking[
         eligible_rows(ranking)
@@ -103,18 +108,24 @@ def finalize_winner(baseline, config, context, dataset_manifest, device, failed,
         f"\n🏆 Ganador provisional: "
         f"{winner_result.label}"
     )
-    print("Entrenando ganador con todas las muestras disponibles...")
+    print("Entrenando ganador con la población seleccionada..." if reduced else "Entrenando ganador con todas las muestras disponibles...")
     from lithiumscope.model_1.training.preprocessing.spatial_tabnet import fit_regression_estimator, early_stopping_evidence
     from lithiumscope.persistence.final_fit_contract import freeze_final_fit
     from lithiumscope.core.pipeline_audit import stable_source_row_id
-    fit_contract=freeze_final_fit(x=winner_prepared.x,y=winner_prepared.y,groups=winner_prepared.groups,
-        row_ids=[stable_source_row_id(dataset_manifest.source_sha256,idx) for idx in winner_prepared.x.index],
+    fit_x, fit_y, fit_groups = winner_prepared.x, winner_prepared.y, winner_prepared.groups
+    reduced_evidence = {}
+    if reduced:
+        from lithiumscope.model_1.training.execution.reduced_protocol import final_training_inputs
+        fit_x, fit_y, fit_groups, reduced_evidence = final_training_inputs(
+            winner_prepared, config, device, context, winner_result, seed, eligible.iloc[0]["academic_target_met"])
+    fit_contract=freeze_final_fit(x=fit_x,y=fit_y,groups=fit_groups,
+        row_ids=[stable_source_row_id(dataset_manifest.source_sha256,idx) for idx in fit_x.index],
         dataset_sha256=dataset_manifest.source_sha256,
         training_signature=context.tracker.payload.get("summary",{}).get("training_signature"),
         params=winner_result.final_params,
         policy={"algorithm":winner_algorithm,"target_transform":winner_transform,
-                "schema":vars(winner_prepared.schema),"scope":"development_only"})
-    fit_regression_estimator(final_estimator,winner_prepared.x,winner_prepared.y,winner_prepared.groups)
+                "schema":vars(winner_prepared.schema),"scope":"development_only", **reduced_evidence})
+    fit_regression_estimator(final_estimator, fit_x, fit_y, fit_groups)
     tabnet_evidence=early_stopping_evidence(final_estimator)
     treatment_evidence=getattr(final_estimator,"treatment_evidence_",None)
     if treatment_evidence is not None:
@@ -138,12 +149,12 @@ def finalize_winner(baseline, config, context, dataset_manifest, device, failed,
     )
     interval_q90 = float(np.quantile(absolute_residuals, 0.90))
     profile = applicability_profile(
-        winner_prepared.x,
+        fit_x,
         winner_prepared.schema.numeric,
     )
 
     from lithiumscope.model_1.diagnostics.domain import fit_domain_profile
-    domain_profile = fit_domain_profile(winner_prepared.x, winner_prepared.schema.numeric,
+    domain_profile = fit_domain_profile(fit_x, winner_prepared.schema.numeric,
                                         winner_prepared.schema.categorical)
     metadata = {
         "model_group": "model_1",
@@ -154,7 +165,8 @@ def finalize_winner(baseline, config, context, dataset_manifest, device, failed,
         "effective_target_transform":(treatment_evidence or {}).get("target_transform",winner_transform),
         "treatment_evidence":treatment_evidence,
         "label": winner_result.label,
-        "samples": len(winner_prepared.y),
+        "samples": len(fit_y),
+        **reduced_evidence,
         "metrics": winner_result.overall_metrics,
         "competition_primary_metric": "rmse_mean",
         "tabnet_early_stopping": tabnet_evidence,
@@ -207,6 +219,7 @@ def finalize_winner(baseline, config, context, dataset_manifest, device, failed,
     }
     bundle = {
         "estimator": final_estimator,
+        **reduced_evidence,
         "final_fit_contract":fit_contract,
         "experimental_only":True,
         "algorithm": winner_algorithm,
@@ -231,7 +244,7 @@ def finalize_winner(baseline, config, context, dataset_manifest, device, failed,
         feature_schema=winner_prepared.schema,
         config_name="model_1",
         activate=False,
-        verification_probe=winner_prepared.x.iloc[np.unique(np.linspace(0,len(winner_prepared.x)-1,min(32,len(winner_prepared.x)),dtype=int))],
+        verification_probe=fit_x.iloc[np.unique(np.linspace(0,len(fit_x)-1,min(32,len(fit_x)),dtype=int))],
         config_snapshot_path=context.config_snapshot/"model_1.yaml",
     )
 

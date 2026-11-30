@@ -104,10 +104,16 @@ def run_model_1_competition(dataset_path: Path, device: DeviceInfo, *, reference
         dataset_path,
         ("app", "model_1"),
     )
+    reduced = bool(reference_phase and config.get("reduced_training", {}).get("enabled", False))
+    if reduced:
+        from lithiumscope.model_1.training.execution.reduced_protocol import effective_config, POLICY
+        from lithiumscope.core.reproducibility import canonical_json_hash
+        config = effective_config(config)
+        signature = canonical_json_hash({"training_signature": signature, "protocol": POLICY})
     prepared = None
     references = None
     reference_evidence = None
-    if reference_phase:
+    if reference_phase and not reduced:
         from lithiumscope.model_1.training.execution.reference_preflight import prepare_reference_phase
         from lithiumscope.core.reproducibility import canonical_json_hash
         prepared, references, reference_evidence = prepare_reference_phase(dataset_path, config)
@@ -123,7 +129,10 @@ def run_model_1_competition(dataset_path: Path, device: DeviceInfo, *, reference
     logger.info("M1_COMPETITION_STARTED run=%s candidates=%d", context.run_id, len(experiments))
 
     if context.resumed and context.tracker.state == RunState.COMPLETED:
-        if reference_phase:
+        if reduced:
+            from lithiumscope.model_1.training.execution.reduced_protocol import verify_completed_reduced
+            verify_completed_reduced(context)
+        elif reference_phase:
             from lithiumscope.model_1.training.execution.reference_preflight import verify_completed_reference
             verify_completed_reference(context, reference_evidence)
         ranking_path = context.tables / "competition_ranking.csv"
@@ -153,7 +162,11 @@ def run_model_1_competition(dataset_path: Path, device: DeviceInfo, *, reference
     print("Preparando dataset común...")
 
     if prepared is None:
-        prepared = prepare_training_data(dataset_path, model_family="common")
+        prepared = (prepare_training_data(dataset_path, model_family="common", reduced_domain=True)
+                    if reduced else prepare_training_data(dataset_path, model_family="common"))
+    if reduced:
+        from lithiumscope.model_1.validation.reference_checkpoint import verify_inference_parity
+        verify_inference_parity(prepared)
     save_dataset_artifacts(prepared, context)
     preflight = run_model_1_preflight(
         prepared,
@@ -161,7 +174,10 @@ def run_model_1_competition(dataset_path: Path, device: DeviceInfo, *, reference
         context,
     )
 
-    if reference_phase:
+    if reduced:
+        from lithiumscope.model_1.training.execution.reduced_protocol import screen_treatments
+        config = screen_treatments(prepared, config, device, context)
+    elif reference_phase:
         from lithiumscope.model_1.training.execution.reference_preflight import attach_reference_evidence
         attach_reference_evidence(context, prepared, reference_evidence)
     else:
@@ -177,6 +193,8 @@ def run_model_1_competition(dataset_path: Path, device: DeviceInfo, *, reference
             "raw_rows": len(prepared.raw_frame),
             "processed_rows": len(prepared.frame),
             "target": prepared.target,
+            **({"target_domain_ppm": list(prepared.target_domain),
+                "selected_cohort_target": config["reduced_training"]["selected_target"]} if reduced else {}),
         },
     )
     manifest_path = write_manifest(

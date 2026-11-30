@@ -96,3 +96,11 @@ baseline:
 robustness:
   # Synthetic stress scenarios, not measurement uncertainty or release gate.
   physical_scenarios_enabled: true
+
+# Approved closing cycle, only the ordinary local M1 training route.
+reduced_training:
+  enabled: true
+  cohort_targets: [null, 2700, 2400]
+  reference_rows: 2043
+  academic_rmse_target: 5.361
+  academic_r2_target: 0.499
