@@ -13,7 +13,7 @@ from lithiumscope.core.scientific.candidate_evidence import eligible_rows
 from lithiumscope.core.scientific.training_diagnostics import save_oof_diagnostics
 from lithiumscope.core.states import RunState
 from lithiumscope.core.logging.session import get_logger
-from lithiumscope.model_1.evaluation.artifacts import competition_workbook_sheets
+from lithiumscope.model_1.evaluation.artifacts import competition_workbook_sheets, competition_workbook_sources
 from lithiumscope.model_1.evaluation.selection import baseline_eligibility, rank_candidates
 from lithiumscope.model_1.evaluation.importance import save_feature_importance
 from lithiumscope.model_1.evaluation.plots import save_competition_chart
@@ -69,7 +69,7 @@ def finalize_winner(baseline, config, context, dataset_manifest, device, failed,
         logger.warning("M1_NO_ELIGIBLE_CANDIDATE run=%s", context.run_id)
         export_csv_workbook(
             context.exports / "model_1_results.xlsx",
-            list(context.tables.glob("*.csv")) + list((context.root / "scientific_diagnostics").glob("*.csv")),
+            competition_workbook_sources(context),
             existing=competition_workbook_sheets(prepared, ranking, results, baseline), strict=False,
         )
         build_dashboard(context.root, "LithiumScope — Modelo 1")
@@ -254,7 +254,7 @@ def finalize_winner(baseline, config, context, dataset_manifest, device, failed,
 
     export_csv_workbook(
         context.exports / "model_1_results.xlsx",
-        list(context.tables.glob("*.csv")) + list((context.root / "scientific_diagnostics").glob("*.csv")),
+        competition_workbook_sources(context),
         existing=competition_workbook_sheets(prepared, ranking, results, baseline), strict=False,
     )
     (context.exports / "winner.txt").write_text(

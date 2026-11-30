@@ -158,6 +158,7 @@ def run_model_1_competition(dataset_path: Path, device: DeviceInfo, *, reference
             previous_state=context.tracker.state.value,
         )
     context.tracker.set_state(RunState.RUNNING)
+    context.tracker.attach_summary(compact_tables=True)
     get_shutdown_manager().register_cleanup(context.tracker.cancel_if_active)
     print("Preparando dataset común...")
 

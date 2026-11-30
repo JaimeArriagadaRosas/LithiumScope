@@ -129,7 +129,7 @@ def competition_workbook_sheets(prepared, ranking: pd.DataFrame, results: dict[s
         "ranking": ranking,
         "pipeline": prepared.audit.to_frame(),
         "dataset_summary": prepared.frame.describe(include="all").transpose().reset_index(names="variable"),
-        "correlations": prepared.frame.select_dtypes(include=[np.number]).corr(numeric_only=True).reset_index(),
+        "correlations": prepared.frame.select_dtypes(include=[np.number]).corr(numeric_only=True).rename_axis("variable").reset_index(),
         "baseline_folds": baseline[1],
         "baseline_oof": baseline[2],
     }
