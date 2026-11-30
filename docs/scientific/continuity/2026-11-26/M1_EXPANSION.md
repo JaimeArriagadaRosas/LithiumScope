@@ -248,3 +248,23 @@ La selección interna eligió mezcla triple en 5/5 folds (promedio descriptivo d
 5. Después, decidir entrenamiento final según validación espacial, compatibilidad de inferencia, metadatos y verificación independiente. Full suite posterior a cambios de expansión pendiente; 47 pruebas focalizadas sí validadas. No ejecutar ni descargar por defecto en esta etapa de cierre documental.
 
 No se requiere nueva ejecución local para cerrar esta campaña. Actualizar el repositorio únicamente cuando se vaya a retomar el trabajo.
+
+
+## B08 — nueva admisión dirigida de fuentes primarias (30-11-2026)
+
+Autorizada investigación/adquisición, no admisión ni ajuste. La campaña pareada 5431d2e demuestra concentración del SSE en dos grupos; no repetir expansión genérica anterior (GEOROC intraplaca, Chen, Puna, Meixner, Macusani) ni abrir fuentes retiradas automáticamente. Nuevas fuentes localizadas en páginas primarias:
+
+- mcdermitt_2026: Lithium clay mineralization in the McDermitt volcano-sedimentary deposit, Oregon, USA. DOI 10.1007/s00126-026-01456-1. https://link.springer.com/article/10.1007/s00126-026-01456-1 . Publicación CC BY 4.0; nueve sondeos, análisis roca total por digestión cuatro ácidos ICP-MS, hasta 3940 ppm Li; muestras minerales separadas no equivalentes. Suplementos originales enlazados por editor 126_2026_1456_MOESM1_ESM.xlsx y 126_2026_1456_MOESM2_ESM.docx. Registrar ambos; revisar tablas reales y metadatos antes de definir mapeo. No asumir que toda la tabla tiene coordenadas individuales ni que los sondeos son muestras superficiales. Prioridad 1, análogo volcano-sedimentario, no prueba de compatibilidad andina. Descarga desde entorno asistente falló; adquisición local por URL oficial registrada.
+- dutt_2026: Dutt et al. 2026, Assam-Meghalaya Gneissic Complex. DOI 10.60520/IEDA/114498, https://ecl.earthchem.org/view.php?id=4498 . CC BY 4.0. Original 4498-1_Duttetal_2026_BulkAnalysis.xls, coordenadas GPS, mayores y trazas de pegmatitas mineralizadas/estériles y granitos; no utilizar 4498-2_Duttetal_2026_InsituAnalysis.xls como etiquetas de roca total. Descarga manual por interfaz EarthChem; verificar método, Li y unidades en original. No afirmar máximo ni conteo.
+- leinster_2022: Barros et al. 2022, Rare Element Enrichment in Lithium Pegmatite Exomorphic Halos and Implications for Exploration. DOI 10.3390/min12080981, https://www.mdpi.com/2075-163X/12/8/981 . Tabla S1 análisis de testigos, digestión cuatro ácidos ICP-MS, 48 elementos. Enlace suplementario https://www.mdpi.com/article/10.3390/min12080981/s1 ; descarga manual debido a respuesta no interpretable desde asistente. No inventar nombre/extensión o cobertura de óxidos; tabla S2 de cálculos no es observación primaria. Licencia y metadatos de tabla por confirmar.
+
+Registro extendido en directed_intake.py, fuentes nuevas solo por selección explícita; no modificar default histórico ni directed_profiles, no afirmar mapeo. Reusar descarga limitada, comprobación de tipo, preservación de originales, inventarios de hojas/menciones Li y hashes. Un test adicional no-fitting comprueba aislamiento y ausencia de admisión. Pendiente ejecución local. La adquisición no acredita identidad, independencia ni número de muestras utilizables; cada original deberá cotejarse con histórico y fuentes previas por nombre, publicación, localización y química, revisar materiales, unidades, método Li, Fe, balance con LOI, coordenadas/CRS/profundidad y réplicas. No inventar metadatos. Mantener muestras de un mismo depósito/sondeo/publicación relacionada juntas en futura evaluación; analizar transferencia separadamente. Cero nuevas filas aprobadas, cero fits.
+
+Comandos desde raíz:
+```cmd
+git pull --ff-only
+set "PYTHONPATH=%CD%\src;%CD%"
+python -m pytest tests/scientific/expansion/test_directed_intake.py -q
+python -m lithiumscope.experiments.data_lab.source_studies.directed_intake --download --source mcdermitt_2026 --source dutt_2026 --source leinster_2022
+```
+Originales bajo data/raw/model_1/research/directed/<source_key>. Para Dutt y Leinster colocar manualmente originales extraídos (no ZIP ni HTML) en su carpeta. Si McDermitt falla, descargar desde artículo y guardar con los nombres exactos. Repetir el mismo intake sin --download después de incorporar originales faltantes. Enviar originales disponibles e inventarios (manifest.json, source_inventory.csv, sheet_inventory.csv, li_cell_inventory.csv de la nueva carpeta en results/model_1/experiments/data_sources/intake). No repetir campaña anterior.

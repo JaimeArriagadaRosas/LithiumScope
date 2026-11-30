@@ -154,3 +154,8 @@ Usuario autorizó continuar después del preflight aprobado. Autorización limit
 ### B11 — campaña pareada completa, resultados verificados
 
 40/40 fits, 10/10 hashes, 27360 OOF comunes + 6 extra. RF A RMSE 75.353906, C 75.522281; D 80.597004. HGB B 117.406934, D 124.629678. Sin ganancia clara de tratamiento; dos grupos concentran 94.89% SSE RF A. Macusani [30009] repartido entre folds 4/5, no independencia por depósito. Priorizar ampliación independiente de alto Li (B08), protocolo por depósito y reproducción académica comparable; RF prioritario; no ejecutar nuevo ajuste sin autorización. Ver auditoría B11.
+
+
+### B08 — nueva adquisición primaria dirigida
+
+Registrados McDermitt 2026, Dutt 2026 y Leinster 2022 en intake explícito. McDermitt prioritario, otros dos transferencia; originales aún no inspeccionados. Pendiente descarga local, inventarios, método/unidades/identidad/solapamiento y protocolo de depósito. Cero filas admitidas ni ajustes. Ver M1_EXPANSION.md.

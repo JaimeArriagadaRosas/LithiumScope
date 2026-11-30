@@ -2053,7 +2053,7 @@
     },
     "hito_C": "pending_after_m1",
     "hito_D": "deferred_until_both_models_closed",
-    "next": "review_directed_independent_high_li_expansion_and_deposit_protocol_then_academic_comparable_evaluation",
+    "next": "acquire_registered_primary_originals_then_review_actual_tables_and_overlap",
     "configuration_audit": {
       "date": "2026-11-29",
       "source_commit": "035de6ead2e60790b365f5baee3c59d25ca8bf1b",
@@ -2110,7 +2110,7 @@
       "historical_blocker": "remote_quota",
       "configuration_scientific_changes_blocker": "campaign_sealed; new_scientific_identity_requires_review",
       "next_decision_inputs": [
-        "independent_high_li_source_intake",
+        "new_primary_originals_and_intake_inventory",
         "deposit_and_publication_grouping_protocol",
         "academic_comparable_evaluation",
         "new_experiment_authorization"
@@ -2667,6 +2667,20 @@
             "5": 12
           },
           "independent_validation": false
+        },
+        "directed_primary_intake": {
+          "state": "registered_pending_local_acquisition_and_original_review",
+          "sources": [
+            "mcdermitt_2026",
+            "dutt_2026",
+            "leinster_2022"
+          ],
+          "priority_source": "mcdermitt_2026",
+          "originals_verified": 0,
+          "approved_rows": 0,
+          "training_authorized": false,
+          "entrypoint": "lithiumscope.experiments.data_lab.source_studies.directed_intake",
+          "tests_pending": 1
         }
       }
     }

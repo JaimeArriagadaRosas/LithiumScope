@@ -26,7 +26,18 @@ DOIS={
     "macusani_2025":"10.60520/IEDA/113778",
     "chen_global_arcs_2020":"10.1038/s41467-020-19106-z",
 }
+DEFAULT_SOURCES=tuple(DOIS)
+# New sources require explicit selection; preserve the historical default intake.
+DOIS.update({
+    "mcdermitt_2026":"10.1007/s00126-026-01456-1",
+    "dutt_2026":"10.60520/IEDA/114498",
+    "leinster_2022":"10.3390/min12080981",
+})
 DOWNLOADS={
+    "mcdermitt_2026":{
+        name: "https://static-content.springer.com/esm/art%3A10.1007%2Fs00126-026-01456-1/MediaObjects/"+name
+        for name in ("126_2026_1456_MOESM1_ESM.xlsx", "126_2026_1456_MOESM2_ESM.docx")
+    },
     MEIXNER:{f"126_2019_915_MOESM{i}_ESM.{ext}":
        f"https://static-content.springer.com/esm/art%3A10.1007%2Fs00126-019-00915-2/MediaObjects/126_2019_915_MOESM{i}_ESM.{ext}"
        for i,ext in ((1,"docx"),(2,"xls"),(3,"xls"),(4,"xls"))},
@@ -172,7 +183,7 @@ def inspect(path):
 
 
 def run(*,download=False,selected=None):
-    selected=tuple(DOIS) if selected is None else tuple(selected)
+    selected=DEFAULT_SOURCES if selected is None else tuple(selected)
     if not selected or len(set(selected))!=len(selected) or not set(selected).issubset(DOIS):
         raise ValueError('Invalid source selection')
     out=RESULTS_DIR/"model_1/experiments/data_sources/intake"/(

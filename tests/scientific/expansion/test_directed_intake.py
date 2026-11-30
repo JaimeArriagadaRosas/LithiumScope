@@ -81,3 +81,24 @@ def test_existing_invalid_original_not_replaced(tmp_path,monkeypatch):
     status,url,attempts=intake.download_options(path,("first","second"))
     assert status.startswith("existing_invalid:") and url is None and attempts==[]
     assert path.read_bytes()==b"<html>failed</html>"
+
+
+def test_new_high_li_sources_require_explicit_selection(tmp_path, monkeypatch):
+    import json
+    from lithiumscope.experiments.data_lab.source_studies import directed_intake as intake
+    new = {"mcdermitt_2026", "dutt_2026", "leinster_2022"}
+    assert new <= set(intake.DOIS)
+    assert not new.intersection(intake.DEFAULT_SOURCES)
+    monkeypatch.setattr(intake, "ROOT", tmp_path / "raw")
+    monkeypatch.setattr(intake, "RESULTS_DIR", tmp_path / "results")
+    out = intake.run(selected=sorted(new))
+    manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+    assert set(manifest["source_dois"]) == new
+    assert manifest["new_rows_approved"] == 0
+    assert not manifest["training"] and not manifest["harmonization"]
+    rows = pd.read_csv(out / "source_inventory.csv")
+    assert set(rows.loc[rows.source.eq("mcdermitt_2026"), "file"]) == {
+        "126_2026_1456_MOESM1_ESM.xlsx", "126_2026_1456_MOESM2_ESM.docx"}
+    assert rows.loc[rows.source.eq("mcdermitt_2026"), "state"].eq("missing").all()
+    assert rows.loc[rows.source.isin(new - {"mcdermitt_2026"}), "state"].eq("manual_original_required").all()
+    assert not (intake.ROOT / "macusani_2025").exists()
