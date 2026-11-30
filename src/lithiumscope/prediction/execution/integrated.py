@@ -46,7 +46,7 @@ def _run_integrated(
         # Demonstration only: use the explicitly pinned new candidates.
         # All other prediction routes continue to load the published active models.
         demonstration_candidates = (
-            load_config("prediction")["demonstration"]["candidate_models"]
+            load_config("demonstration")["demonstration"]["candidate_models"]
             if session.mode == "demonstration"
             else {}
         )

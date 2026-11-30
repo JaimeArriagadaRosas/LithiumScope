@@ -10,7 +10,7 @@ from lithiumscope.datasets.readers.tabular import load_data
 
 
 def demonstration_cases_path() -> Path:
-    raw = str(load_config("prediction")["demonstration"]["cases_path"])
+    raw = str(load_config("demonstration")["demonstration"]["cases_path"])
     path = Path(raw)
     return path if path.is_absolute() else PROJECT_ROOT / path
 
@@ -29,7 +29,7 @@ def load_demonstration_cases() -> pd.DataFrame:
 
 
 def demonstration_imagery_cache() -> Path:
-    raw = str(load_config("prediction")["demonstration"]["imagery_cache_dir"])
+    raw = str(load_config("demonstration")["demonstration"]["imagery_cache_dir"])
     path = Path(raw)
     return path if path.is_absolute() else PROJECT_ROOT / path
 

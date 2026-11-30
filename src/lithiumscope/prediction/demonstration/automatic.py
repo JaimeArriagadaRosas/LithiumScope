@@ -19,7 +19,7 @@ def run_automatic_demonstration() -> IntegratedPredictionResult:
     demo_snapshot = session.inputs / "demonstration_cases.csv"
     cases.to_csv(demo_snapshot, index=False)
     overlap = audit_demo_overlap(cases)
-    demo_cfg = load_config("prediction")["demonstration"]
+    demo_cfg = load_config("demonstration")["demonstration"]
     imagery = prepare_case_images(
         cases,
         demonstration_imagery_cache(),

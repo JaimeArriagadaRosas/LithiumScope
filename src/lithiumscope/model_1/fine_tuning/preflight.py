@@ -86,7 +86,16 @@ def verify_preflight():
         raise ValueError("Fine-tuning configuration changed since startup; restart before preparation")
     for name in ("app.yaml", "resources.yaml", NAME):
         reader.checked(root / "config" / name)
-    reader.checked(root / "config/model_1.yaml", record["summary"]["config_hashes"]["model_1.yaml"])
+    # Verify archived bytes, never pretend the relocated live configuration has
+    # the historical signature. This phase-6 protocol remains frozen.
+    archived_config = root / "results/model_1/runs" / SOURCE_RUN / "config/model_1.yaml"
+    reader.checked(archived_config, record["summary"]["config_hashes"]["model_1.yaml"])
+    from lithiumscope.core.configuration.loading import read_config
+    from lithiumscope.core.configuration.layout import CONFIG_GROUPS
+    if config != read_config(archived_config):
+        raise ValueError("Historical phase-6 configuration differs from current M1; a new reviewed protocol is required")
+    for relative in CONFIG_GROUPS["model_1"]:
+        reader.checked(root / "config" / relative)
     source = local_training_source("model_1", config=config)
     source_hash = file_sha256(source)
     reader.checked(source, source_hash)

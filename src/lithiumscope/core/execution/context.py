@@ -9,6 +9,8 @@ import shutil
 from lithiumscope.core.execution.tracker import ExperimentTracker
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.core.paths import CONFIG_DIR, RESULTS_DIR, project_relative_path
+from lithiumscope.core.configuration.layout import DEFAULT_CONFIG_FILES, CONFIG_GROUPS
+from lithiumscope.core.configuration.loading import read_group
 from lithiumscope.results.organization.layout import model_result_root
 from lithiumscope.core.execution.resume import find_compatible_run
 
@@ -91,10 +93,23 @@ class RunContext:
             directory.mkdir(parents=True, exist_ok=True)
 
         config_hashes: dict[str, str] = {}
-        for config_path in CONFIG_DIR.glob("*.yaml"):
-            destination = config_snapshot / config_path.name
+        for relative in DEFAULT_CONFIG_FILES:
+            config_path = CONFIG_DIR / relative
+            if not config_path.is_file():
+                continue
+            destination = config_snapshot / relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(config_path, destination)
-            config_hashes[config_path.name] = file_sha256(destination)
+            config_hashes[relative] = file_sha256(destination)
+        # These effective snapshots belong to the run, not the live config tree.
+        # Existing artifact finalizers consume the complete model mapping.
+        import yaml
+        for group in ("model_1", "model_2"):
+            if all((config_snapshot / part).is_file() for part in CONFIG_GROUPS[group]):
+                destination = config_snapshot / f"{group}.yaml"
+                destination.write_text(yaml.safe_dump(read_group(group, config_snapshot),
+                    sort_keys=False, allow_unicode=True), encoding="utf-8")
+                config_hashes[destination.name] = file_sha256(destination)
 
         (config_snapshot / "config_manifest.json").write_text(
             json.dumps(

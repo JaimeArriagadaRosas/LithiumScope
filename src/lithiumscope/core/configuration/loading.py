@@ -22,6 +22,10 @@ def _ensure_packaged_config_defaults() -> None:
         return
     CONFIG_DIR.mkdir(parents=True, exist_ok=True)
     # Do not replace a customized monolithic installed config with new defaults.
+    if (CONFIG_DIR / "prediction.yaml").is_file() and not (CONFIG_DIR / "demonstration.yaml").is_file():
+        old_prediction = read_config(CONFIG_DIR / "prediction.yaml")
+        if "demonstration" in old_prediction:
+            raise ConfigurationSchemaError("Old prediction.yaml needs explicit demonstration migration; defaults not copied")
     for name in ("model_1", "model_2", "model_1_fine_tuning"):
         if (CONFIG_DIR / f"{name}.yaml").exists() and not all(
                 (CONFIG_DIR / relative).is_file() for relative in CONFIG_GROUPS[name]):

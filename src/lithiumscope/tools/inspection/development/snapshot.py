@@ -150,8 +150,8 @@ def _implementation(root):
 
 def _inventory(root):
     files = [file_record(root, path) for path in ARTIFACTS]
-    configs = [file_record(root, f"config/{name}.yaml") for name in
-               ("app", "resources", "logging", "model_1", "model_2", "distribution", "prediction")]
+    from lithiumscope.core.configuration.layout import CONFIG_SECTIONS
+    configs = [file_record(root, f"config/{name}") for name in CONFIG_SECTIONS]
     dirs = [directory_record(root, name) for name in DIAGNOSTICS]
     dirs += [directory_record(root, name) for name in (
         "models/model_1/trained", "models/model_2/trained", "results/model_1/runs",

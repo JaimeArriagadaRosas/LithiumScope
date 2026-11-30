@@ -148,6 +148,7 @@ def _scientific_code_files(model_group: str) -> list[Path]:
         source_root / "core" / "scientific" / "training_diagnostics.py",
         source_root / "core" / "scientific" / "candidate_evidence.py",
         source_root / "core" / "execution" / "checkpoints.py",
+        source_root / "core" / "configuration" / "layout.py",
         source_root / "core" / "configuration" / "loading.py",
         source_root / "core" / "configuration" / "schema.py",
         source_root / "core" / "scientific" / "checkpoint_identity.py",
