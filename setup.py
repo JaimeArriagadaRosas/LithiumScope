@@ -1,22 +1,14 @@
 """Build-time packaging of explicitly supported configuration defaults."""
 from pathlib import Path
 import shutil
+from runpy import run_path
 
 from setuptools import setup
 from setuptools.command.build_py import build_py
 
 
-DEFAULT_CONFIG_FILES = (
-    "app.yaml",
-    "distribution.yaml",
-    "logging.yaml",
-    "model_1.yaml",
-    "model_1_fine_tuning.yaml",
-    "model_2.yaml",
-    "model_2_frozen_spatial_folds_706.json",
-    "prediction.yaml",
-    "resources.yaml",
-)
+DEFAULT_CONFIG_FILES = run_path(str(Path(__file__).resolve().parent /
+    "src/lithiumscope/core/configuration/layout.py"))["DEFAULT_CONFIG_FILES"]
 
 
 def default_sources(config_dir: Path) -> tuple[Path, ...]:
@@ -34,12 +26,14 @@ class BuildPyWithDefaults(build_py):
         destination = Path(self.build_lib) / "lithiumscope" / "_defaults"
         destination.mkdir(parents=True, exist_ok=True)
         # Only clean generated defaults in the build tree, never workspace config.
-        for path in destination.iterdir():
-            if path.suffix.lower() in {".yaml", ".json"} and path.name not in DEFAULT_CONFIG_FILES:
+        for path in destination.rglob("*"):
+            if path.suffix.lower() in {".yaml", ".json"} and path.relative_to(destination).as_posix() not in DEFAULT_CONFIG_FILES:
                 if path.is_file() or path.is_symlink():
                     path.unlink()
-        for source in sources:
-            shutil.copy2(source, destination / source.name)
+        for source, relative in zip(sources, DEFAULT_CONFIG_FILES, strict=True):
+            target = destination / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, target)
 
     def get_outputs(self, include_bytecode: int = 1) -> list[str]:
         outputs = super().get_outputs(include_bytecode=include_bytecode)

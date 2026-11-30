@@ -41,16 +41,9 @@ from lithiumscope.runtime.dependencies import (
 
 logger = get_logger("runtime.preboot")
 
-REQUIRED_CONFIGS = (
-    "app.yaml",
-    "resources.yaml",
-    "distribution.yaml",
-    "logging.yaml",
-    "model_1.yaml",
-    "model_1_fine_tuning.yaml",
-    "model_2.yaml",
-    "prediction.yaml",
-)
+from lithiumscope.core.configuration.layout import CONFIG_GROUPS, DEFAULT_CONFIG_FILES
+
+REQUIRED_CONFIGS = DEFAULT_CONFIG_FILES
 REQUIRED_DATASETS = {
     "model_1_geochemistry",
     "model_2_sentinel2",
@@ -170,15 +163,13 @@ def _configs_available() -> bool:
             ", ".join(missing),
         )
         return False
-    from lithiumscope.core.configuration.loading import read_config
-    from lithiumscope.model_1.fine_tuning.configuration.policy import load_policy, NAME
+    from lithiumscope.core.configuration.loading import read_group
+    from lithiumscope.model_1.fine_tuning.configuration.policy import validate_policy
     try:
-        for name in REQUIRED_CONFIGS:
-            path = CONFIG_DIR / name
-            if name == NAME:
-                load_policy(path)
-            else:
-                read_config(path)
+        for name in CONFIG_GROUPS:
+            payload = read_group(name, CONFIG_DIR)
+            if name == "model_1_fine_tuning":
+                validate_policy(payload)
     except (OSError, ValueError, TypeError) as exc:
         logger.error("Invalid configuration: %s", exc)
         return False

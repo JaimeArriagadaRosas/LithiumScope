@@ -7,7 +7,7 @@ from pathlib import Path
 from lithiumscope.core.configuration.loading import read_config
 from lithiumscope.core.paths import CONFIG_DIR
 
-NAME = "model_1_fine_tuning.yaml"
+NAME = "models/model_1/fine_tuning.yaml"
 APPROVED = {
     "schema_version": 1,
     "spatial": {

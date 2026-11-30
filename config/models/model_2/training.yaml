@@ -1,0 +1,75 @@
+schema_version: 1
+
+model:
+  algorithms:
+    - random_forest
+    - extra_trees
+    - hist_gradient_boosting
+    - xgboost
+    - catboost
+    - svm_rbf
+  target_mode: high_lithium_quantile
+  high_lithium_quantile: 0.75
+  fixed_threshold_ppm: null
+  random_seed: 42
+
+validation:
+  folds: 5
+  inner_folds: 3
+  prefer_spatial_groups: true
+  # When expanded, preserve 706 historical folds; frozen mode uses original folds.
+  anchor_legacy:
+    enabled: true
+    folds_file: config/model_2_frozen_spatial_folds_706.json
+    folds_sha256: de48ea656c26b9e44a0ebab46c7a1a507ef16eee6ec70e5784329144ccc2a2bd
+
+optimization:
+  enabled: true
+  # Inner spatial search includes data representation and regularization.
+  treatment_search_profile: spectral_refinement_v1
+  # Versioned spatial-overfit experiment. Keeps legacy Optuna studies intact.
+  # This setting participates in build_training_signature via model_2.yaml.
+  random_forest_search_profile: regularized_v3
+  extra_trees_search_profile: regularized_v2
+  # Optional experimental spatial sigmoid for ALL algorithms; do not enable
+  # until nested TRAIN-only threshold checks show recall is retained.
+  # Real-data smoke: sigmoid with fixed 0.5 produced zero VP in fold 1.
+  calibration_policy: legacy
+  n_trials: 12
+  per_algorithm_trials:
+    random_forest: 16
+    extra_trees: 12
+    catboost: 10
+    hist_gradient_boosting: 10
+    svm_rbf: 10
+  pruning:
+    enabled: true
+    startup_trials: 3
+    warmup_folds: 2
+
+decision_threshold:
+  policy: grouped_development_oof
+  objective: balanced_accuracy
+  fallback: 0.50
+
+competition:
+  primary_metric: roc_auc
+  tie_breakers:
+    - average_precision
+    - balanced_accuracy
+  winner_rule: highest_cross_validated_roc_auc
+
+release_gate:
+  min_roc_auc_gain_over_baseline: 0.02
+  min_average_precision_gain_over_baseline: 0.02
+
+baseline:
+  enabled: true
+  strategy: prior
+
+# Optional custodian-authored blind cohort plan. Never read labels during training.
+
+prospective_evaluation:
+  enabled: false
+  trusted_local_bundles: false
+  plan_path: data/independent/model_2/reservation_plan.json

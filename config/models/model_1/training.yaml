@@ -9,45 +9,6 @@ model:
     - hist_gradient_boosting
     - catboost
 
-data_sources:
-  base:
-    key: mamani09_public_mirror
-  georoc:
-    enabled: true
-    input_glob: data/raw/model_1/georoc/*.csv
-    harmonized_path: data/interim/model_1/georoc_harmonized.csv
-    combined_path: data/processed/model_1/training_combined.csv
-    frozen_combined_sha256: 94e78b2662b002184bcfd550be0aacc522f5eec73283d0c12f75be29599bcc94
-    audit_path: data/processed/model_1/source_merge_audit.json
-    chunksize: 100000
-    allowed_material_types:
-      - WHOLE ROCK
-    minimum_predictors: 8
-    # vNext: FeOT (total Fe as FeO) -> Fe2O3 total equivalent; QC unchanged.
-    # Rollback: set to original. No GEOROC raw source is rewritten.
-    iron_total_mode: feot_equivalent
-
-data:
-  preparation_version: 2
-  # Versioned candidate contract; serialized releases retain their fitted transforms.
-  preprocessing_policy: stable_v1
-  target_candidates:
-    - Li_icpms
-  quality_column_candidates:
-    - "SUM (no water)"
-    - "SUM(no water)"
-    - "SUM (water)"
-  quality_min: 94.0
-  quality_max: 102.0
-  # Diagnostic quantiles only; target values are not trimmed before CV.
-  target_lower_quantile: 0.025
-  target_upper_quantile: 0.975
-  # Age coverage is descriptive; the feature contract is fixed before CV.
-  include_age: false
-  age_max_missing_fraction: 0.50
-  # Preserve zero pending source-specific semantic audit.
-  target_zero_policy: retain
-
 validation:
   outer_folds: 5
   inner_folds: 5
@@ -98,6 +59,7 @@ robustness:
   physical_scenarios_enabled: true
 
 # Approved closing cycle, only the ordinary local M1 training route.
+
 reduced_training:
   enabled: true
   cohort_targets: [null, 2700, 2400]
