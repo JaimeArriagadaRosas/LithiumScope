@@ -2053,7 +2053,7 @@
     },
     "hito_C": "pending_after_m1",
     "hito_D": "deferred_until_both_models_closed",
-    "next": "obtain_explicit_authorization_for_40_paired_development_fits",
+    "next": "execute_authorized_paired_development_campaign_locally_and_verify_results",
     "configuration_audit": {
       "date": "2026-11-29",
       "source_commit": "035de6ead2e60790b365f5baee3c59d25ca8bf1b",
@@ -2110,7 +2110,7 @@
       "historical_blocker": "remote_quota",
       "configuration_scientific_changes_blocker": "campaign_sealed; new_scientific_identity_requires_review",
       "next_decision_inputs": [
-        "explicit_development_fit_authorization",
+        "paired_development_run_artifacts",
         "publication_and_identity_policy"
       ]
     },
@@ -2580,7 +2580,7 @@
           }
         },
         "controlled_ablation_plan": {
-          "state": "executor_preflight_verified_awaiting_explicit_authorization",
+          "state": "authorized_for_isolated_development_execution_pending_local_results",
           "families": [
             "random_forest",
             "hist_gradient_boosting"
@@ -2633,7 +2633,9 @@
           "executor_validated_commit": "7d4b292ac0a886521ccd2bdac1e16d6aa9835acb",
           "executor_combined_tests_passed": 15,
           "executor_preflight_state": "execution_preflight_passed",
-          "execution_signature": "ba9426104987356f54e6681bc4dca1c10f43b2c98cad9719589a22846f0d8b19"
+          "execution_signature": "ba9426104987356f54e6681bc4dca1c10f43b2c98cad9719589a22846f0d8b19",
+          "development_fit_authorized": true,
+          "authorization_scope": "exact_reviewed_plan_40_paired_development_fits_only"
         }
       }
     }
