@@ -252,6 +252,14 @@
     "m1",
     "training"
   ],
+  "tests/scientific/experiments/test_m1_paired_execution_contract.py": [
+    "m1",
+    "training"
+  ],
+  "tests/scientific/experiments/test_m1_paired_plan.py": [
+    "m1",
+    "training"
+  ],
   "tests/scientific/experiments/test_targeted_treatments.py": [
     "m1",
     "training"

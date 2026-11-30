@@ -2624,7 +2624,13 @@
           "executor_commit": "596859e0ba75393a0fbe4baafe61fab4e25234f0",
           "executor_entrypoint": "lithiumscope.experiments.model_1.studies.refinement.paired_execution",
           "executor_tests_pending": 10,
-          "fits": 0
+          "fits": 0,
+          "executor_collection_state": "canonical_layout_fixed_pending_local_retest",
+          "executor_collection_failure_commit": "93aa1666363b1704f8f126be83efdec0d8a9a73c",
+          "executor_test_paths": [
+            "tests/scientific/experiments/test_m1_paired_execution_contract.py",
+            "tests/scientific/experiments/test_m1_paired_plan.py"
+          ]
         }
       }
     }

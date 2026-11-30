@@ -201,7 +201,7 @@ Presupuesto predeclarado 40 ajustes (RF 350 árboles, HGB 350 iteraciones sin ea
 ```cmd
 git pull --ff-only
 set "PYTHONPATH=%CD%\src;%CD%"
-python -m pytest tests/scientific/refinement/test_m1_paired_plan.py -q
+python -m pytest tests/scientific/experiments/test_m1_paired_plan.py -q
 python -m lithiumscope.experiments.model_1.studies.refinement.paired_plan
 ```
 
@@ -218,7 +218,11 @@ Validar desde raíz (no entrena):
 ```cmd
 git pull --ff-only
 set "PYTHONPATH=%CD%\src;%CD%"
-python -m pytest tests/scientific/refinement/paired_study/test_execution_contract.py tests/scientific/refinement/test_m1_paired_plan.py -q
+python -m pytest tests/scientific/experiments/test_m1_paired_execution_contract.py tests/scientific/experiments/test_m1_paired_plan.py -q
 python -m lithiumscope.experiments.model_1.studies.refinement.paired_execution --plan "%CD%\results\model_1\diagnostics\paired_ablation_plan\plan_c6272244ce8346e59e9fc86e227a9019"
 ```
 Enviar solo consola. Tras preflight y autorización explícita, proporcionar comando de campaña de 40 fits de desarrollo. Mantener fuera de producción, no workflows ni merge.
+
+### Corrección de ubicación de pruebas de campaña
+
+93aa166: pytest detuvo colección antes de ejecutar pruebas por ruta no canónica tests/scientific/refinement/paired_study/test_execution_contract.py (cinco componentes; se requieren cuatro). Se trasladan pruebas de plan y ejecución a tests/scientific/experiments/test_m1_paired_plan.py y test_m1_paired_execution_contract.py, respectivamente. refinement tenía 21 módulos; ahora 20, experiments pasa de 18 a 20. Se actualizan referencias de comandos y scopes m1/training. No se cambia código científico, configuración, plan ni guardas; no se ejecutó preflight ni ajuste. Pendiente validar 15 pruebas y preflight sin fits.
