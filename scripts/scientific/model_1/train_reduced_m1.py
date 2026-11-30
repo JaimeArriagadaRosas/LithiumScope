@@ -34,8 +34,8 @@ DEVICE = DeviceInfo("cpu", "CPU", THREADS, False, False, False)
 # Initial reported OASIS range, not its unavailable final post-trim range.
 # Fixed before fitting; test eligibility does not depend on predictions.
 DOMAIN = (3.361, 100.574)
-POLICIES = (("valid", None, False), ("trim", None, True),
-            ("compact_1500", 1500, True), ("compact_1000", 1000, True))
+POLICIES = (("compact_2000", 2000, False), ("compact_1500", 1500, True),
+            ("compact_1000", 1000, True), ("compact_800", 800, True))
 MODELS = (
     ("random_forest", {"n_estimators": 350, "min_samples_leaf": 1, "max_features": 1.0, "n_jobs": THREADS}),
     ("random_forest", {"n_estimators": 350, "min_samples_leaf": 2, "max_features": 0.65, "n_jobs": THREADS}),
@@ -89,7 +89,7 @@ def select_rows(item, groups, train, policy):
     identities = identities.where(identities.str.strip().ne(""), fallback)
     keys = x.loc[eligible].assign(_li=y.loc[eligible], _sample=identities.loc[eligible],
                                  _source=raw.loc[eligible, "source_dataset"])
-    known = keys._sample.str.strip().str.casefold().map(
+    known = keys._source.notna() & keys._sample.str.strip().str.casefold().map(
         lambda value: value not in {"", "nan", "none", "unknown", "na", "n/a", "-"})
     duplicates = keys.loc[known].index[keys.loc[known].duplicated(keep="first")]
     reasons.loc[duplicates] = "confirmed_exact_duplicate"
@@ -129,7 +129,7 @@ def fit_predict(item, groups, train, test, candidate):
     pred = np.asarray(model.predict(item.x.loc[test]), float)
     if not np.isfinite(pred).all():
         raise ValueError("Nonfinite M1 predictions")
-    return np.maximum(pred, 0), model, keep, reasons
+    return pred, model, keep, reasons
 
 
 def splits(ids, groups=None, folds=5):
@@ -160,6 +160,7 @@ def choose(item, groups, train, folds=3):
 def evaluate_academic(item, groups, ids, output):
     predictions, folds, rankings = [], [], []
     for fold, (train, test) in enumerate(splits(ids), 1):
+        print(f"  Académica {fold}/5 | selección interna", flush=True)
         index, ranking = choose(item, groups, train)
         pred, _, keep, _ = fit_predict(item, groups, train, test, CANDIDATES[index])
         score = metrics(item.y.loc[test], pred)
@@ -171,7 +172,9 @@ def evaluate_academic(item, groups, ids, output):
         write_table(output / "academic_folds.csv", pd.DataFrame(folds))
         write_table(output / "academic_oof.csv", pd.concat(predictions, ignore_index=True))
         write_table(output / "inner_rankings.csv", pd.concat(rankings, ignore_index=True))
-    return {key: float(np.mean([f[key] for f in folds])) for key in ("rmse", "mae", "r2")}
+    oof = pd.concat(predictions, ignore_index=True)
+    return {**{key: float(np.mean([f[key] for f in folds])) for key in ("rmse", "mae", "r2")},
+            "global": metrics(oof.actual, oof.predicted), "negative_predictions": int(oof.predicted.lt(0).sum())}
 
 
 def evaluate_spatial(item, groups, candidate, output):
@@ -189,6 +192,7 @@ def evaluate_spatial(item, groups, candidate, output):
     write_table(output / "spatial_oof.csv", result)
     core = result.loc[result.target_domain]
     return {"full": metrics(result.actual, result.predicted),
+            "negative_predictions": int(result.predicted.lt(0).sum()),
             "restricted": metrics(core.actual, core.predicted),
             "interpretation": "retrospective fixed policy; not independent model selection"}
 
@@ -200,6 +204,8 @@ def run(output_root=RESULTS_DIR / "model_1" / "experiments" / "reduced_training"
     item = prepare_training_data(source)
     groups = grouped_rows(item)
     ids = item.y.index[population(item.y)]
+    if len(ids) < 100 or groups.nunique() < 5:
+        raise ValueError("Insufficient data for the fixed evaluation protocol")
     output = Path(output_root) / ("run_" + uuid4().hex)
     output.mkdir(parents=True, exist_ok=False)
     report = {"state": "running", "source_sha256": digest, "domain_ppm": list(DOMAIN),
@@ -212,6 +218,8 @@ def run(output_root=RESULTS_DIR / "model_1" / "experiments" / "reduced_training"
     try:
         with native_thread_limits(THREADS):
             report["academic"] = evaluate_academic(item, groups, ids, output)
+            write_json(output / "summary.json", report)
+            print("  Selección final sobre datos disponibles", flush=True)
             index, ranking = choose(item, groups, ids, folds=5)
             write_table(output / "final_ranking.csv", ranking)
             candidate = CANDIDATES[index]
@@ -249,10 +257,10 @@ def run(output_root=RESULTS_DIR / "model_1" / "experiments" / "reduced_training"
             expected = model.predict(item.x.loc[sample])
             np.testing.assert_allclose(scored.Li_icpms_predicted, expected, rtol=1e-9, atol=1e-9)
             report["inference_smoke_passed"] = True
-            report["state"] = "complete"
             write_json(output / "metadata.json", {"model_group": "model_1", "algorithm": candidate[1],
                        "schema": asdict(item.schema), "model_sha256": file_sha256(output / "model.joblib"),
                        "training_rows": len(keep), "domain_ppm": list(DOMAIN), "release_eligible": False})
+            report["state"] = "complete"
     except BaseException as exc:
         report.update(state="failed", error=f"{type(exc).__name__}: {exc}")
         raise
