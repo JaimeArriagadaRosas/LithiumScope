@@ -25,11 +25,11 @@ def run(*, preview_only: bool = False) -> None:
     heading("LITHIUMSCOPE | EMPAQUETADO Y LIMPIEZA")
     mode = "solo diagnóstico" if preview_only else "mantenimiento automático conservador"
     print(f"Modo: {mode} | Empaquetado: aplazado")
-    print("  Originales de logs y resultados científicos: solo revisión, sin traslado ni retirada.")
+    print("  Histórico excluido de mutaciones; fuentes científicas intactas.")
     print("  01 Inventario y diagnóstico")
     print("  02 Limpieza regenerable y directorios residuales")
-    print("  03 Dependencias y duplicados                [DIAGNÓSTICO]")
-    print("  04 Reorganización de logs y results         [CONSERVACIÓN]")
+    print("  03 Selección y reparación de resultados operativos")
+    print("  04 Verificación de informes consolidados")
     print("  05 Verificación integral                    [DISPONIBLE]")
     progress = MaintenanceProgress()
     receipts = []
@@ -59,64 +59,21 @@ def run(*, preview_only: bool = False) -> None:
                 print("[DIAGNÓSTICO] No se eliminaron archivos ni directorios.")
         else:
             print("[OK] No hay candidatos elegibles para esta etapa.")
-        heading("[ETAPA 3] PLAN DE MIGRACIÓN HISTÓRICA")
-        from lithiumscope.results.packaging.log_migration import plan_log_migration
-        from lithiumscope.cli.results.packaging_display import migration_summary
-        progress("migration_preview", None, None, "Verificación de conjuntos históricos")
-        migration_path, migration_plan = plan_log_migration(directory, progress=progress)
-        progress.finish()
-        migration_summary(migration_plan, migration_path)
-        from lithiumscope.results.packaging.log_retirement import plan_log_retirement
-        retirement_path, retirement_plan, _ = plan_log_retirement(directory, progress=progress)
-        progress.finish()
-        print(f"  Importaciones previas revisadas: {retirement_plan['groups_reviewed']}")
-        print(f"  Grupos para revisión de retirada: {retirement_plan['groups_for_manual_retirement_review']}")
-        print(f"  Plan de retirada (sin borrado): {retirement_path / 'plan.json'}")
-        if retirement_plan["groups_for_manual_retirement_review"]:
-            print("[RESERVADO] Retirada de originales pendiente de autorización específica.")
-        if migration_plan["copy_preview_groups"]:
-            from lithiumscope.core.reproducibility import canonical_json_hash
-            from lithiumscope.results.packaging.log_copy import CONFIRM_COPY, apply_log_copy
-            if not preview_only:
-                print("[AUTO] Copia de logs elegibles; originales intactos.")
-                heading("[ETAPA 3] COPIA Y VERIFICACIÓN")
-                receipts.append(("log_copy", migration_path))
-                receipt = apply_log_copy(migration_path, canonical_json_hash(migration_plan), CONFIRM_COPY,
-                                         progress=progress)
-                progress.finish()
-                from lithiumscope.cli.results.packaging_display import copy_summary
-                _require_complete(receipt, migration_path)
-                copy_summary(receipt, migration_path)
-            else:
-                print("[OMITIDO] No se copiaron registros históricos.")
-        from lithiumscope.results.organization.fixtures import plan_fixtures, archive_fixtures, CONFIRM_FIXTURES
-        fixture_path, fixture_plan, fixture_identity = plan_fixtures(directory)
-        print(f"  Conjuntos de fixtures elegibles: {fixture_plan['eligible_groups']}")
-        print(f"  Plan de fixtures: {fixture_path / 'plan.json'}")
-        if fixture_plan["eligible_groups"]:
-            for group in fixture_plan["groups"]:
-                if group["decision"] == "review_for_archival":
-                    print(f"    {group['source']}")
-            if not preview_only:
-                print("[AUTO] Archivo privado de fixtures verificados.")
-                receipts.append(("fixtures", fixture_path))
-                receipt = archive_fixtures(fixture_path, fixture_identity, CONFIRM_FIXTURES, progress=progress)
-                progress.finish()
-                _require_complete(receipt, fixture_path)
-                print(f"  Fixtures trasladados: {receipt['files_moved']}")
-                print(f"  Comprobante: {fixture_path / 'receipt.json'}")
-        heading("[ETAPA 4] REORGANIZACIÓN DE RESULTADOS")
-        from lithiumscope.results.organization.migration import plan_result_migration
-        progress("result_preview", None, None, "Revisión de productores y conjuntos completos")
-        result_path, result_plan, _ = plan_result_migration(directory)
-        progress.finish()
-        print(f"  Conjuntos elegibles: {result_plan['eligible_groups']}")
-        print(f"  Plan: {result_path / 'plan.json'}")
-        if result_plan["eligible_groups"]:
-            for group in result_plan["groups"]:
-                if group["decision"] == "review_for_relocation":
-                    print(f"    {group['source']} -> {group['destination']}")
-            print("[RESERVADO] Traslado científico pendiente de autorización específica.")
+        heading("[ETAPA 3] REPARACIÓN OPERATIVA TEMPORAL")
+        from lithiumscope.results.packaging.operational_repair import refresh_operational_views
+        report = refresh_operational_views(directory, preview_only=preview_only, progress=progress)
+        progress.finish(success=report["state"] in {"complete", "preview"})
+        print(f"  Estado: {report['state']}")
+        for key, item in report["selected"].items():
+            print(f"    {key}: {item['run_id']}")
+        if not preview_only:
+            print(f"  Informes: {report['directory']}")
+            for key, item in report["reports"].items():
+                print(f"    {key}: {item['state']} | omisiones: {len(item['omissions'])}")
+        heading("[ETAPA 4] VERIFICACIÓN DE INFORMES")
+        print("  Histórico y fuentes originales: sin cambios.")
+        if report["state"] == "partial":
+            print("[AVISO] Algunas tablas no se pudieron reconstruir; revise Omisiones y manifest.json.")
         heading("[ETAPA 5] VERIFICACIÓN INTEGRAL")
         from lithiumscope.results.organization.verification import verify_maintenance
         from lithiumscope.cli.results.packaging_display import closure_summary
