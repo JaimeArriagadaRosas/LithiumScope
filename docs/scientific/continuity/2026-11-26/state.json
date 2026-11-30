@@ -2053,11 +2053,7 @@
     },
     "hito_C": "pending_after_m1",
     "hito_D": "deferred_until_both_models_closed",
-    "next": [
-      "implement_approved_m1_selection_reduction_plan",
-      "validate_selection_and_partition_isolation",
-      "review_reduced_cohorts_before_new_fit_authorization"
-    ],
+    "next": "implement_approved_m1_selection_reduction_plan",
     "configuration_audit": {
       "date": "2026-11-29",
       "source_commit": "035de6ead2e60790b365f5baee3c59d25ca8bf1b",
@@ -2724,7 +2720,12 @@
           "implementation_complete": false,
           "training_authorized": false,
           "production_changed": false,
-          "release_authorized": false
+          "release_authorized": false,
+          "next_steps": [
+            "implement_selection_ledger_and_reduced_cohorts",
+            "validate_selection_and_partition_isolation",
+            "review_reduced_cohorts_before_new_fit_authorization"
+          ]
         }
       }
     }
