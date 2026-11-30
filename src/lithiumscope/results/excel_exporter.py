@@ -9,6 +9,7 @@ import re
 from uuid import uuid4
 
 import pandas as pd
+from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
@@ -104,11 +105,9 @@ FIELDS = {
     "prediction": ("Predicción de la variable objetivo", "según objetivo"),
 }
 
-
 def _sheet_name(raw: str) -> str:
     name = re.sub(r"[\[\]:*?/\\]", "_", str(raw)).strip("'")[:31].strip("'")
     return name or "Sheet"
-
 
 def _definition(column):
     key = str(column).casefold()
@@ -126,7 +125,6 @@ def _definition(column):
         return (str(column).replace("_", " "), "%", "unidad explícita")
     return (str(column).replace("_", " "), "no declarada", "definición específica pendiente")
 
-
 def _normalize_frame(frame):
     if not isinstance(frame, pd.DataFrame):
         raise TypeError("Workbook sheets must be DataFrames")
@@ -141,7 +139,6 @@ def _normalize_frame(frame):
     if not len(labels):
         frame = pd.DataFrame({"estado_tabla": ["Sin columnas en la fuente"]})
     return frame
-
 
 def _prepare(sheets, include_index, include_dictionary):
     if not sheets:
@@ -177,8 +174,10 @@ def _excel_value(value):
     from numbers import Integral
     if isinstance(value, Integral) and not isinstance(value, bool) and abs(value) >= 10**15:
         return str(value)
-    if isinstance(value, str) and len(value) > TEXT_LIMIT:
-        raise ValueError("Excel text limit exceeded; original table retained")
+    if isinstance(value, (list, tuple, dict, set)):
+        value = str(value)
+    if isinstance(value, str) and (len(value) > TEXT_LIMIT or ILLEGAL_CHARACTERS_RE.search(value)):
+        raise ValueError("Excel text limit or illegal control character; original table retained")
     return value
 
 
@@ -257,13 +256,13 @@ def _csv_frame(path):
     return frame
 
 
-def csv_sheets(paths, *, existing=None):
+def csv_sheets(paths, *, existing=None, strict=True):
     """Collect tables with deterministic, collision-safe sheet names."""
     sheets = dict(existing or {})
-    used = {_sheet_name(k).casefold() for k in sheets} | {"index", "diccionario", "fuentes"}
+    used = {_sheet_name(k).casefold() for k in sheets} | {"index", "diccionario", "fuentes", "omisiones"}
     paths = sorted(map(Path, paths))
     source_root = Path(commonpath([p.resolve().parent for p in paths])) if paths else None
-    sources = []
+    sources, omitted = [], []
     for path in paths:
         relative = path.resolve().relative_to(source_root).as_posix()
         raw = path.stem
@@ -273,16 +272,29 @@ def csv_sheets(paths, *, existing=None):
             name = _sheet_name(raw[:22] + "_" + token)
         if name.casefold() in used:
             raise ValueError(f"Repeated spreadsheet source: {path}")
-        digest = file_sha256(path)
-        sheets[name] = _csv_frame(path)
-        if file_sha256(path) != digest:
-            raise ValueError(f"Source changed during export: {path}")
+        try:
+            digest = file_sha256(path)
+            frame = _csv_frame(path)
+            if len(frame) + 1 > EXCEL_ROWS or len(frame.columns) > EXCEL_COLUMNS:
+                raise ValueError("Excel dimensions exceeded")
+            for column in frame:
+                frame[column].map(_excel_value)
+            if file_sha256(path) != digest:
+                raise ValueError(f"Source changed during export: {path}")
+        except (OSError, ValueError, TypeError, csv.Error) as exc:
+            if strict:
+                raise
+            omitted.append({"archivo": relative, "reason": str(exc)})
+            continue
+        sheets[name] = frame
         sources.append({"hoja": name, "archivo": relative, "sha256": digest})
         used.add(name.casefold())
     if sources:
         sheets["Fuentes"] = pd.DataFrame(sources)
+    if omitted:
+        sheets["Omisiones"] = pd.DataFrame(omitted)
     return sheets
 
 
-def export_csv_workbook(path, sources, *, existing=None):
-    return export_workbook(path, csv_sheets(sources, existing=existing), include_index=True)
+def export_csv_workbook(path, sources, *, existing=None, strict=True):
+    return export_workbook(path, csv_sheets(sources, existing=existing, strict=strict), include_index=True)

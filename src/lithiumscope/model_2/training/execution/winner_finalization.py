@@ -223,7 +223,7 @@ def finalize_winner(cfg, context, device, data: ScientificData, manifests: Scien
 
     export_csv_workbook(
         context.exports / "model_2_results.xlsx", context.tables.glob("*.csv"),
-        existing=competition_workbook_sheets(ranking, results, y, baseline, context.tables),
+        existing=competition_workbook_sheets(ranking, results, y, baseline, context.tables), strict=False,
     )
     (context.exports / "winner.txt").write_text(
         f"algorithm={winner}\nmodel={model_path}\nmetadata={metadata_path}\n",

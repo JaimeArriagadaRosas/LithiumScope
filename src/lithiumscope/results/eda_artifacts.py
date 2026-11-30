@@ -77,7 +77,7 @@ def complete_run(directory: Path, *, signature_value: str, details: dict) -> Pat
     from lithiumscope.results.excel_exporter import export_csv_workbook
     sources = sorted((directory / "tables").glob("*.csv"))
     if sources:
-        export_csv_workbook(directory / "exports" / "eda_results.xlsx", sources)
+        export_csv_workbook(directory / "exports" / "eda_results.xlsx", sources, strict=False)
     artifacts = {path.relative_to(directory).as_posix(): file_sha256(path)
                  for path in sorted(directory.rglob("*")) if path.is_file()}
     manifest = {

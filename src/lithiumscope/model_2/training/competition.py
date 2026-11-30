@@ -174,7 +174,7 @@ def run_model_2_competition(
         logger.error("No eligible M2 candidate: %s", context.run_id)
         export_csv_workbook(
             context.exports / "model_2_results.xlsx", context.tables.glob("*.csv"),
-            existing=competition_workbook_sheets(ranking, results, y, baseline, context.tables),
+            existing=competition_workbook_sheets(ranking, results, y, baseline, context.tables), strict=False,
         )
         build_dashboard(context.root, "LithiumScope — Modelo 2")
         context.tracker.set_state(

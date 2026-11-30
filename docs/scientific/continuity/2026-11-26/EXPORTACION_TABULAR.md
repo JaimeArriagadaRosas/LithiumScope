@@ -8,7 +8,7 @@ Aprobación: revisión de exportadores y normalización de informes Excel. Base 
 - XLSX real para consumo humano: fila 1 encabezados, una celda por valor, estilo verde uniforme, bandas alternadas, filtros, congelación A2, ancho limitado, números reconocidos como numéricos. Identificadores, ceros iniciales y enteros de más de 15 dígitos se preservan como texto. No ejecutar fórmulas procedentes de datos.
 - Diccionario por hoja/columna con descripción, unidad, tipo y estado. Métricas principales documentadas; campos específicos todavía sin definición se marcan explícitamente como pendientes, sin inventar unidades. Encabezados canónicos no se traducen destructivamente. Las matrices con índice anónimo se etiquetan row_label.
 - Los libros consolidados tienen índice; las copias de CSV incluyen Fuentes (ruta relativa, hoja, SHA-256). Los libros son vistas, no reemplazan evidencia científica. Excel limita precisión numérica a ~15 cifras significativas y texto por celda a 32767 caracteres. No se truncan tablas silenciosamente.
-- Escritura atómica del XLSX; se conserva el archivo previo si falla la escritura.
+- Escritura atómica del XLSX; se conserva el archivo previo si falla la escritura. Las tablas CSV complementarias que excedan los límites o resulten inválidas se enumeran en Omisiones para no perder el informe principal; la reconstrucción histórica es estricta y rechaza publicar si alguna tabla falla.
 
 ## Productores conectados
 

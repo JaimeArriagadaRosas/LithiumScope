@@ -128,7 +128,7 @@ def run_audit(root=PROJECT_ROOT, *, max_hash_bytes=HASH_LIMIT, progress=None):
                  for name, value in root_counts.items())
     write_text(destination / "audit_report.md", "\n".join(lines) + "\n")
     from lithiumscope.results.excel_exporter import export_csv_workbook
-    export_csv_workbook(destination / "packaging_audit.xlsx", destination.glob("*.csv"))
+    export_csv_workbook(destination / "packaging_audit.xlsx", destination.glob("*.csv"), strict=False)
     report["outputs"] = {path.name: file_sha256(path) for path in sorted(destination.iterdir())}
     write_json(destination / "manifest.json", report)
     return destination, report

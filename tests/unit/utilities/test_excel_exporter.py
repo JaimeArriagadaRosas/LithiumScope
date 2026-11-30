@@ -145,3 +145,18 @@ def test_historical_export_is_separate_and_sealed(tmp_path):
     assert list(source.iterdir()) == [table] and table.read_bytes() == before
     with pytest.raises(ValueError):
         module.export_history(source, source / "bad")
+
+
+def test_noncritical_csv_omission_is_visible(tmp_path):
+    from openpyxl import load_workbook
+    from lithiumscope.results.excel_exporter import export_csv_workbook
+    source = tmp_path / "invalid.csv"
+    source.write_text("a,b\n1,2,3\n", encoding="utf-8")
+    path = export_csv_workbook(tmp_path / "report.xlsx", [source],
+                               existing={"ranking": pd.DataFrame({"rmse": [5.]})}, strict=False)
+    book = load_workbook(path)
+    try:
+        assert book["ranking"]["A2"].value == 5.
+        assert book["Omisiones"]["A2"].value == "invalid.csv"
+    finally:
+        book.close()
