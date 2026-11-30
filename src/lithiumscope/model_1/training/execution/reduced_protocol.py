@@ -99,7 +99,9 @@ def screen_treatments(prepared, config, device, context):
     if report["selected_target"] not in settings["cohort_targets"]:
         raise ValueError("Unexpected selected treatment")
     cfg["reduced_training"].update(active=True, selected_target=report["selected_target"])
-    write_json(context.manifests / "reduced_effective_config.json", cfg)
+    import yaml
+    from lithiumscope.results.atomic_exports import write_text
+    write_text(context.manifests / "reduced_effective_config.yaml", yaml.safe_dump(cfg, sort_keys=False, allow_unicode=True))
     print(f"[OK] Tratamiento seleccionado: {report['selected_treatment']}; {report['fits']} ajustes.")
     context.tracker.attach_summary(reduced_training=report)
     return cfg
@@ -185,7 +187,8 @@ def final_training_inputs(prepared, config, device, context, winner_result, seed
     spatial = spatial_comparison(prepared, config, device, context, winner_result, seed)
     report = {"target_domain_ppm": list(prepared.target_domain), "training_rows": len(y),
               "evaluation_rows": len(prepared.y), "selected_cohort_target": policy.cohort_target,
-              "academic_target_met": bool(target_met), "spatial_development": spatial}
+              "academic_target_met": bool(target_met), "spatial_development": spatial,
+              "effective_config_sha256": file_sha256(context.manifests / "reduced_effective_config.yaml")}
     write_json(context.manifests / "reduced_final_selection.json", report)
     return x, y, groups, report
 

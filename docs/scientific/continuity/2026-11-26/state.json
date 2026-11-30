@@ -2053,7 +2053,7 @@
     },
     "hito_C": "pending_after_m1",
     "hito_D": "deferred_until_both_models_closed",
-    "next": "implement_approved_m1_selection_reduction_plan",
+    "next": "validate_reduced_training_locally_then_run_ordinary_m1",
     "configuration_audit": {
       "date": "2026-11-29",
       "source_commit": "035de6ead2e60790b365f5baee3c59d25ca8bf1b",
@@ -2110,10 +2110,9 @@
       "historical_blocker": "remote_quota",
       "configuration_scientific_changes_blocker": "campaign_sealed; new_scientific_identity_requires_review",
       "next_decision_inputs": [
-        "reuse_existing_eda_and_B07_B11",
-        "define_target_domain_and_row_selection_ledger",
-        "materialize_reduced_research_cohorts",
-        "predeclare_common_evaluation_and_authorize_new_execution"
+        "local_software_validation",
+        "reduced_training_ordinary_results",
+        "candidate_metrics_and_serialization"
       ]
     },
     "documentation_reorganization": {
@@ -2689,7 +2688,7 @@
           "acquisition_authorized": false
         },
         "selection_reduction": {
-          "state": "approved_plan_documented_implementation_pending",
+          "state": "approved_reduced_training_published_local_validation_pending",
           "date": "2026-11-29",
           "plan": "M1_SELECCION_REDUCCION_DATOS_20261129.md",
           "priority": "select_existing_training_rows",
@@ -2697,11 +2696,9 @@
           "minimum_training_rows": null,
           "historical_rows": 3420,
           "orientative_sizes": [
-            2000,
-            1500,
-            1000,
-            681,
-            800
+            2700,
+            2400,
+            2043
           ],
           "techniques": [
             "domain_selection",
@@ -2718,14 +2715,15 @@
           "selection_train_only": true,
           "academic_and_spatial_evaluation_separate": true,
           "actual_excluded_rows": null,
-          "implementation_complete": false,
-          "training_authorized": false,
+          "implementation_complete": true,
+          "training_authorized": true,
           "production_changed": false,
           "release_authorized": false,
           "next_steps": [
-            "implement_selection_ledger_and_reduced_cohorts",
-            "validate_selection_and_partition_isolation",
-            "review_reduced_cohorts_before_new_fit_authorization"
+            "validate_focused_and_integral_software",
+            "ordinary_training_menu_2_1_1",
+            "review_candidate_and_metrics",
+            "fine_tuning_only_if_needed"
           ],
           "acquisition_closed": true,
           "acquisition_reopening_rejected": true,
@@ -2734,7 +2732,18 @@
             "M1_CIERRE_DATOS_RESULTADOS.md",
             "M1_AUGMENTATION.md"
           ],
-          "new_sources_required": false
+          "new_sources_required": false,
+          "local_validation_complete": false,
+          "training_executed": false,
+          "protocol": "m1_oasis_domain_reduction_v1",
+          "ordinary_menu": [
+            2,
+            1,
+            1
+          ],
+          "screen_max_fits": 30,
+          "spatial_check_max_fits": 5,
+          "fine_tuning_conditional": true
         }
       }
     }

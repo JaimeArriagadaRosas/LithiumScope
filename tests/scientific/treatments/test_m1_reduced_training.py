@@ -53,3 +53,43 @@ def test_profile_no_oversampling():
     for family in ("random_forest","xgboost","svm","tabnet","hist_gradient_boosting","catboost"):
         space=search_space(family, lambda trial: {}, "reduced_nonnegative_v1")
         assert space(FixedTrial({"treatment_policy":"nonnegative"})) == {"treatment_policy":"nonnegative"}
+
+
+def test_screen_reuses_fixed_test_and_selects_once(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from sklearn.model_selection import KFold
+    from lithiumscope.model_1.training.execution import reduced_protocol as rp
+    ids = pd.Index(range(100))
+    x = pd.DataFrame({"Rock_type": ["granite"]*100, "SiO2": np.arange(100)}, index=ids)
+    y = pd.Series(np.tile([7.,15.,25.,45.],25), index=ids)
+    groups = pd.Series(np.repeat(["g1","g2"],50), index=ids)
+    prepared = SimpleNamespace(x=x, y=y, groups=groups, frame=x.assign(source_dataset="a"),
+        outer_splits=list(KFold(5,shuffle=True,random_state=42).split(x)),
+        validation_strategy="kfold_random",target_domain=(5.,50.),
+        audit=SimpleNamespace(dataset_sha256="a"*64))
+    config={"validation":{"random_seed":42,"outer_folds":5,"prefer_spatial_groups":True},
+            "optimization":{"enabled":True}, "competition":{"development_gate":{}},
+            "reduced_training":{"cohort_targets":[None,80,60],"reference_rows":60}}
+    summary={"training_signature":"signature"}
+    tracker=SimpleNamespace(payload={"summary":summary},attach_summary=lambda **kw: summary.update(kw))
+    context=SimpleNamespace(manifests=tmp_path,tables=tmp_path,tracker=tracker)
+    calls=[]
+    def fake_fit(data, train, test, family, params, device, policy, seed):
+        selected=policy.select(data.x.iloc[train],data.y.iloc[train])[0]
+        assert selected.index.intersection(data.x.iloc[test].index).empty
+        calls.append((policy.cohort_target,family,tuple(test)))
+        return data.y.iloc[test].to_numpy()+{None:3,80:1,60:2}[policy.cohort_target],len(selected)
+    monkeypatch.setattr(rp,"_fit",fake_fit)
+    effective=rp.screen_treatments(prepared,config,None,context)
+    assert len(calls)==30 and effective["reduced_training"]["selected_target"]==80
+    assert config["validation"]["prefer_spatial_groups"] is True
+    assert effective["validation"]["prefer_spatial_groups"] is False
+    assert len({(family,test) for _,family,test in calls})==10
+    assert all(sum((f,t)==(family,test) for _,f,t in calls)==3 for family,test in {(f,t) for _,f,t in calls})
+    assert rp.screen_treatments(prepared,config,None,context)==effective
+    assert len(calls)==30
+    monkeypatch.setattr(rp,"spatial_comparison",lambda *args: {"independent_holdout":False})
+    fit_x,fit_y,fit_groups,report=rp.final_training_inputs(prepared,effective,None,context,None,42,True)
+    assert len(fit_x)==80 and fit_x.index.equals(fit_y.index) and fit_y.index.equals(fit_groups.index)
+    ledger=pd.read_csv(tmp_path/"final_training_selection.csv")
+    assert ledger.retained.sum()==80 and report["training_rows"]==80 and report["evaluation_rows"]==100

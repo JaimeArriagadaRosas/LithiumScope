@@ -63,6 +63,8 @@ def finalize_winner(baseline, config, context, dataset_manifest, device, failed,
 
     relative_winner = str(successful.iloc[0]["algorithm"]) if not successful.empty else None
     eligible = successful.loc[successful.scientific_candidate_eligible]
+    if reduced:
+        eligible = eligible.sort_values(["academic_target_met", "rmse_mean", "mae_mean", "r2_mean"], ascending=[False, True, True, False])
     if eligible.empty:
         logger.warning("M1_NO_ELIGIBLE_CANDIDATE run=%s", context.run_id)
         export_workbook(
@@ -180,6 +182,7 @@ def finalize_winner(baseline, config, context, dataset_manifest, device, failed,
         "final_fit_contract_sha256":fit_contract["identity_sha256"],
         "release_gate":{"pass":False,"reason":"no_independent_external_holdout"},
         "winner_rule": (
+            ("prefer both academic targets; " if reduced else "") +
             "lowest mean outer-CV RMSE across algorithm/target variants; "
             "tie-break MAE then R2"
         ),
@@ -245,7 +248,8 @@ def finalize_winner(baseline, config, context, dataset_manifest, device, failed,
         config_name="model_1",
         activate=False,
         verification_probe=fit_x.iloc[np.unique(np.linspace(0,len(fit_x)-1,min(32,len(fit_x)),dtype=int))],
-        config_snapshot_path=context.config_snapshot/"model_1.yaml",
+        config_snapshot_path=(context.manifests/"reduced_effective_config.yaml" if reduced
+                              else context.config_snapshot/"model_1.yaml"),
     )
 
     export_workbook(

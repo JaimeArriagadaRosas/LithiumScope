@@ -21,7 +21,8 @@ def prepare_reference_phase(source, config, *, root=RESULTS_DIR):
         raise ValueError("Phase 5 requires the approved frozen M1 source")
     eda = root / "model_1/eda" / EDA_RUN
     manifest = json.loads((eda / "manifest.json").read_text(encoding="utf-8"))
-    if manifest["source_sha256"] != SOURCE_SHA or manifest["effective_config"] != config:
+    historical_config = {k: v for k, v in config.items() if k != "reduced_training"}
+    if manifest["source_sha256"] != SOURCE_SHA or manifest["effective_config"] != historical_config:
         raise ValueError("Phase 5 configuration differs from the reviewed EDA")
     from lithiumscope.results.eda_artifacts import verify_eda
     if not verify_eda(eda, manifest["signature"]):

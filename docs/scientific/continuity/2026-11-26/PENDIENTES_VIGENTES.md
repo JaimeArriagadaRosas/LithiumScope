@@ -4,19 +4,19 @@ Fuente operativa: [PLAN_CIERRE_INTEGRAL.md](PLAN_CIERRE_INTEGRAL.md) y state.jso
 
 ## Decisión vigente — selección y reducción M1 (29/11/2026)
 
-El usuario aprobó documentar el cambio de prioridad. Ver [plan de selección y reducción](M1_SELECCION_REDUCCION_DATOS_20261129.md). Se ratifica el cierre del 26/11 documentado en [fuentes](M1_FUENTES_Y_CIERRE.md) y [resultados](M1_CIERRE_DATOS_RESULTADOS.md): adquisición agotada operativamente, cero nuevas filas aprobadas y reapertura rechazada. Este bloque prevalece sobre instrucciones anteriores de ampliación, adquisición y repetición de campañas; las entradas inferiores se conservan como historial.
+El usuario aprobó implementar el ajuste definitivo de entrenamiento y documentar su alcance. Ver [plan de selección y reducción](M1_SELECCION_REDUCCION_DATOS_20261129.md). Se ratifica el cierre del 26/11 documentado en [fuentes](M1_FUENTES_Y_CIERRE.md) y [resultados](M1_CIERRE_DATOS_RESULTADOS.md): adquisición agotada operativamente, cero nuevas filas aprobadas y reapertura rechazada. Este bloque prevalece sobre instrucciones anteriores de ampliación, adquisición y repetición de campañas; las entradas inferiores se conservan como historial.
 
 | ID | Estado vigente | Próxima acción |
 |---|---|---|
 | B07 | Evidencia reutilizable | Aplicar diagnóstico químico existente a la selección. |
 | B08 | Cerrado; reapertura rechazada | No descargar ni incorporar nuevas fuentes. McDermitt inspeccionado, Dutt archivo comprimido informado, Leinster PDF sin tabla; 8/8 tests de intake según consola. Cero filas admitidas; no quedan pendientes de adquisición, descarga, mapeo o admisión. |
-| B09 | Plan de reducción aprobado, implementación pendiente | Seleccionar y excluir registros de TRAIN por calidad, dominio, extremos y redundancia; ledger y cohortes sin mínimo de filas. |
-| B10 | Aplazado | Optimización después de seleccionar el tratamiento. |
+| B09 | Implementación publicada; validación local pendiente | Recorte P2.5–P97.5 y cribado A/B/C de 30 ajustes, selección TRAIN-only y registro de filas. |
+| B10 | Entrenamiento ordinario autorizado tras pruebas | Menú 2 > 1 > 1, selección automática del tratamiento, seis familias y Optuna. |
 | B11 | Correcciones verificadas reutilizables, no cerrado integralmente | Resolver solo dependencias necesarias, preservar políticas y paridad. |
-| B06 / fase 7 | Pendiente | Evaluación acotada RF/HGB, luego fine-tuning bajo nuevo plan; no ejecución autorizada por este registro. |
+| B06 / fase 7 | Pendiente de resultados locales | Revisar candidato, metas y comparación espacial; fine-tuning solo si necesario. |
 | C01 / M2 | Congelado | Sin cambios. |
 
-No se exige conservar 3420 muestras. Mantener originales y controles históricos; no seleccionar por errores de TEST ni confundir dominios académicos y espaciales. No workflows, merge, release, cambios de datos ni fits.
+No se exige conservar 3420 muestras. Mantener originales y controles históricos; no seleccionar por errores de TEST ni confundir dominios académicos y espaciales. No workflows, merge, release ni modificación de fuentes originales. El entrenamiento local está autorizado después de validar el software.
 
 ## Condición de continuidad
 
