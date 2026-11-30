@@ -2669,7 +2669,7 @@
           "independent_validation": false
         },
         "directed_primary_intake": {
-          "state": "suspended_acquisition_user_approved_reduction_priority",
+          "state": "closed_reopening_rejected_no_new_acquisition",
           "sources": [
             "mcdermitt_2026",
             "dutt_2026",
@@ -2685,14 +2685,15 @@
           "local_inspected_files_user_console": 2,
           "dutt_archive_download_reported": true,
           "leinster_article_pdf_not_dataset": true,
-          "leinster_supplement_404_reported": true
+          "leinster_supplement_404_reported": true,
+          "acquisition_authorized": false
         },
         "selection_reduction": {
           "state": "approved_plan_documented_implementation_pending",
           "date": "2026-11-29",
           "plan": "M1_SELECCION_REDUCCION_DATOS_20261129.md",
           "priority": "select_existing_training_rows",
-          "acquisition_suspended": true,
+          "acquisition_suspended": false,
           "minimum_training_rows": null,
           "historical_rows": 3420,
           "orientative_sizes": [
@@ -2725,7 +2726,15 @@
             "implement_selection_ledger_and_reduced_cohorts",
             "validate_selection_and_partition_isolation",
             "review_reduced_cohorts_before_new_fit_authorization"
-          ]
+          ],
+          "acquisition_closed": true,
+          "acquisition_reopening_rejected": true,
+          "acquisition_closure_evidence": [
+            "M1_FUENTES_Y_CIERRE.md",
+            "M1_CIERRE_DATOS_RESULTADOS.md",
+            "M1_AUGMENTATION.md"
+          ],
+          "new_sources_required": false
         }
       }
     }
