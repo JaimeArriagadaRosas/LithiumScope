@@ -236,3 +236,27 @@ Enviar solo consola. Tras preflight y autorización explícita, proporcionar com
 ## Autorización de campaña de desarrollo
 
 Usuario autorizó continuar después del preflight aprobado. Autorización limitada a 40 ajustes de desarrollo RF/HGB del plan 776a70d6033d2a62bcebd4ca248e0387e4f0fd9df41bcf34d91b61b82ab25f67, firma preflight ba9426104987356f54e6681bc4dca1c10f43b2c98cad9719589a22846f0d8b19. Ejecución local mediante paired_execution --execute --authorize-plan con identidad exacta; sin ajustes ordinarios, Optuna, final fit, promoción, workflows o merge. Cero ajustes ejecutados al registrar autorización; resultados pendientes. No se modifica código científico ni plan.
+
+
+## Campaña pareada: resultados verificados (30-11-2026)
+
+Run local run_af83dbd5b26c44ea8ebd8ab6d8c6f904, commit 119a945, plan 776a70d6033d2a62bcebd4ca248e0387e4f0fd9df41bcf34d91b61b82ab25f67, firma ba9426104987356f54e6681bc4dca1c10f43b2c98cad9719589a22846f0d8b19. Estado complete, 40/40 fits; ZIP recibido, 10/10 hashes de manifiesto verificados, identidad canónica del plan reproducida, 27360 predicciones OOF comunes (3420 por brazo/familia) y seis reservadas extra; sin duplicación, mismos objetivos/grupos/folds por fila, ningún grupo candidato compartido entre TRAIN/TEST, incluidas extras, cotejado con group_mapping.csv previo. Recalculados RMSE global, MAE, R² y promedio RMSE fold de las ocho combinaciones. Predicciones SHA-256 932624d2dcf7ba669c7262598769993ee735bff21d13fbf3ea4eeae026a58efb; summary SHA-256 ff59702de0592fd8c886ade4afda23c9d0c99c8ed1b2dc6434b2a4a9c9de7ea9. Evidencias locales preservadas, no se suben datos ni predicciones.
+
+| Familia | Brazo | RMSE global | MAE | R² | RMSE medio fold | MAE Li>=100 |
+|---|---|---:|---:|---:|---:|---:|
+| RF | A | 75.353906 | 12.508429 | .787320 | 54.833808 | 231.129472 |
+| RF | B | 75.988835 | 12.649678 | .783721 | 55.650890 | 235.635185 |
+| RF | C | 75.522281 | 12.501682 | .786368 | 54.993087 | 230.636646 |
+| RF | D | 80.597004 | 12.844661 | .756694 | 57.519001 | 243.067701 |
+| HGB | A | 119.379963 | 21.829781 | .466200 | 92.849890 | 364.196475 |
+| HGB | B | 117.406934 | 21.331689 | .483699 | 90.320055 | 354.677376 |
+| HGB | C | 117.663698 | 21.321070 | .481438 | 90.581801 | 352.966482 |
+| HGB | D | 124.629678 | 21.968833 | .418220 | 95.375743 | 386.866537 |
+
+RF A mejor RMSE/R², C MAE marginalmente mejor (-0.006747 ppm vs A) y MAE alto ligeramente inferior. HGB B mejora RMSE 1.973028 ppm sobre A; C mejora MAE 0.508711 ppm sobre A. D empeora RMSE frente a A 6.96% RF y 4.40% HGB; no aislar efecto de censura vs tres recuperaciones porque D los combina. No revertir corrección de procedencia para seleccionar por TEST. HGB registra 154–170 negativos; RF cero. En RF A 89/3420 observaciones Li>=100 concentran 92.50% SSE; dos grupos g_151_218 (25 filas, 78.94%) y g_151_219 (48 filas, 15.96%) concentran 94.89%; en D 95.89%. Folds 3+5 representan 96.44% SSE RF A. Las tres extras de D, reservadas fold 5, Li 2760/2890/3620 ppm, RF predice 1290.75/2177.87/1632.74; HGB 1202.75/1546.10/435.64. No incorporadas a métrica común. Baseline media TRAIN-only descriptiva recalculada RF A RMSE 163.81, D 163.98. Monitor 118.469 s (RF ajustes/predicción/soporte 89.184 s, HGB 24.828 s), 58 muestras, pico RSS 322904064 bytes, RAM sistema 52.9%, sin señales de saturación ni avisos. No estimar significancia ni superioridad fuera de este diseño.
+
+### Limitación determinante del protocolo
+Cotejado dataset metadata-only de hash conocido con predicciones: publicación Macusani [30009], 15 filas comunes, 12 g_151_218 fold 5 y tres g_152_218 fold 4 (3745,3746 y 3736). Tres adicionales g_151_218 fold 5. Celdas adyacentes dividen el mismo depósito: 3744 y 3745 tienen coordenadas a ~0.27 km. Fold 5 contiene en TRAIN Li hasta 3230 ppm (3746), misma publicación; por ello no representa depósito desconocido. La afirmación anterior de generalización a toda esa región debe corregirse: se reservó un grupo, no un depósito. No equiparar menor RMSE que fase 6 con ganancia de tratamiento: particiones diferentes; no equiparar tampoco con RMSE académico 5.361 ppm. No seleccionar configuración definitiva ni promover.
+
+### Próxima decisión propuesta
+Cerrar esta campaña como evidencia de desarrollo (no repetir). Priorizar RF, mantener C como candidato científicamente defendible sin declararlo ganador; conservar D como evidencia y diseño, separar corrección censura y ampliación en futuros brazos si procede. B08: ampliación dirigida con fuentes primarias independientes de alto Li, depósitos distintos de Macusani/San Rafael, roca total, unidades/métodos, coordenadas, procedencia y descarte de solapamientos. No admitir automáticamente ni evaluar selección contra TEST histórico. Definir agrupación por depósito y publicación conocida, incluyendo unión de las dos celdas Macusani, y evaluar holdout de depósito (no union indiscriminada de los 110 códigos); comparar sobre misma cohorte y particiones predeclaradas. En paralelo reconstruir comparación académica con cohorte/protocolo/métrica equivalentes para evaluar objetivo del usuario. Solo después fijar un nuevo plan de optimización RF (HGB secundario, transformaciones no negativas y tratamientos de cola TRAIN-only), con nueva autorización. No hay nuevas adquisiciones, fits, cambios de configuración, promoción ni workflows en este commit.

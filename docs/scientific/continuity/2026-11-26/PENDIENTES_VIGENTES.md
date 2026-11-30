@@ -149,3 +149,8 @@ ca9696f: 2/2 pruebas y diagnóstico review_complete tras configurar PYTHONPATH; 
 ### B11 — campaña pareada autorizada
 
 Usuario autorizó continuar después del preflight aprobado. Autorización limitada a 40 ajustes de desarrollo RF/HGB del plan 776a70d6033d2a62bcebd4ca248e0387e4f0fd9df41bcf34d91b61b82ab25f67, firma preflight ba9426104987356f54e6681bc4dca1c10f43b2c98cad9719589a22846f0d8b19. Ejecución local mediante paired_execution --execute --authorize-plan con identidad exacta; sin ajustes ordinarios, Optuna, final fit, promoción, workflows o merge. Cero ajustes ejecutados al registrar autorización; resultados pendientes. No se modifica código científico ni plan.
+
+
+### B11 — campaña pareada completa, resultados verificados
+
+40/40 fits, 10/10 hashes, 27360 OOF comunes + 6 extra. RF A RMSE 75.353906, C 75.522281; D 80.597004. HGB B 117.406934, D 124.629678. Sin ganancia clara de tratamiento; dos grupos concentran 94.89% SSE RF A. Macusani [30009] repartido entre folds 4/5, no independencia por depósito. Priorizar ampliación independiente de alto Li (B08), protocolo por depósito y reproducción académica comparable; RF prioritario; no ejecutar nuevo ajuste sin autorización. Ver auditoría B11.

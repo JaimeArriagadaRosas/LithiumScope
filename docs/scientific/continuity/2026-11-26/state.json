@@ -2053,7 +2053,7 @@
     },
     "hito_C": "pending_after_m1",
     "hito_D": "deferred_until_both_models_closed",
-    "next": "execute_authorized_paired_development_campaign_locally_and_verify_results",
+    "next": "review_directed_independent_high_li_expansion_and_deposit_protocol_then_academic_comparable_evaluation",
     "configuration_audit": {
       "date": "2026-11-29",
       "source_commit": "035de6ead2e60790b365f5baee3c59d25ca8bf1b",
@@ -2110,8 +2110,10 @@
       "historical_blocker": "remote_quota",
       "configuration_scientific_changes_blocker": "campaign_sealed; new_scientific_identity_requires_review",
       "next_decision_inputs": [
-        "paired_development_run_artifacts",
-        "publication_and_identity_policy"
+        "independent_high_li_source_intake",
+        "deposit_and_publication_grouping_protocol",
+        "academic_comparable_evaluation",
+        "new_experiment_authorization"
       ]
     },
     "documentation_reorganization": {
@@ -2580,7 +2582,7 @@
           }
         },
         "controlled_ablation_plan": {
-          "state": "authorized_for_isolated_development_execution_pending_local_results",
+          "state": "completed_verified_development_only",
           "families": [
             "random_forest",
             "hist_gradient_boosting"
@@ -2623,7 +2625,7 @@
           "executor_commit": "596859e0ba75393a0fbe4baafe61fab4e25234f0",
           "executor_entrypoint": "lithiumscope.experiments.model_1.studies.refinement.paired_execution",
           "executor_tests_pending": 0,
-          "fits": 0,
+          "fits": 40,
           "executor_collection_state": "canonical_layout_retest_passed",
           "executor_collection_failure_commit": "93aa1666363b1704f8f126be83efdec0d8a9a73c",
           "executor_test_paths": [
@@ -2634,8 +2636,37 @@
           "executor_combined_tests_passed": 15,
           "executor_preflight_state": "execution_preflight_passed",
           "execution_signature": "ba9426104987356f54e6681bc4dca1c10f43b2c98cad9719589a22846f0d8b19",
-          "development_fit_authorized": true,
-          "authorization_scope": "exact_reviewed_plan_40_paired_development_fits_only"
+          "development_fit_authorized": false,
+          "authorization_scope": "exact_reviewed_plan_40_paired_development_fits_only",
+          "run_id": "run_af83dbd5b26c44ea8ebd8ab6d8c6f904",
+          "run_commit": "119a945ef72e8dc331d85fea7d6264e7604611f2",
+          "run_artifact_hashes_verified": 10,
+          "common_oof_predictions": 27360,
+          "extra_reserved_predictions": 6,
+          "recalculated_metrics_verified": true,
+          "monitor_seconds": 118.469,
+          "authorization_consumed": true,
+          "rmse": {
+            "random_forest": {
+              "A": 75.353906,
+              "B": 75.988835,
+              "C": 75.522281,
+              "D": 80.597004
+            },
+            "hist_gradient_boosting": {
+              "A": 119.379963,
+              "B": 117.406934,
+              "C": 117.663698,
+              "D": 124.629678
+            }
+          },
+          "rf_A_two_group_sse_fraction": 0.9489279315889997,
+          "macusani_publication_cross_fold": true,
+          "macusani_common_fold_counts": {
+            "4": 3,
+            "5": 12
+          },
+          "independent_validation": false
         }
       }
     }
