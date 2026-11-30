@@ -48,3 +48,36 @@ Esta matriz documenta consumidores inspeccionados en la rama; no se afirma una b
 ## Actualización tras fase 6
 
 model_1_fine_tuning.yaml incorporado a defaults (nueve), preboot y contrato efectivo. configuration/policy.py valida claves/tipos/rangos/identidades; contracts.py consume presupuesto espacial, búsqueda y objetivo; academic/protocol.py y search.py consumen presupuesto y poda académicos; search_space.py consume tratamientos; robustness.py y extrapolation/estimator.py consumen parámetros congelados. Preflight incluye snapshot y SHA del YAML. Lector general rechaza YAML duplicado y estructura/esquema inválido. Falta inventario exhaustivo de consumidores generales, versiones de dependencias, retiro aliases y revisión M2. No se modificó model_1.yaml; pruebas y wheel/sdist pendientes.
+
+
+## 30/11 — estructura por responsabilidades aprobada y migrada
+
+La fase 6 original está cerrada y el entrenamiento ordinario M1 reducido terminó en b713af8. Se reorganiza la configuración sin cambiar parámetros, algoritmos, política de datos ni evidencia. Se sustituye la distribución plana de los modelos por:
+
+```text
+config/
+├── app.yaml
+├── distribution.yaml
+├── logging.yaml
+├── prediction.yaml
+├── demonstration.yaml
+├── resources.yaml
+├── model_2_frozen_spatial_folds_706.json  # contrato congelado; traslado reservado al hito C
+└── models/
+    ├── model_1/
+    │   ├── data.yaml
+    │   ├── training.yaml
+    │   └── fine_tuning.yaml
+    └── model_2/
+        ├── data.yaml
+        ├── imagery.yaml
+        └── training.yaml
+```
+
+No se crea fine_tuning M2 sin implementación. Se retiran los tres YAML monolíticos de la configuración viva. Cada sección original de M1, M2 y prediction se verificó textualmente sin cambios; fine_tuning conserva el blob exacto. Los valores científicos son iguales; las huellas de código y configuración física nuevas no son intercambiables con las antiguas.
+
+- layout.py declara archivos, grupos y secciones; el cargador canónico combina los fragmentos disjuntos de cada modelo y rechaza claves/ubicaciones repetidas. Predicción y demostración se cargan separadamente.
+- Preboot valida existencia y estructura; setup y MANIFEST distribuyen 13 archivos, preservando rutas relativas. En instalación existente, no se sustituyen configuraciones monolíticas personalizadas por defaults; requieren migración explícita. No se crean copias monolíticas en config/.
+- RunContext conserva los archivos físicos y hashes relativos en nuevas ejecuciones y genera snapshots efectivos completos model_1.yaml/model_2.yaml exclusivamente dentro de cada ejecución para persistencia. Los run.json, manifests y snapshots anteriores no se tocan. Auditoría de almacenamiento revisa los fragmentos M2 verificados.
+- El protocolo histórico fase 6 verifica su snapshot original y rechaza configuración viva divergente. No se relajan guardas, no se reabre fase 6 y el ajuste especializado del candidato actual queda como decisión posterior. No se cambia M2 científico.
+- Verificación remota de equivalencia textual completada. No se ejecutó suite, wheel/sdist ni instalación local en esta intervención. El inventario exhaustivo de consumidores secundarios no pudo certificarse: la búsqueda de código no devolvió resultados y no hay conexión al checkout. Validar localmente los contratos de configuración, preboot, empaquetado y regresión completa antes de nuevas ejecuciones. A03/A06/A07/A11 y validación integral de campos siguen separados; no se eliminan aliases ni parámetros no auditados.

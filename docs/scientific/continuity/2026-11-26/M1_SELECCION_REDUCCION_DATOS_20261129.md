@@ -63,3 +63,20 @@ No se han ejecutado fits ni pruebas completas contra el checkout Windows en esta
 ## Pendientes vigentes
 
 B07 reutilizar diagnóstico; B08 cerrado; reapertura rechazada; B09 implementación publicada, validación local pendiente; B10 competencia ordinaria autorizada después de pruebas; B11 evidencia existente reutilizada, no reabrir campañas; fase 7 revisión de candidato. M2 congelado. No workflows, merge ni release. Mantener el historial y los resultados negativos.
+
+
+## 30/11 — entrenamiento ordinario completado
+
+Registro run.json recibido del usuario: training_20261130_072318_m0300_4f385550, commit b713af8588837846e3d77631de12029e8dc5c589, estado completed, seis algoritmos completos, preflight pass. Duración 3 h 29 min 8 s. Fuente SHA-256 94e78b2662b002184bcfd550be0aacc522f5eec73283d0c12f75be29599bcc94. Firma d3b6e8090cdab78591e5ce52a21b0874536d18882ae843308b447f490c08b7ab. Li válido 3692 → recorte 3506 → QC 3263; 33 predictores, 242 grupos candidatos, KFold aleatorio. Límites 4.2439–126.12 ppm.
+
+| Tratamiento | RMSE medio | MAE medio | R² medio |
+|---|---:|---:|---:|
+| trim_only (seleccionado) | 7.640488 | 4.236722 | .569997 |
+| balanced_2700 | 7.699910 | 4.315160 | .562659 |
+| balanced_2400 | 7.776401 | 4.403243 | .554210 |
+
+30/30 fits. No forzar submuestreo adicional con la política probada. Ganador XGBoost identity, RMSE medio 7.207924, MAE medio 3.997195, R² medio .617979; global RMSE 7.237998, MAE 3.997075, R² .617356, bias .071140 ppm, mediana AE 2.184965, P90 AE 9.299003. HGB 7.478524/.586929, CatBoost 7.771564/.557636, RF 7.788055/.553559, SVM 8.611705/.454586, TabNet 9.956714/.264375 (RMSE/R² medios). Baselines media/mediana: 11.663924/11.981233 RMSE medios.
+
+OASIS 5.361/.499: se supera R², no RMSE. El RMSE está 34.45% sobre la referencia y requiere bajar 25.62% respecto al candidato. Frente al mejor HGB histórico combinado 7.074911/.631231, no hay mejora numérica (RMSE +1.88%); frente al HGB fase 6 7.593259/.574827, mejora descriptiva. No confundir con superioridad espacial o independiente. El candidato se guardó según run.json; release_gate_pass=false, activo intacto. Falta revisar reduced_spatial_comparison.json, ranking, OOF, final_training_selection.csv y contrato/integridad del candidato para decidir ajuste acotado XGBoost/HGB. No repetir EDA, tratamiento ni adquisición; no iniciar otra campaña ni promover por este registro.
+
+Validación del software en b713af8 aportada previamente: 1661 casos, 1657 aprobados, 4 omitidos, 0 fallos/errores, 59.47% cobertura; 9/9 comprobaciones; certificación formal incompleta por Git. No equivale a validar los cambios de exportación o configuración posteriores.

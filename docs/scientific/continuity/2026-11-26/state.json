@@ -2053,22 +2053,23 @@
     },
     "hito_C": "pending_after_m1",
     "hito_D": "deferred_until_both_models_closed",
-    "next": "validate_reduced_training_locally_then_run_ordinary_m1",
+    "next": "validate_configuration_migration_and_review_completed_m1_candidate",
     "configuration_audit": {
       "date": "2026-11-29",
       "source_commit": "035de6ead2e60790b365f5baee3c59d25ca8bf1b",
       "implementation_commit": "bf0494ab0e20a1e055227306c8738a334fe43735",
-      "status": "specialized_policy_published_general_audit_pending",
+      "status": "layout_migrated_effective_values_preserved_local_validation_pending",
       "document": "docs/operations/CONFIGURATION_AUDIT.md",
       "legacy_size_exemptions_removed": true,
-      "packaged_defaults_count": 9,
+      "packaged_defaults_count": 13,
       "dependency_inventory_completed": true,
       "dependency_versions_checked": false,
       "full_consumer_inventory_complete": false,
       "scientific_configs_changed": false,
-      "scientific_signature_sources_changed": false,
+      "scientific_signature_sources_changed": true,
       "local_tests_executed": false,
-      "apply_after_campaign": true
+      "apply_after_campaign": false,
+      "layout": "split_by_model_and_responsibility"
     },
     "pending_register": {
       "path": "docs/scientific/continuity/2026-11-26/PENDIENTES_VIGENTES.md",
@@ -2108,10 +2109,10 @@
         "B11"
       ],
       "historical_blocker": "remote_quota",
-      "configuration_scientific_changes_blocker": "campaign_sealed; new_scientific_identity_requires_review",
+      "configuration_scientific_changes_blocker": "historical_campaign_sealed; new_scientific_identity_requires_review",
       "next_decision_inputs": [
-        "local_software_validation",
-        "reduced_training_ordinary_results",
+        "post_migration_local_software_validation",
+        "reduced_spatial_comparison",
         "candidate_metrics_and_serialization"
       ]
     },
@@ -2688,7 +2689,7 @@
           "acquisition_authorized": false
         },
         "selection_reduction": {
-          "state": "approved_reduced_training_published_local_validation_pending",
+          "state": "ordinary_training_completed_candidate_requires_review",
           "date": "2026-11-29",
           "plan": "M1_SELECCION_REDUCCION_DATOS_20261129.md",
           "priority": "select_existing_training_rows",
@@ -2720,10 +2721,8 @@
           "production_changed": false,
           "release_authorized": false,
           "next_steps": [
-            "validate_focused_and_integral_software",
-            "ordinary_training_menu_2_1_1",
-            "review_candidate_and_metrics",
-            "fine_tuning_only_if_needed"
+            "review_spatial_comparison_and_candidate_integrity",
+            "assess_targeted_adjustment_if_justified"
           ],
           "acquisition_closed": true,
           "acquisition_reopening_rejected": true,
@@ -2734,7 +2733,7 @@
           ],
           "new_sources_required": false,
           "local_validation_complete": false,
-          "training_executed": false,
+          "training_executed": true,
           "protocol": "m1_oasis_domain_reduction_v1",
           "ordinary_menu": [
             2,
@@ -2743,7 +2742,30 @@
           ],
           "screen_max_fits": 30,
           "spatial_check_max_fits": 5,
-          "fine_tuning_conditional": true
+          "fine_tuning_conditional": true,
+          "local_software_suite": {
+            "commit": "b713af8588837846e3d77631de12029e8dc5c589",
+            "total": 1661,
+            "passed": 1657,
+            "skipped": 4,
+            "failures": 0,
+            "errors": 0,
+            "coverage_percent": 59.47,
+            "certified": false
+          },
+          "run_id": "training_20261130_072318_m0300_4f385550",
+          "training_signature": "d3b6e8090cdab78591e5ce52a21b0874536d18882ae843308b447f490c08b7ab",
+          "selected_treatment": "trim_only",
+          "evaluation_rows": 3263,
+          "domain_ppm": [
+            4.2439,
+            126.12
+          ],
+          "winner": "xgboost__identity",
+          "rmse_mean": 7.2079240371697555,
+          "r2_mean": 0.617979,
+          "academic_target_met": false,
+          "release_gate_pass": false
         }
       }
     }

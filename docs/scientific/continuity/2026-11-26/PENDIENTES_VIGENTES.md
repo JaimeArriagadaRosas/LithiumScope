@@ -10,10 +10,10 @@ El usuario aprobó implementar el ajuste definitivo de entrenamiento y documenta
 |---|---|---|
 | B07 | Evidencia reutilizable | Aplicar diagnóstico químico existente a la selección. |
 | B08 | Cerrado; reapertura rechazada | No descargar ni incorporar nuevas fuentes. McDermitt inspeccionado, Dutt archivo comprimido informado, Leinster PDF sin tabla; 8/8 tests de intake según consola. Cero filas admitidas; no quedan pendientes de adquisición, descarga, mapeo o admisión. |
-| B09 | Implementación publicada; validación local pendiente | Recorte P2.5–P97.5 y cribado A/B/C de 30 ajustes, selección TRAIN-only y registro de filas. |
-| B10 | Entrenamiento ordinario autorizado tras pruebas | Menú 2 > 1 > 1, selección automática del tratamiento, seis familias y Optuna. |
+| B09 | Cribado completado | 30 ajustes; trim_only gana con RMSE 7.640488. Cohorte 3263; no forzar reducción 2700/2400. |
+| B10 | Entrenamiento ordinario completado | XGBoost 7.207924 RMSE medio / .617979 R² medio; modelo guardado, gate false. |
 | B11 | Correcciones verificadas reutilizables, no cerrado integralmente | Resolver solo dependencias necesarias, preservar políticas y paridad. |
-| B06 / fase 7 | Pendiente de resultados locales | Revisar candidato, metas y comparación espacial; fine-tuning solo si necesario. |
+| B06 / fase 7 | Pendiente de evaluar candidato | RMSE objetivo no alcanzado; revisar comparación espacial, OOF y parámetros antes de decidir ajuste acotado. |
 | C01 / M2 | Congelado | Sin cambios. |
 
 No se exige conservar 3420 muestras. Mantener originales y controles históricos; no seleccionar por errores de TEST ni confundir dominios académicos y espaciales. No workflows, merge, release ni modificación de fuentes originales. El entrenamiento local está autorizado después de validar el software.
@@ -175,3 +175,7 @@ Usuario autorizó continuar después del preflight aprobado. Autorización limit
 ### B08 — nueva adquisición primaria dirigida
 
 Registrados McDermitt 2026, Dutt 2026 y Leinster 2022 en intake explícito. McDermitt prioritario, otros dos transferencia; originales aún no inspeccionados. Pendiente descarga local, inventarios, método/unidades/identidad/solapamiento y protocolo de depósito. Cero filas admitidas ni ajustes. Ver M1_EXPANSION.md.
+
+## 30/11 — entrenamiento completado y configuración
+
+Run training_20261130_072318_m0300_4f385550 recibido; detalle en [M1 selección y reducción](M1_SELECCION_REDUCCION_DATOS_20261129.md). A04/A05/A07/A08: reorganización física por responsabilidades publicada, valores efectivos conservados, pruebas y empaquetado pendientes. Ver [auditoría y árbol](../../../operations/CONFIGURATION_AUDIT.md). No se declara cierre de inventario exhaustivo, aliases o validación semántica. A09 permanece hito C. No nuevos fits, promoción ni CI.

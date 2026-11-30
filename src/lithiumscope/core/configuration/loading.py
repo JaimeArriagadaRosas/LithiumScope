@@ -76,7 +76,8 @@ def read_group(name: str, root: Path) -> dict[str, Any]:
 
 def load_config(name: str) -> dict[str, Any]:
     path = Path(name)
-    if not path.is_absolute() and len(path.parts) == 1 and path.stem in CONFIG_GROUPS:
+    if (not path.is_absolute() and len(path.parts) == 1 and path.stem in CONFIG_GROUPS
+            and path.suffix in {"", ".yaml"}):
         group = path.stem
         if not all((CONFIG_DIR / relative).is_file() for relative in CONFIG_GROUPS[group]):
             _ensure_packaged_config_defaults()

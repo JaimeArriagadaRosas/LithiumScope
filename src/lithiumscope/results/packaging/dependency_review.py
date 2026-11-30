@@ -10,19 +10,29 @@ from lithiumscope.results.organization.relocations import canonical_reference
 
 
 def _config(root, rows):
-    path = root / "config/model_2.yaml"
-    row = next((r for r in rows if r["path"] == "config/model_2.yaml"), None)
-    if not row or row["hash_state"] != "verified":
-        return {}, None
+    from lithiumscope.core.configuration.layout import CONFIG_GROUPS
+    from lithiumscope.core.configuration.loading import read_group
+    from lithiumscope.core.reproducibility import canonical_json_hash
+    import yaml
+
+    inventory = {row["path"]: row for row in rows}
+    digests = {}
     try:
-        import yaml
-        if reparse(path) or file_sha256(path) != row["sha256"]:
+        for relative in CONFIG_GROUPS["model_2"]:
+            name = f"config/{relative}"
+            path = root / name
+            row = inventory.get(name)
+            if not row or row["hash_state"] != "verified" or reparse(path):
+                return {}, None
+            digest = file_sha256(path)
+            if digest != row["sha256"]:
+                return {}, None
+            digests[name] = digest
+        config = read_group("model_2", root / "config")
+        if any(file_sha256(root / name) != digest for name, digest in digests.items()):
             return {}, None
-        config = yaml.safe_load(path.read_text(encoding="utf-8"))
-        if file_sha256(path) != row["sha256"] or not isinstance(config, dict):
-            return {}, None
-        return config, row["sha256"]
-    except (OSError, ValueError, yaml.YAMLError):
+        return config, canonical_json_hash(digests)
+    except (OSError, ValueError, TypeError, yaml.YAMLError):
         return {}, None
 
 

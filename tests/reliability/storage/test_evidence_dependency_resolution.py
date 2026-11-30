@@ -152,13 +152,21 @@ def test_historical_disabled_m2_routes_classify_without_claiming_availability(tm
     old_cohort = "results/scientific_simulations/m2_rededge_v4_20261113/cohort_783"
     old_expansion = ("results/scientific_simulations/vnext_20261106/"
                      "georoc_source_validation/georoc_B_screened_sites.csv")
-    config = put(tmp_path, "config/model_2.yaml",
-                 "training:\n  frozen_expected_rows: 706\n  expansion:\n    enabled: false\n"
-                 "    source_audit_path: results/experiments/integrated/vnext_20261106/"
-                 "georoc_source_validation/georoc_B_screened_sites.csv\n"
-                 "  spectral_v4:\n    expanded_783: "
-                 "results/model_2/experiments/representation/rededge_v4/cohort_783\n")
-    rows = [{"path": "config/model_2.yaml", "hash_state": "verified", "sha256": file_sha256(config)}]
+    from lithiumscope.core.configuration.layout import CONFIG_GROUPS, CONFIG_SECTIONS
+    import yaml
+    parts = {relative: {"schema_version": 1, **{key: {} for key in CONFIG_SECTIONS[relative]}}
+             for relative in CONFIG_GROUPS["model_2"]}
+    parts["models/model_2/data.yaml"]["training"] = {
+        "frozen_expected_rows": 706,
+        "expansion": {"enabled": False, "source_audit_path":
+            "results/experiments/integrated/vnext_20261106/georoc_source_validation/georoc_B_screened_sites.csv"},
+        "spectral_v4": {"expanded_783": "results/model_2/experiments/representation/rededge_v4/cohort_783"},
+    }
+    rows = []
+    for relative, payload in parts.items():
+        name = f"config/{relative}"
+        config = put(tmp_path, name, yaml.safe_dump(payload))
+        rows.append({"path": name, "hash_state": "verified", "sha256": file_sha256(config)})
     missing = [{"owner": "results/model_2/eda/old/manifest.json", "target": target,
                 "kind": "configuration_reference", "status": "missing", "expected_sha256": ""}
                for target in (old_cohort, old_expansion, "data/required.csv")]
