@@ -18,6 +18,8 @@ from lithiumscope.model_2.validation.spatial import make_scientific_folds
 from lithiumscope.model_2.preparation.features.v4_inputs import spectral_v4_enabled, load_spectral_v4_training_frame
 from lithiumscope.results.eda_artifacts import complete_run, fail_run, find_compatible, new_run, signature
 from lithiumscope.model_2.eda.statistics import descriptive_tables
+from lithiumscope.model_2.eda.population import target_profiles, identity_profiles, fold_label_support
+from lithiumscope.model_2.eda.spectral_review import feature_review, quality_review, separation_sensitivity
 from lithiumscope.model_2.eda.artifacts import write_descriptive_tables
 from lithiumscope.model_2.eda.visualization import render_profiles
 from lithiumscope.results.eda_protocol import fold_protocol, attach_training_eda
@@ -42,7 +44,8 @@ def run_eda(path: Path, *, output_root: Path | None = None, frame=None, config=N
         raise ValueError("M2 EDA feature rows do not match manifest labels/groups")
     features = [name for name in frame if name not in {target, group, "sample_id"}]
     metadata = [name for name in ("sample_id", "source_dataset", "longitude", "latitude",
-                "sentinel_scene_id", "sentinel_cloud_cover", "sentinel_datetime") if name in manifest]
+                "sentinel_scene_id", "sentinel_cloud_cover", "sentinel_datetime", "rock_type",
+                "material", "publication", "source_sample", "source_file") if name in manifest]
     combined = frame.reset_index(drop=True).copy()
     for name in metadata:
         if name not in combined:
@@ -81,8 +84,16 @@ def run_eda(path: Path, *, output_root: Path | None = None, frame=None, config=N
     directory = new_run(root)
     try:
         tables = directory / "tables"
+        print("[1/4] Población, Li, etiquetas e identidades", flush=True)
         calculated=descriptive_tables(combined,features,target)
+        calculated.update(target_profiles(combined,target,group))
+        calculated.update(identity_profiles(combined,features,target,group,folds))
+        print("[2/4] Calidad local y separación espectral SOLO TRAIN", flush=True)
+        calculated.update(quality_review(combined,target))
+        calculated.update(feature_review(combined,features,target,folds,eligibility))
+        calculated["outer_class_support"] = fold_label_support(combined,folds,target,group,eligibility)
         write_descriptive_tables(calculated,combined,target,group,metadata,qa,tables)
+        print("[3/4] Representatividad y separación espacial", flush=True)
         if folds is not None:
             fold_summary, fold_features = fold_profiles(frame[features], combined[target], combined[group],
                 [(f.train_idx, f.test_idx) for f in folds], eligibility)
@@ -98,14 +109,31 @@ def run_eda(path: Path, *, output_root: Path | None = None, frame=None, config=N
                 minimum_distance_m=float(validation.get("minimum_distance_m", 0)))
             spatial_summary.to_csv(tables / "outer_spatial_summary.csv", index=False)
             spatial_rows.to_csv(tables / "outer_spatial_nearest.csv", index=False)
+            separation_sensitivity(spatial_rows).to_csv(tables / "spatial_buffer_sensitivity.csv", index=False)
             fold_state = "group_kfold_train_profiles"
+        print("[4/4] Figuras, hipótesis y evidencia verificable", flush=True)
         render_profiles(directory/"figures",combined,target,calculated)
+        from lithiumscope.results.atomic_exports import write_json
+        conflicts = calculated["identity_conflicts"]
+        hypotheses = {"scope": "descriptive_only", "model_fits": 0, "rows_removed": 0,
+            "identity_conflicting_clusters": int(conflicts.fixed_conflicting.sum()),
+            "qa_review_rows": int((~eligibility).sum()) if eligibility is not None else None,
+            "high_correlation_pairs": len(calculated["spectral_high_correlation"]),
+            "class_support_available": folds is not None,
+            "treatment_hypotheses": [
+                "review_identical_patch_label_conflicts_before_aggregation",
+                "compare_quality_recovery_without_removing_outer_test",
+                "compare_v3_v4_and_redundancy_only_with_inner_train_selection",
+                "review_class_support_by_region_and_scene_before_expansion",
+                "preserve_historical_labels_and_folds_for_paired_reference"]}
+        write_json(directory/"diagnosis.json", hypotheses)
         print(calculated["cohort_summary"].to_string(index=False))
         completed = complete_run(directory, signature_value=key, details={
             "model_group": "model_2", **source_reference(path), "source_sha256": file_sha256(path),
             "rows_raw": len(manifest), "rows_prepared": len(frame), "features": len(features),
             "feature_names": features, "effective_config": cfg,
             "quality_audit": qa_audit, "fold_profile_state": fold_state, "development_protocol": protocol,
+            "integral_diagnosis": hypotheses, "eda_revision": "m2_integral_v1",
             "feature_extractor": "configured_v4" if spectral_v4_enabled(cfg) else "configured_legacy",
             "limitations": ["Full-cohort descriptive analysis, not holdout evidence.",
                             "V4 local re-extraction verifies all 44 red-edge descriptors; legacy block verified separately." if spectral_v4_enabled(cfg) else "Legacy cache bound to ordered sample and image identities.",

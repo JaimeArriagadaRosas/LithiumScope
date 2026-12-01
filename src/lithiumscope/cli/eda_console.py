@@ -154,6 +154,10 @@ def show_eda_summary(directory: Path) -> bool:
             ("preparation_stages", "Preparación y pérdidas por etapa", ["stage", "rows", "columns", "missing_cells"]),
             ("cohort_summary", "Concentración de Li por fuente (ppm)", None),
             ("target_tails", "Colas de Li por fuente (ppm)", None),
+            ("target_bands", "Bandas de concentración Li", None),
+            ("label_sensitivity", "Sensibilidad descriptiva de etiquetas (no selección)", None),
+            ("outer_class_support", "Soporte de clases por fold SOLO TRAIN / TEST", None),
+            ("qa_sensitivity", "Sensibilidad QA local (sin exclusiones TEST)", None),
             ("qc_recovery_summary", "Exclusiones QC y recuperación potencial (no aprobada)", None),
             ("target_analytical_summary", "Estado analítico del Li", None),
             ("target_bands_by_source", "Representatividad por fuente y concentración", None),
@@ -181,6 +185,12 @@ def show_eda_summary(directory: Path) -> bool:
                     "all_outer_test_retained", "policy") if k in quality))
             threshold = config.get("model", {}).get("high_lithium_quantile")
             print(f"Cuantil objetivo: {threshold if threshold is not None else 'N/D'}; etiquetas determinadas por fold.")
+        if manifest.get("model_group") == "model_2":
+            diagnostic = manifest.get("integral_diagnosis", {})
+            print("\nDiagnóstico integral M2: " + " | ".join(
+                f"{k}={diagnostic[k]}" for k in ("identity_conflicting_clusters","qa_review_rows",
+                    "high_correlation_pairs","class_support_available") if k in diagnostic))
+            print("Detalle por identidad, escena, fuente, región y característica en las tablas y Excel.")
         _features(directory, manifest)
         print("\n--- Interpretación y límites ---")
         print("Las alertas de faltantes, constantes, extremos, correlación y cercanía espacial son riesgos, no pruebas de fuga.")

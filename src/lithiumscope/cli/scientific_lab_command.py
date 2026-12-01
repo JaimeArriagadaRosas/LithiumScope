@@ -13,7 +13,7 @@ from lithiumscope.core.paths import PROJECT_ROOT
 
 def _prepare_eda(group):
     from lithiumscope.experiments.data_lab.workflow import analyze
-    if group == "model_1":
+    if group in ("model_1", "model_2"):
         from lithiumscope.datasets.management.sources.diagnostic import prepare_diagnostic_source
         from lithiumscope.cli.eda_console import show_eda_summary
         try:

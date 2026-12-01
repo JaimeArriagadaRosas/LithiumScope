@@ -1058,7 +1058,7 @@
   "m2": {
     "candidate": "training_20261125_144535_m0300_6fa5d269",
     "release": "training_20260920_195933_m0300",
-    "optimization_closed": true,
+    "optimization_closed": false,
     "retrain": false,
     "historical_evidence_recovered": true,
     "postprocessing_pending": false,
@@ -1074,7 +1074,31 @@
       "scenes": 64,
       "source_inventory_scenes": 111
     },
-    "frozen_for_current_branch": true
+    "frozen_for_current_branch": false,
+    "current_refinement": {
+      "branch": "feat/m2-targeted-data-refinement",
+      "base_commit": "bd91e7af636b4441c5cde5386004d7f2f8a44a26",
+      "phase": "integral_eda",
+      "state": "implemented_pending_local_validation",
+      "menu": [
+        5,
+        1,
+        2
+      ],
+      "historical_rows": 706,
+      "reference_preserved": true,
+      "source_admission_authorized": false,
+      "training_authorized": false,
+      "release_authorized": false,
+      "next": [
+        "local_eda_validation",
+        "review_source_and_domain_evidence",
+        "design_data_treatment",
+        "training",
+        "post_training_diagnosis",
+        "fine_tuning"
+      ]
+    }
   },
   "next": [
     "validate_software_integrally_after_pull",
@@ -1249,6 +1273,11 @@
         "milestone": "B",
         "scientific_phase": "6.7_implementation_audit",
         "status": "phase5_partial_evidence_preserved_preflight_and_execution_authorization_pending"
+      },
+      "model_2": {
+        "milestone": "C",
+        "stage": "EDA",
+        "status": "implementation_pending_local_validation"
       }
     },
     "milestones": {

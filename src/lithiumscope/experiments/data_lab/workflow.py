@@ -18,8 +18,8 @@ def analyze(group, source, *, include_candidates=True, source_error=None, source
     evidence = None
     canonical_state = "complete"
     manifest = {}
-    if group == "model_1" and include_candidates:
-        print("\n" + "="*72 + "\nANÁLISIS EXPLORATORIO | MODELO 1\n" + "="*72, flush=True)
+    if include_candidates:
+        print("\n" + "="*72 + f"\nANÁLISIS EXPLORATORIO | MODELO {group[-1]}\n" + "="*72, flush=True)
         print("\n[1] Dataset canónico | preparación y perfiles por fuente", flush=True)
     try:
         if source is None:
@@ -33,13 +33,13 @@ def analyze(group, source, *, include_candidates=True, source_error=None, source
             print(f"[OK] EDA descriptivo reutilizado: {evidence.name}")
         manifest = json.loads((evidence/"manifest.json").read_text(encoding="utf-8"))
     except Exception as exc:
-        if group != "model_1" or not include_candidates:
+        if not include_candidates:
             raise
         canonical_state = "missing" if isinstance(exc, FileNotFoundError) else "blocked"
         source_error = f"{type(exc).__name__}: {exc}"
         evidence = None
         print(f"[{canonical_state.upper()}] Dataset canónico: {source_error}", flush=True)
-        get_logger("experiments.data_lab").exception("Canonical M1 EDA unavailable")
+        get_logger("experiments.data_lab").exception("Canonical EDA unavailable: %s", group)
     displayed = display_canonical(evidence) if display_canonical and evidence is not None else None
     records, retired, inventory = run_candidate_eda(group,source,canonical_state=canonical_state,
         detailed=True) if include_candidates else ([], [], None)

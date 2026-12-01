@@ -211,3 +211,7 @@ Cerrado estudio RMSE sin mejora académica; mejor espacial identidad 9.009008 pp
 ## 01/12 — cierre científico M1 y candidato del próximo release
 
 Campaña training_20261201_130918_m0300_c8ab98f4 completada, 3.028 muestras en 6–43 ppm; RMSE medio 4.700720, R² medio .656599, MAE medio 3.126058. Ambas metas académicas cumplidas numéricamente; mejora espacial pareada frente al release (RMSE 5.676760 vs 8.100972). Seleccionado por el usuario `xgboost__academic_domain` para el próximo release. Cierre de optimización científica, sin más campañas previstas. Ver [tabla comparativa y evidencias](M1_CIERRE_CIENTIFICO_20261201.md). Pendientes: evaluación del artefacto en Métricas, consolidación integral al empaquetar, suite completa y revisión de guardas de publicación (`release_gate_pass: false`). No activar ni publicar todavía; M2 sin cambios.
+
+## 01/12 — apertura M2
+
+Rama feat/m2-targeted-data-refinement desde cierre M1 bd91e7a. EDA integral M2 implementado, pendiente de validación local 5 > 1 > 2. Inventario ampliado, diagnóstico espectral, espacial y de etiquetas, cribado de material/dominio y consulta acotada STAC. Ver docs/models/model_2/data/M2_EDA_INTEGRAL_20261201.md. Sin admisión de etiquetas, fits, cambios a modelos activos o M1. Tratamiento posterior condicionado a evidencias.
