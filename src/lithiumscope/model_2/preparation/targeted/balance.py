@@ -3,6 +3,8 @@ from collections import Counter
 
 import numpy as np
 import pandas as pd
+from sklearn.neighbors import BallTree
+from lithiumscope.core.scientific.spatial_audit import EARTH_RADIUS_M
 
 from lithiumscope.results.atomic_exports import write_table,write_json
 
@@ -61,6 +63,8 @@ def directed_priority(ready,historical,policy,quality=None):
     # The upper quartile of historical site counts defines a preventive crowding boundary.
     group_cap=max(3,int(np.ceil(spatial.eligible_sites.quantile(.75))))
     chosen_groups,chosen_publications=Counter(),Counter()
+    chosen_coordinates=[]
+    limit=int(policy.get("max_new_sites",120))
     pending=ready.copy()
     ranked=[]
     while len(pending):
@@ -70,7 +74,7 @@ def directed_priority(ready,historical,policy,quality=None):
             minority=min(classes,key=classes.get)
             deficit=classes[minority]<desired*classes[not minority]
             # Group coverage first, regional coverage and class deficit second; distance breaks ties.
-            return (counts[str(row.group)],zone_counts[zone],int(deficit and label!=minority),
+            return (counts[str(row.group)],int(deficit and label!=minority),zone_counts[zone],
                     -float(row.nearest_historical_m),str(row.source_key),int(row.source_row))
         ordered=sorted(pending.itertuples(),key=score)
         row=ordered[0]
@@ -84,6 +88,11 @@ def directed_priority(ready,historical,policy,quality=None):
             reason="group_expansion_cap"
         elif chosen_publications[publication]>=pub_cap:
             reason="publication_expansion_cap"
+        elif len(chosen_coordinates)>=limit:
+            reason="bounded_budget"
+        elif chosen_coordinates and BallTree(np.radians(chosen_coordinates),metric="haversine").query(
+                np.radians([[row.latitude,row.longitude]]),k=1)[0][0,0]*EARTH_RADIUS_M<1000:
+            reason="within_1km_of_selected_site"
         ranked.append({"index":row.Index,"historical_group_sites":int(original[group]),
             "projected_group_sites_before":int(counts[group]),"group_site_cap":group_cap,
             "priority_rank":len(ranked)+1,"priority_decision":reason})
@@ -94,5 +103,6 @@ def directed_priority(ready,historical,policy,quality=None):
         classes[bool(row.fixed_positive_21_6)]+=1
         chosen_groups[group]+=1
         chosen_publications[publication]+=1
+        chosen_coordinates.append([float(row.latitude),float(row.longitude)])
     return pd.DataFrame(ranked,columns=["index","historical_group_sites","projected_group_sites_before",
         "group_site_cap","priority_rank","priority_decision"]).set_index("index")

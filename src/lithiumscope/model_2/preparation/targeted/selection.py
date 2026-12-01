@@ -136,22 +136,7 @@ def select_sites(table,review,historical,cfg,quality=None):
     for idx,row in priority.iterrows():
         if row.priority_decision!="priority_eligible":
             pool.loc[idx,"decision"]=row.priority_decision
-    ready=ready.join(priority)
-    ready=ready.loc[ready.priority_decision.eq("priority_eligible")].sort_values("priority_rank")
-    chosen=[]
-    limit=int(cfg["training"]["targeted_preparation"]["max_new_sites"])
-    for idx,row in ready.iterrows():
-        if len(chosen)>=limit:
-            pool.loc[idx,"decision"]="bounded_budget"
-            continue
-        if chosen:
-            prev=pool.loc[chosen]
-            dist=BallTree(np.radians(prev[["latitude","longitude"]]),metric="haversine").query(
-                np.radians([[row.latitude,row.longitude]]),k=1)[0][0,0]*EARTH_RADIUS_M
-            if dist<1000:
-                pool.loc[idx,"decision"]="within_1km_of_selected_site"
-                continue
-        chosen.append(idx)
-        pool.loc[idx,"selected"]=True
-        pool.loc[idx,"decision"]="selected_for_real_patch_QA"
+    accepted=priority.index[priority.priority_decision.eq("priority_eligible")]
+    pool.loc[accepted,"selected"]=True
+    pool.loc[accepted,"decision"]="selected_for_real_patch_QA"
     return pool

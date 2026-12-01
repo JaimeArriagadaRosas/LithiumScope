@@ -89,8 +89,11 @@ def materialize(frame,plan,arm,policy,seed):
     major=np.flatnonzero(y!=minority)
     ratio=float(policy.get("minority_ratio",.75))
     max_uses=int(policy.get("max_parent_uses",4))
+    fraction=float(policy.get("max_synthetic_fraction",.25))
+    if not 0<ratio<=1 or not 0<=fraction<=1 or max_uses<1:
+        raise ValueError("Invalid preventive resampling limits")
     needed=min(max(0,int(np.ceil(ratio*len(major)))-len(minor)),
-               int(np.floor(len(y)*float(policy.get("max_synthetic_fraction",.25)))))
+               int(np.floor(len(y)*fraction)))
     a=np.arange(len(y))
     b=a.copy()
     alpha=np.zeros(len(y))

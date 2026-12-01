@@ -149,3 +149,25 @@ def test_directed_acquisition_avoids_dense_historical_groups():
     result=directed_priority(ready,historical,{})
     assert result.loc[0,"priority_decision"]=="already_dense_historical_group"
     assert result.loc[2,"priority_rank"]<result.loc[1,"priority_rank"]
+
+
+def test_preventive_artifacts_are_materialized_and_partition_checked(tmp_path):
+    from lithiumscope.model_2.preparation.targeted.preventive import prepare_alternatives,load_alternative
+    from lithiumscope.model_2.preparation.targeted.treatments import train_site_plan
+    n=20
+    rng=np.random.default_rng(42)
+    manifest=pd.DataFrame({"sample_id":[str(i) for i in range(n)],"latitude":np.arange(n)/100-25.,
+        "longitude":np.arange(n)/100-67.,"Li_icpms":[10.]*10+[35.]*6+[10.,35.,10.,35.]})
+    features=[f"f{i}" for i in range(164)]+list(ALIASES)
+    frame=pd.concat([pd.DataFrame({"Li_icpms":manifest.Li_icpms,"spatial_group":["g"]*n}),
+                     pd.DataFrame(rng.normal(size=(n,170)),columns=features)],axis=1)
+    quality=pd.DataFrame({"train_eligible":[True]*n})
+    positions=np.arange(16)
+    plan=train_site_plan(manifest,frame,quality,positions,fold=1,inner=1,threshold=21.6)
+    cfg={"training":{"targeted_preparation":{}},"model":{"random_seed":42}}
+    result=prepare_alternatives(tmp_path,frame,plan,cfg)
+    assert result["partitions"]==1 and result["complete"]==17
+    loaded=load_alternative(tmp_path,1,1,"population","smote_group",positions)
+    assert np.isin(loaded["parent_a"],positions).all()
+    with pytest.raises(ValueError,match="partition differs"):
+        load_alternative(tmp_path,1,1,"population","smote_group",np.arange(1,17))

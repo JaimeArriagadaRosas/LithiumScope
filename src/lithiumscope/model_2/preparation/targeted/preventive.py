@@ -49,6 +49,8 @@ def prepare_alternatives(directory,frame,plans,cfg):
                     row.update(state="complete",path=path.relative_to(directory).as_posix(),sha256=file_sha256(path))
                 except ValueError as exc:
                     row["reason"]=str(exc)
+                if row["state"]!="complete" and (kind,arm) in (("population","reference"),("features","v4")):
+                    raise ValueError(f"Required control failed: {fold}/{inner} {kind}/{arm}: {row.get('reason')}")
                 summary.append(row)
     table=pd.DataFrame(summary)
     write_table(directory/"preventive_treatments.csv",table)
@@ -73,6 +75,12 @@ def load_alternative(directory,fold,inner,kind,arm,expected_positions):
         raise ValueError("Prepared treatment integrity mismatch")
     with np.load(path,allow_pickle=False) as archive:
         data={k:archive[k] for k in archive.files}
-    if not np.array_equal(data["original_positions"],np.asarray(expected_positions,int)):
+    expected=np.asarray(expected_positions,int)
+    if not np.array_equal(data["original_positions"],expected):
         raise ValueError("Prepared treatment partition differs")
+    if kind=="population" and (not np.isin(data["parent_a"],expected).all()
+            or not np.isin(data["parent_b"],expected).all()):
+        raise ValueError("Prepared treatment parent escapes TRAIN")
+    if not np.isfinite(data["x"]).all() or set(data["y"])!={0,1} or len(data["x"])!=len(data["y"]):
+        raise ValueError("Invalid prepared training alternative")
     return data
