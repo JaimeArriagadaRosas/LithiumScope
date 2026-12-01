@@ -65,3 +65,58 @@ def validate_partitions(directory,manifest,frame,quality,cfg):
     write_table(directory/"outer_spatial_nearest.csv",nearest)
     write_json(directory/"folds.json",[{"fold":i,"train_indices":f.train_idx.tolist(),"test_indices":f.test_idx.tolist(),
         "label_threshold_ppm":f.label_threshold_ppm} for i,f in enumerate(folds,1)])
+    return folds
+
+
+def train_site_plan(manifest,frame,quality,positions,*,fold,inner,threshold):
+    """Compute site weights/medians on eligible fitting rows only; never relabel held-out rows."""
+    positions=np.asarray(positions,dtype=int)
+    positions=positions[quality.train_eligible.to_numpy(bool)[positions]]
+    table=manifest.iloc[positions][["sample_id","latitude","longitude","Li_icpms"]].copy()
+    table["position"]=positions
+    table["site"]=table.latitude.round(5).astype(str)+"|"+table.longitude.round(5).astype(str)
+    table["outer_fold"]=fold
+    table["inner_fold"]=inner
+    table["threshold_ppm"]=threshold
+    table["original_label"]=table.Li_icpms.ge(threshold).astype(int)
+    table["site_count"]=table.groupby("site").sample_id.transform("size")
+    table["site_weight"]=1/table.site_count
+    table["site_median_ppm"]=table.groupby("site").Li_icpms.transform("median")
+    table["site_median_label"]=table.site_median_ppm.ge(threshold).astype(int)
+    table["site_representative"]=~table.site.duplicated()
+    signature=pd.util.hash_pandas_object(frame.iloc[positions,2:],index=False).to_numpy()
+    table["signature"]=signature
+    table["aggregation_safe"]=table.site.map(table.groupby("site").signature.nunique()).eq(1)
+    table["aggregate_selected"]=table.site_representative & table.aggregation_safe
+    return table.drop(columns=["signature"])
+
+
+def write_fold_treatments(directory,manifest,frame,quality,cfg,folds):
+    from sklearn.model_selection import GroupKFold
+    parts=[]
+    q=float(cfg["model"]["high_lithium_quantile"])
+    fixed=cfg["model"].get("fixed_threshold_ppm")
+    eligible=quality.train_eligible.to_numpy(bool)
+    for i,outer in enumerate(folds,1):
+        parts.append(train_site_plan(manifest,frame,quality,outer.train_idx,fold=i,inner=0,
+            threshold=outer.label_threshold_ppm))
+        fit=outer.train_idx[eligible[outer.train_idx]]
+        groups=frame.spatial_group.iloc[fit]
+        for j,(train,valid) in enumerate(GroupKFold(int(cfg["validation"]["inner_folds"])).split(fit,groups=groups),1):
+            positions=fit[train]
+            threshold=float(fixed) if fixed is not None else float(frame.Li_icpms.iloc[positions].quantile(q))
+            parts.append(train_site_plan(manifest,frame,quality,positions,fold=i,inner=j,threshold=threshold))
+    final=np.flatnonzero(eligible)
+    threshold=float(fixed) if fixed is not None else float(frame.Li_icpms.quantile(q))
+    parts.append(train_site_plan(manifest,frame,quality,final,fold=0,inner=0,threshold=threshold))
+    groups=frame.spatial_group.iloc[final]
+    for j,(train,valid) in enumerate(GroupKFold(int(cfg["validation"]["inner_folds"])).split(final,groups=groups),1):
+        positions=final[train]
+        cut=float(fixed) if fixed is not None else float(frame.Li_icpms.iloc[positions].quantile(q))
+        parts.append(train_site_plan(manifest,frame,quality,positions,fold=0,inner=j,threshold=cut))
+    table=pd.concat(parts,ignore_index=True)
+    write_table(directory/"fold_site_treatments.csv",table)
+    summary=table.groupby(["outer_fold","inner_fold"]).agg(rows=("position","size"),sites=("site","nunique"),
+        weight_sum=("site_weight","sum"),safe_aggregate_rows=("aggregate_selected","sum"),
+        aggregation_unsafe_rows=("aggregation_safe",lambda x:int((~x).sum()))).reset_index()
+    write_table(directory/"fold_site_treatment_summary.csv",summary)

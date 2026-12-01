@@ -80,9 +80,11 @@ def gard_subset(sample,trace,historical):
     if sites[sid].duplicated().any() or sites[sid].isna().any():
         raise ValueError("Gard sample keys not unique")
     sites=sites.loc[sites[foreign].notna()].copy()
+    sites[foreign]=sites[foreign].str.strip().str.replace(r"\.0$","",regex=True)
     ids=set(sites[foreign])
     measures=[]
     for chunk in pd.read_csv(trace,usecols=[tid,li],dtype={tid:str},chunksize=100000):
+        chunk[tid]=chunk[tid].str.strip().str.replace(r"\.0$","",regex=True)
         measures.append(chunk.loc[chunk[tid].isin(ids)])
     values=pd.concat(measures,ignore_index=True)
     if values[tid].duplicated().any():

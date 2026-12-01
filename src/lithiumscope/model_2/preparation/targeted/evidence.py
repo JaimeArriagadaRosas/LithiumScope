@@ -101,6 +101,9 @@ def verify_bundle(directory,source,cfg,*,expected_key=None):
             or rec.get("code_identity")!=code_identity() or
             (expected_key is not None and rec.get("key")!=expected_key)):
         raise ValueError("M2 prepared data incompatible; run 5 > 2 > 2")
+    actual={p.relative_to(directory).as_posix() for p in directory.rglob("*") if p.is_file() and p!=directory/"manifest.json"}
+    if actual!=set(rec["artifacts"]):
+        raise ValueError("M2 prepared artifact inventory differs")
     for name,digest in rec["artifacts"].items():
         path=directory/name
         if path.is_symlink() or not path.resolve().is_relative_to(directory.resolve()) or file_sha256(path)!=digest:

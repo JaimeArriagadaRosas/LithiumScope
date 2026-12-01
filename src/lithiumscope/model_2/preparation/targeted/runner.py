@@ -42,6 +42,7 @@ def run(source):
     if len(features)!=170 or list(frame.columns[:2])!=["Li_icpms","spatial_group"]:
         raise ValueError("Unexpected V4 schema")
     quality=quality.copy()
+    original_eligible=int(quality.train_eligible.sum())
     quality["patch_receipt"]=""
     quality["source_cohort"]="historical"
     source_table=pd.read_csv(inventory/"tables/candidate_sites.csv",low_memory=False,dtype={"source_unique_id":str})
@@ -72,7 +73,8 @@ def run(source):
     write_json(directory/"source_decisions.json",decisions)
     print("[3/6] Recuperación de imágenes históricas deficientes",flush=True)
     provider=Sentinel2Provider(diagnostic_config(cfg))
-    cache=BASE/"acquisition_cache"
+    from lithiumscope.core.paths import RESULTS_DIR
+    cache=RESULTS_DIR/"model_2"/"experiments/data_sources"
     manifest=historical.copy()
     audit=[]
     # Historical observations remain exact same labels, positions and folds.
@@ -152,8 +154,9 @@ def run(source):
     write_table(directory/"prepared_manifest.csv",manifest)
     write_table(directory/"training_v4_170.csv",frame)
     write_table(directory/"quality.csv",quality)
-    from .treatments import validate_partitions
-    validate_partitions(directory,manifest,frame,quality,cfg)
+    from .treatments import validate_partitions,write_fold_treatments
+    folds=validate_partitions(directory,manifest,frame,quality,cfg)
+    write_fold_treatments(directory,manifest,frame,quality,cfg,folds)
     for run in (canonical,inventory):
         upstream[relative(run/"manifest.json")]=file_sha256(run/"manifest.json")
         for name,digest in read_json(run/"manifest.json")["artifacts"].items():
@@ -163,11 +166,17 @@ def run(source):
     from lithiumscope.model_2.preparation.features.v4_inputs import spectral_v4_paths
     for path in spectral_v4_paths(source,cfg):
         upstream[relative(path)]=file_sha256(path)
+    qa_inventory=PROJECT_ROOT/cfg["quality_training"]["inventory_path"]
+    upstream[relative(qa_inventory)]=file_sha256(qa_inventory)
+    anchor=PROJECT_ROOT/cfg["validation"]["anchor_legacy"]["folds_file"]
+    upstream[relative(anchor)]=file_sha256(anchor)
     from lithiumscope.results.excel_exporter import export_csv_workbook
     export_csv_workbook(directory/"exports"/"preparation_results.xlsx",sorted(directory.glob("*.csv")),strict=False)
     record=seal(directory,source,cfg,key,{"rows":len(frame),"historical_rows":len(historical),
         "new_provisional_rows":len(extra_manifest),"new_field_certified_rows":0,
-        "selected_sites":len(chosen),"recovered_historical_rows":int(quality.iloc[:len(historical)].train_eligible.sum())-int(patch_quality(source,cfg,historical)[0].train_eligible.sum()),
+        "selected_sites":len(chosen),"recovered_historical_rows":int(quality.iloc[:len(historical)].train_eligible.sum())-original_eligible,
+        "expansion_state":"provisional_rows_prepared" if extra_manifest else "historical_only_no_accepted_new_sites",
+        "selected_patch_failures":len(chosen)-len(extra_manifest),
         "training_eligible":int(quality.train_eligible.sum()),"features":features,"model_fits":0,
         "release_eligible":False,"scope":"development_only_provisional_sources","eda_path":relative(canonical),
         "source_inventory_path":relative(inventory)},upstream)

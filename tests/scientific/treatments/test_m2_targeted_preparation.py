@@ -40,3 +40,16 @@ def test_gard_trace_foreign_key(tmp_path):
     result=gard_subset(sample,trace,history)
     assert result.li_ppm.tolist()==[18.,18.]
     assert result.sample_id.astype(int).tolist()==[1,2]
+
+
+def test_site_treatments_exclude_heldout_and_qa_failed():
+    from lithiumscope.model_2.preparation.targeted.treatments import train_site_plan
+    manifest=pd.DataFrame({"sample_id":["a","b","c","d"],"latitude":[-25.]*4,
+        "longitude":[-67.]*4,"Li_icpms":[10.,30.,100.,400.]})
+    frame=pd.DataFrame({"Li_icpms":manifest.Li_icpms,"spatial_group":["g"]*4,"f":[1.]*4})
+    quality=pd.DataFrame({"train_eligible":[True,True,False,True]})
+    plan=train_site_plan(manifest,frame,quality,[0,1,2],fold=1,inner=1,threshold=21.6)
+    assert plan.position.tolist()==[0,1]
+    assert plan.site_median_ppm.tolist()==[20.,20.]
+    assert plan.site_weight.sum()==1.
+    assert plan.aggregate_selected.sum()==1

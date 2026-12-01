@@ -43,13 +43,13 @@ def acquire_site(lat,lon,cfg,cache,provider,*,excluded_scene=None):
         options=provider.search_candidate_scenes(lat,lon,datetime=diagnostic_config(cfg).datetime,max_items=20)
         scenes=[s for s in options if s.get("id")!=excluded_scene and ASSETS<=set(s.get("assets",{}))][:4]
     else:
-        result=check_scene(lat,lon,cfg,cache/"scenes",provider=provider)
+        result=check_scene(lat,lon,cfg,cache/"scene_metadata",provider=provider)
         scenes=result.get("pilot_scenes",[])
         if not scenes:
             raise ValueError(result.get("reason") or result["state"])
     errors=[]
     for scene in scenes:
-        result=inspect_patch(scene,lat,lon,cache/"patches")
+        result=inspect_patch(scene,lat,lon,cache/"patch_pilots")
         if result.get("patch_qa_pass"):
             features,raw,receipt=extract(result["patch_evidence"])
             return features,raw,receipt,Path(result["patch_evidence"]),scene

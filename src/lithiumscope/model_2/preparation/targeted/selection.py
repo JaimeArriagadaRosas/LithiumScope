@@ -17,7 +17,9 @@ from .evidence import workspace_path,relative
 
 def original_rows(inventory,table):
     """Resolve exact source partitions by hash, preserving reported Li/locations."""
-    from lithiumscope.datasets.readers.georoc_raw_reader import detect_georoc_encoding
+    from tempfile import TemporaryDirectory
+    from lithiumscope.datasets.adapters.georoc.research_view import normalize_research_export
+    from lithiumscope.results.eda_artifacts import verify_eda
     rec=json.loads((inventory/"manifest.json").read_text(encoding="utf-8"))
     profiles={r["source"]:r for r in rec["source_inventory"] if r.get("source_path")}
     available={}
@@ -27,6 +29,10 @@ def original_rows(inventory,table):
         path=workspace_path(profiles[key]["source_path"]).parent/"raw_source_identity.json"
         if not path.is_file():
             continue
+        profile_dir=path.parent.parent
+        profile_manifest=json.loads((profile_dir/"manifest.json").read_text(encoding="utf-8"))
+        if not verify_eda(profile_dir,profile_manifest["signature"]):
+            raise ValueError("GEOROC parent profile failed integrity")
         for name,digest in json.loads(path.read_text(encoding="utf-8"))["sha256"].items():
             matches=[p for p in (PROJECT_ROOT/"data").rglob(name) if p.is_file() and file_sha256(p)==digest]
             if matches:
@@ -44,11 +50,22 @@ def original_rows(inventory,table):
         path,digest=available[key]
         try:
             if key not in cache:
-                data=pd.read_csv(path,encoding=detect_georoc_encoding(path),dtype=str,low_memory=False)
-                id_col=next(c for c in data if c.strip().upper() in ("UNIQUE_ID","UNIQUE ID"))
+                with TemporaryDirectory() as temporary:
+                    normalized=Path(temporary)/path.name
+                    normalize_research_export(path,normalized)
+                    columns={"UNIQUE_ID","UNIQUE ID","LI(PPM)","LI (PPM)","LI_PPM","LATITUDE MIN",
+                        "LATITUDE","LATITUDE MIN.","LONGITUDE MIN","LONGITUDE","LONGITUDE MIN.",
+                        "LATITUDE MAX","LATITUDE MAX.","LONGITUDE MAX","LONGITUDE MAX.","CITATIONS",
+                        "REFERENCE","PUBLICATION","LOCATION COMMENT","LOCATION","ROCK NAME","ROCK TYPE",
+                        "DRILL DEPTH MIN","DRILL DEPTH MAX","ALTERATION"}
+                    data=pd.read_csv(normalized,dtype=str,usecols=lambda c:c.strip().upper() in columns,low_memory=False)
+                data.columns=[c.strip().upper() for c in data.columns]
+                id_col=next(c for c in data if c in ("UNIQUE_ID","UNIQUE ID"))
                 data["_id"]=data[id_col].str.strip().str.replace(r"\.0$","",regex=True)
                 cache[key]=data
                 upstream[relative(path)]=digest
+                if file_sha256(path)!=digest:
+                    raise ValueError("GEOROC original changed during normalization")
             data=cache[key]
             ident=re.sub(r"\.0$","",str(row.source_unique_id))
             matched=data.loc[data._id.eq(ident)]
