@@ -95,7 +95,9 @@ def run_model_1_competition(dataset_path: Path, device: DeviceInfo, *, reference
         algorithms,
         config,
     )
-    if refinement and refinement.get("rmse_refinement"):
+    if refinement and refinement.get("domain_refinement"):
+        experiments = [("xgboost__academic_domain", "xgboost", "identity")]
+    elif refinement and refinement.get("rmse_refinement"):
         experiments = [(variant, "xgboost", "identity") for variant in refinement["rmse_refinement"]["strategies"]]
     elif refinement and refinement.get("tail_refinement"):
         experiments = [(variant, "xgboost", "identity") for variant in refinement["tail_refinement"]["strategies"]]
@@ -138,6 +140,9 @@ def run_model_1_competition(dataset_path: Path, device: DeviceInfo, *, reference
             prepared.x, prepared.y, None, int(config["validation"]["outer_folds"]), seed,
             require_groups=False)
         verify_candidate_population(prepared, config)
+        if refinement.get("domain_refinement"):
+            from lithiumscope.model_1.fine_tuning.domain_refinement import restrict_population
+            prepared = restrict_population(prepared, refinement["domain_refinement"])
         inputs = evaluation_inputs(x=prepared.x, y=prepared.y, groups=prepared.groups,
             splits=prepared.outer_splits, policy={"config": config, "schema": prepared.schema,
             "device": device, "strategy": prepared.validation_strategy, "experiments": experiments})
@@ -209,8 +214,13 @@ def run_model_1_competition(dataset_path: Path, device: DeviceInfo, *, reference
     if refinement:
         from lithiumscope.model_1.fine_tuning.parameter_recovery import verify_candidate_population
         from lithiumscope.model_1.training.execution.reduced_protocol import reuse_reviewed_treatment
-        verify_candidate_population(prepared, config)
-        config = reuse_reviewed_treatment(config, context)
+        if refinement.get("domain_refinement"):
+            from lithiumscope.model_1.fine_tuning.domain_comparison import record_domain_diagnostic
+            record_domain_diagnostic(prepared, config, context)
+            config = reuse_reviewed_treatment(config, context, prepared=prepared)
+        else:
+            verify_candidate_population(prepared, config)
+            config = reuse_reviewed_treatment(config, context)
     elif reduced:
         from lithiumscope.model_1.training.execution.reduced_protocol import screen_treatments
         config = screen_treatments(prepared, config, device, context)
@@ -247,11 +257,14 @@ def run_model_1_competition(dataset_path: Path, device: DeviceInfo, *, reference
     results: dict[str, tuple] = {}
     failed: list[str] = []
 
-    if refinement and refinement.get("rmse_refinement"):
+    if refinement and refinement.get("rmse_refinement") and not refinement.get("domain_refinement"):
         from lithiumscope.model_1.fine_tuning.rmse_diagnostics import record_control_diagnostics
         record_control_diagnostics(prepared, config, context)
     evaluate_candidates(config, context, device, experiments, failed, prepared, results, rows)
-    if refinement and refinement.get("rmse_refinement"):
+    if refinement and refinement.get("domain_refinement"):
+        from lithiumscope.model_1.fine_tuning.domain_comparison import record_academic_comparison
+        record_academic_comparison(prepared, config, context, results, rows)
+    elif refinement and refinement.get("rmse_refinement"):
         from lithiumscope.model_1.fine_tuning.rmse_diagnostics import record_rmse_comparison
         record_rmse_comparison(prepared, config, context, results, rows)
     elif refinement and refinement.get("tail_refinement"):

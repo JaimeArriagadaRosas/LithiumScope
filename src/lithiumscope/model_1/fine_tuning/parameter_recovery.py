@@ -92,7 +92,11 @@ def load_candidate_refinement(dataset_path):
         control = load_tail_refinement(dataset_path, policy)
         if "rmse_refinement" in policy:
             from lithiumscope.model_1.fine_tuning.rmse_refinement import load_rmse_refinement
-            return load_rmse_refinement(control)
+            control = load_rmse_refinement(control)
+            if "domain_refinement" in policy:
+                from lithiumscope.model_1.fine_tuning.domain_refinement import load_domain_refinement
+                return load_domain_refinement(control)
+            return control
         return control
     reader = Reader(PROJECT_ROOT)
     run_id = policy["source_run"]

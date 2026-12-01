@@ -85,3 +85,13 @@ candidate:
       xgboost__rmse_log1p: [reg:squarederror, rmse_log1p]
       xgboost__rmse_gamma: [reg:gamma, nonnegative]
       xgboost__rmse_tweedie: [reg:tweedie, nonnegative]
+  # Approximate reference-domain limits read from OASIS figures 5 and 9.
+  # Fixed before training; not optimized against the OOF scores.
+  domain_refinement:
+    domain_ppm: [6.0, 43.0]
+    reference_rows: 681
+    trials_per_fold: 16
+    previous_run: training_20261201_120933_m0300_7f1b3cbd
+    previous_signature: bddc4d7eefbc5c5dd1f7fabb85b17445fa04427528455b484b0930b7df74d294
+    run_sha256: ec8ef8c6aba16a43d87e8b21736109917b915579cf7eb19a58230f1318cfcfc4
+    spatial_sha256: 2186fbcabc087a675c9e5c824cbc2ce9375640c6daf511e7eb57d349c440beef

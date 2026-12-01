@@ -142,14 +142,21 @@ def run_model_1_preflight(
     outer_splits = None
     strategy = None
     if not errors:
-        outer_splits, strategy = materialize_regression_splits(
-            prepared.x,
-            prepared.y,
-            prepared.groups if prefer_spatial else None,
-            outer_folds,
-            seed,
-            require_groups=require_groups,
-        )
+        if config.get("candidate_refinement", {}).get("domain_refinement"):
+            from lithiumscope.model_1.fine_tuning.domain_refinement import verify_domain_population
+            verify_domain_population(prepared, config["candidate_refinement"])
+            outer_splits, strategy = prepared.outer_splits, prepared.validation_strategy
+            if require_groups or strategy != "kfold_random" or len(outer_splits) != outer_folds:
+                raise ScientificValidationError("Restricted academic fold contract differs")
+        else:
+            outer_splits, strategy = materialize_regression_splits(
+                prepared.x,
+                prepared.y,
+                prepared.groups if prefer_spatial else None,
+                outer_folds,
+                seed,
+                require_groups=require_groups,
+            )
         if (
             prepared.groups is not None
             and strategy == "group_kfold_spatial"

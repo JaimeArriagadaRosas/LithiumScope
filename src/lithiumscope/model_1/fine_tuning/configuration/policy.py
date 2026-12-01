@@ -160,6 +160,12 @@ def validate_candidate_policy(value):
             raise ValueError("RMSE refinement requires the reviewed weighting history")
         validate_rmse_policy(value["rmse_refinement"])
         expected.add("rmse_refinement")
+    if isinstance(value, dict) and "domain_refinement" in value:
+        from lithiumscope.model_1.fine_tuning.domain_refinement import validate_domain_policy
+        if "rmse_refinement" not in value:
+            raise ValueError("Domain refinement requires the reviewed RMSE history")
+        validate_domain_policy(value["domain_refinement"])
+        expected.add("domain_refinement")
     if not isinstance(value, dict) or set(value) != expected or set(value["families"]) != {"xgboost", "hist_gradient_boosting"}:
         raise ValueError("Invalid candidate refinement policy")
     name = value["source_run"]

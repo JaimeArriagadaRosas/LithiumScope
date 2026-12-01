@@ -189,7 +189,10 @@ def final_training_inputs(prepared, config, device, context, winner_result, seed
               "evaluation_rows": len(prepared.y), "selected_cohort_target": policy.cohort_target,
               "academic_target_met": bool(target_met), "spatial_development": spatial,
               "effective_config_sha256": file_sha256(context.manifests / "reduced_effective_config.yaml")}
-    if config.get("candidate_refinement"):
+    if config.get("candidate_refinement", {}).get("domain_refinement"):
+        from lithiumscope.model_1.fine_tuning.domain_comparison import record_domain_spatial
+        report["domain_comparison"] = record_domain_spatial(prepared, config, context, spatial)
+    elif config.get("candidate_refinement"):
         report["refinement_comparison"] = compare_reviewed_candidate(prepared, config, context, winner_result, spatial)
     write_json(context.manifests / "reduced_final_selection.json", report)
     return x, y, groups, report
@@ -212,7 +215,7 @@ def verify_completed_reduced(context):
             raise ValueError("Completed M1 artifact integrity differs")
 
 
-def reuse_reviewed_treatment(config, context):
+def reuse_reviewed_treatment(config, context, *, prepared=None):
     """Reference the completed screen, never rerun or duplicate its table."""
     import yaml
     from lithiumscope.results.atomic_exports import write_text
@@ -222,6 +225,14 @@ def reuse_reviewed_treatment(config, context):
     report["identity"]["training_signature"] = context.tracker.payload["summary"]["training_signature"]
     report["reused_from"] = source.get("screen_source_run", source["source_run"])
     report["fits_this_run"] = 0
+    if source.get("domain_refinement"):
+        if prepared is None:
+            raise ValueError("Restricted domain preparation required")
+        report["historical_screen_identity"] = deepcopy(report["identity"])
+        report["identity"].update(domain_ppm=list(prepared.target_domain), rows=len(prepared.y),
+                                  policy="m1_fixed_academic_domain_v1")
+        report["screen_scope"] = "historical_broad_cohort_only"
+        report["domain_selection"] = "fixed_reference_range_no_rescreening"
     cfg["reduced_training"].update(active=True, selected_target=None)
     write_json(context.manifests / "reduced_training.json", report)
     write_text(context.manifests / "reduced_effective_config.yaml", yaml.safe_dump(cfg, sort_keys=False, allow_unicode=True))

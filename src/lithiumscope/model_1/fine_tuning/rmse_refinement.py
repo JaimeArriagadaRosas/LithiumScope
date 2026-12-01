@@ -93,6 +93,8 @@ def rmse_candidate_space(base, settings, variant, fold):
     """Independent Optuna study per arm and outer fold; score in original ppm."""
     from lithiumscope.model_1.fine_tuning.search_space import LocalTrial
 
+    if variant == "xgboost__academic_domain" and settings.get("domain_refinement"):
+        variant = "xgboost__rmse_identity"
     objective, treatment = settings["rmse_refinement"]["strategies"][variant]
     center = settings["centers"]["xgboost"][str(fold)]
     radius = SimpleNamespace(linear_radius_fraction=settings["linear_radius_fraction"],

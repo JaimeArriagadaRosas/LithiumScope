@@ -150,3 +150,66 @@ def test_rmse_residual_diagnostics_are_descriptive_and_complete():
         assert part.sse_share.sum() == pytest.approx(1.)
     assert features.set_index("feature").loc["a", "missing"] == 1
     assert worst.iloc[0].row_index == "3"
+
+
+def test_domain_policy_preserves_reference_range_and_history():
+    from lithiumscope.core.config import load_config
+    from lithiumscope.model_1.fine_tuning.domain_refinement import validate_domain_policy
+    from lithiumscope.model_1.fine_tuning.configuration.policy import validate_candidate_policy
+
+    candidate = load_config("model_1_fine_tuning")["candidate"]
+    validate_candidate_policy(candidate)
+    policy = validate_domain_policy(candidate["domain_refinement"])
+    assert policy["domain_ppm"] == [6., 43.]
+    assert policy["trials_per_fold"] * 6 * 5 == 480
+    assert "rmse_refinement" in candidate and "tail_refinement" in candidate
+    for key, value in (("domain_ppm", [6., 40.]), ("trials_per_fold", 17), ("run_sha256", "bad")):
+        with pytest.raises(ValueError):
+            validate_domain_policy({**policy, key: value})
+
+
+def test_restricted_outer_folds_keep_original_membership():
+    import numpy as np
+    from lithiumscope.model_1.fine_tuning.domain_refinement import restricted_splits, fold_ids
+
+    folds = [(np.array([2, 3, 4, 5]), np.array([0, 1])),
+             (np.array([0, 1, 4, 5]), np.array([2, 3])),
+             (np.array([0, 1, 2, 3]), np.array([4, 5]))]
+    keep = np.array([True, False, True, True, False, True])
+    restricted = restricted_splits(folds, keep)
+    np.testing.assert_array_equal(fold_ids(restricted, 4), fold_ids(folds, 6)[keep])
+    for train, test in restricted:
+        assert not np.intersect1d(train, test).size
+    with pytest.raises(ValueError):
+        restricted_splits(folds, np.array([True, True, False, False, True, True]))
+
+
+def test_domain_metric_means_are_separate_from_global():
+    import numpy as np
+    from lithiumscope.model_1.fine_tuning.domain_comparison import evaluate_predictions
+
+    y = np.array([6., 10., 20., 30., 43.])
+    p = np.array([6., 12., 20., 30., 43.])
+    folds = [(np.array([2, 3, 4]), np.array([0, 1])),
+             (np.array([0, 1]), np.array([2, 3, 4]))]
+    table, summary = evaluate_predictions(y, folds, {"control": p},
+                                         {"academic_rmse_target": 5.361, "academic_r2_target": .499})
+    assert len(table) == 2 and summary.iloc[0].n_test_total == 5
+    assert summary.iloc[0].rmse_mean == pytest.approx(np.sqrt(2)/2)
+    assert summary.iloc[0].rmse_global == pytest.approx(np.sqrt(4/5))
+
+
+def test_domain_search_is_xgboost_squared_loss_only():
+    from optuna.trial import FixedTrial
+    from lithiumscope.model_1.training.algorithms.xgboost import optuna_space
+    from lithiumscope.model_1.fine_tuning.rmse_refinement import STRATEGIES, rmse_candidate_space
+    from lithiumscope.model_1.fine_tuning.domain_refinement import VARIANT
+
+    center = {"n_estimators": 400, "learning_rate": .05, "max_depth": 6,
+              "subsample": .9, "colsample_bytree": .9, "treatment_policy": "nonnegative",
+              "min_child_weight": 1., "gamma": 0., "reg_alpha": 0., "reg_lambda": 1.}
+    settings = {"centers": {"xgboost": {"1": center}}, "linear_radius_fraction": .35,
+                "log_factor": 3., "rmse_refinement": {"strategies": STRATEGIES},
+                "domain_refinement": {"domain_ppm": [6., 43.]}}
+    params = {**center, "objective": "reg:squarederror"}
+    assert rmse_candidate_space(optuna_space, settings, VARIANT, "1")(FixedTrial(params)) == params

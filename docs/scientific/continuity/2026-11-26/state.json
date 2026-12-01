@@ -2718,7 +2718,7 @@
           "acquisition_authorized": false
         },
         "selection_reduction": {
-          "state": "rmse_refinement_implemented_local_validation_pending",
+          "state": "academic_domain_implemented_local_validation_pending",
           "date": "2026-11-29",
           "plan": "M1_SELECCION_REDUCCION_DATOS_20261129.md",
           "priority": "select_existing_training_rows",
@@ -2751,8 +2751,9 @@
           "release_authorized": false,
           "next_steps": [
             "local_software_validation",
-            "rmse_refinement",
-            "compare_with_refined_control_and_release",
+            "academic_domain_zero_fit_diagnostic",
+            "conditional_xgboost_domain_refinement",
+            "paired_academic_and_spatial_comparison",
             "select_final_m1_candidate"
           ],
           "acquisition_closed": true,
@@ -2866,7 +2867,7 @@
           "rmse_refinement": {
             "authorized": true,
             "implemented": true,
-            "executed": false,
+            "executed": true,
             "control_run": "training_20261201_095422_m0300_36870da5",
             "strategies": [
               "xgboost__rmse_identity",
@@ -2883,7 +2884,44 @@
             "cohort_rows": 3263,
             "train_only": true,
             "independent_holdout": false,
-            "promotion": false
+            "promotion": false,
+            "state": "completed_without_academic_improvement",
+            "run_id": "training_20261201_120933_m0300_7f1b3cbd",
+            "commit": "a57b69ec0faf07de7029cf55a02ed3b082f8d361",
+            "preferred_academic": "control_refined",
+            "winner": "xgboost__rmse_identity",
+            "rmse_mean": 7.275406562016039,
+            "r2_mean": 0.6105808140510975,
+            "spatial_rmse": 9.009008432233873,
+            "spatial_mae": 5.323131436741527,
+            "spatial_r2": 0.4071951445951286,
+            "release_gate_pass": false
+          },
+          "academic_domain": {
+            "implemented": true,
+            "authorized": true,
+            "executed": false,
+            "domain_ppm": [
+              6,
+              43
+            ],
+            "bounds_basis": "visual_approximation_OASIS_figures_5_9",
+            "exact_reference_bounds_known": false,
+            "reference_rows": 681,
+            "source_rows": 3263,
+            "retained_rows": null,
+            "outer_fold_membership_preserved": true,
+            "diagnostic_fits": 0,
+            "training_conditional": true,
+            "algorithm": "xgboost",
+            "trials_per_fold": 16,
+            "inner_fits_upper_bound": 480,
+            "outer_fits": 5,
+            "spatial_fits": 5,
+            "final_fit": 1,
+            "independent_holdout": false,
+            "promotion": false,
+            "original_data_deleted": false
           }
         }
       }
