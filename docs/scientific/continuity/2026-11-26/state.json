@@ -1078,8 +1078,8 @@
     "current_refinement": {
       "branch": "feat/m2-targeted-data-refinement",
       "base_commit": "bd91e7af636b4441c5cde5386004d7f2f8a44a26",
-      "phase": "integral_treatment_evaluation",
-      "state": "implemented_pending_local_execution",
+      "phase": "data_closure",
+      "state": "pending_manual_execution",
       "menu": [
         5,
         3,
@@ -1092,10 +1092,9 @@
       "training_authorized": false,
       "release_authorized": false,
       "next": [
-        "local_treatment_screen_tests",
         "execute_5_3_3_2",
-        "review_treatment_evaluation",
-        "integrate_selected_treatments_into_training",
+        "review_treatment_decisions",
+        "integrate_approved_treatments",
         "competition",
         "post_training_diagnosis",
         "fine_tuning"
@@ -1144,10 +1143,11 @@
         "blocked": 0
       },
       "treatment_evaluation": {
-        "state": "implemented_pending_local_execution",
-        "reuse_prepared": true,
-        "development_only": true,
-        "models_saved": false,
+        "state": "pending_manual_execution",
+        "mode": "structural_and_bounded_linear_probes",
+        "max_diagnostic_fits": 12,
+        "massive_screen_discarded": true,
+        "reuse_previous_screen": false,
         "training_integration": false
       }
     }
@@ -1328,8 +1328,8 @@
       },
       "model_2": {
         "milestone": "C",
-        "stage": "integral_treatment_evaluation",
-        "status": "implemented_pending_local_execution"
+        "stage": "data_closure",
+        "status": "pending_manual_execution"
       }
     },
     "milestones": {

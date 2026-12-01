@@ -224,4 +224,4 @@ EDA cerrado (706 filas, 516 sitios, 25 conflictivos, 10 imágenes deficientes; 2
 
 01/12 — se elimina el límite global de 120 nuevos sitios; se mantiene la selección por dominio, procedencia, independencia y cobertura. Se corrige el fixture de prioridad espacial (longitud faltante) y se añade regresión para más de 120 candidatos y separación mínima. Pendiente ejecución local.
 
-01/12 — preparación M2 ejecutada y cerrada para esta campaña (759 filas, 755 QA, 408 alternativas). Se reutiliza la opción 5 > 3 > 3 > 2 para evaluación integral de tratamientos, seis familias, ranking interno y contraste exterior, curvas diagnósticas y lista corta. Pendiente validar pruebas locales, ejecutar experimento y revisar antes de integrar al entrenamiento. Sin adquisición adicional ni cambio en releases.
+01/12 — preparación M2 conservada. Se descarta la evaluación masiva y se sustituye por cierre estadístico y máximo 12 pruebas lineales. Pendiente ejecución manual y revisión de decisiones antes de entrenamiento.

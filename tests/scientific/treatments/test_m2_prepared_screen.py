@@ -3,77 +3,55 @@ import pandas as pd
 import pytest
 from types import SimpleNamespace
 
-from lithiumscope.experiments.generalization.targeted_m2.fit import Arm,base_arms,fit_arrays
-from lithiumscope.experiments.generalization.targeted_m2.selection import combinations,rank_inner,run_inner
+from lithiumscope.experiments.generalization.targeted_m2.decisions import structural_decision,probe_decisions
+from lithiumscope.experiments.generalization.targeted_m2.probe import ARMS,MAX_FITS,run_probes
+from lithiumscope.experiments.generalization.targeted_m2.statistics import _ratio,_share,_signal
 
 
-def test_combinations_are_bounded_and_selected_only_from_inner():
-    rows=[]
-    for i,arm in enumerate(base_arms()):
-        for inner in (1,2,3):
-            rows.append({**arm.record(),"inner_fold":inner,"state":"ok","roc_auc":.6+i*.001,
-                "ap":.4,"auc_gap":.1})
-    ranking=rank_inner(rows,3)
-    assert len(ranking)==17
-    extra=combinations(ranking)
-    assert len(extra)==5
-    assert all(a.population!="reference" and a.representation!="v4" for a in extra)
-    assert extra[-1].regularized
-    rows[0]["state"]="failed"
-    assert Arm() not in [r[0] for r in rank_inner(rows,3)]
+def test_structural_decisions_distinguish_retention_and_balance():
+    rows=pd.DataFrame({"real_retention":[1.],"site_retention":[1.],"group_retention":[1.],
+        "weighted_class_ratio":[.5],"minority_ratio_before":[.3],
+        "group_share_before":[.22],"group_share_after":[.06],"site_share_before":[.03],"site_share_after":[.02]})
+    assert structural_decision("population","group_weighted",rows)[0]=="recommended"
+    assert structural_decision("population","smote_group",rows)[0]=="conditional"
+    rows.loc[0,"site_retention"]=.5
+    assert structural_decision("population","undersample",rows)[0]=="discarded"
 
 
-def test_selection_never_fits_on_outer_partition():
-    parts=[SimpleNamespace(inner=i) for i in range(4)]
-    cohort=SimpleNamespace(ready=lambda *args:True)
+def test_statistical_metrics():
+    assert _ratio([3,9])==pytest.approx(1/3)
+    assert _share(np.array([1.,2.,1.]),["a","b","b"])==.75
+    assert _signal(np.array([[0.],[1.],[2.],[3.]]),np.array([0,0,1,1]))==.5
+
+
+def test_budget_hard_limit():
+    assert len(ARMS)*3==MAX_FITS==12
+    with pytest.raises(ValueError,match="budget"):
+        run_probes(SimpleNamespace(partitions={0:[None]*5}),pd.DataFrame())
+
+
+def test_probe_only_uses_final_inner_and_never_more_than_12():
+    parts=[SimpleNamespace(inner=i,fit=np.arange(8),reserved=np.arange(8,12),threshold=1.) for i in range(4)]
+    labels=np.tile([0,1],6)
+    x=np.arange(24,dtype=float).reshape(12,2)
     calls=[]
-    def evaluate(cohort,part,algorithm,arm,device,seed):
-        assert part.inner!=0
-        calls.append((arm.name,part.inner))
-        return {"roc_auc":.6,"ap":.4,"auc_gap":.1},None,None
-    rows,ranking=run_inner(cohort,parts,"random_forest",None,42,evaluate,lambda *args:None)
-    assert len(rows)==66 and len(calls)==66 and len(ranking)==22
+    def arrays(part,pop,rep):
+        assert part.inner in (1,2,3)
+        calls.append((part.inner,pop,rep))
+        return x[:8],labels[:8],np.ones(8),x[:8],x[8:],{}
+    cohort=SimpleNamespace(partitions={0:parts,1:[None]},arrays=arrays,
+        labels=lambda pos,t:labels[pos],cache={})
+    metrics=pd.DataFrame([{"outer_fold":0,"inner_fold":i,"kind":k,"arm":a,"state":"ok"}
+        for i in (1,2,3) for k,aa in (("population",{"reference","site_group_weighted","smote_group"}),("features",{"v4","kbest48"})) for a in aa])
+    result=run_probes(cohort,metrics)
+    assert len(calls)==len(result)==12 and result.fits_attempted.sum()==12
+    assert result.state.eq("ok").all()
 
 
-def test_weighted_probe_uses_real_train_for_metrics():
-    rng=np.random.default_rng(43)
-    x=rng.normal(size=(32,5))
-    y=np.tile([0,1],16)
-    valid=rng.normal(size=(8,5))
-    truth=np.tile([0,1],4)
-    augmented=np.vstack([x,x[:4]])
-    labels=np.r_[y,y[:4]]
-    arrays=(augmented,labels,np.ones(len(labels)),x,valid,{"generated":np.r_[np.zeros(32,bool),np.ones(4,bool)]})
-    result,scores=fit_arrays("random_forest",Arm("oversample"),None,42,arrays,y,truth)
-    assert result["real_train"]==32 and result["fit_rows"]==36 and result["generated"]==4
-    assert len(scores)==8 and np.isfinite(scores).all()
-    assert result["auc_gap"]==pytest.approx(result["train_roc_auc"]-result["roc_auc"])
-
-
-def test_existing_screen_dispatches_prepared_m2(monkeypatch,tmp_path):
+def test_dispatch_preserves_existing_menu(monkeypatch,tmp_path):
     from lithiumscope.experiments.generalization import screen
     from lithiumscope.experiments.generalization.targeted_m2 import runner
     monkeypatch.setattr(screen,"load_config",lambda group:{"training":{"targeted_preparation":{"enabled":True}}})
-    def unexpected(*args,**kwargs):
-        pytest.fail("Do not reconstruct a prepared M2 cohort")
-    monkeypatch.setattr(screen,"prepare_version",unexpected)
-    calls=[]
-    def target(source,**kwargs):
-        calls.append((source,kwargs))
-        return tmp_path
-    monkeypatch.setattr(runner,"run_targeted_screen",target)
+    monkeypatch.setattr(screen,"prepare_version",lambda *args,**kw:pytest.fail("Unexpected rebuild"))
+    monkeypatch.setattr(runner,"run_targeted_screen",lambda *args,**kw:tmp_path)
     assert screen.run_screen("model_2",tmp_path/"source.csv",all_families=True)==tmp_path
-    assert calls[0][1]["all_families"] is True
-
-
-def test_checkpoint_does_not_reuse_partial_or_tampered_result(tmp_path):
-    from lithiumscope.experiments.generalization.targeted_m2.runner import _checkpoint
-    from lithiumscope.core.reproducibility import canonical_json_hash
-    from lithiumscope.results.atomic_exports import write_json
-    path=tmp_path/"checkpoint.json"
-    result={"state":"complete","inner":[]}
-    write_json(path,{"key":"id","digest":canonical_json_hash(result),"result":result})
-    assert _checkpoint(path,"id")==result
-    assert _checkpoint(path,"other") is None
-    write_json(path,{"key":"id","digest":canonical_json_hash(result),"result":{"state":"partial"}})
-    assert _checkpoint(path,"id") is None

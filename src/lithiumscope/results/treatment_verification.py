@@ -5,7 +5,8 @@ from lithiumscope.core.hashing import file_sha256
 from lithiumscope.results.atomic_exports import write_json
 from lithiumscope.results.organization.layout import model_result_root
 
-SCOPES = {"development_only": "screening",
+SCOPES = {"M2_data_closure_development_only": "closure",
+          "development_only": "screening",
           "M1_final_data_closure_development_only": "closure",
           "M1_paired_development_only": "paired_evaluation"}
 

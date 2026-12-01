@@ -110,7 +110,7 @@ def _treatment_experiments(*, groups=("model_1", "model_2")) -> bool:
     from lithiumscope.core.paths import RESULTS_DIR
     print("EVALUACIÓN INTEGRAL DE TRATAMIENTOS\n")
     print("Modelos: " + ", ".join(group.replace("model_", "M") for group in groups))
-    print("Ajustes diagnósticos, sin guardar ni promover modelos.\n",flush=True)
+    print("Cierre de datos y pruebas acotadas; sin competencia de entrenamiento.\n",flush=True)
     records=[]
     for group in groups:
         try:
@@ -120,7 +120,7 @@ def _treatment_experiments(*, groups=("model_1", "model_2")) -> bool:
                     path=run(_eda_source(group))
                 elif group=="model_2":
                     from lithiumscope.experiments.generalization.screen import run_screen
-                    path=run_screen(group,_eda_source(group),all_families=True)
+                    path=run_screen(group,_eda_source(group))
                 else:
                     raise ValueError("Unknown model group")
             manifest=json.loads((path/"manifest.json").read_text(encoding="utf-8"))
