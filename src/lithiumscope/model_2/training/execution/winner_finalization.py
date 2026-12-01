@@ -6,7 +6,7 @@ from lithiumscope.core.logging.session import get_logger
 
 
 def finalize_winner(cfg, context, device, data: ScientificData, manifests: ScientificManifests,
-                    options: CompetitionOptions, evidence: CandidateEvidence, ranking, candidates):
+                    options: CompetitionOptions, evidence: CandidateEvidence, ranking, candidates, *,refinement_report=None):
     frame = data.frame
     groups = data.groups
     quality_audit = data.quality_audit
@@ -81,10 +81,14 @@ def finalize_winner(cfg, context, device, data: ScientificData, manifests: Scien
         return fit_policy(winner, device, seed, winner_result.final_params, a,b,c,inner_folds,selected_calibration,**treatment_kwargs)
     # Learn the final cut on development-only cross-fits of the selected family,
     # at the actual final Li endpoint. No outer-test-selected scores are reused.
-    frozen, final_inner = learn_operating_policy(
-        x_final, y_final, groups_final, fit=fit_final_policy,
-        row_indices=final_fit_idx, reserved_indices=[], n_splits=inner_folds,
-        objective=threshold_objective)
+    if refinement_report is not None:
+        from lithiumscope.model_2.fine_tuning.finalization import final_calibration
+        selected_calibration,frozen,final_inner=final_calibration(winner,device,seed,winner_result.final_params,
+            x_final,y_final,groups_final,indices=final_fit_idx,inner_folds=inner_folds,objective=threshold_objective,
+            context=context,row_context=local,policy=options.optimization_cfg["refinement_policy"])
+    else:
+        frozen, final_inner = learn_operating_policy(x_final,y_final,groups_final,fit=fit_final_policy,
+            row_indices=final_fit_idx,reserved_indices=[],n_splits=inner_folds,objective=threshold_objective)
     threshold_selection = frozen.selection
     operating_threshold = float(threshold_selection.threshold)
     final_inner.to_csv(context.tables / "winner_operating_development_oof.csv", index=False)
@@ -107,7 +111,8 @@ def finalize_winner(cfg, context, device, data: ScientificData, manifests: Scien
         params=winner_result.final_params,
         policy={"algorithm":winner,"li_cutoff_ppm":threshold,"operating_threshold":operating_threshold,
                 "calibration":selected_calibration,"quality_policy":quality_audit,
-                **({"population_treatment":winner_result.final_params["population_treatment"],"row_context":local} if treatment_kwargs else {})})
+                **({"population_treatment":winner_result.final_params["population_treatment"],"row_context":local} if treatment_kwargs else {}),
+                **({"refinement_policy":options.optimization_cfg["refinement_policy"],"reference_run":refinement_report["reference_run"]} if refinement_report is not None else {})})
     final_estimator = fit_final_policy(x_final,y_final,groups_final)
     spectral_treatment=winner_result.final_params.get("spectral_treatment","legacy")
     if spectral_treatment!="legacy":
@@ -206,6 +211,8 @@ def finalize_winner(cfg, context, device, data: ScientificData, manifests: Scien
     patch_contract = make_patch_contract(bands=cfg["imagery"]["bands"],
         pixels=cfg["imagery"].get("patch_pixels",32), size_m=cfg["imagery"].get("patch_size_m",640))
     metadata["patch_input_contract"] = patch_contract
+    if refinement_report is not None:
+        metadata.update(run_kind="fine_tuning",refinement=refinement_report,refinement_policy=options.optimization_cfg["refinement_policy"])
     bundle = {
         "patch_input_contract": patch_contract,
         "estimator": final_estimator,
@@ -233,7 +240,11 @@ def finalize_winner(cfg, context, device, data: ScientificData, manifests: Scien
         "spectral_treatment":winner_result.final_params.get("spectral_treatment","legacy"),
         "population_treatment":winner_result.final_params.get("population_treatment","legacy"),
     }
-    model_path, metadata_path = save_model_bundle(
+    recovered=None
+    if refinement_report is not None:
+        from lithiumscope.model_2.fine_tuning.finalization import recover_candidate
+        recovered=recover_candidate(context.run_id,fit_contract)
+    model_path, metadata_path = recovered or save_model_bundle(
         "model_2",
         f"winner_{winner}",
         bundle,
@@ -258,7 +269,7 @@ def finalize_winner(cfg, context, device, data: ScientificData, manifests: Scien
 
     build_dashboard(
         context.root,
-        "LithiumScope — Modelo 2 · Competencia",
+        "LithiumScope — Modelo 2 · Fine-tuning" if refinement_report is not None else "LithiumScope — Modelo 2 · Competencia",
     )
 
     final_state = RunState.PARTIAL if failed else RunState.COMPLETED

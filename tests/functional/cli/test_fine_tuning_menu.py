@@ -8,12 +8,15 @@ from lithiumscope.cli.training import fine_tuning_command as command
 @pytest.mark.parametrize("choice, expected, result", [
     ("0", [], False),
     ("1", ["clear", "device", "summary", "campaign"], None),
-    ("2", ["clear"], None),
+    ("2", ["clear", "device", "summary", "campaign"], None),
     ("3", ["clear"], None),
 ])
 def test_fine_tuning_clears_screen_and_dispatches_directly(monkeypatch, capsys, choice, expected, result, tmp_path):
     from lithiumscope.core.logging import session
     from lithiumscope.model_1.fine_tuning import pipeline
+    from lithiumscope.model_2.fine_tuning import pipeline as m2_pipeline
+    from lithiumscope.core.logging import training
+    from types import SimpleNamespace
     from lithiumscope.resources.detection import device
 
     calls = []
@@ -31,21 +34,27 @@ def test_fine_tuning_clears_screen_and_dispatches_directly(monkeypatch, capsys, 
     def campaign(selected_device):
         assert selected_device == "device"
         calls.append("campaign")
-        return tmp_path / "summary"
+        return tmp_path / "summary" if choice=="1" else SimpleNamespace(winner="random_forest",run_dir=tmp_path/"summary")
 
     monkeypatch.setattr(device, "detect_device", detect)
     monkeypatch.setattr(command, "device_summary", lambda _: calls.append("summary"))
     from lithiumscope.cli import train_command
     def show(outcome, name):
-        assert outcome == tmp_path / "summary" and name == "Fine-tuning M1"
+        if choice=="1":
+            assert outcome == tmp_path / "summary" and name == "Fine-tuning M1"
+        else:
+            assert outcome.run_dir == tmp_path / "summary" and name == "Fine-tuning M2"
         print("[OK] Candidato revisado")
     monkeypatch.setattr(train_command, "_print_outcome", show)
     monkeypatch.setattr(pipeline, "run_candidate_refinement", campaign)
+    monkeypatch.setattr(m2_pipeline,"run_candidate_refinement",campaign)
+    monkeypatch.setattr(training,"training_session",lambda *_:nullcontext())
+    monkeypatch.setattr(training,"register_training_run",lambda *_:None)
     monkeypatch.setattr(pipeline, "run_development_campaign", lambda *a, **k: pytest.fail("Historical campaign must not run"))
     assert command.run() is result
     assert calls == expected
     out = capsys.readouterr().out
-    if choice == "1":
+    if choice in {"1","2"}:
         assert "[OK] Candidato revisado" in out
         assert "Confirme operación" not in out
         assert "No se entrenó ningún modelo" not in out

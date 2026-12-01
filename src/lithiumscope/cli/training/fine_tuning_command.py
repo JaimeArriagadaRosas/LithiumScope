@@ -29,6 +29,33 @@ def _run_m1():
     return None
 
 
+def _run_m2():
+    from lithiumscope.core.logging.session import run_log,get_logger
+    from lithiumscope.core.logging.training import training_session,register_training_run
+    print("FINE-TUNING M2 | RANDOM FOREST / EXTRA TREES")
+    print("Referencia fija; ajuste dirigido y comparación pareada; sin nuevas adquisiciones ni promoción.")
+    try:
+        from lithiumscope.model_2.fine_tuning.pipeline import run_candidate_refinement
+        from lithiumscope.cli.train_command import _print_outcome
+        from lithiumscope.resources.detection.device import detect_device
+        device=detect_device(prefer_gpu=False)
+        device_summary(device)
+        with training_session("fine_tuning"),run_log("training","model_2_candidate_refinement"):
+            outcome=run_candidate_refinement(device)
+            register_training_run("model_2",outcome.run_dir)
+        if outcome.winner:
+            _print_outcome(outcome,"Fine-tuning M2")
+        else:
+            print(f"[INCOMPLETO] Fine-tuning M2 | Evidencias: {outcome.run_dir}")
+    except (OSError,ValueError,RuntimeError,KeyError,ImportError,AssertionError,TypeError) as exc:
+        get_logger("cli.fine_tuning").exception("M2 refinement failed")
+        print(f"[BLOQUEADO] Fine-tuning M2: {exc}")
+        print("Checkpoints conservados; verifique el bloqueo antes de reanudar.")
+    except KeyboardInterrupt:
+        print("[CANCELADO] Fine-tuning M2 interrumpido; checkpoints conservados.")
+    return None
+
+
 def run() -> bool | None:
     print("\nFINE-TUNING")
     print("1. Modelo 1 — Predicción de Li")
@@ -41,6 +68,8 @@ def run() -> bool | None:
     clear_screen()
     if choice == "1":
         return _run_m1()
-    print("[PENDIENTE] Fine-tuning de M2 y ambos modelos no implementado.")
+    if choice == "2":
+        return _run_m2()
+    print("[PENDIENTE] Fine-tuning simultáneo de ambos modelos no implementado.")
     print("No se entrenó ningún modelo ni se modificaron los modelos activos.")
     return None

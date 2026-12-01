@@ -35,6 +35,7 @@ logger = get_logger("model_2.competition")
 def run_model_2_competition(
     manifest_path: Path,
     device: DeviceInfo,
+    *,refinement=None,
 ) -> CompetitionOutcome:
     cfg = load_config("model_2")
     if not cfg["training"].get("expansion", {}).get("enabled", False):
@@ -61,8 +62,13 @@ def run_model_2_competition(
             prepared=ensure_training_data(original_manifest,cfg)
         manifest_path=prepared/"prepared_manifest.csv"
         print("[OK] Datos M2 listos; continuando entrenamiento.",flush=True)
+    if refinement is not None:
+        from lithiumscope.model_2.fine_tuning.execution import bind_refinement
+        if not targeted or prepared is None or closure is None:
+            raise ValueError("Refinement requires the reviewed prepared M2 cohort")
+        refinement=bind_refinement(refinement,prepared,cfg,closure)
     app_cfg = load_config("app")
-    algorithms = list(cfg["model"]["algorithms"])
+    algorithms = list(refinement["policy"]["algorithms"] if refinement is not None else cfg["model"]["algorithms"])
     seed = int(cfg["model"]["random_seed"])
     set_global_seed(
         seed,
@@ -85,6 +91,9 @@ def run_model_2_competition(
     else:
         raise ValueError("Canonical M2 requires grouped development operating thresholds")
     inner_folds = int(cfg["validation"].get("inner_folds", 3))
+    if refinement is not None:
+        from lithiumscope.model_2.fine_tuning.execution import refine_options
+        optimization_cfg=refine_options(optimization_cfg,refinement)
 
     from lithiumscope.model_2.preparation.features.v4_inputs import (
         build_scientific_training_signature,
@@ -100,14 +109,16 @@ def run_model_2_competition(
         from lithiumscope.core.hashing import file_sha256
         from lithiumscope.core.reproducibility import canonical_json_hash
         signature=canonical_json_hash({"original":signature,"prepared":file_sha256(prepared/"manifest.json"),
-                                        **({"closure":closure} if targeted else {})})
+                                        **({"closure":closure} if targeted else {}),
+                                        **({"refinement":refinement} if refinement is not None else {})})
     context = RunContext.create(
         "model_2",
         training_signature=signature,
         resume=True,
     )
 
-    print("\n"+"="*76+"\nLITHIUMSCOPE | ENTRENAMIENTO MODELO 2\n"+"="*76)
+    title="FINE-TUNING MODELO 2" if refinement is not None else "ENTRENAMIENTO MODELO 2"
+    print("\n"+"="*76+f"\nLITHIUMSCOPE | {title}\n"+"="*76)
     print(f"Entrenamiento: {context.run_id}")
     logger.info("M2 competition started: %s", context.run_id)
 
@@ -145,6 +156,9 @@ def run_model_2_competition(
         from lithiumscope.model_2.training.execution.training_console import show_plan
         write_json(context.manifests/"approved_treatment_policy.json",closure)
         show_plan(data,algorithms,optimization_cfg,inner_folds,closure)
+    if refinement is not None:
+        from lithiumscope.model_2.fine_tuning.execution import prepare_refinement
+        prepare_refinement(context,refinement,data,manifest_path,optimization_cfg)
 
     from lithiumscope.model_2.eda.pipeline import record_training_eda
     if prepared is None:
@@ -218,6 +232,10 @@ def run_model_2_competition(
         index=False,
     )
 
+    if refinement is not None and (set(candidates.algorithm)!=set(algorithms) or evidence_status["state"]!="complete"):
+        export_csv_workbook(context.exports/"model_2_results.xlsx",context.tables.glob("*.csv"),strict=False)
+        context.tracker.set_state(RunState.PARTIAL,failed_algorithms=failed,reason="Incomplete paired refinement evidence")
+        return CompetitionOutcome(context.root,ranking,None,[],failed)
     if candidates.empty:
         logger.error("No eligible M2 candidate: %s", context.run_id)
         export_csv_workbook(
@@ -236,4 +254,9 @@ def run_model_2_competition(
         context.figures / "competition_roc_auc.png",
     )
 
-    return finalize_winner(cfg, context, device, data, manifests, options, evidence, ranking, candidates)
+    refinement_report=None
+    if refinement is not None:
+        from lithiumscope.model_2.fine_tuning.execution import compare
+        refinement_report=compare(context,refinement,data,manifest_path,candidates,cfg)
+    return finalize_winner(cfg, context, device, data, manifests, options, evidence, ranking, candidates,
+        **({"refinement_report":refinement_report} if refinement_report is not None else {}))
