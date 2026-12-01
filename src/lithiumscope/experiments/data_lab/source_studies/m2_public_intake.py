@@ -15,6 +15,7 @@ GARD_RECORD="https://zenodo.org/records/3359791/files/"
 GARD_FILES={"sample.csv":("2dc3b1880c626be8637828f326102eec",300_000_000),
             "trace.csv":("1458d9be1bee02b5da1aa22d915e5520",125_000_000)}
 MCGEE_DOI="10.60520/IEDA/113990"
+MCGEE_SUPPLEMENT="https://www.jvolcanica.org/ojs/index.php/volcanica/article/view/353/606"
 
 
 def acquire(url,path,limit,md5=None):
@@ -113,8 +114,11 @@ def acquire_public(key,directory,historical):
     if isinstance(urls,str):
         urls=[urls]
     candidates=[u for u in urls if isinstance(u,str) and u.startswith("https://") and u.split("?")[0].lower().endswith((".csv",".xlsx",".xls",".zip"))]
-    originals=[meta]
-    for i,url in enumerate(candidates[:3]):
+    # Publisher's verified supplementary spreadsheet (article DOI 10.30909/vol/kotd5867).
+    # Download separately from DataCite contentUrl; do not infer column units or sample joins.
+    supplement=acquire(MCGEE_SUPPLEMENT,directory/"publisher_supplement_1.xlsx",30_000_000)
+    originals=[meta,supplement]
+    for i,url in enumerate(candidates[:2]):
         suffix=Path(url.split("?")[0]).suffix.lower()
         originals.append(acquire(url,directory/f"original_{i}{suffix}",30_000_000))
     inventory={}
@@ -123,10 +127,12 @@ def acquire_public(key,directory,historical):
             inventory[path.name]=list(pd.read_csv(path,nrows=0).columns)
         elif path.suffix in (".xls",".xlsx"):
             with pd.ExcelFile(path) as book:
-                inventory[path.name]=book.sheet_names
+                inventory[path.name]={sheet:book.parse(sheet,header=None,nrows=12).fillna("").astype(str).values.tolist()
+                                      for sheet in book.sheet_names}
         else:
             import zipfile
             with zipfile.ZipFile(path) as archive:
                 inventory[path.name]=archive.namelist()
-    write_json(directory/"source_inventory.json",{"doi":MCGEE_DOI,"landing_url":record.get("url"),"files":inventory,"content_urls":urls})
+    write_json(directory/"source_inventory.json",{"doi":MCGEE_DOI,"landing_url":record.get("url"),"files":inventory,"content_urls":urls,"publisher_supplement":MCGEE_SUPPLEMENT,
+                "publisher_article_doi":"10.30909/vol/kotd5867"})
     raise FileNotFoundError("McGee original schema / linked Li and coordinates require explicit review; see source_inventory.json")

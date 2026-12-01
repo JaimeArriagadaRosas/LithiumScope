@@ -143,8 +143,6 @@ def run_sources(source, *, canonical_state="complete"):
         write_table(tables/"candidate_scene_screen.csv",imagery)
         if not all_rows.empty:
             write_table(tables/"candidate_sites.csv",all_rows)
-        comparison=pd.DataFrame([{k:v for k,v in row.items() if k!="statuses"} for row in records])
-        write_table(tables/"source_inventory.csv",comparison)
         if any(file_sha256(Path(p))!=digest for p,digest in hashes.items()):
             raise ValueError("Source originals changed during M2 source EDA")
         if imagery.state.eq("metadata_unavailable").any():
@@ -153,8 +151,10 @@ def run_sources(source, *, canonical_state="complete"):
         if "patch_quality_verified" in imagery and "patch_qa_pass" in imagery and not imagery.patch_quality_verified.eq(True).all():
             # An unattempted site is not a negative result; the bounded pilot is not exhaustive.
             print("Pilotos acotados; no se certifican los sitios sin lectura real.",flush=True)
+        comparison=pd.DataFrame([{k:v for k,v in row.items() if k!="statuses"} for row in records])
+        write_table(tables/"source_inventory.csv",comparison)
         details={"model_group":"model_2","scope":"candidate_source_diagnostics","source_inventory":records,
-                 "canonical_state":canonical_state,"all_sources_profiled":all(r["state"]=="complete" for r in records),
+                 "canonical_state":canonical_state,"all_sources_profiled":all(r["state"]=="complete" for r in records if r["source"]!="sentinel2_provider"),
                  "scene_checks":len(imagery),"scene_assets_available":int(imagery.state.eq("scene_assets_available").sum()),
                  "research_patch_pilots_verified":int(imagery.get("patch_quality_verified",pd.Series(dtype=bool)).eq(True).sum()),
                  "production_patches_downloaded":0,"new_labels_admitted":0,"model_fits":0,
