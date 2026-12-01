@@ -57,15 +57,18 @@ def finalize_reports(manifest_path,source_tables,output,*,root=PROJECT_ROOT,stri
             encoding="utf-8")
         if strict:raise
         return status
+    targeted=(manifest_path.parent/"quality.csv").is_file() and manifest_path.name=="prepared_manifest.csv"
+    if targeted:
+        from lithiumscope.model_2.preparation.targeted.reports import prepared_science_report
     tasks={
         "old_release_comparison":lambda:fixed_old_release_comparison(
             root,source,folds,scores,output),
-        "scientific_diagnostics":lambda:science_report(
-            root,source,folds,labels,scores,output),
+        "scientific_diagnostics":lambda:(prepared_science_report(manifest_path,source,folds,labels,scores,output)
+            if targeted else science_report(root,source,folds,labels,scores,output)),
         "three_zone":lambda:three_zone_report(
             manifest_path,folds,labels,scores,output),
-        "competition_diagnostics":lambda:diagnostic_report(
-            manifest_path,source_tables,output,root=root),
+        "competition_diagnostics":lambda:(prepared_science_report(manifest_path,source,folds,labels,scores,output)
+            if targeted else diagnostic_report(manifest_path,source_tables,output,root=root)),
     }
     for name,task in tasks.items():
         try:

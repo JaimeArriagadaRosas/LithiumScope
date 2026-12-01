@@ -56,29 +56,31 @@ def column(columns,names):
 def gard_subset(sample,trace,historical):
     sh=pd.read_csv(sample,nrows=0).columns
     th=pd.read_csv(trace,nrows=0).columns
-    sid=column(sh,("sample_id","id"))
-    tid=column(th,("sample_id","id"))
+    sid=column(sh,("sample_id",))
+    foreign=column(sh,("trace_id",))
+    tid=column(th,("trace_id",))
     lat=column(sh,("latitude","lat"))
     lon=column(sh,("longitude","lon","long"))
     li=column(th,("li","li_ppm","li (ppm)","li(ppm)"))
-    if None in (sid,tid,lat,lon,li):
+    if None in (sid,foreign,tid,lat,lon,li):
         raise ValueError("Unrecognised Gard sample/trace schema: explicit join and ppm review required")
-    if sid=="id" and tid=="id":
-        raise ValueError("Ambiguous Gard relation: require sample_id foreign key")
-    optional={k:column(sh,v) for k,v in {"material":("rock_name","rockname","rock_type","rocktype"),
-        "publication":("ref_id","reference","doi"),"method":("method","method_id")}.items()}
+    # Gard et al. (2019), Fig. 1 / Table 1: sample.trace_id -> trace.trace_id.
+    optional={k:column(sh,v) for k,v in {"material":("material",),"lithology":("rock_name","rockname","rock_type","rocktype"),
+        "publication":("ref_id","reference","doi"),"method":("method","method_id"),"rock_origin":("rock_origin",),
+        "depth":("depth",),"location_precision":("loc_prec",),"datum":("datum",)}.items()}
     # Expanded regional envelope is review-only; final ordinary pilot stays inside historical envelope.
     bounds=(historical.latitude.min()-3,historical.latitude.max()+3,historical.longitude.min()-3,historical.longitude.max()+3)
     parts=[]
-    for chunk in pd.read_csv(sample,usecols=list(dict.fromkeys([sid,lat,lon,*[v for v in optional.values() if v is not None]])),
-                             chunksize=50000,dtype={sid:str},low_memory=False):
+    for chunk in pd.read_csv(sample,usecols=list(dict.fromkeys([sid,foreign,lat,lon,*[v for v in optional.values() if v is not None]])),
+                             chunksize=50000,dtype={sid:str,foreign:str},low_memory=False):
         y=pd.to_numeric(chunk[lat],errors="coerce")
         x=pd.to_numeric(chunk[lon],errors="coerce")
         parts.append(chunk.loc[y.between(*bounds[:2]) & x.between(*bounds[2:])])
     sites=pd.concat(parts,ignore_index=True)
     if sites[sid].duplicated().any() or sites[sid].isna().any():
         raise ValueError("Gard sample keys not unique")
-    ids=set(sites[sid])
+    sites=sites.loc[sites[foreign].notna()].copy()
+    ids=set(sites[foreign])
     measures=[]
     for chunk in pd.read_csv(trace,usecols=[tid,li],dtype={tid:str},chunksize=100000):
         measures.append(chunk.loc[chunk[tid].isin(ids)])
@@ -86,8 +88,8 @@ def gard_subset(sample,trace,historical):
     if values[tid].duplicated().any():
         raise ValueError("Gard trace keys not unique; review replicate measurements")
     # The published trace table is in ppm; source-specific method still requires review.
-    merged=sites.rename(columns={sid:"sample_id",lat:"latitude",lon:"longitude",**{v:k for k,v in optional.items() if v is not None}})
-    merged=merged.merge(values.rename(columns={tid:"sample_id",li:"li_ppm"}),on="sample_id",validate="one_to_one")
+    merged=sites.rename(columns={sid:"sample_id",foreign:"trace_id",lat:"latitude",lon:"longitude",**{v:k for k,v in optional.items() if v is not None}})
+    merged=merged.merge(values.rename(columns={tid:"trace_id",li:"li_ppm"}),on="trace_id",validate="many_to_one")
     return merged.loc[pd.to_numeric(merged.li_ppm,errors="coerce").notna()].copy()
 
 

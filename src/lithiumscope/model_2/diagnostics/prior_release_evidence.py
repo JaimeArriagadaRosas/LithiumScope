@@ -18,8 +18,8 @@ EXPECTED_OLD_METADATA_SHA256="0ada24faf0b33cbc8ebbf721671f6e60bcf476db801d0184ca
 
 
 def fixed_old_release_comparison(root,manifest,folds,scores,output):
-    if len(manifest) not in (706,783):
-        raise ValueError("Historical release comparison requires its frozen 706/783 cohort")
+    if len(manifest)<706:
+        raise ValueError("Historical release comparison requires the preserved 706-row prefix")
     if file_sha256(root/OLD_OOF)!=EXPECTED_OLD_REFERENCE_SHA256:
         raise ValueError("Saved prior-release-protocol prediction source has changed")
     if file_sha256(root/OLD_META)!=EXPECTED_OLD_METADATA_SHA256:
@@ -79,7 +79,7 @@ def fixed_old_release_comparison(root,manifest,folds,scores,output):
         "fixed_old_release_Li_cutoff_ppm":cutoff,
         "historical_heldout":706,"same_test_cases":True,"same_folds":True,
         "old_training_706_historical":True,
-        "new_training_includes_77_provisional_georoc":len(manifest)>706,
+        "new_training_provisional_georoc_count":len(manifest)-706,
         "new_training_uses_original_706_source_only":len(manifest)==706,
         "train_sets_and_fold_thresholds_are_not_identical":len(manifest)>706,
         "other_train_only_quality_and_optimization_policies_may_differ":True,
@@ -95,7 +95,7 @@ def fixed_old_release_comparison(root,manifest,folds,scores,output):
             "**Referencia reconstruida**, no evaluacion del mismo artefacto publicado.",
             "Los 706 casos y folds historicos son identicos, con corte Li fijo de "+
             str(cutoff)+" ppm. Fuente nueva: "+str(len(manifest))+ " registros.",
-            ("El nuevo conjunto incluye 77 GEOROC provisionales."
+            (f"El nuevo conjunto incluye {len(manifest)-706} GEOROC provisionales."
              if len(manifest)>706 else
              "El nuevo conjunto usa solo las 706 muestras historicas; "
              "QA train-only y optimizacion pueden diferir del release."),

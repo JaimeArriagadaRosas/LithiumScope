@@ -67,6 +67,9 @@ def prepare(group,source):
     if group == "model_1":
         from .preparation.runner import run
         return run(source)
+    if group=="model_2" and load_config(group)["training"].get("targeted_preparation",{}).get("enabled"):
+        from lithiumscope.model_2.preparation.targeted.runner import run
+        return run(source)
     from lithiumscope.experiments.generalization.prepared import prepare_version
     from lithiumscope.experiments.generalization.preflight import prepare_treatments, require_treatments, show_treatments
     evidence=existing_eda(group,source)

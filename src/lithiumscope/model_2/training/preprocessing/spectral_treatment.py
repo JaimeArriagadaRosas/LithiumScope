@@ -11,12 +11,12 @@ from sklearn.preprocessing import StandardScaler
 
 PROFILE="spectral_refinement_v1"
 OPTIONS={
-    "random_forest":("v4","v3_126"),
-    "extra_trees":("v4","v3_126"),
-    "hist_gradient_boosting":("v4",),
-    "xgboost":("v4","kbest48"),
-    "catboost":("v4","kbest48"),
-    "svm_rbf":("v4","v3_126"),
+    "random_forest":("v4","v3_126","v4_deduplicated"),
+    "extra_trees":("v4","v3_126","v4_deduplicated"),
+    "hist_gradient_boosting":("v4","v4_deduplicated"),
+    "xgboost":("v4","kbest48","v4_deduplicated"),
+    "catboost":("v4","kbest48","v4_deduplicated"),
+    "svm_rbf":("v4","v3_126","v4_deduplicated"),
 }
 
 
@@ -25,23 +25,32 @@ class SpectralColumns(TransformerMixin,BaseEstimator):
         self.representation=representation
 
     def fit(self,X,y=None):
-        if self.representation not in {"v4","v3_126","kbest48"}:
+        if self.representation not in {"v4","v3_126","kbest48","v4_deduplicated"}:
             raise ValueError("Unknown spectral treatment")
         if not hasattr(X,"columns") or X.shape[1]!=170 or not X.columns.is_unique:
             raise ValueError("Spectral treatment requires the verified ordered V4 matrix")
         self.feature_names_in_=np.asarray(X.columns,dtype=object)
         self.n_features_in_=170
+        if self.representation=="v4_deduplicated":
+            from lithiumscope.model_2.preparation.targeted.treatments import ALIASES
+            if not set(ALIASES)<=set(X.columns):
+                raise ValueError("Missing canonical spectral aliases")
+            self.selected_names_=np.asarray([name for name in X.columns if name not in ALIASES],dtype=object)
         return self
 
     def transform(self,X):
         if not hasattr(X,"columns") or list(X.columns)!=list(self.feature_names_in_):
             raise ValueError("Spectral inference schema differs from fitted V4 contract")
         result=X.iloc[:,:126] if self.representation=="v3_126" else X
+        if self.representation=="v4_deduplicated":
+            result=X.loc[:,self.selected_names_]
         if not np.isfinite(result.to_numpy(float)).all():
             raise ValueError("Nonfinite verified spectral descriptors")
         return result
 
     def get_feature_names_out(self,input_features=None):
+        if self.representation=="v4_deduplicated":
+            return self.selected_names_
         return self.feature_names_in_[:126] if self.representation=="v3_126" else self.feature_names_in_
 
 

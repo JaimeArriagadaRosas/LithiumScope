@@ -1,0 +1,154 @@
+"""Read immutable local evidence and publish/verify a reusable preparation bundle."""
+from pathlib import Path
+import json
+
+from lithiumscope.core.paths import PROJECT_ROOT, RESULTS_DIR
+from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility import canonical_json_hash
+from lithiumscope.results.eda_artifacts import verify_eda
+from lithiumscope.results.atomic_exports import write_json
+
+import numpy as np
+import pandas as pd
+
+BASE=RESULTS_DIR/"model_2"/"data_preparation"/"targeted"
+REVISION="m2_targeted_v1"
+
+
+def read_json(path):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def workspace_path(value):
+    path=Path(value)
+    if not path.is_absolute():
+        path=PROJECT_ROOT/path
+    if not path.resolve().is_relative_to(PROJECT_ROOT.resolve()):
+        raise ValueError(f"Evidence outside workspace: {value}")
+    return path
+
+
+def relative(path):
+    return Path(path).resolve().relative_to(PROJECT_ROOT.resolve()).as_posix()
+
+
+def inputs(source,cfg):
+    digest=file_sha256(source)
+    if digest!=cfg["training"]["frozen_manifest_sha256"]:
+        raise ValueError("Frozen historical source changed")
+    canonical=None
+    inventory=None
+    for path in sorted((RESULTS_DIR/"model_2"/"eda").glob("eda_*"),reverse=True):
+        try:
+            rec=read_json(path/"manifest.json")
+            previous=rec["effective_config"]
+            previous["training"].pop("targeted_preparation",None)
+            from copy import deepcopy
+            current=deepcopy(cfg)
+            current["training"].pop("targeted_preparation",None)
+            if (rec.get("source_sha256")==digest and rec.get("eda_revision")=="m2_integral_v1"
+                    and previous==current and verify_eda(path,rec["signature"])):
+                canonical=path
+                break
+        except (OSError,ValueError,KeyError,TypeError):
+            continue
+    for path in sorted((RESULTS_DIR/"model_2"/"experiments/data_sources/profiles").glob("eda_*"),reverse=True):
+        try:
+            rec=read_json(path/"manifest.json")
+            if (rec.get("scope")=="candidate_source_diagnostics" and rec.get("canonical_state")=="complete"
+                    and rec.get("scene_assets_available",0)>0
+                    and "tables/cross_source_near_site_review.csv" in rec["artifacts"]
+                    and verify_eda(path,rec["signature"])):
+                # Recheck every actual source table; do not use a stale derived inventory.
+                if any(file_sha256(workspace_path(p))!=v for p,v in rec["source_hashes"].items()):
+                    continue
+                if digest not in rec["source_hashes"].values():
+                    continue
+                inventory=path
+                break
+        except (OSError,ValueError,KeyError,TypeError):
+            continue
+    if canonical is None or inventory is None:
+        raise FileNotFoundError("Ejecute 5 > 1 > 2: falta EDA íntegro compatible de M2 y fuentes")
+    return canonical,inventory
+
+
+def code_identity():
+    from importlib.metadata import version
+    # Bind the preparation implementation and the exact image extraction contract.
+    from lithiumscope.model_2.preparation.features import spectral,rededge
+    from lithiumscope.model_2.preparation import image_preprocessing
+    from lithiumscope.experiments.data_lab.source_studies import m2_imagery_screen,m2_patch_pilot,m2_public_intake
+    files=[*Path(__file__).parent.glob("*.py"),*[Path(x.__file__) for x in (
+        spectral,rededge,image_preprocessing,m2_imagery_screen,m2_patch_pilot,m2_public_intake)]]
+    return canonical_json_hash({"code":{p.name:file_sha256(p) for p in sorted(files)},
+        "versions":{n:version(n) for n in ("numpy","pandas","scikit-learn","rasterio")}})
+
+
+def key_for(source,cfg,canonical,inventory):
+    return canonical_json_hash({"revision":REVISION,"config":cfg,"source":file_sha256(source),
+        "canonical":file_sha256(canonical/"manifest.json"),"inventory":file_sha256(inventory/"manifest.json"),
+        "implementation":code_identity()})
+
+
+def verify_bundle(directory,source,cfg,*,expected_key=None):
+    directory=Path(directory)
+    if not directory.resolve().is_relative_to(BASE.resolve()) or directory.is_symlink():
+        raise ValueError("Unregistered prepared M2 bundle")
+    rec=read_json(directory/"manifest.json")
+    if (rec.get("state")!="complete" or rec.get("revision")!=REVISION or
+            rec.get("source_sha256")!=file_sha256(source) or rec.get("config_sha256")!=canonical_json_hash(cfg)
+            or rec.get("code_identity")!=code_identity() or
+            (expected_key is not None and rec.get("key")!=expected_key)):
+        raise ValueError("M2 prepared data incompatible; run 5 > 2 > 2")
+    for name,digest in rec["artifacts"].items():
+        path=directory/name
+        if path.is_symlink() or not path.resolve().is_relative_to(directory.resolve()) or file_sha256(path)!=digest:
+            raise ValueError(f"M2 prepared artifact changed: {name}")
+    for name,digest in rec["upstream_hashes"].items():
+        if file_sha256(workspace_path(name))!=digest:
+            raise ValueError(f"M2 prepared upstream changed: {name}")
+    source_frame=pd.read_csv(source)
+    manifest=pd.read_csv(directory/"prepared_manifest.csv")
+    frame=pd.read_csv(directory/"training_v4_170.csv")
+    qa=pd.read_csv(directory/"quality.csv")
+    n=len(source_frame)
+    if (len(manifest)!=len(frame) or len(frame)!=len(qa) or len(manifest)!=rec["rows"]
+            or manifest.sample_id.duplicated().any() or list(manifest.sample_id)!=list(qa.sample_id)
+            or list(frame.columns)!=["Li_icpms","spatial_group",*rec["features"]]
+            or len(rec["features"])!=170 or not np.isfinite(frame[rec["features"]].to_numpy(float)).all()
+            or not np.array_equal(frame.Li_icpms,manifest.Li_icpms)
+            or list(frame.spatial_group)!=list(manifest.spatial_group)
+            or not manifest.iloc[:n][["sample_id","Li_icpms","spatial_group","latitude","longitude"]].reset_index(drop=True).equals(
+                source_frame[["sample_id","Li_icpms","spatial_group","latitude","longitude"]].reset_index(drop=True))
+            or not qa.train_eligible.isin([True,False]).all()):
+        raise ValueError("M2 prepared sample/feature/QA alignment failed")
+    return rec,frame,qa
+
+
+def require_ready(source,cfg):
+    pointer=BASE/"latest.json"
+    if not pointer.is_file():
+        raise FileNotFoundError("Prepare primero M2: menú 5 > 2 > 2")
+    record=read_json(pointer)
+    name=record["directory"]
+    if Path(name).name!=name or not name.startswith("preparation_"):
+        raise ValueError("Invalid M2 preparation pointer")
+    directory=BASE/name
+    if file_sha256(directory/"manifest.json")!=record["manifest_sha256"]:
+        raise ValueError("M2 preparation pointer integrity mismatch")
+    verify_bundle(directory,source,cfg,expected_key=record["key"])
+    return directory
+
+
+def seal(directory,source,cfg,key,details,upstream):
+    artifacts={p.relative_to(directory).as_posix():file_sha256(p)
+        for p in sorted(directory.rglob("*")) if p.is_file() and p.name!="manifest.json"}
+    record={"state":"complete","revision":REVISION,"key":key,"source_sha256":file_sha256(source),
+        "config_sha256":canonical_json_hash(cfg),"code_identity":code_identity(),"artifacts":artifacts,
+        "upstream_hashes":upstream,**details}
+    write_json(directory/"manifest.json",record)
+    verify_bundle(directory,source,cfg,expected_key=key)
+    write_json(BASE/"latest.json",{"directory":directory.name,"key":key,
+        "manifest_sha256":file_sha256(directory/"manifest.json")})
+    return record

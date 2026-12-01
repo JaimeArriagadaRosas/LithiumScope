@@ -144,6 +144,7 @@ def make_anchored_scientific_folds(
     baseline_count: int,
     quantile: float = .75,
     fixed_threshold_ppm: float | None = None,
+    allow_existing_groups: bool = False,
 ) -> list[ScientificFold]:
     """Preserve exactly the historical 706-row outer tests and their labels.
 
@@ -164,9 +165,18 @@ def make_anchored_scientific_folds(
         raise ValueError("At least two legacy fold manifests required")
     baseline_set = set(group_values.iloc[:baseline_count])
     new_groups = sorted(set(group_values.iloc[baseline_count:]))
-    if baseline_set.intersection(new_groups):
+    shared=baseline_set.intersection(new_groups)
+    if shared and not allow_existing_groups:
         raise ValueError("GEOROC expansion overlaps a historical spatial group")
-    assignment = {group: index % n_folds for index, group in enumerate(new_groups)}
+    assignment = {group: index % n_folds for index, group in enumerate(g for g in new_groups if g not in shared)}
+    if shared:
+        for index, record in enumerate(legacy_folds):
+            for group in set(group_values.iloc[record["test_indices"]]) & shared:
+                if group in assignment:
+                    raise ValueError("Historical group spans multiple folds")
+                assignment[group]=index
+        if not shared<=set(assignment):
+            raise ValueError("Unassigned shared historical group")
     extra = np.arange(baseline_count,len(values))
     seen_old = set()
     seen_new = set()

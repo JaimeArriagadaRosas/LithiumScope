@@ -43,6 +43,13 @@ def run_model_2_competition(
             raise ValueError(
                 "M2 historical-only mode requires the frozen 706-row manifest"
             )
+    prepared = None
+    original_manifest = manifest_path
+    if cfg["training"].get("targeted_preparation",{}).get("enabled"):
+        from lithiumscope.model_2.preparation.targeted.evidence import require_ready
+        prepared=require_ready(original_manifest,cfg)
+        manifest_path=prepared/"prepared_manifest.csv"
+        print(f"[OK] Preparación M2 verificada y reutilizada: {prepared}",flush=True)
     from lithiumscope.model_2.validation.configuration import validate_canonical_config
     effective_config=validate_canonical_config(cfg)
     app_cfg = load_config("app")
@@ -73,7 +80,11 @@ def run_model_2_competition(
     from lithiumscope.model_2.preparation.features.v4_inputs import (
         build_scientific_training_signature,
     )
-    signature = build_scientific_training_signature(manifest_path, cfg)
+    signature = build_scientific_training_signature(original_manifest, cfg)
+    if prepared is not None:
+        from lithiumscope.core.hashing import file_sha256
+        from lithiumscope.core.reproducibility import canonical_json_hash
+        signature=canonical_json_hash({"original":signature,"prepared":file_sha256(prepared/"manifest.json")})
     context = RunContext.create(
         "model_2",
         training_signature=signature,
@@ -111,11 +122,15 @@ def run_model_2_competition(
     (context.manifests/"effective_configuration.json").write_text(json.dumps(effective_config,indent=2),encoding="utf-8")
     get_shutdown_manager().register_cleanup(context.tracker.cancel_if_active)
 
-    data = prepare_scientific_data(cfg, context, fixed_threshold, lithium_column, manifest_path, q, requested_folds, seed, spatial_group_column)
+    data = prepare_scientific_data(cfg, context, fixed_threshold, lithium_column, manifest_path, q, requested_folds, seed, spatial_group_column,prepared=prepared)
     options = CompetitionOptions(fixed_threshold, inner_folds, lithium_column, manifest_path, optimization_cfg, q, seed)
 
     from lithiumscope.model_2.eda.pipeline import record_training_eda
-    record_training_eda(manifest_path, data.frame, cfg, data.scientific_folds, data.quality_mask, context)
+    if prepared is None:
+        record_training_eda(manifest_path, data.frame, cfg, data.scientific_folds, data.quality_mask, context)
+    else:
+        context.tracker.event("prepared_data_reused",preparation_id=prepared.name)
+        (context.manifests/"targeted_preparation.json").write_bytes((prepared/"manifest.json").read_bytes())
     manifests = prepare_scientific_manifests(context, data, options)
     baseline = manifests.baseline
     y = data.y

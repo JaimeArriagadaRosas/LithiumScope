@@ -6,7 +6,7 @@ from lithiumscope.core.logging.session import get_logger
 
 
 def prepare_scientific_data(
-    cfg, context, fixed_threshold, lithium_column, manifest_path, q, requested_folds, seed, spatial_group_column
+    cfg, context, fixed_threshold, lithium_column, manifest_path, q, requested_folds, seed, spatial_group_column, *, prepared=None
 ):
     from lithiumscope.core.paths import PROJECT_ROOT
     from lithiumscope.core.hashing import file_sha256
@@ -28,7 +28,12 @@ def prepare_scientific_data(
     logger = get_logger("model_2.scientific_data")
     logger.info("Preparing scientific M2 data: %s", manifest_path)
     v4 = spectral_v4_enabled(cfg)
-    frame = load_spectral_v4_training_frame(manifest_path, cfg) if v4 else load_model_2_training_frame(manifest_path)
+    if prepared is None:
+        frame = load_spectral_v4_training_frame(manifest_path, cfg) if v4 else load_model_2_training_frame(manifest_path)
+    else:
+        from lithiumscope.model_2.preparation.targeted.evidence import verify_bundle
+        frozen=PROJECT_ROOT/cfg["training"]["manifest_path"]
+        prepared_record,frame,prepared_qa=verify_bundle(prepared,frozen,cfg)
     # Full-data target threshold is reserved for the final fitted model.
     # Evaluation labels are defined independently in each outer training fold.
     threshold = float(fixed_threshold) if fixed_threshold is not None else float(frame[lithium_column].quantile(q))
@@ -42,7 +47,13 @@ def prepare_scientific_data(
         "training_eligible": len(frame),
         "training_excluded": 0,
     }
-    if bool(quality_cfg.get("enabled", False)):
+    if prepared is not None:
+        quality_mask=prepared_qa.train_eligible.to_numpy(bool)
+        quality_audit={"enabled":True,"manifest_rows":len(frame),"training_eligible":int(quality_mask.sum()),
+            "training_excluded":int((~quality_mask).sum()),"policy":"prepared_QA95_train_only",
+            "all_outer_test_retained":True,"preparation_id":prepared.name}
+        (context.manifests/"train_only_quality_policy.json").write_text(json.dumps(quality_audit,indent=2),encoding="utf-8")
+    elif bool(quality_cfg.get("enabled", False)):
         inventory = PROJECT_ROOT / str(quality_cfg["inventory_path"])
         quality_mask, quality_audit = training_quality_mask(
             manifest_path,
@@ -60,7 +71,7 @@ def prepare_scientific_data(
             "observaciones elegibles, sin eliminar ninguna observación TEST.",
             flush=True,
         )
-    if v4:
+    if v4 and prepared is None:
         if quality_mask is None:
             raise ValueError("M2 v4 requires TRAIN-only spectral QA95 enabled")
         quality_mask, quality_audit = combine_v4_quality_mask(
@@ -86,7 +97,7 @@ def prepare_scientific_data(
     anchor = cfg["validation"].get("anchor_legacy", {})
     legacy_manifest = PROJECT_ROOT / str(cfg["training"]["manifest_path"])
     extended_manifest = manifest_path.resolve() != legacy_manifest.resolve()
-    if extended_manifest and bool(anchor.get("enabled", False)):
+    if extended_manifest and len(frame)>int(cfg["training"]["frozen_expected_rows"]) and bool(anchor.get("enabled", False)):
         old_sha = str(cfg["training"]["frozen_manifest_sha256"])
         if file_sha256(legacy_manifest) != old_sha:
             raise RuntimeError("M2 frozen historical reference dataset changed")
@@ -119,6 +130,7 @@ def prepare_scientific_data(
             groups,
             historic_splits,
             baseline_count=baseline_count,
+            allow_existing_groups=prepared is not None,
             quantile=q,
             fixed_threshold_ppm=fixed_threshold,
         )
@@ -132,6 +144,11 @@ def prepare_scientific_data(
             quantile=q,
             fixed_threshold_ppm=fixed_threshold,
         )
+    if prepared is not None:
+        expected=json.loads((prepared/"folds.json").read_text(encoding="utf-8"))
+        for f,r in zip(scientific_folds,expected,strict=True):
+            if f.train_idx.tolist()!=r["train_indices"] or f.test_idx.tolist()!=r["test_indices"] or f.label_threshold_ppm!=r["label_threshold_ppm"]:
+                raise ValueError("Prepared and training spatial partitions differ")
     from lithiumscope.core.scientific.spatial_audit import audit_spatial_folds
     spatial_source = pd.read_csv(manifest_path)
     distance, nearest = audit_spatial_folds(spatial_source, groups,
