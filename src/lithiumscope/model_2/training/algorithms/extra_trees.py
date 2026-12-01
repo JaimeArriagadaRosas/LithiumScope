@@ -34,9 +34,9 @@ def optuna_space(trial) -> dict:
     }
 
 
-def optuna_space_regularized_v2(trial) -> dict:
+def optuna_space_regularized_v2(trial, *, include_class_weight=True) -> dict:
     """Class-balance diagnostic available to Extra Trees as well as RF."""
-    return {
+    params = {
         "n_estimators": trial.suggest_int("n_estimators", 250, 650),
         "max_depth": trial.suggest_categorical(
             "max_depth", [6, 8, 10, 12]
@@ -45,7 +45,7 @@ def optuna_space_regularized_v2(trial) -> dict:
         "max_features": trial.suggest_categorical(
             "max_features", ["sqrt", "log2", 0.5]
         ),
-        "class_weight": trial.suggest_categorical(
-            "class_weight", [None, "balanced"]
-        ),
     }
+    if include_class_weight:
+        params["class_weight"]=trial.suggest_categorical("class_weight",[None,"balanced"])
+    return params

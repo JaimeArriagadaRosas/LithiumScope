@@ -75,14 +75,28 @@ def create_model(
     *,
     calibrated: bool = True,
     calibration_cv=None,
+    row_context=None,
 ):
     params = dict(params or {})
     spec = get_algorithm(name)
     spectral = params.pop("spectral_treatment", None)
+    population = params.pop("population_treatment", None)
+    if population is not None:
+        from lithiumscope.model_2.training.preprocessing.population_treatment import POPULATIONS,REPRESENTATIONS
+        if population not in POPULATIONS or spectral not in REPRESENTATIONS or row_context is None:
+            raise ValueError("Invalid targeted M2 treatment contract")
+        # Class balancing is not silently multiplied by the spatial weights.
+        if name in {"random_forest","extra_trees","hist_gradient_boosting","svm_rbf"}:
+            params["class_weight"]=None
     if spectral is not None:
         from lithiumscope.model_2.training.preprocessing.spectral_treatment import spectral_pipeline
         base=create_model(name,device,seed,params,calibrated=False)
+        if population is not None and name=="svm_rbf":
+            base=base.named_steps["model"]  # spectral pipeline already scales each TRAIN
         estimator=spectral_pipeline(base,name,spectral,seed)
+        if population is not None:
+            from lithiumscope.model_2.training.preprocessing.population_treatment import SiteGroupPipeline
+            estimator=SiteGroupPipeline(estimator.steps,context=row_context,population=population)
         # Preprocessing is inside each calibration split, not fitted beforehand.
         if name=="svm_rbf" and calibrated:
             if calibration_cv is None:

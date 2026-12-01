@@ -56,6 +56,8 @@ def optimize_classifier_with_optuna(
     fixed_threshold_ppm: float | None = None,
     groups=None,
     device=None,
+    targeted_startup=False,
+    row_context=None,
 ) -> dict:
     try:
         import optuna
@@ -67,6 +69,10 @@ def optimize_classifier_with_optuna(
         ) from exc
 
     optuna.logging.set_verbosity(optuna.logging.WARNING)
+    if targeted_startup:
+        if n_trials<4 or row_context is None:
+            raise ValueError("Targeted search requires four startup trials and row identities")
+        startup_trials=max(4,startup_trials)
     pruner = (
         optuna.pruners.MedianPruner(
             n_startup_trials=max(1, startup_trials),
@@ -87,7 +93,8 @@ def optimize_classifier_with_optuna(
         seed=random_seed, budget=n_trials, pruning=[pruning_enabled,startup_trials,warmup_folds],
         direction="maximize", parameter_space=parameter_space, estimator_factory=estimator_factory,
         model_group="model_2", execution=execution, extra={"lithium_values": None if lithium_values is None else np.asarray(lithium_values).tolist(),
-                                     "label_quantile":label_quantile,"fixed_threshold_ppm":fixed_threshold_ppm})
+                                     "label_quantile":label_quantile,"fixed_threshold_ppm":fixed_threshold_ppm,
+                                     **({"targeted_startup":"four_matched_v1","row_context":row_context} if targeted_startup else {})})
     prepared_splits = []
     if lithium_values is not None:
         inner_lithium = np.asarray(lithium_values, dtype=float)
@@ -139,7 +146,8 @@ def optimize_classifier_with_optuna(
         storage=storage,
         study_name=study_name,
         load_if_exists=bool(storage and study_name),
-        sampler=TPESampler(seed=random_seed),
+        sampler=(__import__("lithiumscope.model_2.training.optimization.treatment_sampler",fromlist=["make_sampler"]).make_sampler(random_seed)
+                 if targeted_startup else TPESampler(seed=random_seed)),
         pruner=pruner,
     )
 

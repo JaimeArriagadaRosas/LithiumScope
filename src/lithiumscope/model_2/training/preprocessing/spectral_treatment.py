@@ -85,7 +85,7 @@ def spectral_pipeline(estimator,algorithm,representation,seed):
     return Pipeline(steps)
 
 
-def refinement_search_space(algorithm,base):
+def refinement_search_space(algorithm,base,*,targeted=False):
     if algorithm not in OPTIONS:
         raise ValueError("Unknown spectral refinement family")
 
@@ -113,10 +113,15 @@ def refinement_search_space(algorithm,base):
                     "l2_leaf_reg":trial.suggest_float("l2_leaf_reg",1.,20.,log=True)}
         elif algorithm=="svm_rbf":
             params={"C":trial.suggest_float("C",.1,5.,log=True),
-                    "gamma":trial.suggest_categorical("gamma",["scale",.0001,.001,.01,.05]),
-                    "class_weight":trial.suggest_categorical("class_weight",[None,"balanced"])}
+                    "gamma":trial.suggest_categorical("gamma",["scale",.0001,.001,.01,.05])}
+            if not targeted:
+                params["class_weight"]=trial.suggest_categorical("class_weight",[None,"balanced"])
         else:
             params=base(trial)
+        if targeted:
+            from lithiumscope.model_2.training.preprocessing.population_treatment import POPULATIONS,REPRESENTATIONS
+            return {**params,"spectral_treatment":trial.suggest_categorical("spectral_treatment",list(REPRESENTATIONS)),
+                    "population_treatment":trial.suggest_categorical("population_treatment",list(POPULATIONS))}
         return {**params,"spectral_treatment":trial.suggest_categorical("spectral_treatment",list(OPTIONS[algorithm]))}
     return space
 
