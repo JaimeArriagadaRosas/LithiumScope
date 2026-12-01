@@ -41,5 +41,5 @@ def render_profiles(directory,frame,target,tables):
         else:
             ax.plot(table.threshold_ppm,table.positive,marker="o")
         ax.set(xlabel=xlabel,ylabel=ylabel,title=title)
-        fig.tight_layout()
+        # _figure already uses constrained layout; do not switch engines.
         fig.savefig(directory/(name+".png"),dpi=140)

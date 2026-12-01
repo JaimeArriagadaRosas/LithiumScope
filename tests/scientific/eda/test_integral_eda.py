@@ -1,6 +1,7 @@
 from functools import partial
 import json
 import pandas as pd
+import pytest
 
 from lithiumscope.model_1.eda.pipeline import run_eda as run_m1
 from lithiumscope.model_2.eda.pipeline import run_eda as run_m2
@@ -46,6 +47,7 @@ def test_m1_eda_reuses_preparation_and_audits_exclusions(tmp_path, monkeypatch):
     assert data.read_bytes() == original
 
 
+@pytest.mark.filterwarnings("error:The figure layout has changed to tight:UserWarning")
 def test_m2_eda_preserves_manifest_identity_and_reports_quality(tmp_path, monkeypatch):
     from lithiumscope.model_2.eda import pipeline
     from lithiumscope.results.organization.layout import source_reference
