@@ -17,12 +17,13 @@ from .data import PreparedCohort
 from .fit import Arm,BUDGET,base_arms,evaluate
 from .selection import run_inner
 from .learning import learning_curves
+from .console import TreatmentConsole, scientific_runner_hash
 
 
 def _signature(cohort,cfg,algorithms,device):
     from lithiumscope.model_2.training import factory
     from lithiumscope.experiments.generalization import arms
-    code=[*Path(__file__).parent.glob("*.py"),Path(factory.__file__),Path(arms.__file__),
+    code=[*(p for p in Path(__file__).parent.glob("*.py") if p.name!="console.py"),Path(factory.__file__),Path(arms.__file__),
           *(Path(factory.__file__).parent/"algorithms").glob("*.py")]
     packages={}
     for name in ("numpy","pandas","scikit-learn","xgboost","catboost"):
@@ -32,7 +33,7 @@ def _signature(cohort,cfg,algorithms,device):
             packages[name]="missing"
     return canonical_json_hash({"preparation":file_sha256(cohort.directory/"manifest.json"),
         "algorithms":algorithms,"seed":cfg["model"]["random_seed"],"budget":BUDGET,
-        "code":{str(p.parent.name)+"/"+p.name:file_sha256(p) for p in code},
+        "code":{str(p.parent.name)+"/"+p.name:(scientific_runner_hash(p) if p==Path(__file__) else file_sha256(p)) for p in code},
         "packages":packages,"device":device.accelerator,"xgboost_cuda":getattr(device,"xgboost_cuda_available",False),
         "catboost_gpu":getattr(device,"catboost_gpu_available",False)})
 
@@ -49,15 +50,15 @@ def _checkpoint(path,key):
 
 def _run_partition(cohort,parts,algorithm,device,seed,cfg):
     fold=parts[0].fold
-    def progress(arm,part,row):
-        detail=f"AUC={row['roc_auc']:.4f} | AP={row['ap']:.4f} | gap={row['auc_gap']:+.4f}" if row["state"]=="ok" else row.get("reason","bloqueado")
-        print(f"  {algorithm} | fold {fold} | interno {part.inner} | {arm.name} | {detail}",flush=True)
-    inner,ranking=run_inner(cohort,parts,algorithm,device,seed,evaluate,progress)
+    console=TreatmentConsole(len(parts)-1)
+    inner,ranking=run_inner(cohort,parts,algorithm,device,seed,evaluate,console.fit)
+    console.inner_summary(inner,ranking)
     ranks=[{**a.record(),"roc_auc_mean":auc,"ap_mean":ap,"auc_gap_mean":gap,"rank":i}
            for i,(a,auc,ap,gap) in enumerate(ranking,1)]
     outer,predictions,curves=[],[],[]
     winner=ranking[0][0] if ranking else None
     if fold:
+        console.section("VALIDACIÓN EXTERIOR | casos reservados")
         cached={}
         for mode,arm in (("reference",Arm()),("selected_inner",winner)):
             row={"mode":mode,**(arm.record() if arm else {"arm":None})}
@@ -74,11 +75,15 @@ def _run_partition(cohort,parts,algorithm,device,seed,cfg):
             except Exception as exc:
                 row.update(state="failed",reason=str(exc))
             outer.append(row)
-        print(f"  [EXTERIOR] {algorithm} | fold {fold} | seleccionado: {winner.name if winner else 'N/D'}",flush=True)
+            console.outer_result(row)
+        console.outer_delta(outer)
     elif winner is not None:
+        console.section("CURVAS DE APRENDIZAJE | 50 / 75 / 100 % de grupos")
+        print("  Evaluando subconjuntos de TRAIN interno...",flush=True)
         curves=learning_curves(cohort,parts,algorithm,winner,device,seed,cfg)
         curves.extend({**r,"algorithm":algorithm,"group_fraction":1.,"scope":"exploratory_fixed_inner_endpoint"}
                       for r in inner if r["state"]=="ok" and r["arm"]==winner.name)
+        console.curve_summary(curves)
     state="complete" if (winner is not None and any(a==Arm() for a,*_ in ranking)
                           and not any(r["state"]=="failed" for r in inner+outer)
                           and (fold==0 or len(outer)==2)) else "partial"
@@ -141,23 +146,24 @@ def run_targeted_screen(source,*,all_families=False,output_root=None,device=None
     outer_count=len(cohort.partitions)-1
     inner_count=len(cohort.partitions[0])-1
     maximum=len(algorithms)*((outer_count+1)*(len(base_arms())+5)*inner_count+outer_count*2+inner_count*2)
-    print(f"\nM2 | EVALUACIÓN INTEGRAL DE TRATAMIENTOS | {len(cohort.x)} filas | {int(cohort.eligible.sum())} QA")
-    print(f"Preparación reutilizada: {cohort.directory.name} | familias={len(algorithms)} | ajustes diagnósticos máximo={maximum}",flush=True)
-    print("Sin adquisición, sin Optuna, sin guardar ni activar modelos.",flush=True)
+    console=TreatmentConsole(inner_count)
+    console.header(cohort,len(algorithms),outer_count,maximum,device)
     for a,algorithm in enumerate(algorithms,1):
+        console.family(a,len(algorithms),algorithm)
         for fold in [*range(1,outer_count+1),0]:
             path=checkpoints/f"{algorithm}_{fold}.json"
             key=canonical_json_hash({"signature":signature,"algorithm":algorithm,"fold":fold})
             result=_checkpoint(path,key)
             if result is None:
-                print(f"\nFamilia {a}/{len(algorithms)} | {algorithm} | fold {fold if fold else 'selección final interna'}",flush=True)
+                console.block(fold,outer_count)
                 cohort.cache.clear()
                 result=_run_partition(cohort,cohort.partitions[fold],algorithm,device,
                     int(cfg["model"]["random_seed"])+fold*100,cfg)
                 write_json(path,{"key":key,"digest":canonical_json_hash(result),"result":result})
             else:
-                print(f"[REUTILIZADO] {algorithm} | fold {fold}",flush=True)
+                console.reused(fold,result)
             completed[algorithm,fold]=result
+            console.advance(completed,len(algorithms)*(outer_count+1))
     summary,shortlist=_export(destination,completed,algorithms,outer_count)
     complete=all(r["state"]=="complete" for r in completed.values()) and len(summary)==2*len(algorithms)
     artifacts={p.relative_to(destination).as_posix():file_sha256(p) for p in destination.rglob("*")
@@ -177,7 +183,5 @@ def run_targeted_screen(source,*,all_families=False,output_root=None,device=None
         "learning_curves":"exploratory final-inner groups, fixed endpoint; subset preprocessing refit locally",
         "compatibility":"170 input descriptors; saved transforms not modified; production integration pending"}
     write_json(destination/"manifest.json",manifest)
-    print(f"\n[{manifest['state'].upper()}] Evaluación M2: {destination}",flush=True)
-    if summary:
-        print(pd.DataFrame(summary)[["algorithm","mode","roc_auc_mean","ap_mean","auc_gap_mean"]].to_string(index=False),flush=True)
+    console.final(manifest,destination)
     return destination
