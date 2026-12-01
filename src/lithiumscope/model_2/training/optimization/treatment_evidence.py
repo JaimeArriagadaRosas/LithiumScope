@@ -15,6 +15,7 @@ def export_trials(study,storage_path,expected_folds):
                 extra[f"refinement_{key}_mean"]=sum(r[key] for r in refinement)/expected_folds
                 extra.update({f"inner_{i}_{key}":r[key] for i,r in enumerate(refinement,1)})
             extra["refinement_auc_std"]=trial.user_attrs["refinement_auc_std"]
+            extra.update({f"inner_{i}_objective":trial.user_attrs.get(f"fold_{i}_metric") for i in range(1,expected_folds+1)})
         rows.append({"trial":trial.number,"state":trial.state.name,"matched_startup":trial.number<4,
             "population_treatment":trial.params.get("population_treatment"),
             "spectral_treatment":trial.params.get("spectral_treatment"),

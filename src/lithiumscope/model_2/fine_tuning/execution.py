@@ -1,5 +1,6 @@
 """Prepare and compare refinement evidence without changing the production config."""
 from pathlib import Path
+from contextlib import contextmanager
 import pandas as pd
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.core.reproducibility import canonical_json_hash
@@ -39,3 +40,15 @@ def compare(context,refinement,data,manifest_path,candidates,cfg):
     for d in report["decisions"]:
         print(f"  {d['algorithm']}: {d['recommendation']} | metas {sum(v for k,v in d['checks'].items() if k.endswith('_goal'))}/3")
     return report
+
+@contextmanager
+def refinement_state_guard(context):
+    from lithiumscope.core.states import RunState
+    try:
+        yield
+    except KeyboardInterrupt:
+        context.tracker.set_state(RunState.CANCELLED,reason="Refinement interrupted")
+        raise
+    except Exception as exc:
+        context.tracker.set_state(RunState.PARTIAL,reason=f"{type(exc).__name__}: {exc}")
+        raise

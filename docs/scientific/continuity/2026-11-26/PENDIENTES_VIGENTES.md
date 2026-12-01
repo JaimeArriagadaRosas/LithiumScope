@@ -227,3 +227,5 @@ EDA cerrado (706 filas, 516 sitios, 25 conflictivos, 10 imágenes deficientes; 2
 01/12 — preparación M2 conservada. Se descarta la evaluación masiva y se sustituye por cierre estadístico y máximo 12 pruebas lineales. Pendiente ejecución manual y revisión de decisiones antes de entrenamiento.
 
 01/12 — cierre M2 completo (408/408, 12/12), integración de entrenamiento dirigida implementada en GitHub. Pendiente tests focalizados y ejecución manual 2 > 1 > 2; no repetir el laboratorio.
+
+01/12 — competencia M2 completa (RF 0.623058 AUC, ET 0.619980). Fine-tuning RF/ET dirigido implementado: 12 trials/estudio, validación pareada, calibración interna, sin nuevas adquisiciones ni promoción. Pendiente tests focalizados y ejecución manual 2 > 2 > 2.

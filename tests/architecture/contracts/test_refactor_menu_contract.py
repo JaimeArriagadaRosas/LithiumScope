@@ -121,6 +121,9 @@ def test_fine_tuning_dispatches_only_implemented_campaign(monkeypatch, choice, c
     from lithiumscope.cli.training import fine_tuning_command
     from lithiumscope.cli import train_command
     from lithiumscope.model_1.fine_tuning import pipeline
+    from lithiumscope.model_2.fine_tuning import pipeline as m2_pipeline
+    from lithiumscope.core.logging import training
+    from types import SimpleNamespace
     from lithiumscope.core.logging import session
     from lithiumscope.resources.detection import device
 
@@ -136,22 +139,28 @@ def test_fine_tuning_dispatches_only_implemented_campaign(monkeypatch, choice, c
     def campaign(selected_device):
         assert selected_device == "device"
         calls.append("campaign")
-        return tmp_path
+        return tmp_path if choice=="1" else SimpleNamespace(winner="extra_trees",run_dir=tmp_path)
 
     monkeypatch.setattr(pipeline, "run_candidate_refinement", campaign)
+    monkeypatch.setattr(m2_pipeline,"run_candidate_refinement",campaign)
+    monkeypatch.setattr(training,"training_session",lambda *_:nullcontext())
+    monkeypatch.setattr(training,"register_training_run",lambda *_:None)
     def show(outcome, name):
-        assert outcome == tmp_path and name == "Fine-tuning M1"
+        if choice=="1":
+            assert outcome == tmp_path and name == "Fine-tuning M1"
+        else:
+            assert outcome.run_dir == tmp_path and name == "Fine-tuning M2"
         calls.append("summary")
         print("[OK] Candidato revisado")
     monkeypatch.setattr(train_command, "_print_outcome", show)
     monkeypatch.setattr(pipeline, "run_development_campaign", lambda *a, **k: pytest.fail("Historical campaign must not run"))
     outcome = fine_tuning_command.run()
-    assert calls == (["campaign", "summary"] if choice == "1" else [])
+    assert calls == (["campaign", "summary"] if choice in {"1","2"} else [])
     assert (outcome is False) == (choice == "0")
     out = capsys.readouterr().out
-    if choice in ("2", "3"):
+    if choice == "3":
         assert "[PENDIENTE]" in out
-    elif choice == "1":
+    elif choice in {"1","2"}:
         assert "[OK] Candidato revisado" in out
 
 

@@ -1078,7 +1078,7 @@
     "current_refinement": {
       "branch": "feat/m2-targeted-data-refinement",
       "base_commit": "bd91e7af636b4441c5cde5386004d7f2f8a44a26",
-      "phase": "training_integration",
+      "phase": "fine_tuning",
       "state": "implemented_pending_manual_validation",
       "menu": [
         5,
@@ -1093,9 +1093,8 @@
       "release_authorized": false,
       "next": [
         "local_focused_tests",
-        "execute_2_1_2",
-        "post_training_diagnosis",
-        "fine_tuning"
+        "execute_2_2_2",
+        "review_paired_refinement"
       ],
       "eda_closed": true,
       "eda_evidence": {
@@ -1161,6 +1160,24 @@
         "outer_fits_max": 1050,
         "final_winner_fits_max": 48,
         "validation_pending": true
+      },
+      "training": {
+        "state": "completed",
+        "run": "training_20261201_182816_m0300_3035cd8b",
+        "winner": "random_forest",
+        "roc_auc_mean": 0.6230581209230295
+      },
+      "fine_tuning": {
+        "state": "implemented_pending_manual_validation",
+        "reference_run": "training_20261201_182816_m0300_3035cd8b",
+        "families": [
+          "random_forest",
+          "extra_trees"
+        ],
+        "trials_per_study": 12,
+        "max_inner_fits": 396,
+        "calibration_selection": "paired_development_only",
+        "promotion": false
       }
     }
   },
@@ -1340,7 +1357,7 @@
       },
       "model_2": {
         "milestone": "C",
-        "stage": "training_integration",
+        "stage": "fine_tuning",
         "status": "implemented_pending_manual_validation"
       }
     },

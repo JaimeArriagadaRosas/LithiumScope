@@ -149,114 +149,121 @@ def run_model_2_competition(
     (context.manifests/"effective_configuration.json").write_text(json.dumps(effective_config,indent=2),encoding="utf-8")
     get_shutdown_manager().register_cleanup(context.tracker.cancel_if_active)
 
-    data = prepare_scientific_data(cfg, context, fixed_threshold, lithium_column, manifest_path, q, requested_folds, seed, spatial_group_column,prepared=prepared)
-    options = CompetitionOptions(fixed_threshold, inner_folds, lithium_column, manifest_path, optimization_cfg, q, seed)
-    if targeted:
-        from lithiumscope.results.atomic_exports import write_json
-        from lithiumscope.model_2.training.execution.training_console import show_plan
-        write_json(context.manifests/"approved_treatment_policy.json",closure)
-        show_plan(data,algorithms,optimization_cfg,inner_folds,closure)
+    from contextlib import nullcontext
     if refinement is not None:
-        from lithiumscope.model_2.fine_tuning.execution import prepare_refinement
-        prepare_refinement(context,refinement,data,manifest_path,optimization_cfg)
-
-    from lithiumscope.model_2.eda.pipeline import record_training_eda
-    if prepared is None:
-        record_training_eda(manifest_path, data.frame, cfg, data.scientific_folds, data.quality_mask, context)
+        from lithiumscope.model_2.fine_tuning.execution import refinement_state_guard
+        guard=refinement_state_guard(context)
     else:
-        context.tracker.event("prepared_data_reused",preparation_id=prepared.name)
-        (context.manifests/"targeted_preparation.json").write_bytes((prepared/"manifest.json").read_bytes())
-    manifests = prepare_scientific_manifests(context, data, options)
-    baseline = manifests.baseline
-    y = data.y
+        guard=nullcontext()
+    with guard:
+        data = prepare_scientific_data(cfg, context, fixed_threshold, lithium_column, manifest_path, q, requested_folds, seed, spatial_group_column,prepared=prepared)
+        options = CompetitionOptions(fixed_threshold, inner_folds, lithium_column, manifest_path, optimization_cfg, q, seed)
+        if targeted:
+            from lithiumscope.results.atomic_exports import write_json
+            from lithiumscope.model_2.training.execution.training_console import show_plan
+            write_json(context.manifests/"approved_treatment_policy.json",closure)
+            show_plan(data,algorithms,optimization_cfg,inner_folds,closure)
+        if refinement is not None:
+            from lithiumscope.model_2.fine_tuning.execution import prepare_refinement
+            prepare_refinement(context,refinement,data,manifest_path,optimization_cfg)
 
-    rows: list[dict] = [baseline[0]]
-    results: dict[str, object] = {}
-    failed: list[str] = []
-
-    evidence = CandidateEvidence(results, rows, failed)
-    evaluate_candidates(algorithms, context, device, data, manifests, options, evidence)
-
-    ranking, candidates = rank_candidates(rows)
-    if targeted:
-        from lithiumscope.model_2.training.execution.training_console import show_ranking
-        show_ranking(candidates)
-        from lithiumscope.model_2.training.optimization.treatment_evidence import collect_trials
-        from lithiumscope.model_2.evaluation.prepared_diagnostics import export_prepared_diagnostics
-        try:
-            collect_trials(context)
-            export_prepared_diagnostics(context,data,results,lithium_column)
-        except Exception as exc:
-            logger.exception("M2 treatment diagnostic export incomplete")
-            context.tracker.event("targeted_diagnostics_incomplete",reason=str(exc))
-            print(f"[AVISO] Diagnóstico complementario: {exc}",flush=True)
-    if results:
-        # All three reports are repairable from saved OOF without retraining.
-        # Preserve a long-running competition even when one report needs repair,
-        # but never hide the reason or mark the report as successful.
-        evidence_status=finalize_reports(
-            manifest_path,context.tables,context.tables,
-        )
-        per_report=evidence_status.get("reports",{})
-        context.tracker.event(
-            "scientific_postprocessing_complete",
-            status=evidence_status["state"],
-            report_statuses={
-                name:details.get("state")
-                for name,details in per_report.items()
-            },
-            recovery_command=evidence_status.get("recovery_command"),
-        )
-        triple=per_report.get("three_zone",{})
-        if triple.get("state")=="complete":
-            arms=triple["result"]["summary"]["arms"]
-            ranking["three_zone_top1_accuracy"]=ranking["algorithm"].map({
-                name:float(value["top1_accuracy"])
-                for name,value in arms.items()
-            })
-            print("Priorizacion de tres zonas por algoritmo:",flush=True)
-            for name,value in arms.items():
-                print(f"  {name}: {value['top1_accuracy']:.2%}",flush=True)
-        if evidence_status["state"]!="complete":
-            print(
-                "ATENCION: evidencias complementarias incompletas; "
-                "los modelos y checkpoints quedan conservados. "
-                "Consultar evidence_report_status.json para recuperar "
-                "SIN reentrenar.",flush=True
-            )
+        from lithiumscope.model_2.eda.pipeline import record_training_eda
+        if prepared is None:
+            record_training_eda(manifest_path, data.frame, cfg, data.scientific_folds, data.quality_mask, context)
         else:
-            print("Reportes del release previo, QA cientifica y tres zonas: OK",
-                  flush=True)
-    ranking.to_csv(
-        context.tables / "competition_ranking.csv",
-        index=False,
-    )
+            context.tracker.event("prepared_data_reused",preparation_id=prepared.name)
+            (context.manifests/"targeted_preparation.json").write_bytes((prepared/"manifest.json").read_bytes())
+        manifests = prepare_scientific_manifests(context, data, options)
+        baseline = manifests.baseline
+        y = data.y
 
-    if refinement is not None and (set(candidates.algorithm)!=set(algorithms) or evidence_status["state"]!="complete"):
-        export_csv_workbook(context.exports/"model_2_results.xlsx",context.tables.glob("*.csv"),strict=False)
-        context.tracker.set_state(RunState.PARTIAL,failed_algorithms=failed,reason="Incomplete paired refinement evidence")
-        return CompetitionOutcome(context.root,ranking,None,[],failed)
-    if candidates.empty:
-        logger.error("No eligible M2 candidate: %s", context.run_id)
-        export_csv_workbook(
-            context.exports / "model_2_results.xlsx", context.tables.glob("*.csv"),
-            existing=competition_workbook_sheets(ranking, results, y, baseline, context.tables), strict=False,
+        rows: list[dict] = [baseline[0]]
+        results: dict[str, object] = {}
+        failed: list[str] = []
+
+        evidence = CandidateEvidence(results, rows, failed)
+        evaluate_candidates(algorithms, context, device, data, manifests, options, evidence)
+
+        ranking, candidates = rank_candidates(rows)
+        if targeted:
+            from lithiumscope.model_2.training.execution.training_console import show_ranking
+            show_ranking(candidates)
+            from lithiumscope.model_2.training.optimization.treatment_evidence import collect_trials
+            from lithiumscope.model_2.evaluation.prepared_diagnostics import export_prepared_diagnostics
+            try:
+                collect_trials(context)
+                export_prepared_diagnostics(context,data,results,lithium_column)
+            except Exception as exc:
+                logger.exception("M2 treatment diagnostic export incomplete")
+                context.tracker.event("targeted_diagnostics_incomplete",reason=str(exc))
+                print(f"[AVISO] Diagnóstico complementario: {exc}",flush=True)
+        if results:
+            # All three reports are repairable from saved OOF without retraining.
+            # Preserve a long-running competition even when one report needs repair,
+            # but never hide the reason or mark the report as successful.
+            evidence_status=finalize_reports(
+                manifest_path,context.tables,context.tables,
+            )
+            per_report=evidence_status.get("reports",{})
+            context.tracker.event(
+                "scientific_postprocessing_complete",
+                status=evidence_status["state"],
+                report_statuses={
+                    name:details.get("state")
+                    for name,details in per_report.items()
+                },
+                recovery_command=evidence_status.get("recovery_command"),
+            )
+            triple=per_report.get("three_zone",{})
+            if triple.get("state")=="complete":
+                arms=triple["result"]["summary"]["arms"]
+                ranking["three_zone_top1_accuracy"]=ranking["algorithm"].map({
+                    name:float(value["top1_accuracy"])
+                    for name,value in arms.items()
+                })
+                print("Priorizacion de tres zonas por algoritmo:",flush=True)
+                for name,value in arms.items():
+                    print(f"  {name}: {value['top1_accuracy']:.2%}",flush=True)
+            if evidence_status["state"]!="complete":
+                print(
+                    "ATENCION: evidencias complementarias incompletas; "
+                    "los modelos y checkpoints quedan conservados. "
+                    "Consultar evidence_report_status.json para recuperar "
+                    "SIN reentrenar.",flush=True
+                )
+            else:
+                print("Reportes del release previo, QA cientifica y tres zonas: OK",
+                      flush=True)
+        ranking.to_csv(
+            context.tables / "competition_ranking.csv",
+            index=False,
         )
-        build_dashboard(context.root, "LithiumScope — Modelo 2")
-        context.tracker.set_state(
-            RunState.FAILED,
-            failure="No trainable algorithm completed successfully.",
+
+        if refinement is not None and (set(candidates.algorithm)!=set(algorithms) or evidence_status["state"]!="complete"):
+            export_csv_workbook(context.exports/"model_2_results.xlsx",context.tables.glob("*.csv"),strict=False)
+            context.tracker.set_state(RunState.PARTIAL,failed_algorithms=failed,reason="Incomplete paired refinement evidence")
+            return CompetitionOutcome(context.root,ranking,None,[],failed)
+        if candidates.empty:
+            logger.error("No eligible M2 candidate: %s", context.run_id)
+            export_csv_workbook(
+                context.exports / "model_2_results.xlsx", context.tables.glob("*.csv"),
+                existing=competition_workbook_sheets(ranking, results, y, baseline, context.tables), strict=False,
+            )
+            build_dashboard(context.root, "LithiumScope — Modelo 2")
+            context.tracker.set_state(
+                RunState.FAILED,
+                failure="No trainable algorithm completed successfully.",
+            )
+            return CompetitionOutcome(context.root, ranking, None, [], failed)
+
+        save_competition_chart(
+            candidates,
+            context.figures / "competition_roc_auc.png",
         )
-        return CompetitionOutcome(context.root, ranking, None, [], failed)
 
-    save_competition_chart(
-        candidates,
-        context.figures / "competition_roc_auc.png",
-    )
-
-    refinement_report=None
-    if refinement is not None:
-        from lithiumscope.model_2.fine_tuning.execution import compare
-        refinement_report=compare(context,refinement,data,manifest_path,candidates,cfg)
-    return finalize_winner(cfg, context, device, data, manifests, options, evidence, ranking, candidates,
-        **({"refinement_report":refinement_report} if refinement_report is not None else {}))
+        refinement_report=None
+        if refinement is not None:
+            from lithiumscope.model_2.fine_tuning.execution import compare
+            refinement_report=compare(context,refinement,data,manifest_path,candidates,cfg)
+        return finalize_winner(cfg, context, device, data, manifests, options, evidence, ranking, candidates,
+            **({"refinement_report":refinement_report} if refinement_report is not None else {}))

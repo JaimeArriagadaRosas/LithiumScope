@@ -20,7 +20,7 @@ def test_split_model_configs_have_disjoint_sections_and_no_flat_live_copies():
     from lithiumscope.core.configuration.layout import CONFIG_GROUPS, CONFIG_SECTIONS
     from lithiumscope.core.paths import CONFIG_DIR
     from lithiumscope.core.configuration.loading import read_config
-    for group in ("model_1", "model_2", "model_1_fine_tuning"):
+    for group in ("model_1", "model_2", "model_1_fine_tuning", "model_2_fine_tuning"):
         expected = {"schema_version": 1}
         for relative in CONFIG_GROUPS[group]:
             part = read_config(CONFIG_DIR / relative, sections=CONFIG_SECTIONS[relative])
