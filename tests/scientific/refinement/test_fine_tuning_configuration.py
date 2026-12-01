@@ -57,3 +57,29 @@ def test_candidate_policy_is_distinct_from_frozen_campaign():
     config = load_config("model_1_fine_tuning")
     assert validate_candidate_policy(config["candidate"])["families"] == {"xgboost": 32, "hist_gradient_boosting": 20}
     assert load_policy() == APPROVED
+
+
+def test_weighting_grid_only_changes_treatment():
+    from optuna.trial import FixedTrial
+    from lithiumscope.model_1.fine_tuning.search_space import weighted_candidate_space
+    center = {"max_depth": 4, "learning_rate": .05, "reg_lambda": 2., "treatment_policy": "nonnegative"}
+    variant = "xgboost__weighted_moderate"
+    choices = ["weighted_tail_15", "weighted_tail_20", "weighted_tail_30"]
+    settings = {"centers": {"xgboost": {"1": center}},
+                "tail_refinement": {"strategies": {variant: choices}}}
+    space = weighted_candidate_space(settings, variant, "1")
+    assert space.exhaustive_grid["treatment_policy"] == choices
+    for choice in choices:
+        expected = {**center, "treatment_policy": choice}
+        assert space(FixedTrial(expected)) == expected
+    assert center["treatment_policy"] == "nonnegative"
+
+
+def test_tail_policy_preserves_historical_configuration():
+    from lithiumscope.core.config import load_config
+    from lithiumscope.model_1.fine_tuning.configuration.policy import validate_tail_policy
+    config = load_config("model_1_fine_tuning")
+    tail = validate_tail_policy(config["candidate"]["tail_refinement"])
+    assert len(tail["strategies"]) == 2
+    assert all(len(choices) == 3 for choices in tail["strategies"].values())
+    assert load_policy() == APPROVED

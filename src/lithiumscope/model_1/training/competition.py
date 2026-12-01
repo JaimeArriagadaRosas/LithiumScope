@@ -247,7 +247,7 @@ def run_model_1_competition(dataset_path: Path, device: DeviceInfo, *, reference
 
     evaluate_candidates(config, context, device, experiments, failed, prepared, results, rows)
     if refinement and refinement.get("tail_refinement"):
-        from lithiumscope.model_1.fine_tuning.search_space import record_weight_comparison
+        from lithiumscope.model_1.evaluation.artifacts import record_weight_comparison
         record_weight_comparison(prepared, config, context, results, failed)
 
     return finalize_winner(baseline, config, context, dataset_manifest, device, failed, manifest_path, preflight, prepared, results, rows, seed, references=references)

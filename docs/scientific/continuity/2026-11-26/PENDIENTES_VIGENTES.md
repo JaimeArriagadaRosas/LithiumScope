@@ -184,3 +184,8 @@ Run training_20261130_072318_m0300_4f385550 recibido; detalle en [M1 selección 
 ## 30/11 — ajuste final del candidato
 
 Evidencias recibidas: mejora espacial 9.31% frente al release sobre dominio restringido. RMSE académico objetivo pendiente; sobreajuste TRAIN/TEST y cola >40 ppm concentran error. Implementado ajuste dirigido XGBoost/HGB por menú existente 2 > 2 > 1, sin repetir cribado ni campaña antigua. Consolidación de diagnósticos/Excel implementada; no borrar históricos/checkpoints todavía. Pendiente validación local y ejecución; ver [decisión](M1_SELECCION_REDUCCION_DATOS_20261129.md).
+
+
+## 01/12 — ajuste de cola XGBoost
+
+Fine-tuning anterior completado (RMSE medio 7.117481; R² .626795). Aprobado último estudio acotado de ponderación TRAIN-only; control reutilizado, dos brazos XGBoost, tres intensidades exhaustivas por brazo. Ver [decisión y protocolo](M1_SELECCION_REDUCCION_DATOS_20261129.md). Pendiente pruebas, ejecución local y decisión final del candidato M1. M2 y empaquetado 3 → 6 no se ejecutan aún.
