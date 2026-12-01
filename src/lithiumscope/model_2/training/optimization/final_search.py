@@ -30,7 +30,8 @@ def optimize_winner(algorithm,device,seed,x,y,groups,lithium,context,optimizatio
             storage_path=root/f"optuna_winner_{algorithm}.db",study_name=f"{algorithm}_winner_final_v2",
             pruning_enabled=bool(pruning.get("enabled",True)),startup_trials=int(pruning.get("startup_trials",3)),
             warmup_folds=int(pruning.get("warmup_folds",2)),lithium_values=np.asarray(lithium,float),
-            label_quantile=q,fixed_threshold_ppm=fixed,targeted_startup=True,row_context=context)
+            label_quantile=q,fixed_threshold_ppm=fixed,targeted_startup=True,row_context=context,
+            **({"refinement_policy":optimization["refinement_policy"]} if optimization.get("refinement_policy") is not None else {}))
         spinner.succeed(f"{algorithm} | optimización final completada")
     except BaseException:
         spinner.fail(f"{algorithm} | optimización final interrumpida")

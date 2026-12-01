@@ -5,7 +5,6 @@ from lithiumscope.model_2.training.execution.cv_contracts import OuterFoldData, 
 
 from sklearn.model_selection import GroupKFold
 from lithiumscope.runtime.console_status import Spinner
-from lithiumscope.model_2.training.execution.fold_utilities import _fit_estimator
 from lithiumscope.model_2.training.execution.fold_utilities import _materialize_splits
 from lithiumscope.core.scientific_checks import assert_group_isolation
 from lithiumscope.core.scientific.classification_metrics import classification_metrics
@@ -13,7 +12,7 @@ from lithiumscope.model_2.training.factory import create_model
 import numpy as np
 from lithiumscope.model_2.training.optimization.optimizer import optimize_classifier_with_optuna
 import pandas as pd
-from lithiumscope.model_2.training.calibration.operating import learn_operating_policy, operating_evidence, fit_policy
+from lithiumscope.model_2.training.calibration.operating import operating_evidence
 from lithiumscope.model_2.methodology.evaluation.decision import freeze_inner_oof_threshold
 from lithiumscope.core.logging.context import scientific_log_context
 
@@ -42,7 +41,6 @@ def evaluate_outer_folds(data: OuterFoldData, partition: OuterFoldPartition, opt
     spec = options.spec
     trials = options.trials
     parameter_space = options.parameter_space
-    calibration_mode = options.calibration_mode
     operating_objective = options.operating_objective
     probabilities = evidence.probabilities
     records = evidence.records
@@ -96,7 +94,7 @@ def evaluate_outer_folds(data: OuterFoldData, partition: OuterFoldPartition, opt
                     {
                         "fold": fold,
                         **metrics,
-                        **{k:v for k,v in cached["metrics"].items() if k.startswith(("train_","weight_","gap_","population_"))},
+                        **{k:v for k,v in cached["metrics"].items() if k.startswith(("train_","weight_","gap_","population_","calibration_"))},
                         "spectral_treatment":cached.get("params",{}).get("spectral_treatment","legacy"),
                         "population_treatment":cached.get("params",{}).get("population_treatment","legacy"),
                         "selected_params":cached.get("params",{}),
@@ -201,31 +199,13 @@ def evaluate_outer_folds(data: OuterFoldData, partition: OuterFoldPartition, opt
                         label_quantile=label_quantile,
                         fixed_threshold_ppm=fixed_threshold_ppm,
                         **({"targeted_startup":True,"row_context":local_context} if local_context is not None else {}),
+                        **({"refinement_policy":options.refinement_policy} if options.refinement_policy is not None else {}),
                     )
                 operating = None
-                if operating_objective:
-                    spinner.update(f"{label} - fold {fold}/{folds} - umbral interno")
-                    frozen, inner_table = learn_operating_policy(
-                        x_train, y_train, groups_train, row_indices=train_idx, reserved_indices=test_idx,
-                        n_splits=inner_folds, objective=operating_objective,
-                        fit=lambda a,b,c: fit_policy(algorithm, device, seed, params, a,b,c,inner_folds,calibration_mode,**treatment_kwargs))
-                spinner.update(
-                    f"{label} · fold {fold}/{folds} · ajustando"
-                )
-                if calibration_mode == 'spatial_sigmoid':
-                    from lithiumscope.model_2.training.calibration.policy import (
-                        fit_spatially_calibrated,
-                    )
-                    estimator = fit_spatially_calibrated(
-                        algorithm, device, seed, params, x_train, y_train,
-                        groups_train, inner_folds, **treatment_kwargs,
-                    )
-                else:
-                    estimator = _fit_estimator(
-                        algorithm, device, seed, params, x_train, y_train,
-                        groups_train, inner_folds,
-                        strict_spatial=scientific_fold is not None, **treatment_kwargs,
-                    )
+                from lithiumscope.model_2.training.execution.outer_fit import fit_outer
+                estimator,frozen,inner_table,calibration_evidence=fit_outer(
+                    options,params,x_train,y_train,groups_train,train_idx,test_idx,
+                    scientific_fold,treatment_kwargs,spinner,fold,folds)
                 fold_probabilities = estimator.predict_proba(
                     x_test
                 )[:, 1]
@@ -237,6 +217,7 @@ def evaluate_outer_folds(data: OuterFoldData, partition: OuterFoldPartition, opt
                 train_scores = estimator.predict_proba(x_train)[:, 1]
                 train_metrics = classification_metrics(y_train, train_scores)
                 metrics.update({f"train_{key}": value for key,value in train_metrics.items()})
+                metrics.update(calibration_evidence)
                 if local_context is not None:
                     fit_record=fitted_population_evidence(estimator)["fitted_estimators"][0]
                     metrics.update(population_treatment=params["population_treatment"],

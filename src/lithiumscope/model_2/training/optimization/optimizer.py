@@ -58,7 +58,14 @@ def optimize_classifier_with_optuna(
     device=None,
     targeted_startup=False,
     row_context=None,
+    refinement_policy=None,
 ) -> dict:
+    if refinement_policy is not None:
+        from lithiumscope.model_2.fine_tuning.optimization import optimize_refinement
+        return optimize_refinement(estimator_factory,parameter_space,x,y,splits,n_trials=n_trials,
+            random_seed=random_seed,progress_callback=progress_callback,storage_path=storage_path,study_name=study_name,
+            lithium_values=lithium_values,label_quantile=label_quantile,fixed_threshold_ppm=fixed_threshold_ppm,
+            groups=groups,row_context=row_context,policy=refinement_policy)
     try:
         import optuna
         from optuna.samplers import TPESampler

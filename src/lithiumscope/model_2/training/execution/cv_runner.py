@@ -134,7 +134,8 @@ def run_classification_cv(
         OuterFoldData(x, y, groups, lithium_values, quality_training_mask, row_context),
         OuterFoldPartition(folds, scientific_folds, split_groups, split_iter),
         OuterFoldOptions(algorithm, device, fixed_threshold_ppm, inner_folds, label, label_quantile,
-                         optimize, pruning, seed, spec, trials, parameter_space, calibration_mode, operating_objective),
+                         optimize, pruning, seed, spec, trials, parameter_space, calibration_mode, operating_objective,
+                         optimization.get("refinement_policy")),
         OuterFoldEvidence(probabilities, records, operating_records), checkpoint,
     )
 

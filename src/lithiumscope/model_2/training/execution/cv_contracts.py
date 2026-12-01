@@ -42,6 +42,7 @@ class OuterFoldOptions:
     parameter_space: Callable
     calibration_mode: str
     operating_objective: str | None
+    refinement_policy: dict | None = None
 
 
 @dataclass

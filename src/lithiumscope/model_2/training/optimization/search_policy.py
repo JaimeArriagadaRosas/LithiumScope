@@ -9,6 +9,11 @@ from lithiumscope.model_2.training.algorithms import extra_trees, random_forest
 
 
 def parameter_space_for(algorithm: str, spec, optimization: dict):
+    if optimization.get("refinement_policy") is not None:
+        from lithiumscope.model_2.fine_tuning.policy import FAMILIES,search_space
+        if algorithm not in FAMILIES:
+            raise ValueError("Family outside approved M2 refinement")
+        return search_space
     rf_profile = str(optimization.get("random_forest_search_profile", "legacy"))
     et_profile = str(optimization.get("extra_trees_search_profile", "legacy"))
     if rf_profile not in {"legacy", "regularized_v2", "regularized_v3"}:

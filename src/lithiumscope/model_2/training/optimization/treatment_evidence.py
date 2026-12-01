@@ -7,13 +7,22 @@ from lithiumscope.results.atomic_exports import write_table
 def export_trials(study,storage_path,expected_folds):
     rows=[]
     for trial in study.get_trials(deepcopy=False):
+        refinement=[trial.user_attrs.get(f"refinement_fold_{i}") for i in range(1,expected_folds+1)]
+        refined=all(r is not None for r in refinement)
+        extra={}
+        if refined:
+            for key in ("auc","ap","gap","train_auc","prevalence"):
+                extra[f"refinement_{key}_mean"]=sum(r[key] for r in refinement)/expected_folds
+                extra.update({f"inner_{i}_{key}":r[key] for i,r in enumerate(refinement,1)})
+            extra["refinement_auc_std"]=trial.user_attrs["refinement_auc_std"]
         rows.append({"trial":trial.number,"state":trial.state.name,"matched_startup":trial.number<4,
             "population_treatment":trial.params.get("population_treatment"),
             "spectral_treatment":trial.params.get("spectral_treatment"),
-            "roc_auc_mean":trial.value if trial.state.name=="COMPLETE" else None,
+            "roc_auc_mean":(extra["refinement_auc_mean"] if refined else trial.value) if trial.state.name=="COMPLETE" else None,
+            "objective_mean":trial.value if trial.state.name=="COMPLETE" else None,
             "evaluated_folds":trial.user_attrs.get("evaluated_inner_folds",0),
             **{f"inner_{i}_auc":trial.user_attrs.get(f"fold_{i}_metric") for i in range(1,expected_folds+1)},
-            "params_json":json.dumps(trial.params,sort_keys=True)})
+            "params_json":json.dumps(trial.params,sort_keys=True),**extra})
     return write_table(storage_path.with_name(storage_path.stem+"_treatment_trials.csv"),pd.DataFrame(rows))
 
 
