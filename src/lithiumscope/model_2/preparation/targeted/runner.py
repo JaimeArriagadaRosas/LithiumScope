@@ -46,12 +46,14 @@ def run(source,*,cfg=None):
     quality["patch_receipt"]=""
     quality["source_cohort"]="historical"
     source_table=pd.read_csv(inventory/"tables/candidate_sites.csv",low_memory=False,dtype={"source_unique_id":str})
-    print("[2/6] Identidad, dominio y procedencia de sitios",flush=True)
+    print("[2/6] Diagnóstico preventivo de población, identidad, dominio y procedencia",flush=True)
+    from .balance import write_population
+    historical_balance=write_population(directory,historical,quality,"before_acquisition")
     review,upstream=original_rows(inventory,source_table.loc[source_table.pilot_review_eligible & source_table.source_key.isin(
         ["georoc_andean_202609","georoc_felsic_rocks"])])
     if review.empty:
         review=pd.DataFrame(columns=["source_key","source_row","source_unique_id","provisional_development_eligible"])
-    queue=select_sites(source_table,review,historical,cfg)
+    queue=select_sites(source_table,review,historical,cfg,quality)
     write_table(directory/"source_provenance.csv",review)
     write_table(directory/"candidate_queue.csv",queue)
     from lithiumscope.experiments.data_lab.source_studies.m2_public_intake import gard_subset,acquire,GARD_RECORD,GARD_FILES
@@ -150,7 +152,8 @@ def run(source,*,cfg=None):
         manifest=pd.concat([manifest,pd.DataFrame(extra_manifest)],ignore_index=True)
         frame=pd.concat([frame,pd.DataFrame(extra_frame)],ignore_index=True)
         quality=pd.concat([quality,pd.DataFrame(extra_quality)],ignore_index=True)
-    print("[5/6] Tratamientos de identidad y representación (sin ajuste)",flush=True)
+    prepared_balance=write_population(directory,manifest,quality,"after_acquisition")
+    print("[5/6] Tratamientos preventivos de población y representación (sin clasificador)",flush=True)
     from .treatments import treatment_tables
     treatment_tables(directory,manifest,frame,quality,cfg)
     print("[6/6] Sellado y preflight espacial; cero ajustes",flush=True)
@@ -159,7 +162,10 @@ def run(source,*,cfg=None):
     write_table(directory/"quality.csv",quality)
     from .treatments import validate_partitions,write_fold_treatments
     folds=validate_partitions(directory,manifest,frame,quality,cfg)
-    write_fold_treatments(directory,manifest,frame,quality,cfg,folds)
+    plans=write_fold_treatments(directory,manifest,frame,quality,cfg,folds)
+    from .preventive import prepare_alternatives
+    alternatives=prepare_alternatives(directory,frame,plans,cfg)
+    print(f"  Alternativas TRAIN: {alternatives['complete']} listas | {alternatives['blocked']} no factibles",flush=True)
     for run in (canonical,inventory):
         upstream[relative(run/"manifest.json")]=file_sha256(run/"manifest.json")
         for name,digest in read_json(run/"manifest.json")["artifacts"].items():
@@ -181,6 +187,8 @@ def run(source,*,cfg=None):
         "expansion_state":"provisional_rows_prepared" if extra_manifest else "historical_only_no_accepted_new_sites",
         "selected_patch_failures":len(chosen)-len(extra_manifest),
         "training_eligible":int(quality.train_eligible.sum()),"features":features,"model_fits":0,
+        "population_before":historical_balance,"population_after":prepared_balance,
+        "preventive_treatments":alternatives,
         "release_eligible":False,"scope":"development_only_provisional_sources","eda_path":relative(canonical),
         "source_inventory_path":relative(inventory)},upstream)
     print(f"[OK] Preparación lista: {len(frame)} filas | nuevas provisionales={len(extra_manifest)} | QA={record['training_eligible']} | {directory}",flush=True)

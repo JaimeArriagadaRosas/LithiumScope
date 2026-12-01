@@ -107,7 +107,7 @@ def original_rows(inventory,table):
     return pd.DataFrame(rows),upstream
 
 
-def select_sites(table,review,historical,cfg):
+def select_sites(table,review,historical,cfg,quality=None):
     from scipy.sparse import csr_matrix
     from scipy.sparse.csgraph import connected_components
     pool=table.loc[table.pilot_review_eligible].copy().reset_index(drop=True)
@@ -130,8 +130,14 @@ def select_sites(table,review,historical,cfg):
     # group less than 1 km from each other (potential cross-fold overlap).
     ready=ready.sort_values(["nearest_historical_m","source_key","source_row"],ascending=[False,True,True])
     ready=ready.drop_duplicates("cluster").drop_duplicates("source_unique_id")
-    ready["round"]=ready.groupby("group").cumcount()
-    ready=ready.sort_values(["round","group","source_key","source_row"])
+    from .balance import directed_priority
+    priority=directed_priority(ready,historical,cfg["training"]["targeted_preparation"],quality)
+    pool=pool.join(priority)
+    for idx,row in priority.iterrows():
+        if row.priority_decision!="priority_eligible":
+            pool.loc[idx,"decision"]=row.priority_decision
+    ready=ready.join(priority)
+    ready=ready.loc[ready.priority_decision.eq("priority_eligible")].sort_values("priority_rank")
     chosen=[]
     limit=int(cfg["training"]["targeted_preparation"]["max_new_sites"])
     for idx,row in ready.iterrows():

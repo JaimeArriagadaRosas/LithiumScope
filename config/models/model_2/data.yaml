@@ -6,6 +6,11 @@ training:
   targeted_preparation:
     enabled: true
     max_new_sites: 120
+    max_new_per_group: 8
+    max_new_per_publication: 10
+    minority_ratio: 0.75
+    max_synthetic_fraction: 0.25
+    max_parent_uses: 4
   manifest_path: data/processed/model_2/training_manifest.csv
   partial_manifest_path: data/processed/model_2/training_manifest.partial.csv
   failures_path: data/processed/model_2/training_failures.csv

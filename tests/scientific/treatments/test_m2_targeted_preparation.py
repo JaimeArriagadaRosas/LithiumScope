@@ -102,3 +102,50 @@ def test_training_does_not_continue_after_failed_preparation(monkeypatch,tmp_pat
     monkeypatch.setattr(runner,"run",lambda *args,**kwargs:("partial",{}))
     with pytest.raises(RuntimeError,match="No fue posible preparar"):
         runner.ensure_training_data(tmp_path/"source.csv",{})
+
+
+def test_population_treatments_materialize_without_heldout_parents():
+    from lithiumscope.model_2.preparation.targeted.population_arms import materialize
+    from lithiumscope.model_2.preparation.targeted.treatments import train_site_plan
+    n=14
+    manifest=pd.DataFrame({"sample_id":[str(i) for i in range(n)],"latitude":np.arange(n)/100-25.,
+        "longitude":np.arange(n)/100-67.,"Li_icpms":[10.]*8+[35.]*4+[10.,35.]})
+    frame=pd.DataFrame({"Li_icpms":manifest.Li_icpms,"spatial_group":["a"]*12+["b"]*2,
+                       "f":np.arange(n,dtype=float),"g":np.arange(n,dtype=float)**2})
+    quality=pd.DataFrame({"train_eligible":[True]*n})
+    plan=train_site_plan(manifest,frame,quality,np.arange(12),fold=1,inner=1,threshold=21.6)
+    policy={"minority_ratio":.75,"max_synthetic_fraction":.25,"max_parent_uses":4}
+    for arm in ("reference","class_weighted","group_weighted","site_median","group_capped",
+                "undersample","oversample","smote_group"):
+        result=materialize(frame,plan,arm,policy,42)
+        assert set(result["parent_a"])<=set(range(12))
+        assert set(result["parent_b"])<=set(range(12))
+        assert set(result["y"])=={0,1}
+        assert np.isfinite(result["x"]).all()
+    result=materialize(frame,plan,"smote_group",policy,42)
+    assert result["generated"].sum()==2
+    assert np.all(result["parent_a"][result["generated"]]!=result["parent_b"][result["generated"]])
+
+
+def test_feature_transforms_reproduce_actual_prepared_matrix():
+    from lithiumscope.model_2.preparation.targeted.feature_arms import transform_data,apply_transform
+    rng=np.random.default_rng(42)
+    columns=[f"f{i}" for i in range(164)]+list(ALIASES)
+    x=pd.DataFrame(rng.normal(size=(30,170)),columns=columns)
+    y=np.r_[np.zeros(20,int),np.ones(10,int)]
+    for arm in ("v4","v4_deduplicated","v3_126","correlation_filter","kbest48","pca48","ndre_robust"):
+        record=transform_data(x,y,arm,42)
+        assert np.allclose(record["x"],apply_transform(record,x))
+    assert transform_data(x,y,"v4_deduplicated",42)["x"].shape==(30,164)
+
+
+def test_directed_acquisition_avoids_dense_historical_groups():
+    from lithiumscope.model_2.preparation.targeted.balance import directed_priority
+    historical=pd.DataFrame({"latitude":np.arange(12)/100-25.,"longitude":np.arange(12)/100-67.,
+       "Li_icpms":[10.]*10+[35.,35.],"spatial_group":["dense"]*10+["sparse","other"]})
+    ready=pd.DataFrame({"group":["dense","sparse","new"],"latitude":[-25.,-25.,-30.],
+        "fixed_positive_21_6":[True,True,True],"nearest_historical_m":[6000,6000,6000],
+        "source_key":["a"]*3,"source_row":[0,1,2],"source_publication":["x","y","z"]})
+    result=directed_priority(ready,historical,{})
+    assert result.loc[0,"priority_decision"]=="already_dense_historical_group"
+    assert result.loc[2,"priority_rank"]<result.loc[1,"priority_rank"]

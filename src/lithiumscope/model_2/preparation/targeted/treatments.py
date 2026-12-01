@@ -34,7 +34,7 @@ def treatment_tables(directory,manifest,frame,quality,cfg):
     write_json(directory/"treatment_plan.json",{"input_features":170,"deduplicated_features":164,
         "redundant_aliases":list(ALIASES),"planned_representations":["v4","v4_deduplicated","v3_126","kbest48"],
         "site_treatments":["original","inverse_site_count_train_only","site_median_train_only"],
-        "ndre_stability":"diagnostic_only_no_global_clipping","site_treatment_selection":"pending_nested_training",
+        "ndre_stability":"diagnostic_only_no_global_clipping","site_treatment_selection":"compare_prepared_alternatives_during_training",
         "outer_test_rows_removed":0,"model_fits":0})
 
 
@@ -120,3 +120,4 @@ def write_fold_treatments(directory,manifest,frame,quality,cfg,folds):
         weight_sum=("site_weight","sum"),safe_aggregate_rows=("aggregate_selected","sum"),
         aggregation_unsafe_rows=("aggregation_safe",lambda x:int((~x).sum()))).reset_index()
     write_table(directory/"fold_site_treatment_summary.csv",summary)
+    return table

@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 
 BASE=RESULTS_DIR/"model_2"/"data_preparation"/"targeted"
-REVISION="m2_targeted_v1"
+REVISION="m2_targeted_v2"
 
 
 def read_json(path):

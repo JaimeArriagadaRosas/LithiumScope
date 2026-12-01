@@ -1120,7 +1120,18 @@
       "prepared_pointer": "results/model_2/data_preparation/targeted/latest.json",
       "training_preparation_policy": "reuse_existing_or_prepare_automatically",
       "manual_preparation_required": false,
-      "manual_eda_required": false
+      "manual_eda_required": false,
+      "preventive_treatments": {
+        "state": "implemented_pending_local_execution",
+        "population_before_acquisition": true,
+        "materialized_train_alternatives": true,
+        "selection": "pending_training_comparison",
+        "minority_ratio": 0.75,
+        "max_synthetic_fraction": 0.25,
+        "max_parent_uses": 4,
+        "max_new_per_group": 8,
+        "max_new_per_publication": 10
+      }
     }
   },
   "next": [
