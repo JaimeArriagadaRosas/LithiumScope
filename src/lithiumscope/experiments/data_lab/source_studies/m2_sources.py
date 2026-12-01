@@ -17,6 +17,8 @@ from .m2_source_catalog import local_sources
 from .m2_intake import screen
 from .m2_imagery_screen import bounded_screen
 from .m2_figshare import la_negra_original, read_la_negra
+from .m2_candidate_queue import consolidate
+from .m2_public_intake import acquire_public
 
 SARCHI = "https://doi.pangaea.de/10.1594/PANGAEA.954626?format=textfile"
 
@@ -82,13 +84,24 @@ def run_sources(source, *, canonical_state="complete"):
                 elif key=="la_negra_2026" and not path.is_file():
                     path=la_negra_original(path.parent)
                     raw=read_la_negra(path)
+                elif key in ("gard_whole_rock_2019","mcgee_carran_2025") and not path.is_file():
+                    path,raw,originals=acquire_public(key,path.parent,historical)
+                    hashes.update({str(original):file_sha256(original) for original in originals})
                 elif path is None or not path.is_file():
                     raise FileNotFoundError("Original/normalised intake unavailable; see reference and required schema")
                 else:
                     raw=pd.read_csv(path,low_memory=False)
                 digest=file_sha256(path)
                 hashes[str(path)]=digest
-                if key=="georoc_77":
+                if key=="georoc_77" and path.name=="valid_new_samples.csv":
+                    if raw.sample_id.astype(str).isin(historical.sample_id.astype(str)).any():
+                        raise ValueError("Recovery ledger overlaps historical identifiers")
+                    from lithiumscope.datasets.management.sources.model_2_paths import inspect_image_links
+                    record["recovered_ledger_rows"]=len(raw)
+                    record["image_links"]=inspect_image_links(raw.image_path,root=PROJECT_ROOT,verify_hash=True)
+                    record["existing_patch_quality_verified"]=False
+                    record["existing_patch_quality_reason"]="Recovered ledger only; requires complete v4 and QA evidence"
+                if key=="georoc_77" and path.name!="valid_new_samples.csv":
                     n=len(historical)
                     if len(raw)<n or not raw.iloc[:n][["sample_id","Li_icpms","spatial_group"]].reset_index(drop=True).equals(
                             historical[["sample_id","Li_icpms","spatial_group"]].reset_index(drop=True)):
@@ -123,7 +136,9 @@ def run_sources(source, *, canonical_state="complete"):
             records.append(record)
             print(f"    {record['state'].upper()} | filas={record.get('rows','N/D')} | sitios candidatos={record.get('potential_image_sites','N/D')} | admitidos=0",flush=True)
         all_rows=pd.concat(profiles,ignore_index=True) if profiles else pd.DataFrame()
-        print("\n[3] Consulta acotada de metadatos Sentinel-2 L2A (máximo 8 celdas)",flush=True)
+        all_rows,duplicates=consolidate(all_rows)
+        write_table(tables/"cross_source_near_site_review.csv",duplicates)
+        print("\n[3] Consulta acotada Sentinel-2 L2A (máximo 16 celdas y 8 pilotos)",flush=True)
         imagery=bounded_screen(all_rows,cfg,root/"scene_metadata",pilot_root=root/"patch_pilots")
         write_table(tables/"candidate_scene_screen.csv",imagery)
         if not all_rows.empty:
@@ -132,6 +147,12 @@ def run_sources(source, *, canonical_state="complete"):
         write_table(tables/"source_inventory.csv",comparison)
         if any(file_sha256(Path(p))!=digest for p,digest in hashes.items()):
             raise ValueError("Source originals changed during M2 source EDA")
+        if imagery.state.eq("metadata_unavailable").any():
+            records.append({"source":"sentinel2_provider","state":"partial","approved_rows":0,
+                "reason":"One or more scene metadata requests failed; see candidate_scene_screen.csv"})
+        if "patch_quality_verified" in imagery and "patch_qa_pass" in imagery and not imagery.patch_quality_verified.eq(True).all():
+            # An unattempted site is not a negative result; the bounded pilot is not exhaustive.
+            print("Pilotos acotados; no se certifican los sitios sin lectura real.",flush=True)
         details={"model_group":"model_2","scope":"candidate_source_diagnostics","source_inventory":records,
                  "canonical_state":canonical_state,"all_sources_profiled":all(r["state"]=="complete" for r in records),
                  "scene_checks":len(imagery),"scene_assets_available":int(imagery.state.eq("scene_assets_available").sum()),
@@ -139,7 +160,7 @@ def run_sources(source, *, canonical_state="complete"):
                  "production_patches_downloaded":0,"new_labels_admitted":0,"model_fits":0,
                  "full_patch_qa_required":True,"source_hashes":hashes}
         key=canonical_json_hash({"hashes":hashes,"records":records,"imagery":imagery.fillna("").to_dict("records"),
-                                 "revision":"m2_intake_v1"})
+                                 "revision":"m2_intake_v2"})
         complete_run(directory,signature_value=key,details=details)
         print(f"[OK] Evidencia de fuentes M2: {directory}",flush=True)
         return records, [], directory/"manifest.json"

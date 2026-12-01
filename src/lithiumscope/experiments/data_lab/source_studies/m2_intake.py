@@ -11,12 +11,16 @@ ALIASES = {
     "li_ppm": ("Li_icpms","li_ppm","Li_ppm","Li [µg/g]","Li(PPM)"),
     "latitude": ("latitude","Latitude","Latitude (Y)"),
     "longitude": ("longitude","Longitude","Longitude (X)","Logintude (X)"),
-    "material": ("material","Material","MATERIAL","rock_type","Rock_type","Rock Type","ROCK TYPE","lithology","Comment"),
+    "material": ("material","Material","MATERIAL","Sample_type","Sample_type_raw","rock_type","Rock_type","Rock Type","ROCK TYPE","lithology","Comment"),
+    "lithology": ("Rock_type","rock_type","rock_name","lithology"),
+    "tectonic_setting": ("source_tectonic_setting","TECTONIC SETTING","tectonic_setting"),
+    "source_unique_id": ("source_unique_id","UNIQUE_ID"),
+    "source_file": ("source_file",),
     "li_flag": ("li_flag","Li_flag","source_li_censoring"),
     "geological_domain_evidence": ("geological_domain_evidence",),
     "source_dataset": ("source_dataset","source"),
-    "method": ("method","li_method","analytical_method","METHOD"),
-    "publication": ("publication","source_doi","doi","reference","REFERENCE"),
+    "method": ("method","li_method","source_li_method","analytical_method","METHOD"),
+    "publication": ("publication","source_doi","source_publication","source_citation","CITATIONS","doi","reference","REFERENCE"),
     "coordinate_accuracy_m": ("coordinate_accuracy_m","location_accuracy_m"),
     "surface_evidence": ("surface_evidence","outcrop_evidence"),
     "image_path": ("image_path",),
@@ -26,8 +30,11 @@ ALIASES = {
 def normalized(raw):
     result = pd.DataFrame(index=raw.index)
     for field, aliases in ALIASES.items():
-        name = next((a for a in aliases if a in raw), None)
-        result[field] = raw[name] if name else pd.NA
+        result[field] = pd.Series(pd.NA,index=raw.index,dtype=object)
+        for name in aliases:
+            if name in raw:
+                candidate=raw[name].where(raw[name].astype("string").str.strip().ne("").fillna(False))
+                result[field]=result[field].combine_first(candidate)
     result["source_row"] = np.arange(len(raw))
     for field in ("latitude","longitude","li_ppm","coordinate_accuracy_m"):
         result[field] = pd.to_numeric(result[field], errors="coerce").astype(float)
@@ -55,8 +62,9 @@ def screen(raw, historical, *, source_key):
     # Broad historical bounding envelope is only a geographic screen, never a geological certification.
     out["within_reference_envelope"] = valid & out.latitude.between(base.latitude.min(),base.latitude.max()) & out.longitude.between(base.longitude.min(),base.longitude.max())
     material = out.material.astype("string").fillna("").str.casefold()
+    lithology=out.lithology.astype("string").fillna("").str.casefold()
     nonrock = material.str.contains(r"brine|water|salmuera|soil|suelo|sediment|salt|costra|core|drill|mineral separate|glass|travertine", regex=True)
-    rock = material.str.contains(r"whole.?rock|outcrop|rock|roca|andesit|basalt|dacite|rhyolit|granite|granodior|ignimbrit|schist|phyllite|gneis|sandstone|tuff|volcanic|intrusive",regex=True) & ~nonrock
+    rock = (material+" "+lithology).str.contains(r"whole.?rock|outcrop|rock|roca|andesit|basalt|dacite|rhyolit|granite|granodior|ignimbrit|schist|phyllite|gneis|sandstone|tuff|volcanic|intrusive",regex=True) & ~nonrock
     out["material_status"] = np.select([nonrock.to_numpy(bool),rock.to_numpy(bool)],["incompatible","rock_candidate"],default="unknown")
     def known(field):
         return ~out[field].astype("string").fillna("").str.strip().str.casefold().isin(
@@ -82,5 +90,11 @@ def screen(raw, historical, *, source_key):
         ["invalid_label_or_coordinates","incompatible_material","geographic_transfer_review","historical_site_overlap_review",
          "material_unresolved","analytical_transfer_review","provenance_surface_accuracy_review",
          "geological_domain_review"], default="candidate_pending_patch_and_independence_review")
+    tectonic=out.tectonic_setting.astype("string").fillna("").str.casefold()
+    out["tectonic_transfer_flag"]=tectonic.str.contains(r"intraplate|ocean island|mid.ocean|rift",regex=True)
+    out["ordinary_pilot_candidate"]=(out.potential_image_site & ~out.outside_historical_li_range
+        & out.nearest_historical_m.ge(5000) & ~out.tectonic_transfer_flag)
+    out["transfer_review_candidate"]=(out.valid_coordinates & out.valid_li & rock
+        & ~out.near_existing_site & ~out.ordinary_pilot_candidate)
     out["admitted"] = False
     return out

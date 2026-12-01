@@ -51,3 +51,29 @@ def test_real_patch_pilot_rejects_invalid_rededge(tmp_path):
     assert out["ten_band_joint_valid"]==0
     assert not out["field_rock_exposure_certified"]
     assert inspect_patch(scene,-25.,-67.,tmp_path,reader=read)==out
+
+
+def test_ordinary_pilot_excludes_transfer_and_nearby():
+    from lithiumscope.experiments.data_lab.source_studies.m2_candidate_queue import consolidate
+    base=pd.DataFrame({"Latitude":[-30.,-20.],"Longitude":[-70.,-65.],"Li_icpms":[10.,40.]})
+    raw=pd.DataFrame({"Latitude":[-25.,-25.,-26.],"Longitude":[-67.,-67.,-68.],
+                      "Li_icpms":[20.,20.,400.],"Sample_type":["WHOLE ROCK"]*3})
+    table=screen(raw,base,source_key="test")
+    assert table.ordinary_pilot_candidate.tolist()==[True,True,False]
+    result,_=consolidate(table)
+    assert result.exact_site_rows.tolist()==[2,2,1]
+    assert not result.admitted.any()
+
+
+def test_canonical_provider_query_uses_closed_interval(tmp_path):
+    from lithiumscope.experiments.data_lab.source_studies.m2_imagery_screen import check_scene, ASSETS
+    cfg={"imagery":{"stac_url":"https://example.org/v1","collection":"sentinel-2-l2a",
+        "datetime":"2020-01-01/..","cloud_cover_max":35,"search_limit":20,
+        "scene_cache_decimals":4,"patch_size_m":640,"patch_pixels":32,"bands":["red"]}}
+    class Provider:
+        def search_candidate_scenes(self,lat,lon,*,datetime,max_items):
+            assert datetime=="2020-01-01T00:00:00Z/2026-12-01T00:00:00Z"
+            return [{"id":"scene","assets":{a:{} for a in ASSETS}}]
+    receipt=check_scene(-25.,-67.,cfg,tmp_path,provider=Provider())
+    assert receipt["state"]=="scene_assets_available"
+    assert not receipt["patch_quality_verified"]

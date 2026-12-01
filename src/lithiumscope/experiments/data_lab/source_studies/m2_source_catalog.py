@@ -48,8 +48,10 @@ def local_sources(root=PROJECT_ROOT):
     except (OSError, ValueError, RuntimeError, KeyError):
         base = None
     items.append(("m1_combined", None, "source of potential sites, not a new independent dataset", base))
-    items.append(("georoc_77", None, "previous expanded manifest; compare only novel rows",
-                  root / cfg["expansion"]["output_manifest_path"]))
+    expanded=root / cfg["expansion"]["output_manifest_path"]
+    recovery=root / cfg["expansion"]["state_dir"] / "valid_new_samples.csv"
+    items.append(("georoc_77", None, "previous expanded manifest or provisional acquisition ledger; never rebuild frozen data",
+                  expanded if expanded.is_file() or not recovery.is_file() else recovery))
     for key, doi, note in CATALOG:
         path = root/"data/raw/model_2/research"/key/"candidates.csv"
         if not path.is_file() and key in {"georoc_andean_202609","georoc_felsic_rocks","meixner_2020",
