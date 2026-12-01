@@ -193,3 +193,14 @@ Fine-tuning anterior completado (RMSE medio 7.117481; R² .626795). Aprobado úl
 ## 01/12 — cierre ponderación y nuevo ajuste RMSE
 
 Ponderación completada sin mejora académica frente al control 7.117481 ppm / R² .626795. Último estudio dirigido al RMSE implementado: diagnóstico OOF y cinco brazos XGBoost con objetivos/transformaciones y optimización conjunta. Pruebas locales pendientes; después menú 2 > 2 > 1. No repetir cribado ni adquisición. M2, empaquetado y promoción pendientes. Ver [protocolo y cierre](M1_SELECCION_REDUCCION_DATOS_20261129.md).
+
+
+## 01/12 — pendiente de empaquetado final: consolidar el flujo integral de fine-tuning M1
+
+**Estado: aplazado al empaquetado final; no implementar ahora.** La opción existente **2 → 2 → 1** debe representar el refinamiento integral de M1, no una campaña puntual de ponderación, RMSE u otra técnica. Durante el desarrollo se permite dirigir temporalmente esa opción al experimento necesario para avanzar, pero esa implementación provisional no constituye el flujo definitivo.
+
+Una vez cerrado científicamente M1 y conocido el método final, inventariar, ordenar y consolidar las etapas necesarias que llevaron desde el entrenamiento ordinario hasta el candidato final. Siguiendo el orden normal de ejecución de la consola, el operador debe poder reproducir el procedimiento completo: preparar y verificar el candidato de partida, ejecutar secuencialmente los refinamientos aprobados, evaluar cada etapa, recuperar checkpoints compatibles y obtener el modelo final con su evidencia y métricas. No exigir la selección manual de campañas, submenús adicionales ni identificadores históricos de ejecuciones particulares. Detectar dinámicamente los artefactos y sus identidades; reutilizar etapas verificadas y ejecutar las que falten. Conservar los experimentos negativos como evidencia histórica, sin imponer su repetición si no forman parte del método final aprobado.
+
+La aceptación de este pendiente exige una prueba integral desde un clon limpio con los datos y entorno requeridos, incluyendo reanudación, fallos y comparación final contra la referencia académica (RMSE ≤ 5.361 ppm y R² ≥ .499 según las metas vigentes). El objetivo es reproducir el modelo que alcance dichas metas cuando exista; no garantizar ni declarar superioridad sin evidencia ni equiparar los protocolos si no son estrictamente comparables. Si no se alcanzan los objetivos, informar el resultado real y conservar el candidato válido sin promoción automática.
+
+Esta tarea se realizará al comenzar el empaquetado final, no durante la optimización científica actual. Se conserva sin cambios el ajuste dirigido al RMSE y el menú existente. No se autoriza ejecución de empaquetado, modificación de modelos activos, merge ni release por este registro.

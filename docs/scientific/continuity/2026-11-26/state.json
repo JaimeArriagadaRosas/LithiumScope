@@ -1747,6 +1747,35 @@
       ],
       "preview_only_available": true,
       "new_cli_tests_pending": true
+    },
+    "fine_tuning_workflow_consolidation": {
+      "state": "deferred_until_final_packaging",
+      "implementation_authorized_now": false,
+      "scope": "M1 canonical fine-tuning workflow",
+      "menu": [
+        2,
+        2,
+        1
+      ],
+      "current_targeted_campaign_is_temporary": true,
+      "goal": "Reproduce the complete approved sequence of refinement stages from the ordinary trained model to the final scientifically validated candidate, using the regular console workflow, without manual stage selection or dependence on historical run identifiers from the development machine.",
+      "requirements": [
+        "Inventory and order the necessary stages after the final scientific outcome is known",
+        "Execute or resume the complete sequence automatically from the single existing fine-tuning option; no additional submenus",
+        "Use dynamic discovery of compatible artifacts and checkpoint identities; reuse validated completed stages and rerun only missing or incompatible stages",
+        "Preserve dataset, partition, training-only optimization and evaluation contracts of the final approved method",
+        "Separate experimental comparisons and rejected approaches from the canonical path while preserving their historical evidence",
+        "Report stage progress, final metrics and comparison against the academic reference; do not assert success unless the targets are actually met",
+        "Validate the full console workflow from a clean clone with the required data and environment, and test resumability and failure handling"
+      ],
+      "academic_reference": {
+        "rmse_ppm_max": 5.361,
+        "r2_min": 0.499,
+        "strict_comparability_not_certified": true
+      },
+      "automatic_promotion": false,
+      "current_campaign_unchanged": true,
+      "trigger": "final_packaging_after_scientific_closure"
     }
   },
   "current_workflow": {
