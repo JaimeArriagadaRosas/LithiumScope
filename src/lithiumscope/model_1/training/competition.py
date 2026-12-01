@@ -95,6 +95,8 @@ def run_model_1_competition(dataset_path: Path, device: DeviceInfo, *, reference
         algorithms,
         config,
     )
+    if refinement and refinement.get("tail_refinement"):
+        experiments = [(variant, "xgboost", "identity") for variant in refinement["tail_refinement"]["strategies"]]
     seed = int(config["validation"]["random_seed"])
     set_global_seed(
         seed,
@@ -119,6 +121,8 @@ def run_model_1_competition(dataset_path: Path, device: DeviceInfo, *, reference
             config["model"]["algorithms"] = algorithms
             config["optimization"]["per_algorithm_trials"] = refinement["families"]
             config["robustness"]["physical_scenarios_enabled"] = False
+            if refinement.get("tail_refinement"):
+                config["optimization"]["pruning"]["enabled"] = False
     prepared = None
     if refinement:
         # Bind run selection to the same matrices and runtime as fold checkpoints.
@@ -242,5 +246,8 @@ def run_model_1_competition(dataset_path: Path, device: DeviceInfo, *, reference
     failed: list[str] = []
 
     evaluate_candidates(config, context, device, experiments, failed, prepared, results, rows)
+    if refinement and refinement.get("tail_refinement"):
+        from lithiumscope.model_1.fine_tuning.search_space import record_weight_comparison
+        record_weight_comparison(prepared, config, context, results, failed)
 
     return finalize_winner(baseline, config, context, dataset_manifest, device, failed, manifest_path, preflight, prepared, results, rows, seed, references=references)

@@ -132,12 +132,16 @@ def run_nested_cv(
     refinement = config.get("candidate_refinement")
     if refinement:
         from functools import partial
-        from lithiumscope.model_1.fine_tuning.search_space import candidate_space
-        fold_space = partial(candidate_space, algorithm, spec.module.optuna_space, refinement)
+        from lithiumscope.model_1.fine_tuning.search_space import candidate_space, weighted_candidate_space
+        fold_space = (partial(weighted_candidate_space, refinement, variant_id)
+                      if refinement.get("tail_refinement") else
+                      partial(candidate_space, algorithm, spec.module.optuna_space, refinement))
         parameter_space = fold_space("final")
     else:
         fold_space = None
-    if treatment_profile!="legacy":
+    if refinement and refinement.get("tail_refinement"):
+        label += " · " + variant_id.split("__", 1)[1]
+    elif treatment_profile!="legacy":
         label += " · tratamientos TRAIN"
     checkpoint = (
         FoldCheckpointStore(checkpoint_root, variant_id, identity=evaluation_identity(checkpoint_root,model_group="model_1",

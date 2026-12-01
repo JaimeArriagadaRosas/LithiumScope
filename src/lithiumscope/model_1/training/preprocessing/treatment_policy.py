@@ -27,6 +27,13 @@ POLICIES = {
     "rare_group_no_coordinates": Treatment(True,coordinates=False),
     "robust_identity": Treatment(robust=True),
 }
+# New policies are explicit opt-ins, never added to the historical search profiles.
+WEIGHTED = {
+    "weighted_tail_15": ("tail", 1.5), "weighted_tail_20": ("tail", 2.0),
+    "weighted_tail_30": ("tail", 3.0), "weighted_frequency_25": ("frequency", .25),
+    "weighted_frequency_50": ("frequency", .50), "weighted_frequency_75": ("frequency", .75),
+}
+POLICIES.update({name: Treatment() for name in WEIGHTED})
 OPTIONS = {
     "random_forest": ("nonnegative","rare_group_sqrt"),
     "xgboost": ("nonnegative","rare_group_sqrt","bounded_log","bounded_log_no_coordinates"),
@@ -88,6 +95,22 @@ def rare_group_positions(y,groups,seed):
     return rng.choice(pool,size=min(len(pool),max(1,len(y)//4)),replace=False,p=weights)
 
 
+def concentration_weights(y, policy_name):
+    """Fit weights solely from the supplied TRAIN targets; preserve every real row."""
+    y = encode(y, "identity")
+    mode, strength = WEIGHTED[policy_name]
+    bands = np.digitize(y, [10, 20, 40, 60, 80, 100], right=True)
+    counts = np.bincount(bands, minlength=7)
+    if mode == "tail":
+        raw = np.where(y > 40, strength, 1.)
+    else:
+        raw = np.minimum(4., (counts.max() / counts[bands]) ** strength)
+    weights = raw / raw.mean()
+    return weights, {"mode": mode, "strength": strength, "band_counts": counts.tolist(),
+                     "weight_min": float(weights.min()), "weight_max": float(weights.max()),
+                     "weight_mean": float(weights.mean()), "effective_n": float(weights.sum()**2 / (weights**2).sum())}
+
+
 class TreatedRegressor(RegressorMixin,BaseEstimator):
     requires_spatial_groups=True
 
@@ -117,12 +140,20 @@ class TreatedRegressor(RegressorMixin,BaseEstimator):
         self.train_max_=float(target.max())
         self.regressor_=clone(self.regressor)
         from lithiumscope.model_1.training.preprocessing.spatial_tabnet import fit_regression_estimator
-        fit_regression_estimator(self.regressor_,fit_x,fit_y,fit_groups)
+        weight_evidence = None
+        if self.policy_name in WEIGHTED:
+            weights, weight_evidence = concentration_weights(fit_y, self.policy_name)
+            # Pipeline forwards weights only to XGBoost, not the preprocessor.
+            self.regressor_.fit(fit_x, fit_y, model__sample_weight=weights)
+        else:
+            fit_regression_estimator(self.regressor_,fit_x,fit_y,fit_groups)
         self.treatment_evidence_={"policy":self.policy_name,"target_transform":policy.target,
             "coordinates":policy.coordinates,"robust":policy.robust,"bounded":policy.bounded,
             "real_train_rows":len(X),"fit_rows":len(fit_x),"train_target_max":self.train_max_,
             "copied_train_row_ids":[str(X.index[i]) for i in extra],
             "max_copies_per_parent":int(pd.Series(extra).value_counts().max()) if len(extra) else 0}
+        if weight_evidence is not None:
+            self.treatment_evidence_["sample_weights"] = weight_evidence
         return self
 
     @property
@@ -145,7 +176,7 @@ class TreatedRegressor(RegressorMixin,BaseEstimator):
 
 
 def treatment_pipeline(pipeline,schema,algorithm,policy_name,seed):
-    if policy_name not in OPTIONS.get(algorithm,()):
+    if policy_name not in OPTIONS.get(algorithm,()) and not (algorithm == "xgboost" and policy_name in WEIGHTED):
         raise ValueError("Treatment is not allowed for this algorithm")
     policy=POLICIES[policy_name]
     from lithiumscope.model_1.training.preprocessing.tabular import FeatureSchema, build_preprocessor

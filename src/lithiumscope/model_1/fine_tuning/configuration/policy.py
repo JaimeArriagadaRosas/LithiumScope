@@ -151,6 +151,9 @@ def load_policy(path=None):
 def validate_candidate_policy(value):
     expected = {"source_run", "source_signature", "families", "linear_radius_fraction",
                 "log_factor", "source_sha256", "evidence"}
+    if isinstance(value, dict) and "tail_refinement" in value:
+        validate_tail_policy(value["tail_refinement"])
+        expected.add("tail_refinement")
     if not isinstance(value, dict) or set(value) != expected or set(value["families"]) != {"xgboost", "hist_gradient_boosting"}:
         raise ValueError("Invalid candidate refinement policy")
     name = value["source_run"]
@@ -163,4 +166,23 @@ def validate_candidate_policy(value):
     for digest in [value["source_signature"], value["source_sha256"], *value["evidence"].values()]:
         if not isinstance(digest, str) or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
             raise ValueError("Invalid refinement evidence hash")
+    return value
+
+
+def validate_tail_policy(value):
+    keys = {"source_run", "source_signature", "run_sha256", "spatial_sha256",
+            "comparison_sha256", "concentration_sha256", "strategies"}
+    if not isinstance(value, dict) or set(value) != keys:
+        raise ValueError("Invalid tail refinement policy")
+    name = value["source_run"]
+    if not isinstance(name, str) or not name.startswith("training_") or not name.replace("_", "").isalnum():
+        raise ValueError("Invalid tail source run")
+    for key in keys - {"source_run", "strategies"}:
+        digest = value[key]
+        if not isinstance(digest, str) or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+            raise ValueError("Invalid tail source evidence hash")
+    expected = {"xgboost__weighted_moderate": ["weighted_tail_15", "weighted_tail_20", "weighted_tail_30"],
+                "xgboost__weighted_adaptive": ["weighted_frequency_25", "weighted_frequency_50", "weighted_frequency_75"]}
+    if value["strategies"] != expected:
+        raise ValueError("Unreviewed weighting grid")
     return value

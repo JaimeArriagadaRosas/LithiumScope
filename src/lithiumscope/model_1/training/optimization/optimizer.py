@@ -74,13 +74,18 @@ def optimize_with_optuna(
         study_contract, run_bounded_study, record_fold, validate_splits,
     )
     splits = validate_splits(cv.split(x, y, groups) if hasattr(cv, "split") else cv, x, y, groups)
-    from lithiumscope.resources.allocation.optimization_parallel import choose_execution,map_calls
-    execution=choose_execution(device,pruning_enabled)
+    from lithiumscope.resources.allocation.optimization_parallel import choose_execution,map_calls,OptimizationExecution
+    grid = getattr(parameter_space, "exhaustive_grid", None)
+    if grid is not None:
+        from math import prod
+        if pruning_enabled or prod(map(len, grid.values())) != n_trials:
+            raise ValueError("Exhaustive grid requires its exact budget and no pruning")
+    execution=OptimizationExecution() if grid is not None else choose_execution(device,pruning_enabled)
     logger.info("Optimization execution: %s",execution)
     contract = study_contract(storage_path, x=x, y=y, groups=groups, splits=splits,
         seed=random_seed, budget=n_trials, pruning=[pruning_enabled,startup_trials,warmup_folds],
         direction="minimize", parameter_space=parameter_space, estimator_factory=estimator_factory,
-        model_group="model_1", execution=execution)
+        model_group="model_1", execution=execution, extra={"grid": grid} if grid is not None else None)
 
     from lithiumscope.core.logging.context import scientific_log_context
 
@@ -122,7 +127,8 @@ def optimize_with_optuna(
         load_if_exists=bool(
             storage and study_name
         ),
-        sampler=TPESampler(seed=random_seed),
+        sampler=(optuna.samplers.GridSampler(grid, seed=random_seed) if grid is not None
+                 else TPESampler(seed=random_seed)),
         pruner=pruner,
     )
     batch_runner=None
@@ -133,5 +139,7 @@ def optimize_with_optuna(
                              execution=execution,expected_folds=len(splits))
     report = run_bounded_study(study, objective, contract, storage_path=storage_path,
                                progress_callback=progress_callback,batch_runner=batch_runner)
+    if grid is not None and report["complete_valid"] != n_trials:
+        raise RuntimeError("Weight grid did not complete every declared choice")
     logger.info("Optuna audit: %s", report)
     return dict(report["best_params"])

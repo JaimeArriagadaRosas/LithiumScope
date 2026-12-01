@@ -59,3 +59,15 @@ candidate:
     oof_predictions_xgboost__identity.csv: e08077025686934d96b6fe13910134ce3c86b2cdf4340e0729d1203f3655efbc
     oof_predictions_hist_gradient_boosting__identity.csv: 055e850818275d0461734683a30b9958d0a7504286fe7790715df79da4b2f4ca
     reduced_spatial_oof.csv: 7c7e9c4a78cb91e158ab6484f8ff2db6616834a3ddd2eeeab5bf791e095f9412
+
+  # Final bounded weighting study; the earlier candidate policy remains intact.
+  tail_refinement:
+    source_run: training_20261201_095422_m0300_36870da5
+    source_signature: 5e45e7c496eeca9e8c4e37ad75797c69d82b2f6c707b9895fa9fa69256f4db4f
+    run_sha256: 3af7e812d6164b7160e0ff12c1f6e3b718302222517ab4b3f84139af49c3f6eb
+    spatial_sha256: 65cd1b8d50f02a5eb336cc8bad6e8e069f9e7043161ff99811feb40c1c64755c
+    comparison_sha256: 560f86f6bd3a93d47faeac31c468a51dc52f38fd64b2affa50dfff1858e30edd
+    concentration_sha256: e6cf62ec8cbc7908c53e1229954d5b5efd78250a363a689defe2966b57c51f62
+    strategies:
+      xgboost__weighted_moderate: [weighted_tail_15, weighted_tail_20, weighted_tail_30]
+      xgboost__weighted_adaptive: [weighted_frequency_25, weighted_frequency_50, weighted_frequency_75]

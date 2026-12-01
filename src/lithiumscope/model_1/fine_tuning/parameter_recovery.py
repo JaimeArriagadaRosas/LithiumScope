@@ -88,6 +88,8 @@ def load_candidate_refinement(dataset_path):
     from lithiumscope.model_1.fine_tuning.configuration.policy import validate_candidate_policy
     from lithiumscope.model_1.fine_tuning.reference import Reader
     policy = validate_candidate_policy(load_config("model_1_fine_tuning")["candidate"])
+    if "tail_refinement" in policy:
+        return load_tail_refinement(dataset_path, policy)
     reader = Reader(PROJECT_ROOT)
     run_id = policy["source_run"]
     folder = reader.root / "results/model_1/runs" / run_id
@@ -162,3 +164,90 @@ def verify_candidate_population(prepared, config):
                 or not np.allclose(table.Li_icpms_real, prepared.y, atol=1e-8, rtol=0)):
             raise ValueError("Source OOF identity differs")
     reader.verify()
+
+
+def load_tail_refinement(dataset_path, policy):
+    """Bind the exact completed refined control and its sealed per-fold parameters."""
+    from lithiumscope.core.paths import PROJECT_ROOT
+    from lithiumscope.core.hashing import file_sha256
+    from lithiumscope.model_1.fine_tuning.reference import Reader
+    from lithiumscope.core.scientific.regression_metrics import regression_metrics
+
+    tail = policy["tail_refinement"]
+    reader = Reader(PROJECT_ROOT)
+    run_id = tail["source_run"]
+    folder = reader.root / "results/model_1/runs" / run_id
+    record = reader.json(folder / "run.json", tail["run_sha256"])
+    summary = record["summary"]
+    if (record["state"] != "completed" or record["run_id"] != run_id
+            or record["model_group"] != "model_1" or record.get("active_process") is not None
+            or summary["training_signature"] != tail["source_signature"]
+            or summary["refinement_source"] != policy["source_run"]
+            or summary["winner"] != "xgboost__identity"
+            or summary["dataset_sha256"] != policy["source_sha256"]
+            or file_sha256(dataset_path) != policy["source_sha256"]):
+        raise ValueError("Reviewed refined control identity differs")
+    report = reader.json(folder / "manifests/reduced_training.json")
+    if (report != summary["reduced_training"] or report["selected_treatment"] != "trim_only"
+            or report["selected_target"] is not None or report["identity"]["rows"] != 3263
+            or report["identity"]["training_signature"] != tail["source_signature"]
+            or report["reused_from"] != policy["source_run"] or report["fits_this_run"] != 0
+            or report["table_sha256"] != policy["evidence"]["reduced_treatment_screen.csv"]):
+        raise ValueError("Refined control treatment differs")
+    screen = reader.root / "results/model_1/runs" / policy["source_run"] / "tables/reduced_treatment_screen.csv"
+    reader.checked(screen, report["table_sha256"])
+    tables = folder / "tables"
+    comparison = reader.csv(tables / "refinement_comparison.csv", tail["comparison_sha256"])
+    reader.checked(tables / "refinement_concentration_comparison.csv", tail["concentration_sha256"])
+    spatial_report = reader.json(folder / "manifests/reduced_spatial_comparison.json", tail["spatial_sha256"])
+    evidence = {}
+    for name in ("competition_ranking.csv", "outer_fold_manifest.csv", "oof_predictions_xgboost__identity.csv",
+                 "reduced_spatial_oof.csv"):
+        path = reader.checked(tables / name)
+        evidence[name] = file_sha256(path)
+    ranking = reader.csv(tables / "competition_ranking.csv", evidence["competition_ranking.csv"])
+    row = ranking.loc[ranking.algorithm.eq("xgboost__identity")].iloc[0]
+    oof = reader.csv(tables / "oof_predictions_xgboost__identity.csv", evidence["oof_predictions_xgboost__identity.csv"])
+    centers = recover_fold_centers(reader, run_id, {"xgboost__identity": oof}, families=("xgboost",))
+    fold_metrics = [regression_metrics(part.Li_icpms_real, part.Li_icpms_predicted).to_dict()
+                    for _, part in oof.groupby("outer_fold")]
+    expected = comparison.set_index("metric").after_mean
+    for metric in ("rmse", "mae", "r2"):
+        if (not np.isclose(row[f"{metric}_mean"], expected[metric], rtol=0, atol=1e-8)
+                or not np.isclose(np.mean([m[metric] for m in fold_metrics]), expected[metric], rtol=0, atol=1e-8)):
+            raise ValueError("Refined control metrics differ from reviewed OOF")
+    spatial = reader.csv(tables / "reduced_spatial_oof.csv", evidence["reduced_spatial_oof.csv"])
+    ordered = oof.sort_values("row_position")
+    if (not np.array_equal(spatial.row_index.astype(str), ordered.row_index.astype(str))
+            or not np.allclose(spatial.truth, ordered.Li_icpms_real, rtol=0, atol=1e-8)):
+        raise ValueError("Refined spatial cohort differs")
+    for column, key in (("prediction", "candidate"), ("release_prediction", "release")):
+        actual = regression_metrics(spatial.truth, spatial[column]).to_dict()
+        if any(not np.isclose(actual[k], spatial_report[key][k], rtol=0, atol=1e-8) for k in ("rmse", "mae", "r2")):
+            raise ValueError("Refined spatial metrics differ")
+    directory = folder / "checkpoints/xgboost__identity"
+    marker = read_checkpoint_evidence(reader.checked(directory / "checkpoint_identity.json"))
+    final = read_checkpoint_evidence(reader.checked(directory / "algorithm.json"))
+    if final["_evaluation_identity"] != marker["identity"] or final["algorithm"] != "xgboost":
+        raise ValueError("Refined final parameters differ")
+    centers["xgboost"]["final"] = final["final_params"]
+    required = {"n_estimators", "learning_rate", "max_depth", "subsample", "colsample_bytree",
+                "min_child_weight", "gamma", "reg_alpha", "reg_lambda", "treatment_policy"}
+    if any(set(p) != required or p["treatment_policy"] != "nonnegative" for p in centers["xgboost"].values()):
+        raise ValueError("Refined control hyperparameters differ")
+    artifact = reader.root / "models/model_1/trained" / run_id
+    integrity = reader.json(artifact / "artifact_integrity.json")["files"]
+    if not {"model.joblib", "metadata.json", "final_fit_contract.json"} <= set(integrity):
+        raise ValueError("Refined control bundle incomplete")
+    for name, digest in integrity.items():
+        if "/" in name or chr(92) in name or name in {".", ".."}:
+            raise ValueError("Invalid artifact name")
+        reader.checked(artifact / name, digest)
+    for name in ("search_space.py", "parameter_recovery.py"):
+        reader.checked(reader.root / "src/lithiumscope/model_1/fine_tuning" / name)
+    reader.verify()
+    return {**policy, "source_run": run_id, "source_signature": tail["source_signature"],
+            "screen_source_run": policy["source_run"], "families": {"xgboost": 3},
+            "evidence": evidence, "centers": centers, "inputs": reader.hashes, "source_treatment": report,
+            "control_metrics": {k: float(expected[k]) for k in ("rmse", "mae", "r2")},
+            "independent_holdout": False}

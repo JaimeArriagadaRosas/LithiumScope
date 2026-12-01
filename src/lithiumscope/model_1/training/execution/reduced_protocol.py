@@ -220,7 +220,7 @@ def reuse_reviewed_treatment(config, context):
     source = cfg["candidate_refinement"]
     report = deepcopy(source["source_treatment"])
     report["identity"]["training_signature"] = context.tracker.payload["summary"]["training_signature"]
-    report["reused_from"] = source["source_run"]
+    report["reused_from"] = source.get("screen_source_run", source["source_run"])
     report["fits_this_run"] = 0
     cfg["reduced_training"].update(active=True, selected_target=None)
     write_json(context.manifests / "reduced_training.json", report)
