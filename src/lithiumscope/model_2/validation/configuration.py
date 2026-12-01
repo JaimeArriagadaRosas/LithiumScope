@@ -68,6 +68,10 @@ def validate_canonical_config(cfg):
     for family,budget in opt.get("per_algorithm_trials",{}).items():
         _require(family in ALGORITHMS,"unknown family in trial budgets")
         _integer(budget,f"{family} budget")
+    from lithiumscope.model_2.training.preprocessing.population_treatment import PROFILE
+    if opt.get("treatment_search_profile")==PROFILE:
+        _require(opt["enabled"] and training.get("targeted_preparation",{}).get("enabled") and training.get("spectral_v4",{}).get("enabled"),"targeted refinement requires Optuna and sealed V4 preparation")
+        _require(all(opt.get("per_algorithm_trials",{}).get(f,opt["n_trials"])>=4 for f in algorithms),"targeted startup needs four trials per family")
     pruning=opt["pruning"]
     _require(type(pruning["enabled"]) is bool,"pruning.enabled must be boolean")
     _integer(pruning["startup_trials"],"pruning startup trials")

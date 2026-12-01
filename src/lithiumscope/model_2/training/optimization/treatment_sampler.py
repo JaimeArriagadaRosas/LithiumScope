@@ -28,4 +28,4 @@ def make_sampler(seed):
                 return int(mid) if isinstance(d,IntDistribution) else float(mid)
             raise ValueError("Unsupported targeted startup distribution")
 
-    return TreatmentSampler(seed=seed)
+    return TreatmentSampler(seed=seed,n_startup_trials=4)

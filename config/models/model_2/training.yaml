@@ -25,8 +25,9 @@ validation:
 
 optimization:
   enabled: true
-  # Inner spatial search includes data representation and regularization.
-  treatment_search_profile: spectral_refinement_v1
+  # Reviewed closure: two population policies x two spectral representations.
+  # Four matched startup trials within each existing budget; final search winner only.
+  treatment_search_profile: targeted_refinement_v2
   # Versioned spatial-overfit experiment. Keeps legacy Optuna studies intact.
   # This setting participates in build_training_signature via model_2.yaml.
   random_forest_search_profile: regularized_v3

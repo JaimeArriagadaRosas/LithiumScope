@@ -16,6 +16,7 @@ def ranking_row(result) -> dict:
         "precision_mean": float(folds["precision"].mean()),
         "recall_mean": float(folds["recall"].mean()),
         "brier_score_mean": float(folds["brier_score"].mean()),
+        **({key+"_mean":float(folds[key].mean()) for key in ("train_roc_auc","train_average_precision","gap_roc_auc","gap_average_precision","weight_effective_rows") if key in folds}),
         "elapsed_seconds": result.elapsed_seconds,
         "status": "ok",
         "is_baseline": False,

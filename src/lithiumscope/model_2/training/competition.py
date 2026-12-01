@@ -45,11 +45,20 @@ def run_model_2_competition(
             )
     from lithiumscope.model_2.validation.configuration import validate_canonical_config
     effective_config=validate_canonical_config(cfg)
+    from lithiumscope.model_2.training.preprocessing.population_treatment import PROFILE
+    targeted=cfg["optimization"].get("treatment_search_profile")==PROFILE
     prepared = None
+    closure=None
     original_manifest = manifest_path
     if cfg["training"].get("targeted_preparation",{}).get("enabled"):
-        from lithiumscope.model_2.preparation.targeted.runner import ensure_training_data
-        prepared=ensure_training_data(original_manifest,cfg)
+        if targeted:
+            from lithiumscope.model_2.preparation.targeted.evidence import require_ready
+            from lithiumscope.model_2.training.preprocessing.closure_contract import verify_closure
+            prepared=require_ready(original_manifest,cfg)
+            closure=verify_closure(prepared)
+        else:
+            from lithiumscope.model_2.preparation.targeted.runner import ensure_training_data
+            prepared=ensure_training_data(original_manifest,cfg)
         manifest_path=prepared/"prepared_manifest.csv"
         print("[OK] Datos M2 listos; continuando entrenamiento.",flush=True)
     app_cfg = load_config("app")
@@ -80,18 +89,25 @@ def run_model_2_competition(
     from lithiumscope.model_2.preparation.features.v4_inputs import (
         build_scientific_training_signature,
     )
-    signature = build_scientific_training_signature(original_manifest, cfg)
+    if targeted:
+        if closure is None:
+            raise ValueError("Targeted M2 training requires prepared data and reviewed closure")
+        from lithiumscope.core.run_resume import build_training_signature
+        signature=build_training_signature("model_2",prepared/"training_v4_170.csv",("app","model_2"))
+    else:
+        signature=build_scientific_training_signature(original_manifest,cfg)
     if prepared is not None:
         from lithiumscope.core.hashing import file_sha256
         from lithiumscope.core.reproducibility import canonical_json_hash
-        signature=canonical_json_hash({"original":signature,"prepared":file_sha256(prepared/"manifest.json")})
+        signature=canonical_json_hash({"original":signature,"prepared":file_sha256(prepared/"manifest.json"),
+                                        **({"closure":closure} if targeted else {})})
     context = RunContext.create(
         "model_2",
         training_signature=signature,
         resume=True,
     )
 
-    print("\n=== MODELO 2 · COMPETENCIA DE ALGORITMOS ===")
+    print("\n"+"="*76+"\nLITHIUMSCOPE | ENTRENAMIENTO MODELO 2\n"+"="*76)
     print(f"Entrenamiento: {context.run_id}")
     logger.info("M2 competition started: %s", context.run_id)
 
@@ -124,6 +140,11 @@ def run_model_2_competition(
 
     data = prepare_scientific_data(cfg, context, fixed_threshold, lithium_column, manifest_path, q, requested_folds, seed, spatial_group_column,prepared=prepared)
     options = CompetitionOptions(fixed_threshold, inner_folds, lithium_column, manifest_path, optimization_cfg, q, seed)
+    if targeted:
+        from lithiumscope.results.atomic_exports import write_json
+        from lithiumscope.model_2.training.execution.training_console import show_plan
+        write_json(context.manifests/"approved_treatment_policy.json",closure)
+        show_plan(data,algorithms,optimization_cfg,inner_folds,closure)
 
     from lithiumscope.model_2.eda.pipeline import record_training_eda
     if prepared is None:
@@ -143,6 +164,9 @@ def run_model_2_competition(
     evaluate_candidates(algorithms, context, device, data, manifests, options, evidence)
 
     ranking, candidates = rank_candidates(rows)
+    if targeted:
+        from lithiumscope.model_2.training.execution.training_console import show_ranking
+        show_ranking(candidates)
     if results:
         # All three reports are repairable from saved OOF without retraining.
         # Preserve a long-running competition even when one report needs repair,

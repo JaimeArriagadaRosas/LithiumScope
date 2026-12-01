@@ -136,6 +136,6 @@ def fitted_spectral_evidence(estimator,representation):
         steps=pipeline.named_steps
         if steps["spectral_columns"].representation!=representation:
             raise ValueError("Fitted spectral treatment differs from selected policy")
-        names=list(map(str,pipeline[:-1].get_feature_names_out()))
+        names=list(map(str,Pipeline(pipeline.steps[:-1]).get_feature_names_out()))
         records.append({"input_features":170,"selected_features":names,"selected_count":len(names)})
     return {"policy":representation,"scope":"final_development_fit_only","fitted_estimators":records}

@@ -65,7 +65,9 @@ def _run_impl() -> None:
 
         expansion_enabled = bool(load_config("model_2")["training"]["expansion"]["enabled"])
         model_2_config = load_config("model_2")
-        if model_2_config["training"].get("spectral_v4", {}).get("enabled"):
+        if model_2_config["optimization"].get("treatment_search_profile")=="targeted_refinement_v2":
+            print("\nModelo 2: cohorte preparada y cierre científico verificados; cuatro tratamientos dentro del presupuesto de Optuna.")
+        elif model_2_config["training"].get("spectral_v4", {}).get("enabled"):
             cohort = "783 ampliadas" if expansion_enabled else "706 históricas"
             print(
                 "\nModelo 2: 170 características espectrales reales "

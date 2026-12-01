@@ -70,7 +70,6 @@ def evaluate_outer_folds(data: OuterFoldData, partition: OuterFoldPartition, opt
                     if scientific_fold is not None else y.iloc[train_idx]
                 )) > 1:
                     raise ValueError("Insufficient two-class QA eligible TRAIN examples")
-
             cached = (
                 checkpoint.load_fold(fold, test_idx)
                 if checkpoint
@@ -100,6 +99,7 @@ def evaluate_outer_folds(data: OuterFoldData, partition: OuterFoldPartition, opt
                         **{k:v for k,v in cached["metrics"].items() if k.startswith(("train_","weight_","gap_","population_"))},
                         "spectral_treatment":cached.get("params",{}).get("spectral_treatment","legacy"),
                         "population_treatment":cached.get("params",{}).get("population_treatment","legacy"),
+                        "selected_params":cached.get("params",{}),
                         "n_train_before_qa": original_train_count,
                         "n_train": len(train_idx),
                         "n_test": len(test_idx),
@@ -117,7 +117,6 @@ def evaluate_outer_folds(data: OuterFoldData, partition: OuterFoldPartition, opt
                     f"AP={metrics['average_precision']:.4f}"
                 )
                 continue
-
             spinner = Spinner(
                 f"{label} · fold {fold}/{folds} · preparando"
             ).start()
@@ -142,7 +141,6 @@ def evaluate_outer_folds(data: OuterFoldData, partition: OuterFoldPartition, opt
                     if groups is not None
                     else None
                 )
-
                 local_context=restrict_context(data.row_context,x_train)
                 treatment_kwargs={"row_context":local_context} if local_context is not None else {}
                 params: dict = {}
@@ -157,7 +155,6 @@ def evaluate_outer_folds(data: OuterFoldData, partition: OuterFoldPartition, opt
                         inner_splits = _materialize_splits(
                             x_train, y_train, groups_train, inner_folds, seed + fold,
                         )
-
                     def factory(candidate: dict):
                         return create_model(
                             algorithm,
@@ -167,13 +164,11 @@ def evaluate_outer_folds(data: OuterFoldData, partition: OuterFoldPartition, opt
                             calibrated=False,
                             **treatment_kwargs,
                         )
-
                     def progress(done: int, total: int) -> None:
                         spinner.update(
                             f"{label} · fold {fold}/{folds} · "
                             f"Optuna {done}/{total}"
                         )
-
                     params = optimize_classifier_with_optuna(
                         factory,
                         parameter_space,
@@ -207,7 +202,6 @@ def evaluate_outer_folds(data: OuterFoldData, partition: OuterFoldPartition, opt
                         fixed_threshold_ppm=fixed_threshold_ppm,
                         **({"targeted_startup":True,"row_context":local_context} if local_context is not None else {}),
                     )
-
                 operating = None
                 if operating_objective:
                     spinner.update(f"{label} - fold {fold}/{folds} - umbral interno")
@@ -263,6 +257,7 @@ def evaluate_outer_folds(data: OuterFoldData, partition: OuterFoldPartition, opt
                         "n_train_before_qa": original_train_count,
                         "spectral_treatment":params.get("spectral_treatment","legacy"),
                         "population_treatment":params.get("population_treatment","legacy"),
+                        "selected_params":params,
                         "resumed": False,
                         **({"label_threshold_ppm": scientific_fold.label_threshold_ppm,
                             "group_overlap": 0,

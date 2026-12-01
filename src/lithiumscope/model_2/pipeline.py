@@ -8,8 +8,14 @@ def run_training(device, *, manifest=None):
     from lithiumscope.model_2.training.prospective import train_with_prospective_evidence
 
     require_full_training_environment("model_2")
-    source = manifest if manifest is not None else require_model_2_expanded_manifest()
-    return train_with_prospective_evidence(source, device, load_config("model_2"))
+    cfg=load_config("model_2")
+    from lithiumscope.model_2.training.preprocessing.population_treatment import PROFILE
+    if manifest is None and cfg["optimization"].get("treatment_search_profile")==PROFILE:
+        from lithiumscope.core.paths import PROJECT_ROOT
+        source=PROJECT_ROOT/cfg["training"]["manifest_path"]
+    else:
+        source=manifest if manifest is not None else require_model_2_expanded_manifest()
+    return train_with_prospective_evidence(source,device,cfg)
 
 
 def run_independent_evaluation(phase, root, **kwargs):
