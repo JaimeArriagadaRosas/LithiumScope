@@ -103,7 +103,8 @@ def run_classification_cv(
     )
     pruning = optimization.get("pruning", {})
     logger.info("M2 classification CV started: %s", algorithm)
-    print(f"\n  ▶ {label}")
+    if not targeted:
+        print(f"\n  ▶ {label}")
 
     split_iter = (
         [(f.train_idx, f.test_idx) for f in scientific_folds]

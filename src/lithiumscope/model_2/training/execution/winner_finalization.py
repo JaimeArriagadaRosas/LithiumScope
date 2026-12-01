@@ -75,6 +75,8 @@ def finalize_winner(cfg, context, device, data: ScientificData, manifests: Scien
             fixed_threshold,context.checkpoints/winner)
         from lithiumscope.results.atomic_exports import write_json
         write_json(context.manifests/"winner_final_params.json",winner_result.final_params)
+        from lithiumscope.model_2.training.optimization.treatment_evidence import collect_trials
+        collect_trials(context)
     def fit_final_policy(a,b,c):
         return fit_policy(winner, device, seed, winner_result.final_params, a,b,c,inner_folds,selected_calibration,**treatment_kwargs)
     # Learn the final cut on development-only cross-fits of the selected family,
@@ -113,11 +115,14 @@ def finalize_winner(cfg, context, device, data: ScientificData, manifests: Scien
         from lithiumscope.results.atomic_exports import write_json
         write_json(context.manifests/"winner_spectral_treatment.json",fitted_spectral_evidence(final_estimator,spectral_treatment))
     if treatment_kwargs:
-        from lithiumscope.model_2.training.preprocessing.population_treatment import fitted_population_evidence
+        from lithiumscope.model_2.training.preprocessing.population_treatment import fitted_population_evidence,fit_weights
         from lithiumscope.results.atomic_exports import write_json
         population_evidence=fitted_population_evidence(final_estimator)
         write_json(context.manifests/"winner_population_treatment.json",population_evidence)
         pd.DataFrame(population_evidence["fitted_estimators"]).to_csv(context.tables/"winner_population_treatment.csv",index=False)
+        weights,_=fit_weights(x_final,local,winner_result.final_params["population_treatment"])
+        pd.DataFrame({"row_position":final_fit_idx,"weight":weights}).to_csv(context.tables/"winner_training_weights.csv",index=False)
+        print(f"Tratamiento final: {winner_result.final_params['population_treatment']} / {spectral_treatment}",flush=True)
     profile = feature_range_profile(x_final)
 
     baseline_row = baseline[0]

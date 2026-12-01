@@ -1078,8 +1078,8 @@
     "current_refinement": {
       "branch": "feat/m2-targeted-data-refinement",
       "base_commit": "bd91e7af636b4441c5cde5386004d7f2f8a44a26",
-      "phase": "data_closure",
-      "state": "pending_manual_execution",
+      "phase": "training_integration",
+      "state": "implemented_pending_manual_validation",
       "menu": [
         5,
         3,
@@ -1092,10 +1092,8 @@
       "training_authorized": false,
       "release_authorized": false,
       "next": [
-        "execute_5_3_3_2",
-        "review_treatment_decisions",
-        "integrate_approved_treatments",
-        "competition",
+        "local_focused_tests",
+        "execute_2_1_2",
         "post_training_diagnosis",
         "fine_tuning"
       ],
@@ -1143,12 +1141,26 @@
         "blocked": 0
       },
       "treatment_evaluation": {
-        "state": "pending_manual_execution",
-        "mode": "structural_and_bounded_linear_probes",
-        "max_diagnostic_fits": 12,
-        "massive_screen_discarded": true,
-        "reuse_previous_screen": false,
-        "training_integration": false
+        "state": "complete",
+        "run": "closure_20261201T205756_019367de",
+        "checks": 408,
+        "diagnostic_fits": 12,
+        "massive_screen_discarded": true
+      },
+      "training_policy": {
+        "profile": "targeted_refinement_v2",
+        "populations": [
+          "reference",
+          "site_group_weighted"
+        ],
+        "representations": [
+          "v4",
+          "v4_deduplicated"
+        ],
+        "outer_trials_per_fold": 70,
+        "outer_fits_max": 1050,
+        "final_winner_fits_max": 48,
+        "validation_pending": true
       }
     }
   },
@@ -1328,8 +1340,8 @@
       },
       "model_2": {
         "milestone": "C",
-        "stage": "data_closure",
-        "status": "pending_manual_execution"
+        "stage": "training_integration",
+        "status": "implemented_pending_manual_validation"
       }
     },
     "milestones": {

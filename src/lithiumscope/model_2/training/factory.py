@@ -93,6 +93,9 @@ def create_model(
         base=create_model(name,device,seed,params,calibrated=False)
         if population is not None and name=="svm_rbf":
             base=base.named_steps["model"]  # spectral pipeline already scales each TRAIN
+        if population is not None and name=="catboost":
+            from lithiumscope.model_2.training.preprocessing.backend_adapter import CatBoostAdapter
+            base=CatBoostAdapter(base)
         estimator=spectral_pipeline(base,name,spectral,seed)
         if population is not None:
             from lithiumscope.model_2.training.preprocessing.population_treatment import SiteGroupPipeline

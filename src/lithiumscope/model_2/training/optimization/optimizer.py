@@ -159,5 +159,8 @@ def optimize_classifier_with_optuna(
                              execution=execution,expected_folds=len(prepared_splits))
     report = run_bounded_study(study, objective, contract, storage_path=storage_path,
                                progress_callback=progress_callback,batch_runner=batch_runner)
+    if targeted_startup and storage_path is not None:
+        from lithiumscope.model_2.training.optimization.treatment_evidence import export_trials
+        export_trials(study,storage_path,len(prepared_splits))
     logger.info("Optuna audit: %s", report)
     return dict(report["best_params"])

@@ -167,6 +167,15 @@ def run_model_2_competition(
     if targeted:
         from lithiumscope.model_2.training.execution.training_console import show_ranking
         show_ranking(candidates)
+        from lithiumscope.model_2.training.optimization.treatment_evidence import collect_trials
+        from lithiumscope.model_2.evaluation.prepared_diagnostics import export_prepared_diagnostics
+        try:
+            collect_trials(context)
+            export_prepared_diagnostics(context,data,results,lithium_column)
+        except Exception as exc:
+            logger.exception("M2 treatment diagnostic export incomplete")
+            context.tracker.event("targeted_diagnostics_incomplete",reason=str(exc))
+            print(f"[AVISO] Diagnóstico complementario: {exc}",flush=True)
     if results:
         # All three reports are repairable from saved OOF without retraining.
         # Preserve a long-running competition even when one report needs repair,
