@@ -188,7 +188,7 @@ def competition_workbook_sources(context):
                 sorted((context.root / "scientific_diagnostics").glob("*.csv")))
 
 
-def record_weight_comparison(prepared, config, context, results, failed):
+def record_weight_comparison(prepared, config, context, results, ranking_rows):
     """Report the verified control and both experimental arms without repeating A."""
     import numpy as np
     import pandas as pd
@@ -204,10 +204,12 @@ def record_weight_comparison(prepared, config, context, results, failed):
     truth = prepared.y.to_numpy(float)
     tail = truth > 40
     rows = []
+    evidence = {item["algorithm"]: item for item in ranking_rows}
 
     def row(variant, metrics, prediction, state):
         residual = np.asarray(prediction, float) - truth
         return {"variant_id": variant, "state": state,
+                "eligible_for_comparison": state in {"reused", "completed"},
                 **{f"{k}_mean": float(metrics[k]) for k in ("rmse", "mae", "r2")},
                 "tail_rmse": float(np.sqrt(np.mean(residual[tail]**2))),
                 "tail_bias": float(np.mean(residual[tail])),
@@ -218,11 +220,12 @@ def record_weight_comparison(prepared, config, context, results, failed):
 
     rows.append(row("control_refined", ref["control_metrics"], old.Li_icpms_predicted, "reused"))
     for variant in ref["tail_refinement"]["strategies"]:
-        if variant in results and variant not in failed:
+        if variant in results:
             result, _ = results[variant]
-            rows.append(row(variant, result.fold_table[["rmse", "mae", "r2"]].mean(), result.predictions, "completed"))
+            state = "completed" if evidence.get(variant, {}).get("eligible_for_selection") is True else "evidence_failed"
+            rows.append(row(variant, result.fold_table[["rmse", "mae", "r2"]].mean(), result.predictions, state))
         else:
-            rows.append({"variant_id": variant, "state": "failed"})
+            rows.append({"variant_id": variant, "state": "failed", "eligible_for_comparison": False})
     table = pd.DataFrame(rows)
     write_table(context.tables / "weighting_comparison.csv", table)
     print("\nComparación contra el XGBoost refinado (control reutilizado):")

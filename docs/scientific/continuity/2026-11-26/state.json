@@ -2053,7 +2053,7 @@
     },
     "hito_C": "pending_after_m1",
     "hito_D": "deferred_until_both_models_closed",
-    "next": "validate_then_run_targeted_candidate_refinement",
+    "next": "validate_then_run_bounded_tail_weighting",
     "configuration_audit": {
       "date": "2026-11-29",
       "source_commit": "035de6ead2e60790b365f5baee3c59d25ca8bf1b",
@@ -2689,7 +2689,7 @@
           "acquisition_authorized": false
         },
         "selection_reduction": {
-          "state": "targeted_candidate_refinement_implemented_local_validation_pending",
+          "state": "tail_weighting_implemented_local_validation_pending",
           "date": "2026-11-29",
           "plan": "M1_SELECCION_REDUCCION_DATOS_20261129.md",
           "priority": "select_existing_training_rows",
@@ -2722,8 +2722,9 @@
           "release_authorized": false,
           "next_steps": [
             "local_software_validation",
-            "targeted_candidate_refinement",
-            "review_academic_and_paired_spatial_metrics"
+            "bounded_tail_weighting",
+            "compare_with_refined_control_and_release",
+            "select_final_m1_candidate"
           ],
           "acquisition_closed": true,
           "acquisition_reopening_rejected": true,
@@ -2781,11 +2782,42 @@
             1
           ],
           "refinement_authorized": true,
-          "refinement_executed": false,
+          "refinement_executed": true,
           "screen_repeated": false,
           "evidence_files_received": 53,
           "compact_diagnostics": true,
-          "checkpoint_cleanup_authorized": false
+          "checkpoint_cleanup_authorized": false,
+          "refined_control": {
+            "run_id": "training_20261201_095422_m0300_36870da5",
+            "commit": "f030f569128b75f32fe5d4833b22de7d40f602b5",
+            "state": "completed",
+            "rmse_mean": 7.117480820824983,
+            "mae_mean": 3.965012029605363,
+            "r2_mean": 0.6267953556681957,
+            "spatial_rmse": 9.233449473171536,
+            "spatial_mae": 5.5004434432612594,
+            "spatial_r2": 0.37729017313161306,
+            "academic_target_met": false,
+            "release_gate_pass": false
+          },
+          "tail_weighting": {
+            "authorized": true,
+            "implemented": true,
+            "executed": false,
+            "control_reused": true,
+            "strategies": [
+              "weighted_moderate",
+              "weighted_adaptive"
+            ],
+            "intensities_per_strategy": 3,
+            "inner_fits_upper_bound": 180,
+            "outer_fits": 10,
+            "secondary_spatial_fits": 5,
+            "final_fit": 1,
+            "cohort_rows": 3263,
+            "train_only": true,
+            "independent_holdout": false
+          }
         }
       }
     }
