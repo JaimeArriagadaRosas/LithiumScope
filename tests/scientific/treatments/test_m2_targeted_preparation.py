@@ -192,12 +192,19 @@ def test_directed_acquisition_checks_real_coordinate_separation():
     from lithiumscope.model_2.preparation.targeted.balance import directed_priority
     historical=pd.DataFrame({"latitude":[-25.,-26.],"longitude":[-67.,-68.],
         "Li_icpms":[10.,35.],"spatial_group":["old_a","old_b"]})
-    ready=pd.DataFrame({"group":["new_a","new_b"],"latitude":[-30.,-30.001],
+    # Both candidates must be in the same latitude stratum so distance to history
+    # breaks the priority tie, rather than coverage of the neighboring stratum.
+    ready=pd.DataFrame({"group":["new_a","new_b"],"latitude":[-30.01,-30.011],
         "longitude":[-70.,-70.],"fixed_positive_21_6":[True,True],
         "nearest_historical_m":[9000.,8000.],"source_key":"georoc",
         "source_row":[0,1],"source_publication":["a","b"]})
     result=directed_priority(ready,historical,{})
     assert result.loc[0,"priority_decision"]=="priority_eligible"
     assert result.loc[1,"priority_decision"]=="within_1km_of_selected_site"
+    # Across a latitude boundary, priority can reverse, but isolation still holds.
+    boundary=ready.assign(latitude=[-30.,-30.001])
+    result=directed_priority(boundary,historical,{})
+    assert result.loc[1,"priority_decision"]=="priority_eligible"
+    assert result.loc[0,"priority_decision"]=="within_1km_of_selected_site"
     with pytest.raises(ValueError,match="longitude"):
         directed_priority(ready.drop(columns="longitude"),historical,{})
