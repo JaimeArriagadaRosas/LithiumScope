@@ -61,8 +61,8 @@ class TreatmentConsole:
         self.phase=phase
         title="TRATAMIENTOS BASE" if phase=="base" else "COMBINACIONES SELECCIONADAS"
         self.section(title)
-        print(f"  {'#':>3}  {'Tratamiento':<45} {'CV':>5} {'AUC':>7} {'AP':>7} {'Gap':>8} {'Tiempo':>8}",flush=True)
-        print("  "+"-"*90,flush=True)
+        print(f"  {'#':>3}  {'Tratamiento':<54} {'CV':>5} {'AUC':>7} {'AP':>7} {'Gap':>8} {'Tiempo':>8}",flush=True)
+        print("  "+"-"*99,flush=True)
 
     def fit(self,arm,part,row):
         name=arm.name
@@ -79,7 +79,7 @@ class TreatmentConsole:
         values=[number(np.mean([r[k] for r in good]),k=="auc_gap") if good else "N/D"
                 for k in ("roc_auc","ap","auc_gap")]
         index=self.counts[phase]
-        print(f"  {index:3d}  {name:<45} {len(good):2d}/{self.inner_count:<2d} "
+        print(f"  {index:3d}  {name:<54} {len(good):2d}/{self.inner_count:<2d} "
               f"{values[0]:>7} {values[1]:>7} {values[2]:>8} {duration(elapsed):>8}",flush=True)
         for r in rows:
             if r["state"]!="ok":
@@ -95,7 +95,7 @@ class TreatmentConsole:
         print(f"\n  CV interna: {good} ajustes OK | {failed} errores | {blocked} tratamientos bloqueados")
         print("  Top 3 de validación interna:")
         for i,(arm,auc,ap,gap) in enumerate(ranking[:3],1):
-            print(f"    {i}. {arm.name:<45} AUC {auc:.4f} | AP {ap:.4f} | gap {gap:+.4f}")
+            print(f"    {i}. {arm.name:<54} AUC {auc:.4f} | AP {ap:.4f} | gap {gap:+.4f}")
         if not ranking:
             print("    Sin tratamiento elegible.")
         print("  Gap = AUC TRAIN - AUC validación.",flush=True)
