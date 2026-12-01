@@ -222,13 +222,14 @@ def reuse_reviewed_treatment(config, context, *, prepared=None):
     cfg = deepcopy(config)
     source = cfg["candidate_refinement"]
     report = deepcopy(source["source_treatment"])
+    historical_identity = deepcopy(report["identity"])
     report["identity"]["training_signature"] = context.tracker.payload["summary"]["training_signature"]
     report["reused_from"] = source.get("screen_source_run", source["source_run"])
     report["fits_this_run"] = 0
     if source.get("domain_refinement"):
         if prepared is None:
             raise ValueError("Restricted domain preparation required")
-        report["historical_screen_identity"] = deepcopy(report["identity"])
+        report["historical_reused_treatment_identity"] = historical_identity
         report["identity"].update(domain_ppm=list(prepared.target_domain), rows=len(prepared.y),
                                   policy="m1_fixed_academic_domain_v1")
         report["screen_scope"] = "historical_broad_cohort_only"
