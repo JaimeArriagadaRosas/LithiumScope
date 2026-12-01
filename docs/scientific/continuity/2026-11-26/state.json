@@ -1078,11 +1078,12 @@
     "current_refinement": {
       "branch": "feat/m2-targeted-data-refinement",
       "base_commit": "bd91e7af636b4441c5cde5386004d7f2f8a44a26",
-      "phase": "targeted_data_preparation",
+      "phase": "integral_treatment_evaluation",
       "state": "implemented_pending_local_execution",
       "menu": [
         5,
-        2,
+        3,
+        3,
         2
       ],
       "historical_rows": 706,
@@ -1091,10 +1092,10 @@
       "training_authorized": false,
       "release_authorized": false,
       "next": [
-        "local_preparation_tests",
-        "execute_5_2_2",
-        "review_prepared_bundle",
-        "improve_training_site_treatments",
+        "local_treatment_screen_tests",
+        "execute_5_3_3_2",
+        "review_treatment_evaluation",
+        "integrate_selected_treatments_into_training",
         "competition",
         "post_training_diagnosis",
         "fine_tuning"
@@ -1131,7 +1132,24 @@
         "max_new_per_group": 8,
         "max_new_per_publication": 10
       },
-      "new_site_policy": "evaluate_all_candidates_subject_to_domain_provenance_spatial_and_patch_quality"
+      "new_site_policy": "evaluate_all_candidates_subject_to_domain_provenance_spatial_and_patch_quality",
+      "prepared_execution": {
+        "commit": "24c9b711dfb046f994e828cc948bead410729490",
+        "run": "preparation_20261201T182625_512498Z_ccc3adea",
+        "rows": 759,
+        "eligible_rows": 755,
+        "new_provisional": 53,
+        "recovered_historical": 12,
+        "alternatives": 408,
+        "blocked": 0
+      },
+      "treatment_evaluation": {
+        "state": "implemented_pending_local_execution",
+        "reuse_prepared": true,
+        "development_only": true,
+        "models_saved": false,
+        "training_integration": false
+      }
     }
   },
   "next": [
@@ -1310,8 +1328,8 @@
       },
       "model_2": {
         "milestone": "C",
-        "stage": "data_preparation",
-        "status": "implementation_pending_local_execution"
+        "stage": "integral_treatment_evaluation",
+        "status": "implemented_pending_local_execution"
       }
     },
     "milestones": {

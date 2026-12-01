@@ -223,3 +223,5 @@ EDA cerrado (706 filas, 516 sitios, 25 conflictivos, 10 imágenes deficientes; 2
 01/12 — preparación preventiva M2: diagnóstico antes/después de adquisición, prioridad por déficit geográfico/clase y límites de expansión, matrices TRAIN-only materializadas de 10 tratamientos poblacionales y 7 representaciones por partición; selección comparativa e integración al optimizador pendientes de la siguiente intervención. Sin fits ni cambios a TEST.
 
 01/12 — se elimina el límite global de 120 nuevos sitios; se mantiene la selección por dominio, procedencia, independencia y cobertura. Se corrige el fixture de prioridad espacial (longitud faltante) y se añade regresión para más de 120 candidatos y separación mínima. Pendiente ejecución local.
+
+01/12 — preparación M2 ejecutada y cerrada para esta campaña (759 filas, 755 QA, 408 alternativas). Se reutiliza la opción 5 > 3 > 3 > 2 para evaluación integral de tratamientos, seis familias, ranking interno y contraste exterior, curvas diagnósticas y lista corta. Pendiente validar pruebas locales, ejecutar experimento y revisar antes de integrar al entrenamiento. Sin adquisición adicional ni cambio en releases.

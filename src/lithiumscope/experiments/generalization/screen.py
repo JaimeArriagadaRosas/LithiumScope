@@ -65,6 +65,9 @@ def evaluate(group, algorithm, arm, device, seed, data, train, test, cfg):
 
 def run_screen(group, source, *, all_families=False, output_root=None, device=None):
     cfg = load_config(group)
+    if group=="model_2" and cfg["training"].get("targeted_preparation",{}).get("enabled"):
+        from lithiumscope.experiments.generalization.targeted_m2.runner import run_targeted_screen
+        return run_targeted_screen(source,all_families=all_families,output_root=output_root,device=device)
     directory, _ = prepare_version(group, source, run_eda=False)
     data = load_snapshot(directory, directory.name)
     x, y, groups, _, _, _, _ = data
