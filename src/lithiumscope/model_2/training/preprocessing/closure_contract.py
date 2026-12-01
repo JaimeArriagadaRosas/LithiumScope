@@ -35,7 +35,9 @@ def verify_closure(prepared,*,results=RESULTS_DIR):
         raise ValueError("M2 closure is incomplete or belongs to different prepared data")
     if set(m["artifacts"])!=REQUIRED or any(file_sha256(folder/name)!=sha for name,sha in m["artifacts"].items()):
         raise ValueError("M2 closure evidence inventory or digest differs")
-    decisions=pd.read_csv(folder/"treatment_decisions.csv").set_index("arm",verify_integrity=True)
+    decisions=pd.read_csv(folder/"treatment_decisions.csv").set_index("arm")
+    if not decisions.index.is_unique:
+        raise ValueError("Duplicate M2 closure treatment identities")
     if (not all(decisions.loc[a,"decision"]=="recommended" for a in ("reference","site_group_weighted","v4","v4_deduplicated"))
             or not all(decisions.loc[a,"decision"]=="discarded" for a in ("group_capped","undersample"))):
         raise ValueError("M2 closure decisions differ from approved treatment policy")
