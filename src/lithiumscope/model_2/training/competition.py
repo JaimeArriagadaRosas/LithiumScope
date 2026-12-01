@@ -43,15 +43,15 @@ def run_model_2_competition(
             raise ValueError(
                 "M2 historical-only mode requires the frozen 706-row manifest"
             )
+    from lithiumscope.model_2.validation.configuration import validate_canonical_config
+    effective_config=validate_canonical_config(cfg)
     prepared = None
     original_manifest = manifest_path
     if cfg["training"].get("targeted_preparation",{}).get("enabled"):
-        from lithiumscope.model_2.preparation.targeted.evidence import require_ready
-        prepared=require_ready(original_manifest,cfg)
+        from lithiumscope.model_2.preparation.targeted.runner import ensure_training_data
+        prepared=ensure_training_data(original_manifest,cfg)
         manifest_path=prepared/"prepared_manifest.csv"
-        print(f"[OK] Preparación M2 verificada y reutilizada: {prepared}",flush=True)
-    from lithiumscope.model_2.validation.configuration import validate_canonical_config
-    effective_config=validate_canonical_config(cfg)
+        print("[OK] Datos M2 listos; continuando entrenamiento.",flush=True)
     app_cfg = load_config("app")
     algorithms = list(cfg["model"]["algorithms"])
     seed = int(cfg["model"]["random_seed"])

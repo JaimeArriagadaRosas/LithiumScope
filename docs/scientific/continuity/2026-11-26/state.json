@@ -1117,7 +1117,10 @@
       },
       "new_site_budget": 120,
       "training_reuse_required": true,
-      "prepared_pointer": "results/model_2/data_preparation/targeted/latest.json"
+      "prepared_pointer": "results/model_2/data_preparation/targeted/latest.json",
+      "training_preparation_policy": "reuse_existing_or_prepare_automatically",
+      "manual_preparation_required": false,
+      "manual_eda_required": false
     }
   },
   "next": [

@@ -32,7 +32,18 @@ def relative(path):
     return Path(path).resolve().relative_to(PROJECT_ROOT.resolve()).as_posix()
 
 
-def inputs(source,cfg):
+def preparation_config(cfg,*,include_policy=True):
+    """Only data/partition settings, never algorithm or optimization settings."""
+    from copy import deepcopy
+    training=deepcopy(cfg["training"])
+    if not include_policy:
+        training.pop("targeted_preparation",None)
+    return {"training":training,"imagery":cfg["imagery"],"quality_training":cfg["quality_training"],
+        "validation":cfg["validation"],"model":{k:cfg["model"].get(k) for k in
+        ("target_mode","high_lithium_quantile","fixed_threshold_ppm","random_seed")}}
+
+
+def inputs(source,cfg,*,refresh=True):
     digest=file_sha256(source)
     if digest!=cfg["training"]["frozen_manifest_sha256"]:
         raise ValueError("Frozen historical source changed")
@@ -41,11 +52,8 @@ def inputs(source,cfg):
     for path in sorted((RESULTS_DIR/"model_2"/"eda").glob("eda_*"),reverse=True):
         try:
             rec=read_json(path/"manifest.json")
-            previous=rec["effective_config"]
-            previous["training"].pop("targeted_preparation",None)
-            from copy import deepcopy
-            current=deepcopy(cfg)
-            current["training"].pop("targeted_preparation",None)
+            previous=preparation_config(rec["effective_config"],include_policy=False)
+            current=preparation_config(cfg,include_policy=False)
             if (rec.get("source_sha256")==digest and rec.get("eda_revision")=="m2_integral_v1"
                     and previous==current and verify_eda(path,rec["signature"])):
                 canonical=path
@@ -56,7 +64,7 @@ def inputs(source,cfg):
         try:
             rec=read_json(path/"manifest.json")
             if (rec.get("scope")=="candidate_source_diagnostics" and rec.get("canonical_state")=="complete"
-                    and rec.get("scene_assets_available",0)>0
+                    and "tables/candidate_sites.csv" in rec["artifacts"]
                     and "tables/cross_source_near_site_review.csv" in rec["artifacts"]
                     and verify_eda(path,rec["signature"])):
                 # Recheck every actual source table; do not use a stale derived inventory.
@@ -68,8 +76,18 @@ def inputs(source,cfg):
                 break
         except (OSError,ValueError,KeyError,TypeError):
             continue
+    if refresh and (canonical is None or inventory is None):
+        if canonical is None:
+            print("    Generando análisis exploratorio histórico necesario...",flush=True)
+            from lithiumscope.model_2.eda.pipeline import run_eda
+            run_eda(source,config=cfg)
+        if inventory is None:
+            print("    Generando inventario de fuentes necesario...",flush=True)
+            from lithiumscope.experiments.data_lab.source_studies.m2_sources import run_sources
+            run_sources(source,canonical_state="complete")
+        return inputs(source,cfg,refresh=False)
     if canonical is None or inventory is None:
-        raise FileNotFoundError("Ejecute 5 > 1 > 2: falta EDA íntegro compatible de M2 y fuentes")
+        raise FileNotFoundError("No fue posible obtener las evidencias de datos M2; consulte el diagnóstico de fuentes")
     return canonical,inventory
 
 
@@ -86,7 +104,7 @@ def code_identity():
 
 
 def key_for(source,cfg,canonical,inventory):
-    return canonical_json_hash({"revision":REVISION,"config":cfg,"source":file_sha256(source),
+    return canonical_json_hash({"revision":REVISION,"config":preparation_config(cfg),"source":file_sha256(source),
         "canonical":file_sha256(canonical/"manifest.json"),"inventory":file_sha256(inventory/"manifest.json"),
         "implementation":code_identity()})
 
@@ -97,10 +115,10 @@ def verify_bundle(directory,source,cfg,*,expected_key=None):
         raise ValueError("Unregistered prepared M2 bundle")
     rec=read_json(directory/"manifest.json")
     if (rec.get("state")!="complete" or rec.get("revision")!=REVISION or
-            rec.get("source_sha256")!=file_sha256(source) or rec.get("config_sha256")!=canonical_json_hash(cfg)
+            rec.get("source_sha256")!=file_sha256(source) or rec.get("config_sha256")!=canonical_json_hash(preparation_config(cfg))
             or rec.get("code_identity")!=code_identity() or
             (expected_key is not None and rec.get("key")!=expected_key)):
-        raise ValueError("M2 prepared data incompatible; run 5 > 2 > 2")
+        raise ValueError("Los datos tratados requieren actualización")
     actual={p.relative_to(directory).as_posix() for p in directory.rglob("*") if p.is_file() and p!=directory/"manifest.json"}
     if actual!=set(rec["artifacts"]):
         raise ValueError("M2 prepared artifact inventory differs")
@@ -138,7 +156,7 @@ def verify_bundle(directory,source,cfg,*,expected_key=None):
 def require_ready(source,cfg):
     pointer=BASE/"latest.json"
     if not pointer.is_file():
-        raise FileNotFoundError("Prepare primero M2: menú 5 > 2 > 2")
+        raise FileNotFoundError("Datos M2 todavía no preparados")
     record=read_json(pointer)
     name=record["directory"]
     if Path(name).name!=name or not name.startswith("preparation_"):
@@ -154,7 +172,7 @@ def seal(directory,source,cfg,key,details,upstream):
     artifacts={p.relative_to(directory).as_posix():file_sha256(p)
         for p in sorted(directory.rglob("*")) if p.is_file() and p.name!="manifest.json"}
     record={"state":"complete","revision":REVISION,"key":key,"source_sha256":file_sha256(source),
-        "config_sha256":canonical_json_hash(cfg),"code_identity":code_identity(),"artifacts":artifacts,
+        "config_sha256":canonical_json_hash(preparation_config(cfg)),"code_identity":code_identity(),"artifacts":artifacts,
         "upstream_hashes":upstream,**details}
     write_json(directory/"manifest.json",record)
     verify_bundle(directory,source,cfg,expected_key=key)

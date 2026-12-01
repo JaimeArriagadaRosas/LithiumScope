@@ -53,3 +53,52 @@ def test_site_treatments_exclude_heldout_and_qa_failed():
     assert plan.site_median_ppm.tolist()==[20.,20.]
     assert plan.site_weight.sum()==1.
     assert plan.aggregate_selected.sum()==1
+
+
+def test_training_prepares_automatically_when_data_not_ready(monkeypatch,tmp_path):
+    from lithiumscope.model_2.preparation.targeted import runner
+    source=tmp_path/"historical.csv"
+    prepared=tmp_path/"treated"
+    calls=[]
+    def prepare(source_arg,*,cfg):
+        calls.append((source_arg,cfg))
+        return "complete",{"prepared_path":str(prepared),"reused":False}
+    monkeypatch.setattr(runner,"run",prepare)
+    config={"training":{}}
+    assert runner.ensure_training_data(source,config)==prepared
+    assert calls==[(source,config)]
+
+
+def test_existing_treated_data_reused_without_running_eda(monkeypatch,tmp_path):
+    from lithiumscope.model_2.preparation.targeted import runner
+    ready=tmp_path/"treated"
+    ready.mkdir()
+    (ready/"manifest.json").write_text('{"rows":706}',encoding="utf-8")
+    monkeypatch.setattr(runner,"require_ready",lambda *args:ready)
+    def unexpected(*args,**kwargs):
+        pytest.fail("Existing data must not rerun EDA")
+    monkeypatch.setattr(runner,"inputs",unexpected)
+    state,record=runner.run(tmp_path/"source.csv",cfg={})
+    assert state=="complete" and record["reused"]
+    assert runner.ensure_training_data(tmp_path/"source.csv",{})==ready
+
+
+def test_training_changes_do_not_invalidate_prepared_data():
+    from lithiumscope.model_2.preparation.targeted.evidence import preparation_config
+    from copy import deepcopy
+    cfg={"training":{},"imagery":{},"quality_training":{},"validation":{},
+         "model":{"random_seed":42,"high_lithium_quantile":.75,"algorithms":["xgboost"]},
+         "optimization":{"n_trials":10}}
+    new=deepcopy(cfg)
+    new["optimization"]["n_trials"]=50
+    new["model"]["algorithms"]=["catboost"]
+    assert preparation_config(cfg)==preparation_config(new)
+    new["model"]["high_lithium_quantile"]=.8
+    assert preparation_config(cfg)!=preparation_config(new)
+
+
+def test_training_does_not_continue_after_failed_preparation(monkeypatch,tmp_path):
+    from lithiumscope.model_2.preparation.targeted import runner
+    monkeypatch.setattr(runner,"run",lambda *args,**kwargs:("partial",{}))
+    with pytest.raises(RuntimeError,match="No fue posible preparar"):
+        runner.ensure_training_data(tmp_path/"source.csv",{})

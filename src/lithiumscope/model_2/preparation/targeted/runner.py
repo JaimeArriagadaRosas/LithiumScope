@@ -14,25 +14,25 @@ from lithiumscope.model_2.eda.quality import patch_quality
 from lithiumscope.model_2.data.sample_source import _spatial_group
 from lithiumscope.tools.acquisition.sentinel2.provider import Sentinel2Provider
 from lithiumscope.experiments.data_lab.source_studies.m2_imagery_screen import diagnostic_config
-from .evidence import BASE,inputs,key_for,verify_bundle,require_ready,seal,relative,read_json,workspace_path
+from .evidence import BASE,inputs,key_for,require_ready,seal,relative,read_json,workspace_path
 from .selection import original_rows,select_sites
 from .imagery import acquire_site,archive_patch
 
 
-def run(source):
+def run(source,*,cfg=None):
     source=Path(source)
-    cfg=load_config("model_2")
+    cfg=load_config("model_2") if cfg is None else cfg
     print("\nPREPARACIÓN Y TRATAMIENTO | MODELO 2",flush=True)
+    try:
+        ready=require_ready(source,cfg)
+        record=read_json(ready/"manifest.json")
+        print(f"[OK] Datos M2 ya tratados: {record['rows']} observaciones",flush=True)
+        return "complete",{"prepared_path":str(ready),"prepared_manifest":record,"reused":True}
+    except (OSError,ValueError,KeyError,TypeError) as exc:
+        print(f"    Preparando datos: {exc}",flush=True)
     print("[1/6] Verificación EDA e inventario de fuentes",flush=True)
     canonical,inventory=inputs(source,cfg)
     key=key_for(source,cfg,canonical,inventory)
-    try:
-        ready=require_ready(source,cfg)
-        record,_,_=verify_bundle(ready,source,cfg,expected_key=key)
-        print(f"[OK] Preparación compatible reutilizada: {ready}",flush=True)
-        return "complete",{"prepared_path":str(ready),"prepared_manifest":record,"reused":True}
-    except (OSError,ValueError,KeyError,TypeError):
-        pass
     directory=BASE/f"preparation_{datetime.now(timezone.utc):%Y%m%dT%H%M%S_%fZ}_{uuid4().hex[:8]}"
     directory.mkdir(parents=True,exist_ok=False)
     historical=pd.read_csv(source)
@@ -185,3 +185,11 @@ def run(source):
         "source_inventory_path":relative(inventory)},upstream)
     print(f"[OK] Preparación lista: {len(frame)} filas | nuevas provisionales={len(extra_manifest)} | QA={record['training_eligible']} | {directory}",flush=True)
     return "complete",{"prepared_path":str(directory),"prepared_manifest":record,"reused":False}
+
+
+def ensure_training_data(source,cfg):
+    """One entry point for training: reuse actual treated data or prepare them now."""
+    state,record=run(source,cfg=cfg)
+    if state!="complete":
+        raise RuntimeError("No fue posible preparar los datos de entrenamiento M2")
+    return Path(record["prepared_path"])
