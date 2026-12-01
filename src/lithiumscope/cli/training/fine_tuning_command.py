@@ -8,7 +8,7 @@ from lithiumscope.cli.prompts import choose
 def _run_m1():
     from lithiumscope.core.logging.session import run_log, get_logger
 
-    print("FINE-TUNING M1 | XGBOOST · PONDERACIÓN DE COLA")
+    print("FINE-TUNING M1 | XGBOOST · OPTIMIZACIÓN DIRIGIDA AL RMSE")
     print("Misma población y particiones; ajuste final sin promoción.")
     try:
         from lithiumscope.model_1.fine_tuning.pipeline import run_candidate_refinement

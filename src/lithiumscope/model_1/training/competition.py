@@ -95,7 +95,9 @@ def run_model_1_competition(dataset_path: Path, device: DeviceInfo, *, reference
         algorithms,
         config,
     )
-    if refinement and refinement.get("tail_refinement"):
+    if refinement and refinement.get("rmse_refinement"):
+        experiments = [(variant, "xgboost", "identity") for variant in refinement["rmse_refinement"]["strategies"]]
+    elif refinement and refinement.get("tail_refinement"):
         experiments = [(variant, "xgboost", "identity") for variant in refinement["tail_refinement"]["strategies"]]
     seed = int(config["validation"]["random_seed"])
     set_global_seed(
@@ -245,8 +247,14 @@ def run_model_1_competition(dataset_path: Path, device: DeviceInfo, *, reference
     results: dict[str, tuple] = {}
     failed: list[str] = []
 
+    if refinement and refinement.get("rmse_refinement"):
+        from lithiumscope.model_1.fine_tuning.rmse_diagnostics import record_control_diagnostics
+        record_control_diagnostics(prepared, config, context)
     evaluate_candidates(config, context, device, experiments, failed, prepared, results, rows)
-    if refinement and refinement.get("tail_refinement"):
+    if refinement and refinement.get("rmse_refinement"):
+        from lithiumscope.model_1.fine_tuning.rmse_diagnostics import record_rmse_comparison
+        record_rmse_comparison(prepared, config, context, results, rows)
+    elif refinement and refinement.get("tail_refinement"):
         from lithiumscope.model_1.evaluation.artifacts import record_weight_comparison
         record_weight_comparison(prepared, config, context, results, rows)
 

@@ -136,10 +136,13 @@ def run_nested_cv(
         fold_space = (partial(weighted_candidate_space, refinement, variant_id)
                       if refinement.get("tail_refinement") else
                       partial(candidate_space, algorithm, spec.module.optuna_space, refinement))
+        if refinement.get("rmse_refinement"):
+            from lithiumscope.model_1.fine_tuning.rmse_refinement import rmse_candidate_space
+            fold_space = partial(rmse_candidate_space, spec.module.optuna_space, refinement, variant_id)
         parameter_space = fold_space("final")
     else:
         fold_space = None
-    if refinement and refinement.get("tail_refinement"):
+    if refinement and (refinement.get("tail_refinement") or refinement.get("rmse_refinement")):
         label += " · " + variant_id.split("__", 1)[1]
     elif treatment_profile!="legacy":
         label += " · tratamientos TRAIN"

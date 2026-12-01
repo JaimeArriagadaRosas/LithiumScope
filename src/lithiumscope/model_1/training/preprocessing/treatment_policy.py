@@ -34,6 +34,9 @@ WEIGHTED = {
     "weighted_frequency_50": ("frequency", .50), "weighted_frequency_75": ("frequency", .75),
 }
 POLICIES.update({name: Treatment() for name in WEIGHTED})
+# Explicit RMSE study only: same rows, nonnegative inverse, no upper clipping.
+RMSE_TRANSFORMS = {"rmse_sqrt": Treatment(target="sqrt"), "rmse_log1p": Treatment(target="log1p")}
+POLICIES.update(RMSE_TRANSFORMS)
 OPTIONS = {
     "random_forest": ("nonnegative","rare_group_sqrt"),
     "xgboost": ("nonnegative","rare_group_sqrt","bounded_log","bounded_log_no_coordinates"),
@@ -176,7 +179,8 @@ class TreatedRegressor(RegressorMixin,BaseEstimator):
 
 
 def treatment_pipeline(pipeline,schema,algorithm,policy_name,seed):
-    if policy_name not in OPTIONS.get(algorithm,()) and not (algorithm == "xgboost" and policy_name in WEIGHTED):
+    if policy_name not in OPTIONS.get(algorithm,()) and not (
+            algorithm == "xgboost" and policy_name in (WEIGHTED.keys() | RMSE_TRANSFORMS.keys())):
         raise ValueError("Treatment is not allowed for this algorithm")
     policy=POLICIES[policy_name]
     from lithiumscope.model_1.training.preprocessing.tabular import FeatureSchema, build_preprocessor

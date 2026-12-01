@@ -2053,7 +2053,7 @@
     },
     "hito_C": "pending_after_m1",
     "hito_D": "deferred_until_both_models_closed",
-    "next": "validate_then_run_bounded_tail_weighting",
+    "next": "validate_then_run_rmse_refinement",
     "configuration_audit": {
       "date": "2026-11-29",
       "source_commit": "035de6ead2e60790b365f5baee3c59d25ca8bf1b",
@@ -2689,7 +2689,7 @@
           "acquisition_authorized": false
         },
         "selection_reduction": {
-          "state": "tail_weighting_implemented_local_validation_pending",
+          "state": "rmse_refinement_implemented_local_validation_pending",
           "date": "2026-11-29",
           "plan": "M1_SELECCION_REDUCCION_DATOS_20261129.md",
           "priority": "select_existing_training_rows",
@@ -2722,7 +2722,7 @@
           "release_authorized": false,
           "next_steps": [
             "local_software_validation",
-            "bounded_tail_weighting",
+            "rmse_refinement",
             "compare_with_refined_control_and_release",
             "select_final_m1_candidate"
           ],
@@ -2803,7 +2803,7 @@
           "tail_weighting": {
             "authorized": true,
             "implemented": true,
-            "executed": false,
+            "executed": true,
             "control_reused": true,
             "strategies": [
               "weighted_moderate",
@@ -2816,7 +2816,45 @@
             "final_fit": 1,
             "cohort_rows": 3263,
             "train_only": true,
-            "independent_holdout": false
+            "independent_holdout": false,
+            "state": "completed_without_academic_improvement",
+            "run_id": "training_20261201_114643_m0300_2b436a74",
+            "commit": "5ddf8c39b2f0b7e40037d733187608994e9f36c3",
+            "preferred_academic": "control_refined",
+            "weighted_moderate": {
+              "rmse_mean": 7.177039433721343,
+              "mae_mean": 4.002484697000078,
+              "r2_mean": 0.621318436011653,
+              "spatial_rmse": 9.133283347252899
+            },
+            "weighted_adaptive": {
+              "rmse_mean": 7.259386466245187,
+              "mae_mean": 4.036799992643469,
+              "r2_mean": 0.61263291968123
+            },
+            "release_gate_pass": false
+          },
+          "rmse_refinement": {
+            "authorized": true,
+            "implemented": true,
+            "executed": false,
+            "control_run": "training_20261201_095422_m0300_36870da5",
+            "strategies": [
+              "xgboost__rmse_identity",
+              "xgboost__rmse_sqrt",
+              "xgboost__rmse_log1p",
+              "xgboost__rmse_gamma",
+              "xgboost__rmse_tweedie"
+            ],
+            "trials_per_arm": 16,
+            "inner_fits_upper_bound": 2400,
+            "outer_fits": 25,
+            "secondary_spatial_fits": 5,
+            "final_fit": 1,
+            "cohort_rows": 3263,
+            "train_only": true,
+            "independent_holdout": false,
+            "promotion": false
           }
         }
       }

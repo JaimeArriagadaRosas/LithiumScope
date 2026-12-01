@@ -71,3 +71,17 @@ candidate:
     strategies:
       xgboost__weighted_moderate: [weighted_tail_15, weighted_tail_20, weighted_tail_30]
       xgboost__weighted_adaptive: [weighted_frequency_25, weighted_frequency_50, weighted_frequency_75]
+  # Reviewed final RMSE campaign; keep the negative weighting study as history.
+  rmse_refinement:
+    weighting_run: training_20261201_114643_m0300_2b436a74
+    weighting_signature: ef2cbfdb55b32a9a42293c3b115287c7d17e812093aa2841dbf468c37e04c19e
+    run_sha256: 32ff53484deb9c588bc4ca70a01ed9333a93fb75516a93863f1e6f2de72bf06e
+    comparison_sha256: 66ef9384a25e06629d90ce4663733f7854dabd7435ed7bd8bab18d113fc9c8a7
+    spatial_sha256: acfb3605ac4f5a528b5f6a3122a17e7e2863e5fe0f7652fecd19c39189ed43ad
+    trials_per_arm: 16
+    strategies:
+      xgboost__rmse_identity: [reg:squarederror, nonnegative]
+      xgboost__rmse_sqrt: [reg:squarederror, rmse_sqrt]
+      xgboost__rmse_log1p: [reg:squarederror, rmse_log1p]
+      xgboost__rmse_gamma: [reg:gamma, nonnegative]
+      xgboost__rmse_tweedie: [reg:tweedie, nonnegative]

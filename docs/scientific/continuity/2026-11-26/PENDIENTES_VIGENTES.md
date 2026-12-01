@@ -189,3 +189,7 @@ Evidencias recibidas: mejora espacial 9.31% frente al release sobre dominio rest
 ## 01/12 — ajuste de cola XGBoost
 
 Fine-tuning anterior completado (RMSE medio 7.117481; R² .626795). Aprobado último estudio acotado de ponderación TRAIN-only; control reutilizado, dos brazos XGBoost, tres intensidades exhaustivas por brazo. Ver [decisión y protocolo](M1_SELECCION_REDUCCION_DATOS_20261129.md). Pendiente pruebas, ejecución local y decisión final del candidato M1. M2 y empaquetado 3 → 6 no se ejecutan aún.
+
+## 01/12 — cierre ponderación y nuevo ajuste RMSE
+
+Ponderación completada sin mejora académica frente al control 7.117481 ppm / R² .626795. Último estudio dirigido al RMSE implementado: diagnóstico OOF y cinco brazos XGBoost con objetivos/transformaciones y optimización conjunta. Pruebas locales pendientes; después menú 2 > 2 > 1. No repetir cribado ni adquisición. M2, empaquetado y promoción pendientes. Ver [protocolo y cierre](M1_SELECCION_REDUCCION_DATOS_20261129.md).

@@ -154,6 +154,12 @@ def validate_candidate_policy(value):
     if isinstance(value, dict) and "tail_refinement" in value:
         validate_tail_policy(value["tail_refinement"])
         expected.add("tail_refinement")
+    if isinstance(value, dict) and "rmse_refinement" in value:
+        from lithiumscope.model_1.fine_tuning.rmse_refinement import validate_rmse_policy
+        if "tail_refinement" not in value:
+            raise ValueError("RMSE refinement requires the reviewed weighting history")
+        validate_rmse_policy(value["rmse_refinement"])
+        expected.add("rmse_refinement")
     if not isinstance(value, dict) or set(value) != expected or set(value["families"]) != {"xgboost", "hist_gradient_boosting"}:
         raise ValueError("Invalid candidate refinement policy")
     name = value["source_run"]
