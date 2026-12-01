@@ -54,7 +54,7 @@ def run(source):
     queue=select_sites(source_table,review,historical,cfg)
     write_table(directory/"source_provenance.csv",review)
     write_table(directory/"candidate_queue.csv",queue)
-    from lithiumscope.experiments.data_lab.source_studies.m2_public_intake import gard_subset
+    from lithiumscope.experiments.data_lab.source_studies.m2_public_intake import gard_subset,acquire,GARD_RECORD,GARD_FILES
     from lithiumscope.core.paths import PROJECT_ROOT
     gard=PROJECT_ROOT/"data/raw/model_2/research/gard_whole_rock_2019"
     decisions={"georoc_77":"not_located_no_reconstruction","mcgee_carran_2025":"deferred_transfer_and_linkage",
@@ -64,6 +64,9 @@ def run(source):
         sample,trace=gard/"sample.csv",gard/"trace.csv"
         if not sample.is_file() or not trace.is_file():
             raise FileNotFoundError("Gard originals unavailable; no repeated download")
+        for original in (sample,trace):
+            md5,limit=GARD_FILES[original.name]
+            acquire(GARD_RECORD+original.name+"?download=1",original,limit,md5)
         subset=gard_subset(sample,trace,historical)
         write_table(directory/"gard_regional_review.csv",subset)
         decisions["gard_rows_review_only"]=len(subset)

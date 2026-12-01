@@ -126,6 +126,12 @@ def verify_bundle(directory,source,cfg,*,expected_key=None):
                 source_frame[["sample_id","Li_icpms","spatial_group","latitude","longitude"]].reset_index(drop=True))
             or not qa.train_eligible.isin([True,False]).all()):
         raise ValueError("M2 prepared sample/feature/QA alignment failed")
+    # The prepared source must not silently reference missing historical or newly archived images.
+    from lithiumscope.datasets.management.sources.model_2_paths import resolve_image_path
+    for row,patch in zip(manifest.itertuples(),qa.itertuples(),strict=True):
+        path=resolve_image_path(row.image_path)
+        if file_sha256(path)!=patch.image_sha256:
+            raise ValueError(f"Prepared image identity changed: {row.sample_id}")
     return rec,frame,qa
 
 

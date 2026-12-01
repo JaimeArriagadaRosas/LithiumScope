@@ -215,3 +215,7 @@ Campaña training_20261201_130918_m0300_c8ab98f4 completada, 3.028 muestras en 6
 ## 01/12 — apertura M2
 
 Rama feat/m2-targeted-data-refinement desde cierre M1 bd91e7a. EDA integral M2 implementado, pendiente de validación local 5 > 1 > 2. Inventario ampliado, diagnóstico espectral, espacial y de etiquetas, cribado de material/dominio y consulta acotada STAC. Ver docs/models/model_2/data/M2_EDA_INTEGRAL_20261201.md. Sin admisión de etiquetas, fits, cambios a modelos activos o M1. Tratamiento posterior condicionado a evidencias.
+
+## 01/12 — cierre EDA M2 y preparación dirigida
+
+EDA cerrado (706 filas, 516 sitios, 25 conflictivos, 10 imágenes deficientes; 250 agrupaciones candidatas, 16/16 escenas, 7/8 pilotos QA). Aprobada preparación mediante 5 > 2 > 2. Implementados selección por evidencia original, hasta 120 sitios provisionales, QA10+SCL y recuperación de imágenes en copia, matriz V4 y planes TRAIN-only de identidad. Entrenamiento normal reutiliza bundle compatible; no reconsulta ni adquiere imágenes, no fallback silencioso. Pendiente ejecución local, revisar resultados y diseñar comparación de tratamientos por sitio en el entrenamiento; M1 y releases sin cambios. Ver docs/models/model_2/data/M2_EDA_INTEGRAL_20261201.md.

@@ -1078,26 +1078,46 @@
     "current_refinement": {
       "branch": "feat/m2-targeted-data-refinement",
       "base_commit": "bd91e7af636b4441c5cde5386004d7f2f8a44a26",
-      "phase": "integral_eda",
-      "state": "implemented_pending_local_validation",
+      "phase": "targeted_data_preparation",
+      "state": "implemented_pending_local_execution",
       "menu": [
         5,
-        1,
+        2,
         2
       ],
       "historical_rows": 706,
       "reference_preserved": true,
-      "source_admission_authorized": false,
+      "source_admission_authorized": "provisional_development_only_after_original_and_patch_QA",
       "training_authorized": false,
       "release_authorized": false,
       "next": [
-        "local_eda_validation",
-        "review_source_and_domain_evidence",
-        "design_data_treatment",
-        "training",
+        "local_preparation_tests",
+        "execute_5_2_2",
+        "review_prepared_bundle",
+        "improve_training_site_treatments",
+        "competition",
         "post_training_diagnosis",
         "fine_tuning"
-      ]
+      ],
+      "eda_closed": true,
+      "eda_evidence": {
+        "canonical_signature": "5d39fb1312406e03bc2653478cb96539e14d5d2192ded87587f52b5e5568eb3a",
+        "source_inventory_signature": "223d0fa66fa5dfc7bde4e368b231a6a9733bac4f7daec5287e45f7221b60795e",
+        "historical_rows": 706,
+        "distinct_sites": 516,
+        "conflicting_sites": 25,
+        "qa_excluded_rows": 16,
+        "qa_excluded_images": 10,
+        "high_correlation_pairs": 267,
+        "ordinary_candidates": 939,
+        "nonconflicting_clusters": 250,
+        "scene_queries_successful": 16,
+        "patch_pilots_passed": 7,
+        "patch_pilots_total": 8
+      },
+      "new_site_budget": 120,
+      "training_reuse_required": true,
+      "prepared_pointer": "results/model_2/data_preparation/targeted/latest.json"
     }
   },
   "next": [
@@ -1276,8 +1296,8 @@
       },
       "model_2": {
         "milestone": "C",
-        "stage": "EDA",
-        "status": "implementation_pending_local_validation"
+        "stage": "data_preparation",
+        "status": "implementation_pending_local_execution"
       }
     },
     "milestones": {
