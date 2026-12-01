@@ -57,6 +57,7 @@ def run_classification_cv(
     label_quantile: float = 0.75,
     fixed_threshold_ppm: float | None = None,
     quality_training_mask: np.ndarray | None = None,
+    row_context: tuple | None = None,
 ) -> ClassificationCVResult:
     from lithiumscope.model_2.training.preprocessing.contracts import eligible_positions
     eligible_positions(quality_training_mask,len(x))
@@ -79,6 +80,11 @@ def run_classification_cv(
     spec = get_algorithm(algorithm)
 
     optimization = optimization or {}
+    from lithiumscope.model_2.training.preprocessing.population_treatment import PROFILE,restrict_context
+    targeted=optimization.get("treatment_search_profile")==PROFILE
+    if targeted and (row_context is None or scientific_folds is None):
+        raise ValueError("Targeted M2 requires aligned prepared row identities and scientific folds")
+    row_context=restrict_context(row_context,x) if targeted else None
     from lithiumscope.model_2.training.calibration.policy import calibration_policy
     calibration_mode = calibration_policy(optimization)
     operating_objective = optimization.get('operating_threshold_objective')
@@ -120,10 +126,11 @@ def run_classification_cv(
                     "fixed_threshold_ppm":fixed_threshold_ppm},
             extra={"lithium":None if lithium_values is None else np.asarray(lithium_values).tolist(),
                    "quality_mask":None if quality_training_mask is None else quality_training_mask.tolist(),
-                   "scientific_thresholds":None if scientific_folds is None else [f.label_threshold_ppm for f in scientific_folds]})
+                   "scientific_thresholds":None if scientific_folds is None else [f.label_threshold_ppm for f in scientific_folds],
+                   **({"row_context":row_context,"final_search":"winner_only"} if targeted else {})})
         checkpoint=FoldCheckpointStore(checkpoint_root,algorithm,identity=identity)
     evaluate_outer_folds(
-        OuterFoldData(x, y, groups, lithium_values, quality_training_mask),
+        OuterFoldData(x, y, groups, lithium_values, quality_training_mask, row_context),
         OuterFoldPartition(folds, scientific_folds, split_groups, split_iter),
         OuterFoldOptions(algorithm, device, fixed_threshold_ppm, inner_folds, label, label_quantile,
                          optimize, pruning, seed, spec, trials, parameter_space, calibration_mode, operating_objective),
@@ -157,7 +164,7 @@ def run_classification_cv(
         )
     else:
         final_params: dict = {}
-        if optimize:
+        if optimize and not targeted:
             spinner = Spinner(
                 f"{label} · optimización final"
             ).start()
@@ -229,7 +236,7 @@ def run_classification_cv(
                 raise
         previous_elapsed = 0.0
 
-    if optimization.get("treatment_search_profile","legacy")!="legacy" and "spectral_treatment" not in final_params:
+    if not targeted and optimization.get("treatment_search_profile","legacy")!="legacy" and "spectral_treatment" not in final_params:
         raise ValueError("Missing selected spectral treatment in final Optuna parameters")
     elapsed = (
         previous_elapsed
@@ -241,11 +248,14 @@ def run_classification_cv(
                 "algorithm": algorithm,
                 "label": label,
                 "final_params": final_params,
+                "final_search_deferred":targeted,
                 "overall_metrics": overall,
                 "elapsed_seconds": elapsed,
             }
         )
 
+    if targeted:
+        print(f"  {label} | AUC={fold_table.roc_auc.mean():.4f} | AP={fold_table.average_precision.mean():.4f} | gap={fold_table.gap_roc_auc.mean():+.4f}",flush=True)
     logger.info("M2 classification CV completed: %s (%d folds)", algorithm, len(records))
     return ClassificationCVResult(
         algorithm=algorithm,

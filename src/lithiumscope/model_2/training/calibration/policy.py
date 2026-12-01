@@ -30,6 +30,7 @@ def fit_spatially_calibrated(
     y_train,
     groups_train,
     inner_folds,
+    *,row_context=None,
 ):
     """Fit calibrated probabilities with grouped TRAIN-only CV.
 
@@ -51,7 +52,8 @@ def fit_spatially_calibrated(
             or len(np.unique(y[train])) != 2
             or len(np.unique(y[valid])) != 2):
             raise ValueError("Invalid grouped train-only calibration fold")
-    base = create_model(algorithm, device, seed, params, calibrated=False)
+    base = create_model(algorithm, device, seed, params, calibrated=False,
+                        **({"row_context":row_context} if row_context is not None else {}))
     model = CalibratedClassifierCV(
         estimator=base, method="sigmoid", cv=splits, ensemble=False,
     )

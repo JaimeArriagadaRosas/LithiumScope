@@ -96,6 +96,7 @@ def _fit_estimator(
     inner_folds: int,
     *,
     strict_spatial: bool = False,
+    row_context=None,
 ):
     from lithiumscope.resources.detection.device import DeviceInfo
     from sklearn.model_selection import GroupKFold
@@ -131,6 +132,7 @@ def _fit_estimator(
         params,
         calibrated=True,
         calibration_cv=calibration_cv,
+        **({"row_context":row_context} if row_context is not None else {}),
     )
     from lithiumscope.resources.manager import estimator_thread_scope
     with estimator_thread_scope():

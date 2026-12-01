@@ -63,8 +63,20 @@ def finalize_winner(cfg, context, device, data: ScientificData, manifests: Scien
     y_final = y_full.iloc[final_fit_idx]
     groups_final = groups.iloc[final_fit_idx]
     selected_calibration = calibration_policy(cfg.get("optimization", {}))
+    from lithiumscope.model_2.training.preprocessing.population_treatment import PROFILE,row_context,restrict_context
+    treatment_kwargs={}
+    if options.optimization_cfg.get("treatment_search_profile")==PROFILE:
+        from lithiumscope.model_2.training.optimization.final_search import optimize_winner
+        local=restrict_context(row_context(pd.read_csv(options.manifest_path),x,groups),x_final)
+        treatment_kwargs={"row_context":local}
+        print("\nOPTIMIZACIÓN FINAL | únicamente familia ganadora",flush=True)
+        winner_result.final_params=optimize_winner(winner,device,seed,x_final,y_final,groups_final,
+            frame[options.lithium_column].iloc[final_fit_idx],local,options.optimization_cfg,inner_folds,q,
+            fixed_threshold,context.checkpoints/winner)
+        from lithiumscope.results.atomic_exports import write_json
+        write_json(context.manifests/"winner_final_params.json",winner_result.final_params)
     def fit_final_policy(a,b,c):
-        return fit_policy(winner, device, seed, winner_result.final_params, a,b,c,inner_folds,selected_calibration)
+        return fit_policy(winner, device, seed, winner_result.final_params, a,b,c,inner_folds,selected_calibration,**treatment_kwargs)
     # Learn the final cut on development-only cross-fits of the selected family,
     # at the actual final Li endpoint. No outer-test-selected scores are reused.
     frozen, final_inner = learn_operating_policy(
@@ -92,13 +104,20 @@ def finalize_winner(cfg, context, device, data: ScientificData, manifests: Scien
         training_signature=context.tracker.payload.get("summary",{}).get("training_signature"),
         params=winner_result.final_params,
         policy={"algorithm":winner,"li_cutoff_ppm":threshold,"operating_threshold":operating_threshold,
-                "calibration":selected_calibration,"quality_policy":quality_audit})
+                "calibration":selected_calibration,"quality_policy":quality_audit,
+                **({"population_treatment":winner_result.final_params["population_treatment"],"row_context":local} if treatment_kwargs else {})})
     final_estimator = fit_final_policy(x_final,y_final,groups_final)
     spectral_treatment=winner_result.final_params.get("spectral_treatment","legacy")
     if spectral_treatment!="legacy":
         from lithiumscope.model_2.training.preprocessing.spectral_treatment import fitted_spectral_evidence
         from lithiumscope.results.atomic_exports import write_json
         write_json(context.manifests/"winner_spectral_treatment.json",fitted_spectral_evidence(final_estimator,spectral_treatment))
+    if treatment_kwargs:
+        from lithiumscope.model_2.training.preprocessing.population_treatment import fitted_population_evidence
+        from lithiumscope.results.atomic_exports import write_json
+        population_evidence=fitted_population_evidence(final_estimator)
+        write_json(context.manifests/"winner_population_treatment.json",population_evidence)
+        pd.DataFrame(population_evidence["fitted_estimators"]).to_csv(context.tables/"winner_population_treatment.csv",index=False)
     profile = feature_range_profile(x_final)
 
     baseline_row = baseline[0]
@@ -140,6 +159,7 @@ def finalize_winner(cfg, context, device, data: ScientificData, manifests: Scien
         "random_forest_search_profile": cfg.get("optimization", {}).get("random_forest_search_profile", "legacy"),
         "calibration_policy": selected_calibration,
         "spectral_treatment":winner_result.final_params.get("spectral_treatment","legacy"),
+        "population_treatment":winner_result.final_params.get("population_treatment","legacy"),
         "provisional_georoc_sample_count": max(0, len(frame) - 706),
         "threshold_ppm": threshold,
         "target_quantile": (None if fixed_threshold is not None else q),
@@ -206,6 +226,7 @@ def finalize_winner(cfg, context, device, data: ScientificData, manifests: Scien
         ),
         "spectral_representation": representation,
         "spectral_treatment":winner_result.final_params.get("spectral_treatment","legacy"),
+        "population_treatment":winner_result.final_params.get("population_treatment","legacy"),
     }
     model_path, metadata_path = save_model_bundle(
         "model_2",

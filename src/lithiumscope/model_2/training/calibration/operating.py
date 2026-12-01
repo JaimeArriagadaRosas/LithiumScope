@@ -60,10 +60,12 @@ def operating_evidence(frozen, table, y_test, scores_test):
             "operating_outer_metrics": evaluated}
 
 
-def fit_policy(algorithm, device, seed, params, x, y, groups, inner_folds, mode):
+def fit_policy(algorithm, device, seed, params, x, y, groups, inner_folds, mode, *,row_context=None):
     """Shared estimator construction for inner, outer, and final training."""
     if mode == "spatial_sigmoid":
         from lithiumscope.model_2.training.calibration.policy import fit_spatially_calibrated
-        return fit_spatially_calibrated(algorithm, device, seed, params, x, y, groups, inner_folds)
+        return fit_spatially_calibrated(algorithm, device, seed, params, x, y, groups, inner_folds,
+                                        **({"row_context":row_context} if row_context is not None else {}))
     from lithiumscope.model_2.training.execution.fold_utilities import _fit_estimator
-    return _fit_estimator(algorithm, device, seed, params, x, y, groups, inner_folds, strict_spatial=True)
+    return _fit_estimator(algorithm, device, seed, params, x, y, groups, inner_folds, strict_spatial=True,
+                          **({"row_context":row_context} if row_context is not None else {}))

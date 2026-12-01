@@ -20,6 +20,7 @@ from lithiumscope.core.logging.context import scientific_log_context
 
 def evaluate_outer_folds(data: OuterFoldData, partition: OuterFoldPartition, options: OuterFoldOptions,
                          evidence: OuterFoldEvidence, checkpoint):
+    from lithiumscope.model_2.training.preprocessing.population_treatment import restrict_context,fitted_population_evidence
     x = data.x
     y = data.y
     groups = data.groups
@@ -96,8 +97,9 @@ def evaluate_outer_folds(data: OuterFoldData, partition: OuterFoldPartition, opt
                     {
                         "fold": fold,
                         **metrics,
-                        **{k:v for k,v in cached["metrics"].items() if k.startswith("train_")},
+                        **{k:v for k,v in cached["metrics"].items() if k.startswith(("train_","weight_","gap_","population_"))},
                         "spectral_treatment":cached.get("params",{}).get("spectral_treatment","legacy"),
+                        "population_treatment":cached.get("params",{}).get("population_treatment","legacy"),
                         "n_train_before_qa": original_train_count,
                         "n_train": len(train_idx),
                         "n_test": len(test_idx),
@@ -141,6 +143,8 @@ def evaluate_outer_folds(data: OuterFoldData, partition: OuterFoldPartition, opt
                     else None
                 )
 
+                local_context=restrict_context(data.row_context,x_train)
+                treatment_kwargs={"row_context":local_context} if local_context is not None else {}
                 params: dict = {}
                 if optimize:
                     if scientific_fold is not None:
@@ -161,6 +165,7 @@ def evaluate_outer_folds(data: OuterFoldData, partition: OuterFoldPartition, opt
                             seed,
                             candidate,
                             calibrated=False,
+                            **treatment_kwargs,
                         )
 
                     def progress(done: int, total: int) -> None:
@@ -200,6 +205,7 @@ def evaluate_outer_folds(data: OuterFoldData, partition: OuterFoldPartition, opt
                         ),
                         label_quantile=label_quantile,
                         fixed_threshold_ppm=fixed_threshold_ppm,
+                        **({"targeted_startup":True,"row_context":local_context} if local_context is not None else {}),
                     )
 
                 operating = None
@@ -208,7 +214,7 @@ def evaluate_outer_folds(data: OuterFoldData, partition: OuterFoldPartition, opt
                     frozen, inner_table = learn_operating_policy(
                         x_train, y_train, groups_train, row_indices=train_idx, reserved_indices=test_idx,
                         n_splits=inner_folds, objective=operating_objective,
-                        fit=lambda a,b,c: fit_policy(algorithm, device, seed, params, a,b,c,inner_folds,calibration_mode))
+                        fit=lambda a,b,c: fit_policy(algorithm, device, seed, params, a,b,c,inner_folds,calibration_mode,**treatment_kwargs))
                 spinner.update(
                     f"{label} · fold {fold}/{folds} · ajustando"
                 )
@@ -218,13 +224,13 @@ def evaluate_outer_folds(data: OuterFoldData, partition: OuterFoldPartition, opt
                     )
                     estimator = fit_spatially_calibrated(
                         algorithm, device, seed, params, x_train, y_train,
-                        groups_train, inner_folds,
+                        groups_train, inner_folds, **treatment_kwargs,
                     )
                 else:
                     estimator = _fit_estimator(
                         algorithm, device, seed, params, x_train, y_train,
                         groups_train, inner_folds,
-                        strict_spatial=scientific_fold is not None,
+                        strict_spatial=scientific_fold is not None, **treatment_kwargs,
                     )
                 fold_probabilities = estimator.predict_proba(
                     x_test
@@ -237,6 +243,13 @@ def evaluate_outer_folds(data: OuterFoldData, partition: OuterFoldPartition, opt
                 train_scores = estimator.predict_proba(x_train)[:, 1]
                 train_metrics = classification_metrics(y_train, train_scores)
                 metrics.update({f"train_{key}": value for key,value in train_metrics.items()})
+                if local_context is not None:
+                    fit_record=fitted_population_evidence(estimator)["fitted_estimators"][0]
+                    metrics.update(population_treatment=params["population_treatment"],
+                        weight_effective_rows=fit_record["effective_sample_size"],weight_dominant_group=fit_record["dominant_group_weight_share"],
+                        weight_min=fit_record["weight_min"],weight_max=fit_record["weight_max"],
+                        gap_roc_auc=train_metrics["roc_auc"]-metrics["roc_auc"],
+                        gap_average_precision=train_metrics["average_precision"]-metrics["average_precision"])
                 if operating_objective:
                     operating = operating_evidence(frozen, inner_table, y_test, fold_probabilities)
                     metrics.update(_operating_metrics(operating))
@@ -249,6 +262,7 @@ def evaluate_outer_folds(data: OuterFoldData, partition: OuterFoldPartition, opt
                         "n_test": len(test_idx),
                         "n_train_before_qa": original_train_count,
                         "spectral_treatment":params.get("spectral_treatment","legacy"),
+                        "population_treatment":params.get("population_treatment","legacy"),
                         "resumed": False,
                         **({"label_threshold_ppm": scientific_fold.label_threshold_ppm,
                             "group_overlap": 0,
@@ -270,7 +284,8 @@ def evaluate_outer_folds(data: OuterFoldData, partition: OuterFoldPartition, opt
                     f"{label} · fold {fold}/{folds} | "
                     f"ROC-AUC={metrics.get('roc_auc', float('nan')):.4f} | "
                     f"AP={metrics['average_precision']:.4f} | "
-                    f"F1={metrics['f1']:.4f}"
+                    f"F1={metrics['f1']:.4f}" +
+                    (f" | {params['population_treatment']}/{params['spectral_treatment']} | gap={metrics['gap_roc_auc']:+.4f}" if local_context is not None else "")
                 )
             except BaseException:
                 spinner.fail(

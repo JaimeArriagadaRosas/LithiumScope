@@ -28,6 +28,9 @@ def evaluate_candidates(algorithms, context, device, data: ScientificData, manif
     from lithiumscope.core.logging.session import get_logger
     logger = get_logger("model_2.candidate_evaluation")
     import pandas as pd
+    from lithiumscope.model_2.training.preprocessing.population_treatment import PROFILE,row_context
+    treatment_kwargs=({"row_context":row_context(pd.read_csv(manifest_path),x,groups)}
+                      if optimization_cfg.get("treatment_search_profile")==PROFILE else {})
     from lithiumscope.model_2.training.execution.cv_runner import run_classification_cv
     from lithiumscope.model_2.evaluation.plots import save_probability_histogram
     from lithiumscope.model_2.evaluation.plots import save_roc_pr
@@ -50,7 +53,7 @@ def evaluate_candidates(algorithms, context, device, data: ScientificData, manif
                 "folds":folds,"groups":groups,"checkpoint_root":context.checkpoints,"optimization":optimization_cfg,
                 "inner_folds":inner_folds,"scientific_folds":scientific_folds,
                 "lithium_values":frame[lithium_column].to_numpy(dtype=float),"label_quantile":q,
-                "fixed_threshold_ppm":fixed_threshold,"quality_training_mask":quality_mask},demand.working_memory_estimate_bytes))
+                "fixed_threshold_ppm":fixed_threshold,"quality_training_mask":quality_mask,**treatment_kwargs},demand.working_memory_estimate_bytes))
         scheduled=schedule_candidates("model_2",requests,context.checkpoints,device,policy=policy)
     for index, algorithm in enumerate(algorithms, start=1):
         print(f"\n[{index}/{len(algorithms)}] Entrenando {get_label(algorithm)}")
@@ -82,6 +85,7 @@ def evaluate_candidates(algorithms, context, device, data: ScientificData, manif
                     label_quantile=q,
                     fixed_threshold_ppm=fixed_threshold,
                     quality_training_mask=quality_mask,
+                    **treatment_kwargs,
                 )
             validate_binary_inputs(y, result.probabilities)
             verify_candidate(result, result.probabilities, len(y), ("roc_auc", "average_precision", "balanced_accuracy"), folds)

@@ -15,6 +15,7 @@ class OuterFoldData:
     groups: pd.Series | None
     lithium_values: object
     quality_training_mask: np.ndarray | None
+    row_context: tuple | None = None
 
 
 @dataclass(frozen=True)
