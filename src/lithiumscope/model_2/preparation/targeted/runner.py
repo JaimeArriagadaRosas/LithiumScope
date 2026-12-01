@@ -117,7 +117,7 @@ def run(source,*,cfg=None):
     write_table(directory/"historical_recovery.csv",pd.DataFrame(audit,columns=["image_sha256","rows","state","scene","patch_receipt","reason"]))
     print("[4/6] Adquisición real de sitios provisionales seleccionados",flush=True)
     extra_manifest,extra_frame,extra_quality,attempts=[],[],[],[]
-    chosen=queue.loc[queue.selected] if "selected" in queue else queue.iloc[:0]
+    chosen=queue.loc[queue.selected].sort_values("priority_rank") if "selected" in queue else queue.iloc[:0]
     for i,row in enumerate(chosen.itertuples(),1):
         result={"source_key":row.source_key,"source_row":int(row.source_row),"cluster":int(row.cluster),"state":"rejected"}
         try:

@@ -48,6 +48,12 @@ def write_population(directory,manifest,quality,stage):
 
 def directed_priority(ready,historical,policy,quality=None):
     """Prioritize sparsely represented groups/regions and class support using real sites."""
+    required={"group","latitude","longitude","fixed_positive_21_6","nearest_historical_m",
+        "source_key","source_row","source_publication"}
+    if not required<=set(ready.columns):
+        raise ValueError("Candidate priority missing fields: "+", ".join(sorted(required-set(ready.columns))))
+    if not (ready.latitude.between(-90,90)&ready.longitude.between(-180,180)).all():
+        raise ValueError("Invalid candidate coordinates")
     if quality is None:
         quality=pd.DataFrame({"train_eligible":np.ones(len(historical),bool)})
     profile=population_profile(historical,quality)
@@ -64,7 +70,6 @@ def directed_priority(ready,historical,policy,quality=None):
     group_cap=max(3,int(np.ceil(spatial.eligible_sites.quantile(.75))))
     chosen_groups,chosen_publications=Counter(),Counter()
     chosen_coordinates=[]
-    limit=int(policy.get("max_new_sites",120))
     pending=ready.copy()
     ranked=[]
     while len(pending):
@@ -88,8 +93,6 @@ def directed_priority(ready,historical,policy,quality=None):
             reason="group_expansion_cap"
         elif chosen_publications[publication]>=pub_cap:
             reason="publication_expansion_cap"
-        elif len(chosen_coordinates)>=limit:
-            reason="bounded_budget"
         elif chosen_coordinates and BallTree(np.radians(chosen_coordinates),metric="haversine").query(
                 np.radians([[row.latitude,row.longitude]]),k=1)[0][0,0]*EARTH_RADIUS_M<1000:
             reason="within_1km_of_selected_site"

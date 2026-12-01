@@ -144,6 +144,7 @@ def test_directed_acquisition_avoids_dense_historical_groups():
     historical=pd.DataFrame({"latitude":np.arange(12)/100-25.,"longitude":np.arange(12)/100-67.,
        "Li_icpms":[10.]*10+[35.,35.],"spatial_group":["dense"]*10+["sparse","other"]})
     ready=pd.DataFrame({"group":["dense","sparse","new"],"latitude":[-25.,-25.,-30.],
+        "longitude":[-67.,-68.,-69.],
         "fixed_positive_21_6":[True,True,True],"nearest_historical_m":[6000,6000,6000],
         "source_key":["a"]*3,"source_row":[0,1,2],"source_publication":["x","y","z"]})
     result=directed_priority(ready,historical,{})
@@ -171,3 +172,32 @@ def test_preventive_artifacts_are_materialized_and_partition_checked(tmp_path):
     assert np.isin(loaded["parent_a"],positions).all()
     with pytest.raises(ValueError,match="partition differs"):
         load_alternative(tmp_path,1,1,"population","smote_group",np.arange(1,17))
+
+
+def test_directed_acquisition_has_no_global_site_budget():
+    from lithiumscope.model_2.preparation.targeted.balance import directed_priority
+    historical=pd.DataFrame({"latitude":[-25.,-26.],"longitude":[-67.,-68.],
+        "Li_icpms":[10.,35.],"spatial_group":["old_a","old_b"]})
+    n=125
+    ready=pd.DataFrame({"group":[f"new_{i}" for i in range(n)],
+        "latitude":-30.+np.arange(n)*.03,"longitude":-70.,
+        "fixed_positive_21_6":np.arange(n)%2==0,"nearest_historical_m":6000.,
+        "source_key":"georoc","source_row":np.arange(n),
+        "source_publication":[f"pub_{i}" for i in range(n)]})
+    result=directed_priority(ready,historical,{})
+    assert result.priority_decision.eq("priority_eligible").sum()==n
+
+
+def test_directed_acquisition_checks_real_coordinate_separation():
+    from lithiumscope.model_2.preparation.targeted.balance import directed_priority
+    historical=pd.DataFrame({"latitude":[-25.,-26.],"longitude":[-67.,-68.],
+        "Li_icpms":[10.,35.],"spatial_group":["old_a","old_b"]})
+    ready=pd.DataFrame({"group":["new_a","new_b"],"latitude":[-30.,-30.001],
+        "longitude":[-70.,-70.],"fixed_positive_21_6":[True,True],
+        "nearest_historical_m":[9000.,8000.],"source_key":"georoc",
+        "source_row":[0,1],"source_publication":["a","b"]})
+    result=directed_priority(ready,historical,{})
+    assert result.loc[0,"priority_decision"]=="priority_eligible"
+    assert result.loc[1,"priority_decision"]=="within_1km_of_selected_site"
+    with pytest.raises(ValueError,match="longitude"):
+        directed_priority(ready.drop(columns="longitude"),historical,{})

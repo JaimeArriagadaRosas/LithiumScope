@@ -1115,7 +1115,6 @@
         "patch_pilots_passed": 7,
         "patch_pilots_total": 8
       },
-      "new_site_budget": 120,
       "training_reuse_required": true,
       "prepared_pointer": "results/model_2/data_preparation/targeted/latest.json",
       "training_preparation_policy": "reuse_existing_or_prepare_automatically",
@@ -1131,7 +1130,8 @@
         "max_parent_uses": 4,
         "max_new_per_group": 8,
         "max_new_per_publication": 10
-      }
+      },
+      "new_site_policy": "evaluate_all_candidates_subject_to_domain_provenance_spatial_and_patch_quality"
     }
   },
   "next": [

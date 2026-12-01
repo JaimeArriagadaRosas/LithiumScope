@@ -5,7 +5,6 @@ training:
   target_zero_policy: retain
   targeted_preparation:
     enabled: true
-    max_new_sites: 120
     max_new_per_group: 8
     max_new_per_publication: 10
     minority_ratio: 0.75
