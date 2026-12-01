@@ -1775,7 +1775,9 @@
       },
       "automatic_promotion": false,
       "current_campaign_unchanged": true,
-      "trigger": "final_packaging_after_scientific_closure"
+      "trigger": "final_packaging_after_scientific_closure",
+      "final_candidate_run": "training_20261201_130918_m0300_c8ab98f4",
+      "scientific_candidate_selected": true
     }
   },
   "current_workflow": {
@@ -2718,7 +2720,7 @@
           "acquisition_authorized": false
         },
         "selection_reduction": {
-          "state": "academic_domain_implemented_local_validation_pending",
+          "state": "scientific_optimization_closed_candidate_selected",
           "date": "2026-11-29",
           "plan": "M1_SELECCION_REDUCCION_DATOS_20261129.md",
           "priority": "select_existing_training_rows",
@@ -2744,17 +2746,17 @@
           "historical_test_preserved": true,
           "selection_train_only": true,
           "academic_and_spatial_evaluation_separate": true,
-          "actual_excluded_rows": null,
+          "actual_excluded_rows": 235,
           "implementation_complete": true,
           "training_authorized": true,
           "production_changed": false,
           "release_authorized": false,
           "next_steps": [
-            "local_software_validation",
-            "academic_domain_zero_fit_diagnostic",
-            "conditional_xgboost_domain_refinement",
-            "paired_academic_and_spatial_comparison",
-            "select_final_m1_candidate"
+            "preserve_selected_candidate_and_evidence",
+            "evaluate_candidate_in_metrics_menu",
+            "consolidate_integral_workflow_at_final_packaging",
+            "validate_software_and_release_gate",
+            "publish_only_after_release_authorization"
           ],
           "acquisition_closed": true,
           "acquisition_reopening_rejected": true,
@@ -2796,7 +2798,7 @@
           "winner": "xgboost__identity",
           "rmse_mean": 7.2079240371697555,
           "r2_mean": 0.617979,
-          "academic_target_met": false,
+          "academic_target_met": true,
           "release_gate_pass": false,
           "paired_spatial_rmse": 9.09679323125078,
           "paired_release_rmse": 10.030804452755026,
@@ -2900,7 +2902,7 @@
           "academic_domain": {
             "implemented": true,
             "authorized": true,
-            "executed": false,
+            "executed": true,
             "domain_ppm": [
               6,
               43
@@ -2909,7 +2911,7 @@
             "exact_reference_bounds_known": false,
             "reference_rows": 681,
             "source_rows": 3263,
-            "retained_rows": null,
+            "retained_rows": 3028,
             "outer_fold_membership_preserved": true,
             "diagnostic_fits": 0,
             "training_conditional": true,
@@ -2921,7 +2923,99 @@
             "final_fit": 1,
             "independent_holdout": false,
             "promotion": false,
-            "original_data_deleted": false
+            "original_data_deleted": false,
+            "state": "completed_targets_met_selected_for_next_release",
+            "run_id": "training_20261201_130918_m0300_c8ab98f4",
+            "commit": "1dd56264041fea0ee213b7b3e7cd5bb46662b7cb",
+            "training_signature": "cf2164cfac1a3d48309445b909f94ca8af2686eb6f9080b3fede42bffb7edc28",
+            "excluded_rows": 235,
+            "excluded_below": 141,
+            "excluded_above": 94,
+            "spatial_groups": 229,
+            "academic_target_met": true,
+            "preflight_status": "pass",
+            "failed_algorithms": [],
+            "elapsed_seconds": 1420.311574,
+            "academic_metrics": {
+              "rmse_mean": 4.700720156441632,
+              "mae_mean": 3.126057879942253,
+              "r2_mean": 0.6565994027057019,
+              "rmse_global": 4.70307771775223,
+              "mae_global": 3.125875257632702,
+              "r2_global": 0.6574525215629952,
+              "median_ae": 1.8917403574572242,
+              "explained_variance": 0.6576010398437391,
+              "bias": 0.0979290912876429,
+              "p90_ae": 7.890057830810551
+            },
+            "spatial_comparison": [
+              {
+                "variant_id": "xgboost__academic_domain",
+                "rmse": 5.6767598574510725,
+                "mae": 4.049919249564481,
+                "r2": 0.5009345447493658,
+                "median_ae": 2.7788193550109863,
+                "explained_variance": 0.5010025963430291,
+                "bias": 0.0662889161334244,
+                "p90_ae": 9.743597450256349
+              },
+              {
+                "variant_id": "release",
+                "rmse": 8.100972211383906,
+                "mae": 5.164533137053599,
+                "r2": -0.016320647695392765,
+                "median_ae": 3.1204726072050555,
+                "explained_variance": -0.009891624442778912,
+                "bias": 0.6443091015531113,
+                "p90_ae": 12.28316431086297
+              },
+              {
+                "variant_id": "control_refined",
+                "rmse": 6.824793610674029,
+                "mae": 4.575086812420817,
+                "r2": 0.2786674854742446,
+                "median_ae": 2.88601131439209,
+                "explained_variance": 0.29394255534318137,
+                "bias": 0.9931466241283566,
+                "p90_ae": 11.151832294255298
+              },
+              {
+                "variant_id": "prior_rmse_identity",
+                "rmse": 6.452214584299407,
+                "mae": 4.373886918730645,
+                "r2": 0.35527565594368005,
+                "median_ae": 2.777250347137451,
+                "explained_variance": 0.36644599203220773,
+                "bias": 0.8492878050700908,
+                "p90_ae": 10.298530109187086
+              }
+            ],
+            "paired_release_available": true,
+            "release_gate_pass": false,
+            "candidate_evidence_complete": true,
+            "evidence_sha256": {
+              "run.json": "902dcf0e603736eef1f9d76a590cf7a57f9fdbbf1e4ee74b7b6f66ef91644aaa",
+              "tables/academic_domain_diagnostic.csv": "9264c5501c23c06cacee1838d961370899f8ef145bfc1b0bd843b9fe3358d91e",
+              "tables/academic_domain_comparison.csv": "0f36e06679d8de9bf2e7ecd5bddb77af5561039dc76872ca80c80785db5edc11",
+              "tables/academic_domain_spatial_comparison.csv": "9cb388139055402a703a3af4421a46f9338cbe363b24aa70b3e883e16b68f309",
+              "tables/stage_exclusions.csv": "d0780b13cf90e43861589440ff8dc104da8ebae63c8e8289effe917b6aa66902"
+            },
+            "model_path": "models/model_1/trained/training_20261201_130918_m0300_c8ab98f4/model.joblib"
+          },
+          "scientific_optimization_closed": true,
+          "final_candidate": {
+            "run_id": "training_20261201_130918_m0300_c8ab98f4",
+            "variant_id": "xgboost__academic_domain",
+            "selection_authorized": true,
+            "selected_for_next_release": true,
+            "domain_ppm": [
+              6,
+              43
+            ],
+            "rows": 3028,
+            "academic_target_met": true,
+            "release_gate_pass": false,
+            "promoted": false
           }
         }
       }

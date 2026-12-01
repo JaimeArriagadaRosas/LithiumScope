@@ -207,3 +207,7 @@ Esta tarea se realizará al comenzar el empaquetado final, no durante la optimiz
 ## 01/12 — dominio académico restringido (nuevo pendiente de validación)
 
 Cerrado estudio RMSE sin mejora académica; mejor espacial identidad 9.009008 ppm. Aprobado dominio fijo 6–43 ppm (estimación de gráficos OASIS, no límite exacto conocido). Menú 2 > 2 > 1: verificar cohorte y folds heredados, diagnóstico sin fits, guarda de suficiencia, XGBoost único con reoptimización y comparación pareada en dominio. Validación local pendiente; no repetir adquisición, cribado ni campañas descartadas. Conservar archivos originales, evidencia histórica y tarea de consolidación integral al empaquetado. Ver [protocolo](M1_SELECCION_REDUCCION_DATOS_20261129.md).
+
+## 01/12 — cierre científico M1 y candidato del próximo release
+
+Campaña training_20261201_130918_m0300_c8ab98f4 completada, 3.028 muestras en 6–43 ppm; RMSE medio 4.700720, R² medio .656599, MAE medio 3.126058. Ambas metas académicas cumplidas numéricamente; mejora espacial pareada frente al release (RMSE 5.676760 vs 8.100972). Seleccionado por el usuario `xgboost__academic_domain` para el próximo release. Cierre de optimización científica, sin más campañas previstas. Ver [tabla comparativa y evidencias](M1_CIERRE_CIENTIFICO_20261201.md). Pendientes: evaluación del artefacto en Métricas, consolidación integral al empaquetar, suite completa y revisión de guardas de publicación (`release_gate_pass: false`). No activar ni publicar todavía; M2 sin cambios.
