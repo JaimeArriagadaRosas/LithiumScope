@@ -78,11 +78,12 @@ def identity_profiles(frame, features, target, group, folds):
                          "fixed_positive": int(part.fixed_label.sum()),
                          "fixed_conflicting": len(counts) > 1,
                          "fixed_minority": int(counts.min()) if len(counts) > 1 else 0,
+                         "fold_label_conflict": part.fold_label.dropna().nunique() > 1,
                          "groups": part.spatial_group.nunique(), "outer_test_folds": part.fold.nunique(),
                          "sample_positions": ";".join(map(str, part.position))})
     return {"sample_identity": work, "identity_conflicts": pd.DataFrame(rows, columns=[
         "identity_type","identity","rows","li_min","li_max","fixed_positive","fixed_conflicting",
-        "fixed_minority","groups","outer_test_folds","sample_positions"])}
+        "fixed_minority","fold_label_conflict","groups","outer_test_folds","sample_positions"])}
 
 
 def fold_label_support(frame, folds, target, group, eligible):

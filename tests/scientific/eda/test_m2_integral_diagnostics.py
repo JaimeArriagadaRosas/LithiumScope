@@ -33,3 +33,21 @@ def test_quality_diagnostic_preserves_all_rows():
     table=quality_review(frame,"Li_icpms")
     assert len(table["patch_recovery_review"])==2
     assert table["qa_sensitivity"].loc[table["qa_sensitivity"].cutoff.eq(.95),"meeting"].iloc[0]==1
+
+
+def test_real_patch_pilot_rejects_invalid_rededge(tmp_path):
+    from lithiumscope.experiments.data_lab.source_studies.m2_patch_pilot import BANDS, inspect_patch
+
+    scene={"id":"example","assets":{b:{"href":b,"raster:bands":[{"scale":.0001,"offset":0.}]}
+           for b in BANDS}}
+    scene["assets"]["scl"]={"href":"scl"}
+    def read(href,*args,**kwargs):
+        if href=="scl":
+            return np.full((32,32),5.)
+        return np.full((32,32),np.nan if href=="rededge1" else 1.)
+    out=inspect_patch(scene,-25.,-67.,tmp_path,reader=read)
+    assert out["patch_quality_verified"]
+    assert not out["patch_qa_pass"]
+    assert out["ten_band_joint_valid"]==0
+    assert not out["field_rock_exposure_certified"]
+    assert inspect_patch(scene,-25.,-67.,tmp_path,reader=read)==out

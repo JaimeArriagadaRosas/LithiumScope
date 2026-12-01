@@ -26,3 +26,20 @@ def render_profiles(directory,frame,target,tables):
         ax.tick_params(axis="x",rotation=90)
         ax.set(ylabel="Muestras",title="Distribución temporal de adquisición")
         fig.savefig(directory/"temporal_coverage.png",dpi=140)
+
+    for name, xlabel, ylabel, title in (
+        ("target_bands","Li (ppm)","Muestras","Distribución de concentración"),
+        ("label_sensitivity","Umbral (ppm)","Muestras positivas","Sensibilidad descriptiva de etiquetas"),
+    ):
+        table=tables.get(name)
+        if table is None or table.empty:
+            continue
+        fig,ax=_figure()
+        if name=="target_bands":
+            ax.bar(table.li_band,table.rows)
+            ax.tick_params(axis="x",rotation=45)
+        else:
+            ax.plot(table.threshold_ppm,table.positive,marker="o")
+        ax.set(xlabel=xlabel,ylabel=ylabel,title=title)
+        fig.tight_layout()
+        fig.savefig(directory/(name+".png"),dpi=140)

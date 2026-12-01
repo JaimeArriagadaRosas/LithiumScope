@@ -1,7 +1,9 @@
 """Bounded research inventory; a catalogue record is not an admitted label."""
 from pathlib import Path
 
-from lithiumscope.core.paths import PROJECT_ROOT
+from lithiumscope.core.paths import PROJECT_ROOT, RESULTS_DIR
+from lithiumscope.results.eda_artifacts import verify_eda
+import json
 from lithiumscope.core.config import load_config
 
 # Sources beyond M1. Large/heterogeneous collections require explicit intake, not an automatic bulk download.
@@ -19,6 +21,22 @@ CATALOG = (
 )
 
 
+def previous_m1_profile(key):
+    """Read only integrity-verified derived profiles; not a substitute for original source admission."""
+    root = RESULTS_DIR/"model_1"/"experiments"/"data_sources"/"profiles"/key
+    filename = "candidate_view.csv" if key.startswith("georoc_") else "review_rows.csv"
+    for run in sorted(root.glob("eda_*"),reverse=True):
+        try:
+            record = json.loads((run/"manifest.json").read_text(encoding="utf-8"))
+            path = run/"tables"/filename
+            if (record.get("source_key")==key and path.is_file()
+                    and verify_eda(run,record["signature"])):
+                return path
+        except (OSError,ValueError,KeyError,TypeError):
+            continue
+    return None
+
+
 def local_sources(root=PROJECT_ROOT):
     from lithiumscope.datasets.management.sources.local import local_training_source
 
@@ -33,5 +51,12 @@ def local_sources(root=PROJECT_ROOT):
     items.append(("georoc_77", None, "previous expanded manifest; compare only novel rows",
                   root / cfg["expansion"]["output_manifest_path"]))
     for key, doi, note in CATALOG:
-        items.append((key, doi, note, root/"data/raw/model_2/research"/key/"candidates.csv"))
+        path = root/"data/raw/model_2/research"/key/"candidates.csv"
+        if not path.is_file() and key in {"georoc_andean_202609","georoc_felsic_rocks","meixner_2020",
+                                         "chen_global_arcs_2020","fernandez_turiel_2020","macusani_2025"}:
+            prior = previous_m1_profile(key)
+            if prior is not None:
+                path = prior
+                note += "; verified M1 derived profile only, not complete original intake"
+        items.append((key, doi, note, path))
     return items

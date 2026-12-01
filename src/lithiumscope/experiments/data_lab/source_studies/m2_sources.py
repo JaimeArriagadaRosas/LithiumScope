@@ -16,6 +16,7 @@ from lithiumscope.results.atomic_exports import write_json, write_table
 from .m2_source_catalog import local_sources
 from .m2_intake import screen
 from .m2_imagery_screen import bounded_screen
+from .m2_figshare import la_negra_original, read_la_negra
 
 SARCHI = "https://doi.pangaea.de/10.1594/PANGAEA.954626?format=textfile"
 
@@ -78,6 +79,9 @@ def run_sources(source, *, canonical_state="complete"):
                 if key=="sarchi_puna_2023" and not path.is_file():
                     path=sarchi_original(path.parent)
                     raw=read_sarchi(path)
+                elif key=="la_negra_2026" and not path.is_file():
+                    path=la_negra_original(path.parent)
+                    raw=read_la_negra(path)
                 elif path is None or not path.is_file():
                     raise FileNotFoundError("Original/normalised intake unavailable; see reference and required schema")
                 else:
@@ -89,6 +93,21 @@ def run_sources(source, *, canonical_state="complete"):
                     if len(raw)<n or not raw.iloc[:n][["sample_id","Li_icpms","spatial_group"]].reset_index(drop=True).equals(
                             historical[["sample_id","Li_icpms","spatial_group"]].reset_index(drop=True)):
                         raise ValueError("Expanded source does not preserve historical prefix")
+                    # Existing 783-patch inventory can verify QA of the 77 separately without enabling training.
+                    from copy import deepcopy
+                    from lithiumscope.model_2.eda.quality import patch_quality
+                    from lithiumscope.model_2.preparation.features.v4_inputs import verify_spectral_v4_source
+                    expanded_cfg=deepcopy(cfg)
+                    expanded_cfg["training"]["expansion"]["enabled"]=True
+                    try:
+                        verify_spectral_v4_source(path,expanded_cfg)
+                        qa,audit=patch_quality(path,expanded_cfg,raw)
+                        write_table(tables/"georoc_77_verified_patch_quality.csv",qa.iloc[n:])
+                        record["existing_patch_quality_verified"]=True
+                        record["existing_patch_quality_rows"]=len(qa.iloc[n:])
+                    except (OSError,ValueError,KeyError,RuntimeError) as exc:
+                        record["existing_patch_quality_verified"]=False
+                        record["existing_patch_quality_reason"]=str(exc)
                     raw=raw.iloc[n:].reset_index(drop=True)
                 profile=screen(raw,historical,source_key=key)
                 if file_sha256(path)!=digest:
@@ -96,6 +115,7 @@ def run_sources(source, *, canonical_state="complete"):
                 profiles.append(profile)
                 write_table(tables/f"{key}_site_screen.csv",profile)
                 record.update(state="complete",rows=len(profile),potential_image_sites=int(profile.potential_image_site.sum()),
+                              profile_scope="derived_M1_subset" if "verified M1 derived profile" in note else "available_source_table",
                               source_sha256=digest,source_path=str(path),
                               statuses={str(k):int(v) for k,v in profile.status.value_counts().items()})
             except (OSError,ValueError,KeyError,RuntimeError,TypeError) as exc:
@@ -104,7 +124,7 @@ def run_sources(source, *, canonical_state="complete"):
             print(f"    {record['state'].upper()} | filas={record.get('rows','N/D')} | sitios candidatos={record.get('potential_image_sites','N/D')} | admitidos=0",flush=True)
         all_rows=pd.concat(profiles,ignore_index=True) if profiles else pd.DataFrame()
         print("\n[3] Consulta acotada de metadatos Sentinel-2 L2A (máximo 8 celdas)",flush=True)
-        imagery=bounded_screen(all_rows,cfg,root/"scene_metadata")
+        imagery=bounded_screen(all_rows,cfg,root/"scene_metadata",pilot_root=root/"patch_pilots")
         write_table(tables/"candidate_scene_screen.csv",imagery)
         if not all_rows.empty:
             write_table(tables/"candidate_sites.csv",all_rows)
@@ -115,7 +135,8 @@ def run_sources(source, *, canonical_state="complete"):
         details={"model_group":"model_2","scope":"candidate_source_diagnostics","source_inventory":records,
                  "canonical_state":canonical_state,"all_sources_profiled":all(r["state"]=="complete" for r in records),
                  "scene_checks":len(imagery),"scene_assets_available":int(imagery.state.eq("scene_assets_available").sum()),
-                 "patches_downloaded":0,"new_labels_admitted":0,"model_fits":0,
+                 "research_patch_pilots_verified":int(imagery.get("patch_quality_verified",pd.Series(dtype=bool)).eq(True).sum()),
+                 "production_patches_downloaded":0,"new_labels_admitted":0,"model_fits":0,
                  "full_patch_qa_required":True,"source_hashes":hashes}
         key=canonical_json_hash({"hashes":hashes,"records":records,"imagery":imagery.fillna("").to_dict("records"),
                                  "revision":"m2_intake_v1"})
