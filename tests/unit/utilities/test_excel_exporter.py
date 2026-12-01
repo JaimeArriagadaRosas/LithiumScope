@@ -160,3 +160,25 @@ def test_noncritical_csv_omission_is_visible(tmp_path):
         assert book["Omisiones"]["A2"].value == "invalid.csv"
     finally:
         book.close()
+
+
+def test_workbook_disambiguates_normalized_headers_without_losing_values(tmp_path):
+    from openpyxl import load_workbook
+    frame = pd.DataFrame([[1, 2, "0003", "0004", 5, 6]],
+                         columns=["Li", "Li ", "Unnamed: 0", "", "Li__col_2", "Li"])
+    original = frame.copy(deep=True)
+    path = export_workbook(tmp_path / "report.xlsx", {"diagnostic": frame})
+    book = load_workbook(path)
+    try:
+        sheet = book["diagnostic"]
+        headers = [cell.value for cell in sheet[1]]
+        assert len(headers) == len(set(headers)) == 6
+        assert [cell.value for cell in sheet[2]] == [1, 2, "0003", "0004", 5, 6]
+        dictionary = list(book["Diccionario"].values)
+        origin = dictionary[0].index("columna_origen")
+        position = dictionary[0].index("posicion_origen")
+        assert [row[origin] or "" for row in dictionary[1:]] == list(frame.columns)
+        assert [row[position] for row in dictionary[1:]] == list(range(1, 7))
+    finally:
+        book.close()
+    pd.testing.assert_frame_equal(frame, original)

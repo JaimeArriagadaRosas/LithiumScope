@@ -21,88 +21,47 @@ TEXT_LIMIT = 32_767
 
 # Canonical labels are kept in the data sheets. Definitions belong to the dictionary.
 FIELDS = {
-    "algorithm": ("Algoritmo utilizado", "—"),
-    "base_algorithm": ("Familia del algoritmo", "—"),
-    "variant_id": ("Identificador de la variante evaluada", "—"),
-    "fold": ("Partición de validación", "—"),
-    "outer_fold": ("Partición exterior de validación", "—"),
-    "inner_fold": ("Partición interior de validación", "—"),
-    "rmse": ("Raíz del error cuadrático medio", "ppm (M1)"),
-    "mae": ("Error absoluto medio", "ppm (M1)"),
-    "r2": ("Coeficiente de determinación", "1"),
-    "bias": ("Sesgo medio de predicción", "ppm (M1)"),
-    "median_ae": ("Mediana del error absoluto", "ppm (M1)"),
-    "p90_ae": ("Percentil 90 del error absoluto", "ppm (M1)"),
-    "roc_auc": ("Área bajo la curva ROC", "1"),
-    "average_precision": ("Precisión promedio de la curva precisión-recall", "1"),
-    "balanced_accuracy": ("Promedio de sensibilidad y especificidad", "1"),
-    "accuracy": ("Proporción de clasificaciones correctas", "1"),
-    "f1": ("Media armónica de precisión y sensibilidad", "1"),
-    "precision": ("Proporción de positivos predichos que son positivos reales", "1"),
-    "recall": ("Proporción de positivos reales detectados", "1"),
-    "brier": ("Error cuadrático de probabilidades de clasificación", "1"),
-    "n_train": ("Número de muestras de entrenamiento antes de selección", "muestras"),
-    "n_train_retained": ("Muestras conservadas para el ajuste", "muestras"),
-    "train_retained": ("Muestras conservadas para el ajuste", "muestras"),
-    "n_test": ("Número de muestras de evaluación", "muestras"),
-    "test_rows": ("Número de muestras de evaluación", "muestras"),
-    "rows": ("Número de filas", "filas"),
-    "columns": ("Número de columnas", "columnas"),
-    "row_index": ("Índice original de la observación", "—"),
-    "row_position": ("Posición de la observación en la población", "—"),
-    "row_id": ("Identidad de la observación", "—"),
-    "sample_id": ("Identificador de muestra", "—"),
-    "source_dataset": ("Dataset de procedencia", "—"),
-    "source_sample": ("Identificación de la muestra en la fuente", "—"),
-    "source_publication": ("Referencia bibliográfica de procedencia", "—"),
-    "spatial_group": ("Grupo espacial asignado a la muestra", "—"),
-    "group": ("Grupo de observaciones", "—"),
-    "rock_type": ("Clasificación litológica", "—"),
-    "li_icpms": ("Concentración de litio medida por ICP-MS", "ppm"),
-    "li_ppm": ("Concentración de litio", "ppm"),
-    "li_icpms_real": ("Concentración observada de litio", "ppm"),
-    "li_icpms_predicted": ("Concentración estimada de litio", "ppm"),
-    "prospectivity_score": ("Puntuación de prospectividad del clasificador", "1"),
-    "y_true": ("Etiqueta de clase observada", "—"),
-    "predicted_class_0_5": ("Clase predicha usando umbral 0,5", "—"),
-    "label_threshold_ppm": ("Umbral de concentración para definir la clase positiva", "ppm"),
-    "longitude": ("Longitud geográfica", "grados"),
-    "latitude": ("Latitud geográfica", "grados"),
-    "treatment": ("Tratamiento de datos evaluado", "—"),
-    "retained": ("Indica si la fila se conservó", "—"),
-    "reason": ("Motivo registrado de la decisión", "—"),
-    "stage": ("Etapa del procedimiento", "—"),
-    "status": ("Estado registrado", "—"),
-    "state": ("Estado registrado", "—"),
-    "path": ("Ruta del archivo o recurso", "—"),
-    "sha256": ("Huella SHA-256 del archivo", "—"),
-    "size_bytes": ("Tamaño del archivo", "bytes"),
-    "mtime_ns": ("Fecha de modificación en nanosegundos Unix", "ns"),
-    "hash_state": ("Estado de verificación de la huella", "—"),
-    "tracked": ("Indica si Git registra el archivo", "—"),
-    "retention": ("Clasificación de conservación", "—"),
-    "privacy_state": ("Estado de revisión de privacidad", "—"),
-    "parameter": ("Nombre del hiperparámetro", "—"),
-    "value_json": ("Valor original del hiperparámetro serializado como JSON", "—"),
-    "outcome": ("Resultado de la prueba", "—"),
-    "duration_seconds": ("Duración de la operación", "s"),
-    "missing_count": ("Cantidad de valores faltantes", "filas"),
-    "missing_fraction": ("Fracción de valores faltantes", "1"),
-    "feature": ("Nombre del predictor", "—"),
-    "variable": ("Nombre de la variable", "—"),
-    "row_label": ("Etiqueta original de la fila", "—"),
-    "sheet": ("Nombre de la hoja del libro", "—"),
-    "table": ("Nombre lógico de la tabla", "—"),
-    "archivo": ("Archivo técnico de origen, ruta relativa", "—"),
-    "hoja": ("Hoja del libro correspondiente", "—"),
-    "test": ("Identificador de la prueba", "—"),
-    "module": ("Módulo de la prueba", "—"),
-    "phase": ("Fase de recopilación o ejecución", "—"),
-    "seconds": ("Duración medida", "s"),
-    "criterion": ("Identificador del criterio evaluado", "—"),
-    "actual": ("Valor observado de la variable objetivo", "según objetivo"),
-    "truth": ("Valor observado de la variable objetivo", "según objetivo"),
-    "prediction": ("Predicción de la variable objetivo", "según objetivo"),
+    "algorithm": ("Algoritmo utilizado", "—"), "base_algorithm": ("Familia del algoritmo", "—"),
+    "variant_id": ("Identificador de la variante evaluada", "—"), "fold": ("Partición de validación", "—"),
+    "outer_fold": ("Partición exterior de validación", "—"), "inner_fold": ("Partición interior de validación", "—"),
+    "rmse": ("Raíz del error cuadrático medio", "ppm (M1)"), "mae": ("Error absoluto medio", "ppm (M1)"),
+    "r2": ("Coeficiente de determinación", "1"), "bias": ("Sesgo medio de predicción", "ppm (M1)"),
+    "median_ae": ("Mediana del error absoluto", "ppm (M1)"), "p90_ae": ("Percentil 90 del error absoluto", "ppm (M1)"),
+    "roc_auc": ("Área bajo la curva ROC", "1"), "average_precision": ("Precisión promedio de la curva precisión-recall", "1"),
+    "balanced_accuracy": ("Promedio de sensibilidad y especificidad", "1"), "accuracy": ("Proporción de clasificaciones correctas", "1"),
+    "f1": ("Media armónica de precisión y sensibilidad", "1"), "precision": ("Proporción de positivos predichos que son positivos reales", "1"),
+    "recall": ("Proporción de positivos reales detectados", "1"), "brier": ("Error cuadrático de probabilidades de clasificación", "1"),
+    "n_train": ("Número de muestras de entrenamiento antes de selección", "muestras"), "n_train_retained": ("Muestras conservadas para el ajuste", "muestras"),
+    "train_retained": ("Muestras conservadas para el ajuste", "muestras"), "n_test": ("Número de muestras de evaluación", "muestras"),
+    "test_rows": ("Número de muestras de evaluación", "muestras"), "rows": ("Número de filas", "filas"),
+    "columns": ("Número de columnas", "columnas"), "row_index": ("Índice original de la observación", "—"),
+    "row_position": ("Posición de la observación en la población", "—"), "row_id": ("Identidad de la observación", "—"),
+    "sample_id": ("Identificador de muestra", "—"), "source_dataset": ("Dataset de procedencia", "—"),
+    "source_sample": ("Identificación de la muestra en la fuente", "—"), "source_publication": ("Referencia bibliográfica de procedencia", "—"),
+    "spatial_group": ("Grupo espacial asignado a la muestra", "—"), "group": ("Grupo de observaciones", "—"),
+    "rock_type": ("Clasificación litológica", "—"), "li_icpms": ("Concentración de litio medida por ICP-MS", "ppm"),
+    "li_ppm": ("Concentración de litio", "ppm"), "li_icpms_real": ("Concentración observada de litio", "ppm"),
+    "li_icpms_predicted": ("Concentración estimada de litio", "ppm"), "prospectivity_score": ("Puntuación de prospectividad del clasificador", "1"),
+    "y_true": ("Etiqueta de clase observada", "—"), "predicted_class_0_5": ("Clase predicha usando umbral 0,5", "—"),
+    "label_threshold_ppm": ("Umbral de concentración para definir la clase positiva", "ppm"), "longitude": ("Longitud geográfica", "grados"),
+    "latitude": ("Latitud geográfica", "grados"), "treatment": ("Tratamiento de datos evaluado", "—"),
+    "retained": ("Indica si la fila se conservó", "—"), "reason": ("Motivo registrado de la decisión", "—"),
+    "stage": ("Etapa del procedimiento", "—"), "status": ("Estado registrado", "—"),
+    "state": ("Estado registrado", "—"), "path": ("Ruta del archivo o recurso", "—"),
+    "sha256": ("Huella SHA-256 del archivo", "—"), "size_bytes": ("Tamaño del archivo", "bytes"),
+    "mtime_ns": ("Fecha de modificación en nanosegundos Unix", "ns"), "hash_state": ("Estado de verificación de la huella", "—"),
+    "tracked": ("Indica si Git registra el archivo", "—"), "retention": ("Clasificación de conservación", "—"),
+    "privacy_state": ("Estado de revisión de privacidad", "—"), "parameter": ("Nombre del hiperparámetro", "—"),
+    "value_json": ("Valor original del hiperparámetro serializado como JSON", "—"), "outcome": ("Resultado de la prueba", "—"),
+    "duration_seconds": ("Duración de la operación", "s"), "missing_count": ("Cantidad de valores faltantes", "filas"),
+    "missing_fraction": ("Fracción de valores faltantes", "1"), "feature": ("Nombre del predictor", "—"),
+    "variable": ("Nombre de la variable", "—"), "row_label": ("Etiqueta original de la fila", "—"),
+    "sheet": ("Nombre de la hoja del libro", "—"), "table": ("Nombre lógico de la tabla", "—"),
+    "archivo": ("Archivo técnico de origen, ruta relativa", "—"), "hoja": ("Hoja del libro correspondiente", "—"),
+    "test": ("Identificador de la prueba", "—"), "module": ("Módulo de la prueba", "—"),
+    "phase": ("Fase de recopilación o ejecución", "—"), "seconds": ("Duración medida", "s"),
+    "criterion": ("Identificador del criterio evaluado", "—"), "actual": ("Valor observado de la variable objetivo", "según objetivo"),
+    "truth": ("Valor observado de la variable objetivo", "según objetivo"), "prediction": ("Predicción de la variable objetivo", "según objetivo"),
 }
 
 def _sheet_name(raw: str) -> str:
@@ -131,12 +90,23 @@ def _normalize_frame(frame):
     if isinstance(frame.columns, pd.MultiIndex):
         raise ValueError("Flatten multi-level headers in the producer first")
     frame = frame.copy()
-    labels = [str(c).strip() for c in frame.columns]
-    labels = [("row_label" if not c or c.startswith("Unnamed:") else c) for c in labels]
-    if len(set(labels)) != len(labels):
-        raise ValueError("Duplicate workbook column names")
+    originals = [str(c) for c in frame.columns]
+    previous = frame.attrs.get("source_columns", {})
+    bases = [c.strip() for c in originals]
+    bases = [("row_label" if not c or c.startswith("Unnamed:") else c) for c in bases]
+    labels, used = [], set()
+    for i, base in enumerate(bases, 1):
+        label = base
+        if label in used:
+            label = f"{base}__col_{i}"
+            while label in used or label in bases:
+                label += "_"
+        labels.append(label)
+        used.add(label)
     frame.columns = labels
-    if not len(labels):
+    frame.attrs["source_columns"] = {label: previous.get(original, original)
+                                      for label, original in zip(labels, originals, strict=True)}
+    if not labels:
         frame = pd.DataFrame({"estado_tabla": ["Sin columnas en la fuente"]})
     return frame
 
@@ -155,10 +125,12 @@ def _prepare(sheets, include_index, include_dictionary):
         normalized[name] = frame
         index.append({"sheet": name, "table": str(raw_name), "rows": original_rows,
                       "columns": original_columns})
-        for column, dtype in frame.dtypes.items():
-            description, unit, state = _definition(column)
+        for position, (column, dtype) in enumerate(frame.dtypes.items(), 1):
+            original = frame.attrs.get("source_columns", {}).get(column, column)
+            description, unit, state = _definition(original.strip())
             definitions.append({"hoja": name, "columna": column, "descripcion": description,
-                                "unidad": unit, "tipo_origen": str(dtype), "estado_definicion": state})
+                                "unidad": unit, "tipo_origen": str(dtype), "estado_definicion": state,
+                                "columna_origen": original, "posicion_origen": position})
     if include_index:
         normalized = {"index": pd.DataFrame(index), **normalized}
     if include_dictionary:
@@ -242,7 +214,7 @@ def _csv_frame(path):
     frame = _normalize_frame(pd.DataFrame(records, columns=header))
     for name in frame:
         key = name.casefold()
-        if (key in {"sample", "row_label", "group", "mtime_ns"} or
+        if (key.startswith("row_label") or key in {"sample", "group", "mtime_ns"} or
                 re.search(r"(^id$|_id$|^id_|index|sha256|sample|code|path|source|publication)", key)):
             continue
         values = frame[name]

@@ -120,6 +120,23 @@ def run_model_1_competition(dataset_path: Path, device: DeviceInfo, *, reference
             config["optimization"]["per_algorithm_trials"] = refinement["families"]
             config["robustness"]["physical_scenarios_enabled"] = False
     prepared = None
+    if refinement:
+        # Bind run selection to the same matrices and runtime as fold checkpoints.
+        from lithiumscope.core.scientific.checkpoint_identity import evaluation_inputs
+        from lithiumscope.model_1.validation.spatial import materialize_regression_splits
+        from lithiumscope.model_1.fine_tuning.parameter_recovery import verify_candidate_population
+        config["reduced_training"].update(active=True, selected_target=None)
+        print("Verificando población y firma de reanudación del candidato...")
+        prepared = prepare_training_data(dataset_path, model_family="common", reduced_domain=True)
+        prepared.outer_splits, prepared.validation_strategy = materialize_regression_splits(
+            prepared.x, prepared.y, None, int(config["validation"]["outer_folds"]), seed,
+            require_groups=False)
+        verify_candidate_population(prepared, config)
+        inputs = evaluation_inputs(x=prepared.x, y=prepared.y, groups=prepared.groups,
+            splits=prepared.outer_splits, policy={"config": config, "schema": prepared.schema,
+            "device": device, "strategy": prepared.validation_strategy, "experiments": experiments})
+        signature = canonical_json_hash({"training_signature": signature,
+                                         "refinement_resume_contract": inputs})
     references = None
     reference_evidence = None
     if reference_phase and not reduced:
@@ -169,9 +186,8 @@ def run_model_1_competition(dataset_path: Path, device: DeviceInfo, *, reference
     context.tracker.set_state(RunState.RUNNING)
     context.tracker.attach_summary(compact_tables=True, **({"refinement_source": refinement["source_run"]} if refinement else {}))
     get_shutdown_manager().register_cleanup(context.tracker.cancel_if_active)
-    print("Preparando dataset común...")
-
     if prepared is None:
+        print("Preparando dataset común...")
         prepared = (prepare_training_data(dataset_path, model_family="common", reduced_domain=True)
                     if reduced else prepare_training_data(dataset_path, model_family="common"))
     if reduced:

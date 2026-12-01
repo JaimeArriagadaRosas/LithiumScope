@@ -22,6 +22,14 @@ def _data_identity(values):
             "dtypes":list(map(str,frame.dtypes)) if isinstance(frame,pd.DataFrame) else [str(frame.dtype)]}
 
 
+def evaluation_inputs(*, x, y, groups, splits, policy, extra=None):
+    """Shared evaluation inputs; usable before a run directory is allocated."""
+    partitions = [{"train": np.asarray(tr).tolist(), "test": np.asarray(te).tolist()} for tr, te in splits]
+    return {"python": sys.version.split()[0], "packages": _package_versions(),
+            "predictors": _data_identity(x), "target": _data_identity(y),
+            "groups": _data_identity(groups), "partitions": partitions, "policy": policy, "extra": extra}
+
+
 def evaluation_identity(root, *, x, y, groups, splits, policy, extra=None, model_group=None):
     root=Path(root)
     parents=[root/"run.json",root.parent/"run.json",root.parent.parent/"run.json"]
@@ -36,7 +44,6 @@ def evaluation_identity(root, *, x, y, groups, splits, policy, extra=None, model
     if run_signature is None and model_group is not None:
         from lithiumscope.core.run_resume import _scientific_code_fingerprint
         code_signature=_scientific_code_fingerprint(model_group)
-    partitions=[{"train":np.asarray(tr).tolist(),"test":np.asarray(te).tolist()} for tr,te in splits]
-    return canonical_json_hash({"version":1,"run_signature":run_signature,"standalone_code_signature":code_signature,"python":sys.version.split()[0],
-        "packages":_package_versions(),"predictors":_data_identity(x),"target":_data_identity(y),
-        "groups":_data_identity(groups),"partitions":partitions,"policy":policy,"extra":extra})
+    return canonical_json_hash({"version": 1, "run_signature": run_signature,
+        "standalone_code_signature": code_signature,
+        **evaluation_inputs(x=x, y=y, groups=groups, splits=splits, policy=policy, extra=extra)})

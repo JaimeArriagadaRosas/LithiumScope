@@ -17,3 +17,32 @@ def test_relocated_scientific_contracts_remain_in_fingerprint():
             assert any(p.endswith(suffix) for p in files)
         assert any(p.endswith(f"{model}/training/competition.py") for p in files)
         assert any(p.endswith(f"{model}/evaluation/selection.py") for p in files)
+
+
+def test_evaluation_inputs_bind_run_selection_to_checkpoint_runtime(tmp_path, monkeypatch):
+    import json
+    import numpy as np
+    import pandas as pd
+    from lithiumscope.core.reproducibility import canonical_json_hash
+    from lithiumscope.core.scientific import checkpoint_identity as identity
+    from lithiumscope.core.checkpoints import FoldCheckpointStore
+    import pytest
+
+    monkeypatch.setattr(identity, "_package_versions", lambda: {"numpy": "test"})
+    x = pd.DataFrame({"a": [1., 2., 3., 4.]})
+    y = pd.Series([2., 3., 4., 5.])
+    splits = [(np.array([0, 1]), np.array([2, 3])), (np.array([2, 3]), np.array([0, 1]))]
+    args = dict(x=x, y=y, groups=None, splits=splits, policy={"device": "cpu"})
+    signature = canonical_json_hash(identity.evaluation_inputs(**args))
+    root = tmp_path / "checkpoints"
+    root.mkdir()
+    (tmp_path / "run.json").write_text(json.dumps({"summary": {"training_signature": signature}}))
+    first = identity.evaluation_identity(root, **args)
+    FoldCheckpointStore(root, "xgboost", identity=first)
+    assert identity.evaluation_identity(root, **args) == first
+    FoldCheckpointStore(root, "xgboost", identity=first)
+    assert canonical_json_hash(identity.evaluation_inputs(**{**args, "policy": {"device": "cuda"}})) != signature
+    monkeypatch.setattr(identity, "_package_versions", lambda: {"numpy": "changed"})
+    assert canonical_json_hash(identity.evaluation_inputs(**args)) != signature
+    with pytest.raises(ValueError, match="different evaluation identity"):
+        FoldCheckpointStore(root, "xgboost", identity=identity.evaluation_identity(root, **args))
