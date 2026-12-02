@@ -117,7 +117,6 @@
       "tests/scientific/experiments/test_curve_suite.py"
     ],
     "M1-25": [
-      "tests/regression/historical/test_m1_dual_release_diagnostics.py",
       "tests/scientific/data_quality/test_source_reconciliation.py",
       "tests/scientific/evaluation/test_physical_robustness.py"
     ],
@@ -380,7 +379,6 @@
       "tests/architecture/structure/test_acquisition_architecture.py"
     ],
     "ARQ-021": [
-      "tests/regression/historical/test_m1_dual_release_diagnostics.py",
       "tests/regression/historical/test_compare_vnext_trained_runs.py",
       "tests/scientific/experiments/test_vnext_data_adequacy.py",
       "tests/regression/historical/test_historical_parity_preflight.py"

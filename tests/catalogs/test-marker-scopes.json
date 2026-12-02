@@ -65,15 +65,9 @@
   "tests/regression/historical/test_frozen_m1_comparison.py": [
     "m1"
   ],
-  "tests/regression/historical/test_m1_dual_release_diagnostics.py": [
-    "m1"
-  ],
   "tests/regression/historical/test_m2_historical_706_control.py": [
     "m2",
     "training"
-  ],
-  "tests/regression/historical/test_m2_v4_auxiliary.py": [
-    "m2"
   ],
   "tests/regression/historical/test_reconstructed_m2_comparison.py": [
     "m2"

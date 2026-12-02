@@ -48,19 +48,34 @@ def test_hash_limit_never_claims_duplicate_or_deletion(tmp_path):
 
 
 def test_external_link_not_followed(tmp_path):
-    import pytest
     outside = tmp_path / "outside"
     outside.mkdir()
     (outside / "secret").write_text("do not scan")
     root = tmp_path / "root"
     (root / "data").mkdir(parents=True)
+    import os
+    import subprocess
+
+    link = root / "data/link"
+    junction = False
     try:
-        (root / "data/link").symlink_to(outside, target_is_directory=True)
+        link.symlink_to(outside, target_is_directory=True)
     except OSError:
-        pytest.skip("Symlink creation not permitted")
-    rows, _, _ = scan(root)
-    assert [row["path"] for row in rows] == ["data/link"]
-    assert rows[0]["hash_state"] == "link_skipped"
+        if os.name != "nt":
+            raise
+        subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(outside)],
+                       check=True, capture_output=True, text=True)
+        junction = True
+    try:
+        rows, _, _ = scan(root)
+        assert [row["path"] for row in rows] == ["data/link"]
+        assert rows[0]["hash_state"] == "link_skipped"
+    finally:
+        if junction:
+            link.rmdir()
+        else:
+            link.unlink()
+    assert (outside / "secret").read_text() == "do not scan"
 
 
 

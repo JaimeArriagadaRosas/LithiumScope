@@ -87,3 +87,26 @@ def test_junit_canonical_properties_preserve_category_and_markers(tmp_path):
     assert result["groups"] == {"tests.unit": {"passed": 1}}
     assert result["cases"][0]["path"] == "tests/unit/data/test_sample.py"
     assert result["cases"][0]["markers"] == ["m1", "unit"]
+
+
+def test_development_validation_never_runs_historical_comparison(tmp_path, monkeypatch):
+    from lithiumscope.core.logging import session
+    from lithiumscope.tools.inspection.development import protected, historical_parity
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("Historical comparison must be requested manually")
+
+    monkeypatch.setattr(historical_parity, "verify", forbidden)
+    monkeypatch.setattr(session, "current_session_directory", lambda: tmp_path)
+    monkeypatch.setattr(validation, "git_identity", lambda root: {"commit": "a" * 40})
+    monkeypatch.setattr(protected, "protected_inventory", lambda root: {})
+    monkeypatch.setattr(protected, "compare_protected", lambda *args: {"state": "OK"})
+    monkeypatch.setattr(validation, "tracked_python", lambda root: [])
+    for name in ("syntax_check", "command_check", "_check_dependencies", "run_pytest"):
+        monkeypatch.setattr(validation, name, lambda *args: {"state": "OK"})
+    monkeypatch.setattr(validation, "print_validation", lambda *args: None)
+    result = validation.run_development_validation(tmp_path)
+    assert result["state"] == "OK"
+    assert set(result["checks"]) == {
+        "syntax", "lint", "architecture", "imports", "pytest", "protected_artifacts"
+    }

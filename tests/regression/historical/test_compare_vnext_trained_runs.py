@@ -107,45 +107,6 @@ def test_bootstrap_refuses_unpaired_inputs():
         )
 
 
-@pytest.mark.local_artifacts
-@pytest.mark.m1
-@pytest.mark.training
-def test_archived_m1_runs_match_by_explicit_observation_keys_if_available():
-    from lithiumscope.core.paths import PROJECT_ROOT
-    from lithiumscope.experiments.integrated.compare_vnext_trained_runs import (
-        OLD_M1, NEW_M1, load_m1_oof,
-    )
-    directory=PROJECT_ROOT/"results/model_1/runs"
-    if not (directory/OLD_M1/"run.json").is_file() or not (
-        directory/NEW_M1/"run.json"
-    ).is_file():
-        pytest.skip("Historical local training artifacts unavailable")
-    paired, meta=pair_shared_m1(
-        load_m1_oof(directory/OLD_M1),load_m1_oof(directory/NEW_M1)
-    )
-    assert meta["matched"]>=.8*meta["old_total"]
-    assert paired.spatial_group_old.nunique()>5
-
-
-@pytest.mark.local_artifacts
-@pytest.mark.m2
-@pytest.mark.training
-def test_archived_m2_runs_reuse_identical_spatial_test_protocol_if_available():
-    from lithiumscope.core.paths import PROJECT_ROOT
-    from lithiumscope.experiments.integrated.compare_vnext_trained_runs import (
-        OLD_M2,NEW_M2,load_m2_oof,check_m2_identical_protocol,
-    )
-    root=PROJECT_ROOT
-    old=root/"results/model_2/runs"/OLD_M2
-    new=root/"results/model_2/runs"/NEW_M2
-    manifest=root/"data/processed/model_2/training_manifest.csv"
-    if not old.is_dir() or not new.is_dir() or not manifest.is_file():
-        pytest.skip("Historical local training artifacts unavailable")
-    a=load_m2_oof(old,"random_forest")
-    b=load_m2_oof(new,"random_forest")
-    check_m2_identical_protocol(old,new,a,b,pd.read_csv(manifest))
-
-
 def test_comparison_modules_are_canonical():
     from lithiumscope.experiments.integrated import compare_vnext_trained_runs as runner
     from lithiumscope.experiments.integrated.comparison.compare_m1 import compare_m1

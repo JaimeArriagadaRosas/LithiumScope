@@ -77,47 +77,6 @@ def test_cli_contains_versioned_model_loader():
     assert "model_release_command.run()" in menu
 
 
-def test_lab_modules_remain_focused():
-    root = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
-    paths = [
-        root / "src/lithiumscope/tools/inspection/pipeline_inspect.py",
-        root / "src/lithiumscope/tools/inspection/pipeline_inspection_reporting.py",
-        root / "src/lithiumscope/tools/inspection/pipeline_inspection_sources.py",
-        root / "src/lithiumscope/tools/inspection/pipeline_inspection_models.py",
-        root / "src/lithiumscope/tools/environment/lab_preboot.py",
-        root / "src/lithiumscope/tools/environment/gpu_probe.py",
-        root / "src/lithiumscope/tools/acquisition/georoc/filtered.py",
-        root / "src/lithiumscope/datasets/adapters/georoc/ingestion.py",
-        root / "src/lithiumscope/datasets/adapters/georoc/schema.py",
-        root / "src/lithiumscope/datasets/adapters/georoc/transformation.py",
-        root / "src/lithiumscope/tools/georoc/processing/georoc_raw_reader.py",
-        root / "src/lithiumscope/tools/georoc/processing/georoc_normalizer.py",
-        root / "src/lithiumscope/tools/georoc/processing/georoc_material_parser.py",
-        root / "src/lithiumscope/tools/georoc/processing/georoc_material_filter.py",
-        root / "src/lithiumscope/tools/georoc/processing/georoc_postprocess.py",
-        root / "src/lithiumscope/tools/georoc/processing/georoc_source_checkpoint.py",
-        root / "src/lithiumscope/tools/georoc/processing/georoc_schema_profile.py",
-        root / "src/lithiumscope/tools/acquisition/georoc/query_contract.py",
-        root / "src/lithiumscope/tools/acquisition/georoc/query_flow.py",
-        root / "src/lithiumscope/tools/georoc/query/georoc_query_models.py",
-        root / "src/lithiumscope/tools/georoc/query/georoc_query_actions.py",
-        root / "src/lithiumscope/tools/georoc/query/georoc_query_diagnostics.py",
-        root / "src/lithiumscope/tools/georoc/processing/georoc_dataset_health.py",
-        root / "src/lithiumscope/tools/georoc/query/georoc_query_download.py",
-        root / "src/lithiumscope/tools/georoc/processing/georoc_download_finalize.py",
-        root / "src/lithiumscope/tools/georoc/query/georoc_query_download_links.py",
-        root / "src/lithiumscope/tools/georoc/query/georoc_query_log.py",
-        root / "src/lithiumscope/tools/georoc/query/georoc_query_transfer.py",
-        root / "src/lithiumscope/tools/georoc/query/georoc_query_html.py",
-        root / "src/lithiumscope/tools/georoc/query/georoc_query_payload.py",
-        root / "src/lithiumscope/tools/georoc/query/georoc_query_export.py",
-    ]
-    assert all(
-        len(path.read_text(encoding="utf-8").splitlines()) <= 300
-        for path in paths
-    )
-
-
 def test_python_directories_are_focused():
     root=next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
     directories=[p for base in (root/"src/lithiumscope",root/"tests")
@@ -125,15 +84,6 @@ def test_python_directories_are_focused():
     oversized={str(p.relative_to(root)):len(list(p.glob("*.py"))) for p in directories
                if len(list(p.glob("*.py")))>20}
     assert not oversized,oversized
-
-
-def test_core_and_renderer_do_not_depend_on_model_execution():
-    from lithiumscope.tools.inspection.dependencies import audit_imports
-    root=next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
-    report=audit_imports(root)
-    assert not report["syntax_errors"],report["syntax_errors"]
-    assert not report["core_to_model_edges"],report["core_to_model_edges"]
-    assert not report["reporting_to_science_edges"],report["reporting_to_science_edges"]
 
 
 def test_canonical_relocation_destinations_exist():

@@ -1,4 +1,4 @@
-"""Regression: normal menu choice 2 trains M2-v4 inputs, never the old v3.
+"""Current M2 preparation source and interactive training contracts.
 
 The tests NEVER launch a real optimization, fit, or publish a release.
 """
@@ -9,23 +9,16 @@ from contextlib import contextmanager
 from pathlib import Path
 from types import SimpleNamespace
 
-import numpy as np
 import pandas as pd
 import pytest
 
 from lithiumscope.core.config import load_config
-from lithiumscope.core.hashing import file_sha256
 from lithiumscope.core.paths import PROJECT_ROOT
-from lithiumscope.model_2.training import competition
-from lithiumscope.model_2.training.execution.scientific_data import (
-    prepare_scientific_data,
-)
 from lithiumscope.model_2.preparation.features.v4_inputs import (
     ALGORITHMS,
     combine_v4_quality_mask,
     load_spectral_v4_training_frame,
     spectral_v4_enabled,
-    verify_spectral_v4_source,
 )
 
 
@@ -41,20 +34,9 @@ LOCAL_V4_AVAILABLE = all(
         "results/model_2/experiments/representation/sentinel_methodology/inventory/local_patch_inventory_783.csv",
     )
 )
-LOCAL_V4_EXPANDED_AVAILABLE = LOCAL_V4_AVAILABLE and all(
-    (PROJECT_ROOT / name).is_file()
-    for name in (
-        "data/processed/model_2/vnext_expanded/training_manifest.csv",
-        "results/model_2/experiments/representation/rededge_v4/cohort_783/training_v4_170.csv",
-    )
-)
 requires_local_v4 = pytest.mark.skipif(
     not LOCAL_V4_AVAILABLE,
     reason="Requires local 706-sample real Sentinel-2 matrices not tracked in Git",
-)
-requires_local_expanded_v4 = pytest.mark.skipif(
-    not LOCAL_V4_EXPANDED_AVAILABLE,
-    reason="Requires local 783-sample provisional extension not tracked in Git",
 )
 
 
@@ -77,24 +59,31 @@ def test_six_algorithms_and_no_new_menu_options(model2_v4):
 
 
 @requires_local_v4
-def test_real_v4_source_has_170_and_original_126(model2_v4):
+def test_current_preparation_source_schema_and_quality_once(model2_v4, monkeypatch):
+    from lithiumscope.model_2.preparation.features import v4_inputs
+    from lithiumscope.model_2.validation.quality import training_quality_mask
+
+    assert model2_v4["training"]["targeted_preparation"]["enabled"]
     manifest = PROJECT_ROOT / model2_v4["training"]["manifest_path"]
-    matrix, state = verify_spectral_v4_source(manifest, model2_v4)
+    checked = []
+    verify = v4_inputs.verify_spectral_v4_source
+
+    def record(*args, **kwargs):
+        result = verify(*args, **kwargs)
+        checked.append(result)
+        return result
+
+    monkeypatch.setattr(v4_inputs, "verify_spectral_v4_source", record)
+    frame = load_spectral_v4_training_frame(manifest, model2_v4)
+    assert len(checked) == 1
+    matrix, state = checked[0]
+    assert matrix.is_file()
     assert state["feature_extractor_version"] == 4
     assert state["source_count"] == 706
     assert state["raw_spectral_evidence"]["sample_count"] == 706
     assert state["raw_spectral_evidence"]["verified_local_only"]
-    frame = load_spectral_v4_training_frame(manifest, model2_v4)
     assert frame.shape == (706, 172)
-    assert matrix.is_file()
     assert list(frame.columns[:2]) == ["Li_icpms", "spatial_group"]
-
-
-@requires_local_v4
-def test_quality_mask_excludes_only_train_not_test(model2_v4):
-    from lithiumscope.model_2.validation.quality import training_quality_mask
-
-    manifest = PROJECT_ROOT / model2_v4["training"]["manifest_path"]
     quality, _ = training_quality_mask(
         manifest,
         inventory_path=PROJECT_ROOT / model2_v4["quality_training"]["inventory_path"],
@@ -105,76 +94,6 @@ def test_quality_mask_excludes_only_train_not_test(model2_v4):
     assert int(combined.sum()) == 690
     assert evidence["all_outer_test_retained"] is True
     assert evidence["original_and_new_spectral_quality"]["all_outer_test_retained"] is True
-
-
-@requires_local_v4
-def test_main_data_preparation_uses_v4_and_spatial_folds_no_fit(
-    model2_v4,
-    tmp_path,
-):
-    manifest = PROJECT_ROOT / model2_v4["training"]["manifest_path"]
-    context = SimpleNamespace(manifests=tmp_path)
-    output = prepare_scientific_data(
-        model2_v4,
-        context,
-        None,
-        model2_v4["training"]["lithium_column"],
-        manifest,
-        0.75,
-        5,
-        42,
-        "spatial_group",
-    )
-    _, frame, groups, audit, _, quality, folds, _, x, y, _ = output
-    assert frame.shape == (706, 172)
-    assert x.shape == (706, 170)
-    assert len(groups) == 706 and len(y) == 706
-    assert int(quality.sum()) == 690
-    assert audit["all_outer_test_retained"] is True
-    assert sum(len(f.test_idx) for f in folds) == 706
-    assert (tmp_path / "spectral_v4_source.json").is_file()
-    assert (tmp_path / "scientific_folds.json").is_file()
-
-
-@requires_local_v4
-def test_first_real_main_run_must_use_v4_matrix_signature(
-    model2_v4,
-    monkeypatch,
-):
-    from lithiumscope.model_2.training import competition as c
-
-    manifest = PROJECT_ROOT / model2_v4["training"]["manifest_path"]
-    matrix, _ = verify_spectral_v4_source(manifest, model2_v4)
-    captured = []
-
-    class PreventExecution(Exception):
-        pass
-
-    from lithiumscope.model_2.preparation.features import v4_inputs
-
-    original_check = v4_inputs.verify_spectral_v4_source
-
-    def record_verified_matrix(input_manifest, input_cfg):
-        source, evidence = original_check(input_manifest, input_cfg)
-        captured.append(source.resolve())
-        return source, evidence
-
-    from copy import deepcopy
-    historical = deepcopy(model2_v4)
-    historical["training"]["targeted_preparation"]["enabled"] = False
-    historical["optimization"]["treatment_search_profile"] = "spectral_refinement_v1"
-    original_config = c.load_config
-    monkeypatch.setattr(c, "load_config", lambda name: historical if name == "model_2" else original_config(name))
-    monkeypatch.setattr(c, "set_global_seed", lambda *a, **kw: None)
-    monkeypatch.setattr(v4_inputs, "verify_spectral_v4_source", record_verified_matrix)
-    monkeypatch.setattr(
-        c.RunContext,
-        "create",
-        lambda *a, **kw: (_ for _ in ()).throw(PreventExecution),
-    )
-    with pytest.raises(PreventExecution):
-        c.run_model_2_competition(manifest, SimpleNamespace(accelerator="cpu"))
-    assert captured == [matrix.resolve()]
 
 
 def test_menu_option_two_routes_normal_competition_without_fit(monkeypatch, capsys, tmp_path):
@@ -219,19 +138,6 @@ def test_menu_option_two_routes_normal_competition_without_fit(monkeypatch, caps
     assert "Modelo 2 v4" not in displayed
     assert "2. Modelo 2 " in displayed and "Competencia de prospectividad espacial" in displayed
     assert "cuatro tratamientos dentro del presupuesto de Optuna" in displayed
-
-
-@requires_local_expanded_v4
-def test_v4_extended_783_can_be_selected_by_config_without_menu_changes(model2_v4):
-    from copy import deepcopy
-
-    extended = deepcopy(model2_v4)
-    extended["training"]["expansion"]["enabled"] = True
-    manifest = PROJECT_ROOT / "data/processed/model_2/vnext_expanded/training_manifest.csv"
-    matrix, status = verify_spectral_v4_source(manifest, extended)
-    assert matrix.is_file() and status["source_count"] == 783
-    frame = load_spectral_v4_training_frame(manifest, extended)
-    assert frame.shape == (783, 172)
 
 
 def test_v4_quality_source_missing_must_fail_closed(model2_v4, tmp_path, monkeypatch):

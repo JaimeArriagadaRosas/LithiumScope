@@ -20,6 +20,8 @@ jobs:
         run: ruff check src tests main.py
       - name: Source size contract
         run: python scripts/validation/check_code_size.py --check
+      - name: Dependency boundaries
+        run: python -c "from pathlib import Path; from lithiumscope.tools.inspection.development.validation import _check_dependencies; report = _check_dependencies(Path.cwd()); print(report); raise SystemExit(report['state'] != 'OK')"
       - name: Portable paths
         run: python scripts/validation/check_portability.py --report .cache/portability/report.json
       - name: Upload portability evidence

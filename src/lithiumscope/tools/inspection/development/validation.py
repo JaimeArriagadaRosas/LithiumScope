@@ -199,16 +199,6 @@ def _benchmark_check(root, logs, *, execute):
             "runs":report.get("runs",[]),"evidence":file_record(root,output/"comparison.json")}
 
 
-def _historical_parity_check(root,logs):
-    from lithiumscope.tools.inspection.development.historical_parity import verify
-    report = verify(root,logs/"historical_parity.json")
-    # Absence of an archived model is not a failure of the next training pipeline.
-    if report.get("state") == "BLOCKED" and report.get("reason") in (
-            "historical_artifacts_absent", "historical_imagery_absent"):
-        report = {**report, "required_for_new_training": False, "optional_evidence": True}
-    return report
-
-
 def run_development_validation(root: Path, *, include_benchmark=False) -> dict:
     root = root.resolve()
     identity = git_identity(root)
@@ -225,7 +215,6 @@ def run_development_validation(root: Path, *, include_benchmark=False) -> dict:
         ("architecture", lambda: command_check(root, logs, "architecture", ["scripts/validation/check_code_size.py", "--check"])),
         ("imports", lambda: _check_dependencies(root)),
         ("pytest", lambda: run_pytest(root, logs, identity.get("commit"))),
-        ("historical_parity", lambda: _historical_parity_check(root,logs)),
         *((("benchmark", lambda: _benchmark_check(root,logs,execute=True)),) if include_benchmark else ()),
     )
     for name, check in checks:
@@ -241,7 +230,7 @@ def run_development_validation(root: Path, *, include_benchmark=False) -> dict:
         for name in sections["protected_artifacts"]["changed_paths"]:
             print(f"  [ERROR] Archivo científico modificado: {name}")
     print_validation(sections)
-    required = [v for k,v in sections.items() if not (k == "historical_parity" and v.get("optional_evidence") is True)]
+    required = list(sections.values())
     return {"state": "OK" if all(v["state"] == "OK" for v in required) else "WARNING",
             "commit": identity.get("commit"), "checks": sections,
             "logs_directory": logs.relative_to(root).as_posix(),

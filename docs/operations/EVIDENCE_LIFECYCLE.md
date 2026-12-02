@@ -245,3 +245,24 @@ its physical CSVs and its identity are not modified. Restore the indexed
 original CSV bytes before using a restored preparation as technical input;
 the release view itself is not a complete preparation bundle. The archive
 excludes raw data, fitted weights and satellite pixels as before.
+
+
+## Software validation scope
+
+The main software validation does not run comparisons of real historical
+models or historical prediction parity. These scientific operations are
+explicit/manual; synthetic tests still check the comparison interfaces,
+identity guards and mathematics without loading real historical runs.
+One-off diagnostic script tests for superseded experiments and the obsolete
+783-row real-data integration check are no longer part of the suite.
+The current M2 preparation source has a single real 706-row spectral and QA
+check; the targeted preparation and training contracts are independently
+covered with bounded fixtures. This does not change production training or
+the archived evidence.
+
+Repository-wide dependency boundaries are checked once by the software
+preflight (and by the CI lint job). Pytest exercises the auditor on synthetic
+repositories rather than rescanning the whole checkout. The existing global
+300-line source-size gate replaces the redundant fixed-list test. The
+external-link inventory check uses a Windows directory junction when
+symlink privileges are unavailable.
