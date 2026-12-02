@@ -166,14 +166,18 @@ def test_partial_historical_annex_never_invents_metrics(synthetic_history):
     _assert_renderer(data,complete=False)
 
 
-def test_integrated_renderer_stays_original_and_has_selection_section():
+def test_predictive_renderer_is_separate_from_development_reports():
     from inspect import getsource
     from lithiumscope.reporting.rendering.pdf import write_pdf_report
-    source = getsource(write_pdf_report)
-    assert "build_model_selection" in source
-    assert "build_performance" in source
-    assert "build_notes" in source
-
+    from lithiumscope.reporting.document.predictive import build_predictive_document
+    from lithiumscope.reporting.sections.selection.model_selection import build_model_selection
+    from lithiumscope.reporting.sections.performance import build_performance
+    assert "build_predictive_document" in getsource(write_pdf_report)
+    source = getsource(build_predictive_document)
+    assert "build_model_selection" not in source
+    assert "build_performance" not in source
+    assert "build_predictive_cases" in source
+    assert callable(build_model_selection) and callable(build_performance)
 
 
 @pytest.mark.parametrize(

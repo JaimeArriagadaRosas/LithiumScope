@@ -58,3 +58,31 @@ def build_figures(context, styles) -> list:
         image.academic_figure = (title, description, "Elaboraci\u00f3n propia a partir de las predicciones y diagn\u00f3sticos registrados.")
         story.append(image)
     return story
+
+
+
+PREDICTIVE_FIGURES = {
+    "association": (
+        ("model_1_vs_model_2_score", "Concentración estimada frente a prioridad espacial"),
+        ("model_2_score_by_case", "Prioridad exploratoria por caso"),
+        ("model_1_ood_by_case", "Aplicabilidad del M1 por caso"),
+        ("model_2_ood_by_case", "Aplicabilidad del M2 por caso"),
+    ),
+    "retrospective": (
+        ("li_real_vs_model_1", "Litio observado frente a estimado"),
+        ("model_1_absolute_error_by_case", "Error absoluto de concentración por caso"),
+        ("li_real_vs_model_2_score", "Litio observado frente a prioridad espacial"),
+    ),
+}
+
+
+def predictive_figures(context, group):
+    """Allow only plots of the actual prediction, never historical research."""
+    available = {p.stem: p for p in context.figures if p.is_file()}
+    for stem, title in PREDICTIVE_FIGURES[group]:
+        if stem not in available:
+            continue
+        image = Image(str(available[stem]), width=16*cm, height=9*cm, kind="proportional")
+        image.academic_figure = (title, FIGURE_EXPLANATIONS[stem],
+                                 "Elaboración propia a partir de los resultados de la ejecución.")
+        yield image

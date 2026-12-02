@@ -198,15 +198,15 @@ def retrospective_paragraph(decision, styles):
 
 
 
-def build_decision_details(context, styles):
+def build_decision_details(context, styles, *, include_retrospective=True):
     decision = context.decision
     required = {"case_id", "_m1_ppm", "_m1_rank_score", "_m1_position", "_m2_score", "_m1_ok"}
-    story = [paragraph("Clasificación completa y comprobación retrospectiva", styles["LS_H1"]),
+    story = [paragraph(("Clasificación completa y comprobación retrospectiva" if include_retrospective else "Clasificación completa de los casos"), styles["LS_H1"]),
              paragraph("Se conserva el orden de todos los casos, incluidos los que no avanzaron a la comparación espectral. "
                        "El contraste con el litio observado se realiza después de seleccionar la prioridad y no modifica el resultado.",
                        styles["LS_Body"])]
     if not decision.ranked.empty and required <= set(decision.ranked.columns):
         story.append(ranking_table(decision, decision.ranked))
-    if decision.retrospective:
+    if include_retrospective and decision.retrospective:
         story.append(retrospective_paragraph(decision, styles))
     return story

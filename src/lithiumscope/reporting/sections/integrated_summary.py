@@ -70,3 +70,63 @@ def interpretation_paragraphs(context):
 
     yield ("La integración orienta la priorización exploratoria. No confirma un recurso ni sustituye "
            "las mediciones ICP-MS o la evaluación geológica, mineralógica y de terreno.")
+
+
+
+def predictive_paragraphs(context):
+    """Interpret the current cases, not the development performance."""
+    n1, n2, paired = map(len, (context.model_1_predictions, context.model_2_predictions, context.paired))
+    yield (f"Se evaluaron {n1} casos con el M1 y {n2} con el M2; {paired} cuentan con ambas salidas. "
+           "La concentración estimada y la prioridad espacial se interpretan conjuntamente, sin confundir sus unidades ni su alcance.")
+    stats = context.statistics
+    scores, positives = stats.get("score_count"), stats.get("positive_count")
+    counts = stats.get("concordance_counts", {})
+    text = []
+    if scores is not None and positives is not None:
+        text.append(f"El umbral operativo del M2 clasificó {positives} de {scores} puntuaciones válidas como positivas, independientemente de su categoría descriptiva.")
+    if counts:
+        text.append(f"Se observaron {counts.get('concordante_alta', 0)} concordancias altas y {counts.get('concordante_baja', 0)} bajas, "
+                    f"junto con {counts.get('divergente_m1_alto', 0)} divergencias con M1 alto y {counts.get('divergente_m2_alto', 0)} con M2 alto.")
+        top = context.concordance
+        if {"case_id", "concordance"} <= set(top.columns):
+            names = top.loc[top["concordance"] == "concordante_alta", "case_id"].astype(str).tolist()
+            if names:
+                text.append("La evidencia convergente destacó " + ", ".join(names) + ".")
+    if text:
+        yield " ".join(text)
+    warnings = []
+    for label, frame in (("M1", context.model_1_predictions), ("M2", context.model_2_predictions)):
+        if "applicability_warning" in frame:
+            values = frame["applicability_warning"].dropna().astype(str).str.upper()
+            warnings.append(f"{label}: {int(values.ne('OK').sum())} de {len(values)} casos con diagnóstico distinto de OK")
+    if warnings:
+        yield "La aplicabilidad condiciona la interpretación (" + "; ".join(warnings) + "). Las fichas conservan los diagnósticos individuales."
+
+
+def retrospective_metrics(context):
+    """Only metrics supported by this execution and its reference observations."""
+    yield ("Cuando existen mediciones o etiquetas de referencia, se comparan con las predicciones ya obtenidas. "
+           "Estas métricas describen exclusivamente el conjunto evaluado; no certifican una validación independiente.")
+    for label, metrics, keys in (
+        ("M1", context.model_1_metrics, (("rmse", "RMSE", " ppm"), ("mae", "MAE", " ppm"), ("r2", "R²", ""))),
+        ("M2", context.model_2_metrics, (("roc_auc", "ROC-AUC", ""), ("average_precision", "precisión promedio", ""),
+          ("balanced_accuracy", "exactitud balanceada", ""), ("precision", "precisión", ""), ("recall", "sensibilidad", ""), ("f1", "F1", ""))),
+    ):
+        values = [f"{name} de {number(metrics[key])}{unit}" for key, name, unit in keys
+                  if key in metrics and number(metrics[key]) != "N/D"]
+        if values:
+            reference = "con concentraciones de referencia" if label == "M1" else "con etiquetas derivadas del umbral experimental"
+            yield f"En los casos {reference}, {label} obtuvo " + ", ".join(values) + "."
+
+def predictive_associations(context):
+    correlations = context.correlations
+    if not {"relationship", "pearson", "spearman", "n"} <= set(correlations.columns):
+        return
+    labels = {"Li real frente a Li predicho M1", "Li real frente a score M2", "Li predicho M1 frente a score M2"}
+    for _, row in correlations.iterrows():
+        name = str(row["relationship"]).replace("<->", "frente a")
+        pearson, spearman = number(row["pearson"]), number(row["spearman"])
+        if name not in labels or pearson == "N/D" or spearman == "N/D":
+            continue
+        yield (f"{name}: Pearson {pearson} y Spearman {spearman}, "
+               f"en {row['n']} casos. La asociaci\u00f3n es descriptiva y no establece causalidad.")

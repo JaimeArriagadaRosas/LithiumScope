@@ -4,10 +4,10 @@ from reportlab.lib.units import cm
 from reportlab.platypus import Image, KeepTogether, PageBreak, Spacer
 
 from lithiumscope.reporting.rendering.primitives import paragraph
-from lithiumscope.reporting.sections.integrated_summary import interpretation_paragraphs
+from lithiumscope.reporting.sections.integrated_summary import interpretation_paragraphs, predictive_paragraphs
 
 
-def build_spatial(context, styles, *, include_preview=True) -> list:
+def build_spatial(context, styles, *, include_preview=True, predictive=False) -> list:
     story: list = [
         Spacer(1, 0.8 * cm),
         paragraph(
@@ -22,7 +22,7 @@ def build_spatial(context, styles, *, include_preview=True) -> list:
             styles["LS_Subtitle"],
         ),
         paragraph(
-            "1. Resultado espacial e interpretacion general",
+            "Análisis espacial y predictivo" if predictive else "1. Resultado espacial e interpretacion general",
             styles["LS_H1"],
         ),
     ]
@@ -50,11 +50,15 @@ def build_spatial(context, styles, *, include_preview=True) -> list:
             "Elaboraci\u00f3n propia a partir de las im\u00e1genes Sentinel-2 de la ejecuci\u00f3n.")
         story.append(image)
 
-    for text in interpretation_paragraphs(context):
+    for text in (predictive_paragraphs(context) if predictive else interpretation_paragraphs(context)):
         story.append(paragraph(text, styles["LS_Body"]))
 
     if not context.maps:
         return story
+
+    if predictive:
+        story.append(paragraph("Distribuci\u00f3n espacial", styles["LS_H2"]))
+        story.append(paragraph("Los mapas sit\u00faan las muestras y permiten comparar la distribuci\u00f3n de las dos salidas en el espacio.", styles["LS_Body"]))
 
     labels = {
         "sample_locations": (
