@@ -1,9 +1,9 @@
 import numpy as np
 import pytest
 
-from lithiumscope.model_1.fine_tuning.contracts import POLICY
-from lithiumscope.model_1.fine_tuning.objective import inner_score
-from lithiumscope.model_1.fine_tuning.search_space import local_space
+from lithiumscope.model_1.fine_tuning.configuration.contracts import POLICY
+from lithiumscope.model_1.fine_tuning.execution.objective import inner_score
+from lithiumscope.model_1.fine_tuning.execution.search_space import local_space
 from lithiumscope.model_1.training.algorithms.random_forest import optuna_space
 
 

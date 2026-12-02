@@ -7,23 +7,11 @@ from pathlib import Path
 
 from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.core.reproducibility import canonical_json_hash
-from lithiumscope.model_1.fine_tuning.contracts import FAMILIES, POLICY
-from lithiumscope.model_1.fine_tuning.preflight import verify_preflight, refinement_code_signature, refinement_environment
-from lithiumscope.model_1.fine_tuning.optimization import exclusive_study
+from lithiumscope.model_1.fine_tuning.configuration.contracts import FAMILIES, POLICY
+from lithiumscope.model_1.fine_tuning.reference_inputs.preflight import verify_preflight, refinement_code_signature, refinement_environment
+from lithiumscope.model_1.fine_tuning.execution.optimization import exclusive_study
 from lithiumscope.results.atomic_exports import write_json
-from lithiumscope.model_1.fine_tuning.storage_layout import BASE, area, artifact, require_migrated
-
-
-def _safe_directory(path, root):
-    current = root
-    for part in path.relative_to(root).parts:
-        current /= part
-        if current.exists() or current.is_symlink():
-            if (current.is_symlink() or not current.is_dir()
-                    or getattr(current.lstat(), "st_file_attributes", 0) & 0x400):
-                raise ValueError("Unsafe refinement destination")
-        current.mkdir(exist_ok=True)
-    return current
+from lithiumscope.model_1.fine_tuning.storage_layout import BASE, area, artifact, require_migrated, _safe_directory
 
 
 def prepare_refinement():
@@ -46,7 +34,7 @@ def _persist_preflight(verified):
 
 
 def _verify_inputs(report, root):
-    from lithiumscope.model_1.fine_tuning.reference import Reader
+    from lithiumscope.model_1.fine_tuning.reference_inputs.reference import Reader
     reader = Reader(root)
     for name, digest in report["inputs"].items():
         reader.checked(root / name, digest)
@@ -107,13 +95,13 @@ def _execute_verified(verified, device, *, confirmed=False):
     from lithiumscope.core.execution.tracker import ExperimentTracker
     from lithiumscope.core.states import RunState
     from lithiumscope.core.logging.session import run_log
-    from lithiumscope.model_1.fine_tuning.outer_evaluation import evaluate_family
-    from lithiumscope.model_1.fine_tuning.comparison import compare_refinements
-    from lithiumscope.model_1.fine_tuning.evidence import publish_comparison
+    from lithiumscope.model_1.fine_tuning.execution.outer_evaluation import evaluate_family
+    from lithiumscope.model_1.fine_tuning.outcomes.comparison import compare_refinements
+    from lithiumscope.model_1.fine_tuning.outcomes.evidence import publish_comparison
     from lithiumscope.model_1.fine_tuning.extrapolation.protocol import evaluate_extrapolation, VARIANT
-    from lithiumscope.model_1.fine_tuning.robustness import evaluate_robustness
-    from lithiumscope.model_1.fine_tuning.decision import decide_development
-    from lithiumscope.model_1.fine_tuning.execution_support import refinement_stage, progress
+    from lithiumscope.model_1.fine_tuning.outcomes.robustness import evaluate_robustness
+    from lithiumscope.model_1.fine_tuning.outcomes.decision import decide_development
+    from lithiumscope.model_1.fine_tuning.execution.execution_support import refinement_stage, progress
     from lithiumscope.core.paths import project_relative_path
 
     root = PROJECT_ROOT.resolve()
@@ -124,14 +112,14 @@ def _execute_verified(verified, device, *, confirmed=False):
     with exclusive_study(directory / "execution"):
         manifest_path = directory / "evidence/manifest.json"
         if manifest_path.exists():
-            from lithiumscope.model_1.fine_tuning.reference import Reader
+            from lithiumscope.model_1.fine_tuning.reference_inputs.reference import Reader
             reader = Reader(root)
             manifest = reader.json(manifest_path)
             if (manifest["contract"] != contract or manifest["state"] != "complete"
                     or any(manifest[key] is not False for key in ("promotion", "full_cohort_fit",
                                                                   "independent_holdout", "release_eligible", "models_saved"))):
                 raise ValueError("Completed refinement contract differs")
-            from lithiumscope.model_1.fine_tuning.evidence import OUTPUTS
+            from lithiumscope.model_1.fine_tuning.outcomes.evidence import OUTPUTS
             if set(manifest["outputs"]) != OUTPUTS:
                 raise ValueError("Incomplete completed refinement evidence")
             for name, digest in manifest["outputs"].items():
@@ -204,7 +192,7 @@ def run_development_campaign(device, *, confirmed=False):
     if confirmed is not True:
         raise RuntimeError("Development campaign execution is not authorized")
     from lithiumscope.model_1.fine_tuning.academic.pipeline import execute_verified_academic
-    from lithiumscope.model_1.fine_tuning.finalization import consolidate_development
+    from lithiumscope.model_1.fine_tuning.outcomes.finalization import consolidate_development
     verified = verify_preflight()
     report = verified.report
     if (report.get("state") != "complete" or report.get("fits") != 0

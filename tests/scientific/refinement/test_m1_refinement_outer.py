@@ -5,9 +5,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from lithiumscope.model_1.fine_tuning.contracts import POLICY
-from lithiumscope.model_1.fine_tuning import outer_evaluation
-from lithiumscope.model_1.fine_tuning.comparison import compare_refinements
+from lithiumscope.model_1.fine_tuning.configuration.contracts import POLICY
+from lithiumscope.model_1.fine_tuning.execution import outer_evaluation
+from lithiumscope.model_1.fine_tuning.outcomes.comparison import compare_refinements
 from lithiumscope.model_1.training.preprocessing.tabular import FeatureSchema
 from lithiumscope.resources.detection.device import DeviceInfo
 
@@ -71,7 +71,7 @@ def test_comparison_retains_rejected_candidates_and_ridge_reference():
     from lithiumscope.core.scientific.evaluation.regression_metrics import regression_metrics
     from lithiumscope.model_1.evaluation.baseline import evaluate_baselines
     from lithiumscope.model_1.evaluation.oof_evidence import regression_oof_table
-    from lithiumscope.model_1.fine_tuning.contracts import FAMILIES
+    from lithiumscope.model_1.fine_tuning.configuration.contracts import FAMILIES
     from lithiumscope.model_1.fine_tuning.extrapolation.protocol import VARIANT
     from lithiumscope.model_1.training.execution.cv_runner import CVRunResult
     from lithiumscope.model_1.validation.reference_checkpoint import REFERENCES

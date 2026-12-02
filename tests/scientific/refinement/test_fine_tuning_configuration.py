@@ -3,7 +3,7 @@ from copy import deepcopy
 import pytest
 
 from lithiumscope.model_1.fine_tuning.configuration.policy import APPROVED, load_policy, validate_policy
-from lithiumscope.model_1.fine_tuning.contracts import POLICY, EFFECTIVE_CONFIG
+from lithiumscope.model_1.fine_tuning.configuration.contracts import POLICY, EFFECTIVE_CONFIG
 
 
 def test_effective_policy_is_loaded_and_matches_baseline():
@@ -28,7 +28,7 @@ def test_duplicate_yaml_key_rejected(tmp_path):
 
 
 def test_treatment_policy_is_consumed():
-    from lithiumscope.model_1.fine_tuning.search_space import configured_space
+    from lithiumscope.model_1.fine_tuning.execution.search_space import configured_space
 
     class Trial:
         def suggest_categorical(self, name, options):
@@ -43,7 +43,7 @@ def test_treatment_policy_is_consumed():
 def test_candidate_space_reuses_train_only_center_and_adds_regularization():
     from optuna.trial import FixedTrial
     from lithiumscope.model_1.training.algorithms.xgboost import optuna_space
-    from lithiumscope.model_1.fine_tuning.search_space import candidate_space
+    from lithiumscope.model_1.fine_tuning.execution.search_space import candidate_space
     center = {"n_estimators": 400, "learning_rate": .05, "max_depth": 6,
               "subsample": .9, "colsample_bytree": .9, "treatment_policy": "nonnegative"}
     settings = {"centers": {"xgboost": {"1": center}}, "linear_radius_fraction": .35, "log_factor": 3.}
@@ -61,7 +61,7 @@ def test_candidate_policy_is_distinct_from_frozen_campaign():
 
 def test_weighting_grid_only_changes_treatment():
     from optuna.trial import FixedTrial
-    from lithiumscope.model_1.fine_tuning.search_space import weighted_candidate_space
+    from lithiumscope.model_1.fine_tuning.execution.search_space import weighted_candidate_space
     center = {"max_depth": 4, "learning_rate": .05, "reg_lambda": 2., "treatment_policy": "nonnegative"}
     variant = "xgboost__weighted_moderate"
     choices = ["weighted_tail_15", "weighted_tail_20", "weighted_tail_30"]

@@ -13,8 +13,8 @@ from lithiumscope.core.scientific.evaluation.regression_metrics import regressio
 from lithiumscope.experiments.model_1.protocols.cohorts import cohort
 from lithiumscope.experiments.model_1.studies.expansion.academic_bridge import PILOT, check_pilot
 from lithiumscope.model_1.validation.reference_checkpoint import RUN, MANIFEST_SHA, SOURCE_SHA
-from lithiumscope.model_1.fine_tuning.reference import Reader
-from lithiumscope.model_1.fine_tuning.contracts import FAMILIES, EFFECTIVE_CONFIG
+from lithiumscope.model_1.fine_tuning.reference_inputs.reference import Reader
+from lithiumscope.model_1.fine_tuning.configuration.contracts import FAMILIES, EFFECTIVE_CONFIG
 from lithiumscope.model_1.methodology.reference_benchmarks import OASIS_M1
 
 SEED = EFFECTIVE_CONFIG["academic"]["seed"]

@@ -1,10 +1,10 @@
 import subprocess
 
 from lithiumscope.core.reproducibility import canonical_json_hash
-from lithiumscope.results.packaging.audit import run_audit
-from lithiumscope.results.packaging.log_migration import plan_log_migration
-from lithiumscope.results.packaging import log_copy
-from lithiumscope.results.packaging.log_retirement import plan_log_retirement
+from lithiumscope.results.packaging.review.audit import run_audit
+from lithiumscope.results.packaging.logs.log_migration import plan_log_migration
+from lithiumscope.results.packaging.logs import log_copy
+from lithiumscope.results.packaging.logs.log_retirement import plan_log_retirement
 
 
 def test_retirement_requires_current_verified_copy_and_preserves_original(tmp_path, monkeypatch):
@@ -32,7 +32,7 @@ def test_retirement_requires_current_verified_copy_and_preserves_original(tmp_pa
 
 def test_retirement_explicitly_removes_only_original_with_verified_copy(tmp_path, monkeypatch):
     import pytest
-    from lithiumscope.results.packaging import log_retirement
+    from lithiumscope.results.packaging.logs import log_retirement
     subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
     original = tmp_path / ".test_logs/pid_123/session.log"
     original.parent.mkdir(parents=True)

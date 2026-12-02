@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import pandas as pd
 import pytest
 
-from lithiumscope.model_1.fine_tuning import execution_support as support
+from lithiumscope.model_1.fine_tuning.execution import execution_support as support
 
 
 def test_fit_demand_counts_only_declared_fits():

@@ -32,7 +32,7 @@ def canonical_reference(relative: str) -> str:
             return "/".join((*parts[:-1], *cache_relative(parts[-1], digits=2 if parent == "patches" else 1).parts))
     if relative in SPLIT_ARTIFACT_RELOCATIONS:
         relative = SPLIT_ARTIFACT_RELOCATIONS[relative]
-    from lithiumscope.results.organization.figure_paths import figure_relative
+    from lithiumscope.results.organization.run_paths import figure_relative
     figure_parts = PurePosixPath(relative).parts
     if (len(figure_parts) == 6 and figure_parts[0] == "results"
             and figure_parts[1] in {"model_1", "model_2"} and figure_parts[2] == "predictions"):

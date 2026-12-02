@@ -11,7 +11,7 @@ from uuid import uuid4
 
 from lithiumscope.results.atomic_exports import write_json
 from lithiumscope.results.packaging.cache_policy import safe_path, verified_file
-from lithiumscope.results.packaging.privacy_audit import LIMIT, inspect_text
+from lithiumscope.results.packaging.review.privacy_audit import LIMIT, inspect_text
 
 IDENTITY_FIELDS = {"hostname", "username", "user_name", "computer_name"}
 

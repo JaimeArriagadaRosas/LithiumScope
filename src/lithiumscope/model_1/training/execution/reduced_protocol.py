@@ -245,7 +245,7 @@ def reuse_reviewed_treatment(config, context, *, prepared=None):
 def compare_reviewed_candidate(prepared, config, context, result, spatial):
     """Keep the old candidate; report paired differences rather than automatic promotion."""
     from lithiumscope.core.paths import PROJECT_ROOT
-    from lithiumscope.model_1.fine_tuning.reference import Reader
+    from lithiumscope.model_1.fine_tuning.reference_inputs.reference import Reader
     ref = config["candidate_refinement"]
     reader = Reader(PROJECT_ROOT)
     folder = reader.root / "results/model_1/runs" / ref["source_run"] / "tables"

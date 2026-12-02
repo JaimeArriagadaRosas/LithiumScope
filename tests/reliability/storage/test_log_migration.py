@@ -1,8 +1,8 @@
 import json
 import subprocess
 
-from lithiumscope.results.packaging.audit import run_audit
-from lithiumscope.results.packaging.log_migration import plan_log_migration
+from lithiumscope.results.packaging.review.audit import run_audit
+from lithiumscope.results.packaging.logs.log_migration import plan_log_migration
 
 
 def put(root, relative, value="log"):

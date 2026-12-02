@@ -9,10 +9,10 @@ from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.core.reproducibility import canonical_json_hash
 from lithiumscope.results.atomic_exports import write_json
-from lithiumscope.results.packaging.cache_cleanup import _load_audit, _preflight_protection
+from lithiumscope.results.packaging.review.audit import _load_audit, _preflight_protection
 from lithiumscope.results.packaging.cache_policy import cache_category, safe_path, verified_file
-from lithiumscope.results.packaging.inventory import scan, operational_source
-from lithiumscope.results.packaging.provenance import discover
+from lithiumscope.results.packaging.review.inventory import scan, operational_source
+from lithiumscope.results.packaging.review.provenance import discover
 
 _RECEIPTS = {
     "cache": "receipt.json", "log_copy": "copy_receipt.json",
@@ -44,7 +44,7 @@ def _load_receipts(root, receipts, baseline_digest):
         operations.append({"kind": kind, "path": receipt_path.relative_to(root).as_posix(),
                            "sha256": file_sha256(receipt_path), "state": receipt["state"]})
         if kind == "operational":
-            from lithiumscope.results.packaging.operational_retention import verify_retention_receipt
+            from lithiumscope.results.packaging.maintenance.operational_retention import verify_retention_receipt
             verified = verify_retention_receipt(root, Path(directory), plan, receipt)
             if mappings.keys() & verified.keys():
                 raise ValueError("Duplicate operational mapping")

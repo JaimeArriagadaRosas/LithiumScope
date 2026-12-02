@@ -14,7 +14,7 @@ from lithiumscope.core.reproducibility import canonical_json_hash
 from lithiumscope.results.atomic_exports import write_json
 from lithiumscope.results.packaging.cache_policy import safe_path, verified_file
 from lithiumscope.results.packaging.history.history_verification import verify_organization, verify_restored, verify_external
-from lithiumscope.results.packaging.privacy_audit import inspect_text
+from lithiumscope.results.packaging.review.privacy_audit import inspect_text
 
 
 def _json_bytes(value):

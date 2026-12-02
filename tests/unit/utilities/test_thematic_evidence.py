@@ -30,7 +30,7 @@ def test_descriptive_migration_preserves_old_manifest_and_csv_bytes(tmp_path):
     assert manifest.read_bytes() == original_manifest
     record = catalog["tables"]["tables/category_frequencies.csv"]
     assert restore_csv(folder / record["workbook"], record) == raw
-    from lithiumscope.model_1.fine_tuning.reference import Reader
+    from lithiumscope.model_1.fine_tuning.reference_inputs.reference import Reader
     reader = Reader(tmp_path)
     assert reader.checked(source, sha256(raw).hexdigest()).read_bytes() == raw
     reader.verify()

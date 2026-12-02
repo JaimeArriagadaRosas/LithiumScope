@@ -3,13 +3,13 @@ from contextlib import contextmanager
 import inspect
 import json
 
-from lithiumscope.runtime import preboot_save_report
+from lithiumscope.runtime import preboot_report
 from lithiumscope.cli.diagnostics import scientific_lab_command, model_comparison_command
 from lithiumscope.cli.distribution import model_release_command
 
 
 def test_operation_entrypoints_use_session_scoped_logging(monkeypatch, tmp_path):
-    assert 'session / "operations" / identity' in inspect.getsource(preboot_save_report._save_report)
+    assert 'session / "operations" / identity' in inspect.getsource(preboot_report._save_report)
     assert 'run_log("installation","versioned_model")' in inspect.getsource(model_release_command.run)
     assert 'run_log("eda",label)' in inspect.getsource(scientific_lab_command._eda_menu)
     assert 'LITHIUMSCOPE_SESSION_DIR' in inspect.getsource(scientific_lab_command._run_tests)

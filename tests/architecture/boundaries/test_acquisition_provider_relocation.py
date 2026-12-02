@@ -4,7 +4,7 @@ import pytest
 @pytest.mark.parametrize("name", ["actions","diagnostics","download","download_links","export","html","log","models","payload","transfer"])
 def test_georoc_query_uses_canonical_module(name):
     old="lithiumscope.tools.georoc.query.georoc_query_"+name
-    new="lithiumscope.tools.acquisition.georoc.georoc_query_"+name
+    new="lithiumscope.tools.acquisition.georoc.georoc_query_"+("download" if name == "download_links" else name)
     assert import_module(new).__name__ == new
     with pytest.raises(ModuleNotFoundError):
         import_module(old)

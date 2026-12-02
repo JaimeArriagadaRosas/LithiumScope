@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.results.atomic_exports import write_json
 from lithiumscope.results.packaging.cache_policy import safe_path
-from lithiumscope.results.packaging.inventory import git_tracked, reparse
+from lithiumscope.results.packaging.review.inventory import git_tracked, reparse
 from lithiumscope.results.validation_storage import (
     full_verified, profile, pytest_passed, read_summary, rebuild_indexes, summaries,
 )

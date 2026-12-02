@@ -88,7 +88,7 @@ def run_model_1_competition(dataset_path: Path, device: DeviceInfo, *, reference
     app_config = load_config("app")
     refinement = None
     if candidate_refinement:
-        from lithiumscope.model_1.fine_tuning.parameter_recovery import load_candidate_refinement
+        from lithiumscope.model_1.fine_tuning.reference_inputs.parameter_recovery import load_candidate_refinement
         refinement = load_candidate_refinement(dataset_path)
     algorithms = list(refinement["families"] if refinement else config["model"]["algorithms"])
     experiments = _target_experiments(
@@ -132,7 +132,7 @@ def run_model_1_competition(dataset_path: Path, device: DeviceInfo, *, reference
         # Bind run selection to the same matrices and runtime as fold checkpoints.
         from lithiumscope.core.reproducibility.checkpoint_identity import evaluation_inputs
         from lithiumscope.model_1.validation.spatial import materialize_regression_splits
-        from lithiumscope.model_1.fine_tuning.parameter_recovery import verify_candidate_population
+        from lithiumscope.model_1.fine_tuning.reference_inputs.parameter_recovery import verify_candidate_population
         config["reduced_training"].update(active=True, selected_target=None)
         print("Verificando población y firma de reanudación del candidato...")
         prepared = prepare_training_data(dataset_path, model_family="common", reduced_domain=True)
@@ -212,7 +212,7 @@ def run_model_1_competition(dataset_path: Path, device: DeviceInfo, *, reference
     )
 
     if refinement:
-        from lithiumscope.model_1.fine_tuning.parameter_recovery import verify_candidate_population
+        from lithiumscope.model_1.fine_tuning.reference_inputs.parameter_recovery import verify_candidate_population
         from lithiumscope.model_1.training.execution.reduced_protocol import reuse_reviewed_treatment
         if refinement.get("domain_refinement"):
             from lithiumscope.model_1.fine_tuning.academic.domain_comparison import record_domain_diagnostic

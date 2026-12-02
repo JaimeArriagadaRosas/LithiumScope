@@ -1,12 +1,11 @@
+"""Discover, normalize and verify download links in GEOROC query responses."""
 from __future__ import annotations
 
+import re
 from urllib.parse import urljoin
 
 import requests
 
-from lithiumscope.tools.acquisition.georoc.georoc_query_download_links import (
-    resolve_download_href,
-)
 from lithiumscope.tools.acquisition.georoc.georoc_query_export import (
     looks_downloadable,
 )
@@ -25,6 +24,31 @@ _EXTENSIONS = (
     ".xls",
     ".zip",
 )
+
+
+_CHECK_IE_RE = re.compile(
+    r"""^javascript\s*:\s*checkIE\(\s*['"](?P<path>[^'"]+)['"]""",
+    re.IGNORECASE,
+)
+
+
+def resolve_download_href(
+    href: str,
+) -> str | None:
+    value = str(href).strip()
+    if not value:
+        return None
+
+    if not value.lower().startswith(
+        "javascript:"
+    ):
+        return value
+
+    match = _CHECK_IE_RE.match(value)
+    if match is None:
+        return None
+
+    return match.group("path")
 
 
 def find_download_link(

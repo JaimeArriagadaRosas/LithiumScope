@@ -4,8 +4,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from lithiumscope.model_1.fine_tuning import decision, robustness
-from lithiumscope.model_1.fine_tuning.contracts import FAMILIES
+from lithiumscope.model_1.fine_tuning.outcomes import decision
+from lithiumscope.model_1.fine_tuning.outcomes import robustness
+from lithiumscope.model_1.fine_tuning.configuration.contracts import FAMILIES
 from lithiumscope.model_1.fine_tuning.extrapolation.protocol import VARIANT
 
 
@@ -102,7 +103,7 @@ def test_seed_shift_rejects_forged_reproducibility():
 
 
 def test_inner_objective_rejects_overflow():
-    from lithiumscope.model_1.fine_tuning.objective import inner_score
+    from lithiumscope.model_1.fine_tuning.execution.objective import inner_score
 
     with pytest.raises(ValueError, match="Nonfinite"):
         inner_score([0., 1.], [1e200], [0.])

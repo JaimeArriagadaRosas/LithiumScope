@@ -193,7 +193,7 @@ def record_weight_comparison(prepared, config, context, results, ranking_rows):
     import numpy as np
     import pandas as pd
     from lithiumscope.core.paths import PROJECT_ROOT
-    from lithiumscope.model_1.fine_tuning.reference import Reader
+    from lithiumscope.model_1.fine_tuning.reference_inputs.reference import Reader
     from lithiumscope.results.atomic_exports import write_table
 
     ref = config["candidate_refinement"]

@@ -78,7 +78,7 @@ def test_no_pending_candidates_creates_no_results(tmp_path, monkeypatch):
 @pytest.mark.parametrize("selection", [None, "model_1", "model_2"])
 def test_candidate_results_are_owned_by_model(tmp_path, monkeypatch, selection):
     import pandas as pd
-    from lithiumscope.evaluation.candidates import evaluator_evaluate_pending_candidates as runner
+    from lithiumscope.evaluation.candidates import evaluator as runner
     from lithiumscope.persistence import model_deserialization
 
     results = tmp_path / "results"
@@ -128,7 +128,7 @@ def test_candidate_results_are_owned_by_model(tmp_path, monkeypatch, selection):
 
 def test_failed_candidate_publication_leaves_no_empty_run(tmp_path, monkeypatch):
     import pandas as pd
-    from lithiumscope.evaluation.candidates import evaluator_evaluate_pending_candidates as runner
+    from lithiumscope.evaluation.candidates import publication as runner
 
     def broken(*args, **kwargs):
         raise OSError("simulated write failure")

@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from lithiumscope.model_1.fine_tuning.contracts import POLICY
+from lithiumscope.model_1.fine_tuning.configuration.contracts import POLICY
 from lithiumscope.model_1.fine_tuning.extrapolation import protocol
 from lithiumscope.model_1.fine_tuning.extrapolation.estimator import (
     CHEMICAL_COLUMNS, fit_chemical_ridge,

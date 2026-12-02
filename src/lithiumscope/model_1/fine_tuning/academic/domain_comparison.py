@@ -6,7 +6,7 @@ import pandas as pd
 
 from lithiumscope.core.scientific.evaluation.regression_metrics import regression_metrics
 from lithiumscope.core.paths import PROJECT_ROOT
-from lithiumscope.model_1.fine_tuning.reference import Reader
+from lithiumscope.model_1.fine_tuning.reference_inputs.reference import Reader
 from lithiumscope.model_1.fine_tuning.academic.domain_refinement import aligned_oof, fold_ids, VARIANT, verify_domain_population
 from lithiumscope.results.atomic_exports import write_table, write_json
 

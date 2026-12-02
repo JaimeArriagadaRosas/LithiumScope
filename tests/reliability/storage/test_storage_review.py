@@ -1,5 +1,5 @@
 import json
-from lithiumscope.results.packaging.audit import run_audit
+from lithiumscope.results.packaging.review.audit import run_audit
 
 
 def put(root, name, content):

@@ -5,9 +5,9 @@ import pytest
 
 from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.reproducibility import canonical_json_hash
-from lithiumscope.results.packaging.audit import run_audit
-from lithiumscope.results.packaging.log_migration import plan_log_migration
-from lithiumscope.results.packaging import log_copy
+from lithiumscope.results.packaging.review.audit import run_audit
+from lithiumscope.results.packaging.logs.log_migration import plan_log_migration
+from lithiumscope.results.packaging.logs import log_copy
 
 
 def setup_plan(root):
@@ -54,9 +54,9 @@ def test_changed_group_blocks_copy(tmp_path, monkeypatch):
 def test_log_copy_rechecks_membership_before_copy(tmp_path, monkeypatch):
     import subprocess
     from lithiumscope.core.reproducibility import canonical_json_hash
-    from lithiumscope.results.packaging.audit import run_audit
-    from lithiumscope.results.packaging.log_migration import plan_log_migration
-    from lithiumscope.results.packaging import log_copy
+    from lithiumscope.results.packaging.review.audit import run_audit
+    from lithiumscope.results.packaging.logs.log_migration import plan_log_migration
+    from lithiumscope.results.packaging.logs import log_copy
 
     subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
     source = tmp_path / ".test_logs/pid_123/session.log"

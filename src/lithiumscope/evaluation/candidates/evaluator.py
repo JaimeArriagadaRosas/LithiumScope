@@ -1,3 +1,4 @@
+"""Compare pending models without promoting candidates or mixing evidence."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -5,7 +6,7 @@ from datetime import datetime
 import json
 from pathlib import Path
 
-import joblib
+from uuid import uuid4
 
 from lithiumscope.core.configuration.loading import load_config
 from lithiumscope.core.reproducibility.hashing import file_sha256
@@ -23,7 +24,7 @@ from lithiumscope.prediction.inputs.case_identity import ensure_case_ids
 from lithiumscope.prediction.analysis.metrics import model_1_external_metrics, model_2_external_metrics
 from lithiumscope.evaluation.candidates.gates import (
     model_1_gate,
-    model_2_gate,
+    model_2_gate, comparable_cases,
 )
 from lithiumscope.prediction.execution.model_2_scoring import _score_model_2_cases as score_model_2_cases
 from lithiumscope.prediction.demonstration.cases import (
@@ -31,6 +32,8 @@ from lithiumscope.prediction.demonstration.cases import (
     demonstration_imagery_cache,
     load_demonstration_cases,
 )
+from lithiumscope.evaluation.candidates.publication import _publish_evaluation
+from lithiumscope.results.organization.layout import MODELS
 from lithiumscope.prediction.inputs.imagery import (
     prepare_case_images,
 )
@@ -174,4 +177,83 @@ def _record_decision(
     }
 
 
-from lithiumscope.evaluation.candidates.evaluator_evaluate_pending_candidates import evaluate_pending_candidates
+def _compare_m1(cases, active_bundle, candidate_bundle):
+
+    active, _ = predict_model_1_frame(cases, bundle=active_bundle)
+    candidate, _ = predict_model_1_frame(cases, bundle=candidate_bundle)
+    active_metrics = model_1_external_metrics(active)
+    candidate_metrics = model_1_external_metrics(candidate)
+    passed, reasons = model_1_gate(active_metrics, candidate_metrics)
+    if not comparable_cases(active, candidate, cases, prediction_column="Li_icpms_predicted"):
+        passed = False
+        reasons.append("non_comparable_case_coverage")
+    return active, candidate, active_metrics, candidate_metrics, passed, reasons
+
+
+def _compare_m2(cases, active_bundle, candidate_bundle):
+
+    demo_cfg = load_config("prediction")["demonstration"]
+    imagery = prepare_case_images(
+        cases, demonstration_imagery_cache(),
+        datetime_override=str(demo_cfg["sentinel_datetime"]),
+    )
+    active, _ = score_model_2_cases(
+        imagery, bundle=active_bundle, strict=True, include_abstentions=True)
+    candidate, _ = score_model_2_cases(
+        imagery, bundle=candidate_bundle, strict=True, include_abstentions=True)
+    active_reference = float(active_bundle["threshold_ppm"])
+    candidate_reference = float(candidate_bundle["threshold_ppm"])
+    active_metrics = model_2_external_metrics(
+        active, threshold_ppm=active_reference,
+        probability_threshold=float(active_bundle.get("operating_threshold", 0.5)))
+    candidate_metrics = model_2_external_metrics(
+        candidate, threshold_ppm=candidate_reference,
+        probability_threshold=float(candidate_bundle.get("operating_threshold", 0.5)))
+    passed, reasons = model_2_gate(
+        active_metrics, candidate_metrics,
+        same_reference_threshold=abs(active_reference - candidate_reference) <= 1e-12)
+    if not comparable_cases(active, candidate, cases, prediction_column="prospectivity_score"):
+        passed = False
+        reasons.append("non_comparable_case_coverage")
+    return active, candidate, active_metrics, candidate_metrics, passed, reasons
+
+
+def evaluate_pending_candidates(
+    *, promote_if_better: bool = False, model_group: str | None = None,
+) -> CandidateEvaluationResult:
+    if promote_if_better:
+        raise ValueError("Promotion requires an independent holdout; demonstration is comparison only.")
+    if model_group is not None and model_group not in MODELS:
+        raise ValueError("Unknown model group")
+    from lithiumscope.persistence.model_deserialization import load_model_artifact
+
+    groups = (model_group,) if model_group else ("model_1", "model_2")
+    targets = {group: paths for group, paths in _evaluation_targets().items() if group in groups}
+    evaluation_id = f"candidate_evaluation_{_timestamp_with_offset()}_{uuid4().hex[:12]}"
+    decisions = {}
+    manifests = {}
+    for group in groups:
+        if group not in targets:
+            decisions[group] = {"status": "not_evaluated", "reason": "falta modelo activo o candidato pendiente"}
+    if targets:
+        cases = ensure_case_ids(load_demonstration_cases())
+        overlap = audit_demo_overlap(cases)
+        for group in groups:
+            if group not in targets:
+                continue
+            active_path, candidate_path = targets[group]
+            active_bundle = load_model_artifact(active_path, model_group=group)
+            candidate_bundle = load_model_artifact(candidate_path, model_group=group)
+            compare = _compare_m1 if group == "model_1" else _compare_m2
+            active, candidate, active_metrics, candidate_metrics, passed, reasons = compare(
+                cases, active_bundle, candidate_bundle)
+            decision = _record_decision(
+                model_group=group, active_path=active_path, candidate_path=candidate_path,
+                active_metrics=active_metrics, candidate_metrics=candidate_metrics,
+                passed=passed, reasons=reasons, evaluation_id=evaluation_id,
+                promote_if_better=False)
+            manifests[group] = _publish_evaluation(
+                RESULTS_DIR, group, evaluation_id, active, candidate, decision, overlap)
+            decisions[group] = decision
+    return CandidateEvaluationResult(
+        evaluation_id=evaluation_id, manifest_paths=manifests, decisions=decisions)

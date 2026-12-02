@@ -109,7 +109,7 @@ def test_historical_bootstrap_is_accessible_without_experiment_import():
 
 
 def test_cli_reference_inventory_recognizes_nested_modules():
-    from lithiumscope.results.packaging.cli_inventory import _references
+    from lithiumscope.results.packaging.review.cli_inventory import _references
 
     names = {"menu", "shared.prompts", "prediction.predict_command"}
     source = (

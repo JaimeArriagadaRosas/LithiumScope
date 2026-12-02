@@ -1,8 +1,8 @@
 import json
 from zipfile import ZipFile
 
-from lithiumscope.results.packaging.audit import run_audit
-from lithiumscope.results.packaging.privacy_audit import inspect_text, inspect_file
+from lithiumscope.results.packaging.review.audit import run_audit
+from lithiumscope.results.packaging.review.privacy_audit import inspect_text, inspect_file
 
 
 def test_detect_windows_unix_uri_and_credentials_without_values():

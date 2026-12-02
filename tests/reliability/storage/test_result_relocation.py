@@ -2,7 +2,7 @@ import subprocess
 
 import pytest
 
-from lithiumscope.results.packaging.audit import run_audit
+from lithiumscope.results.packaging.review.audit import run_audit
 from lithiumscope.results.organization.migration import plan_result_migration
 from lithiumscope.results.organization import relocation
 

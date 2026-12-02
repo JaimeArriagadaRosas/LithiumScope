@@ -91,7 +91,7 @@ def test_bounded_run_log_keeps_recent_lines(tmp_path):
 
 
 def test_resolve_download_href_supports_georoc_checkie():
-    from lithiumscope.tools.acquisition.georoc.georoc_query_download_links import (
+    from lithiumscope.tools.acquisition.georoc.georoc_query_download import (
         resolve_download_href,
     )
 
@@ -108,7 +108,7 @@ def test_resolve_download_href_supports_georoc_checkie():
 
 
 def test_resolve_download_href_leaves_regular_links_unchanged():
-    from lithiumscope.tools.acquisition.georoc.georoc_query_download_links import (
+    from lithiumscope.tools.acquisition.georoc.georoc_query_download import (
         resolve_download_href,
     )
 

@@ -8,7 +8,7 @@ import re
 from lithiumscope.results.organization.run_paths import eda_directories, canonical_eda_reference
 from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.results.packaging.cache_policy import safe_path
-from lithiumscope.results.packaging.inventory import reparse
+from lithiumscope.results.packaging.review.inventory import reparse
 from .selection import read, run_dir
 
 TEXT = {".json", ".csv", ".yaml", ".yml", ".md", ".txt", ".log", ".jsonl", ".xml"}

@@ -4,8 +4,8 @@ import subprocess
 import pytest
 
 from lithiumscope.core.reproducibility.hashing import file_sha256
-from lithiumscope.results.packaging import cache_cleanup as cleanup
-from lithiumscope.results.packaging.audit import run_audit
+from lithiumscope.results.packaging.maintenance import cache_cleanup as cleanup
+from lithiumscope.results.packaging.review.audit import run_audit
 from lithiumscope.results.packaging.cache_policy import cache_category
 
 

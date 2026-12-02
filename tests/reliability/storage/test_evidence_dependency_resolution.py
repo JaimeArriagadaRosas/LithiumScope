@@ -4,7 +4,7 @@ import json
 import pytest
 
 from lithiumscope.core.reproducibility.hashing import file_sha256
-from lithiumscope.results.packaging.audit import run_audit
+from lithiumscope.results.packaging.review.audit import run_audit
 
 
 def put(root, name, data):
@@ -76,7 +76,7 @@ def test_relocated_m1_reference_resolves_without_rewriting_manifest(tmp_path):
 
 
 def test_maintenance_protects_relocated_frozen_preflight(tmp_path):
-    from lithiumscope.results.packaging.cache_cleanup import _preflight_protection
+    from lithiumscope.results.packaging.review.audit import _preflight_protection
 
     previous = "results/generalization/model_1_integral_spatial_recovery/run/predictions.csv"
     current = "results/model_1/experiments/integration/spatial_recovery/run/predictions.csv"
@@ -98,7 +98,7 @@ def test_maintenance_protects_relocated_frozen_preflight(tmp_path):
 
 
 def test_maintenance_rejects_conflicting_relocated_digests(tmp_path):
-    from lithiumscope.results.packaging.cache_cleanup import _preflight_protection
+    from lithiumscope.results.packaging.review.audit import _preflight_protection
 
     previous = "results/model_1/final_data_preparation/run/manifest.json"
     current = "results/model_1/data_preparation/preparation/run/manifest.json"
@@ -114,7 +114,7 @@ def test_split_historical_paths_resolve_only_registered_artifacts(tmp_path):
     from lithiumscope.results.organization.relocations import (
         SPLIT_ARTIFACT_RELOCATIONS, canonical_reference,
     )
-    from lithiumscope.results.packaging.provenance import discover
+    from lithiumscope.results.packaging.review.provenance import discover
 
     assert len(SPLIT_ARTIFACT_RELOCATIONS) == 51
     assert len(set(SPLIT_ARTIFACT_RELOCATIONS.values())) == 51
@@ -147,7 +147,7 @@ def test_split_historical_paths_resolve_only_registered_artifacts(tmp_path):
 
 
 def test_historical_disabled_m2_routes_classify_without_claiming_availability(tmp_path):
-    from lithiumscope.results.packaging.dependency_review import review_dependencies
+    from lithiumscope.results.packaging.review.dependency_review import review_dependencies
 
     old_cohort = "results/scientific_simulations/m2_rededge_v4_20261113/cohort_783"
     old_expansion = ("results/scientific_simulations/vnext_20261106/"

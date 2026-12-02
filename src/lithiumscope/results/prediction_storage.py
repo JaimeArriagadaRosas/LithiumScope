@@ -10,7 +10,7 @@ from uuid import uuid4
 from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.results.atomic_exports import write_json, write_table, write_legacy_evidence_json
 from lithiumscope.results.organization.layout import model_result_root
-from lithiumscope.results.organization.figure_paths import figure_relative
+from lithiumscope.results.organization.run_paths import figure_relative
 from lithiumscope.results.prediction_artifacts import session_artifact, verify_report_sources
 
 GROUPS = ("model_1", "model_2")

@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 
 from lithiumscope.model_1.fine_tuning.diagnostics.fold_diagnostics import fold_support, error_tables, feature_shift
-from lithiumscope.model_1.fine_tuning.reference import align_oof
+from lithiumscope.model_1.fine_tuning.reference_inputs.reference import align_oof
 
 
 def reference():

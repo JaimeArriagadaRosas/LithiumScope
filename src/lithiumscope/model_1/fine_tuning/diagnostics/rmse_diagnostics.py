@@ -9,7 +9,7 @@ from lithiumscope.results.atomic_exports import write_table
 
 def control_oof(prepared, ref):
     from lithiumscope.core.paths import PROJECT_ROOT
-    from lithiumscope.model_1.fine_tuning.reference import Reader
+    from lithiumscope.model_1.fine_tuning.reference_inputs.reference import Reader
 
     reader = Reader(PROJECT_ROOT)
     folder = reader.root / "results/model_1/runs" / ref["source_run"] / "tables"

@@ -10,7 +10,7 @@ from lithiumscope.results.organization.run_paths import eda_directories, eda_run
 from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.results.atomic_exports import write_json
 from lithiumscope.results.packaging.cache_policy import assert_idle, safe_path
-from lithiumscope.results.packaging.inventory import git_tracked, reparse
+from lithiumscope.results.packaging.review.inventory import git_tracked, reparse
 from lithiumscope.results.validation_storage import rebuild_indexes, profile, pytest_passed
 from .selection import read
 

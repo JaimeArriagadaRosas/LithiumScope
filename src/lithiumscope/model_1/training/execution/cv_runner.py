@@ -132,7 +132,7 @@ def run_nested_cv(
     refinement = config.get("candidate_refinement")
     if refinement:
         from functools import partial
-        from lithiumscope.model_1.fine_tuning.search_space import candidate_space, weighted_candidate_space
+        from lithiumscope.model_1.fine_tuning.execution.search_space import candidate_space, weighted_candidate_space
         fold_space = (partial(weighted_candidate_space, refinement, variant_id)
                       if refinement.get("tail_refinement") else
                       partial(candidate_space, algorithm, spec.module.optuna_space, refinement))

@@ -4,7 +4,7 @@ import pandas as pd
 import pytest
 
 from lithiumscope.model_1.fine_tuning import pipeline
-from lithiumscope.model_1.fine_tuning.evidence import publish_comparison
+from lithiumscope.model_1.fine_tuning.outcomes.evidence import publish_comparison
 
 
 def test_preparation_never_fits(tmp_path, monkeypatch):
@@ -39,7 +39,7 @@ def test_complete_campaign_remains_gated(monkeypatch):
 
 
 def test_partition_evidence_requires_unique_complete_rows():
-    from lithiumscope.model_1.fine_tuning.evidence import require_partition_table
+    from lithiumscope.model_1.fine_tuning.outcomes.evidence import require_partition_table
 
     table = pd.DataFrame({"variant_id": ["a", "a", "b", "b"], "row_id": [1, 2, 1, 2]})
     require_partition_table(table, "variant_id", {"a", "b"}, ["row_id"], 2)
@@ -59,7 +59,7 @@ def test_campaign_requires_explicit_boolean_authorization(monkeypatch, confirmed
 
 def test_confirmed_campaign_runs_verified_protocols_in_order(tmp_path, monkeypatch):
     from lithiumscope.model_1.fine_tuning.academic import pipeline as academic
-    from lithiumscope.model_1.fine_tuning import finalization
+    from lithiumscope.model_1.fine_tuning.outcomes import finalization
     from lithiumscope.resources.detection.device import DeviceInfo
 
     selected_device = DeviceInfo("cpu", "CPU", 1, False, False, False)
@@ -140,7 +140,7 @@ def test_abandoned_local_lock_recovered_live_and_foreign_locks_preserved(tmp_pat
 
     import psutil
 
-    from lithiumscope.model_1.fine_tuning.optimization import exclusive_study
+    from lithiumscope.model_1.fine_tuning.execution.optimization import exclusive_study
 
     path = tmp_path / "study"
     lock = tmp_path / "study.lock"
@@ -171,7 +171,7 @@ def test_abandoned_local_lock_recovered_live_and_foreign_locks_preserved(tmp_pat
 def test_abandoned_trials_consume_original_budget():
     import optuna
 
-    from lithiumscope.model_1.fine_tuning.optimization import reconcile_abandoned_trials
+    from lithiumscope.model_1.fine_tuning.execution.optimization import reconcile_abandoned_trials
     from lithiumscope.core.scientific.optimization.optuna_contract import bind_study, summarize_study
 
     study = optuna.create_study(direction="minimize")

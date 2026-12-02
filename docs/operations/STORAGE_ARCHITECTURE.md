@@ -231,3 +231,13 @@ Los resultados EDA pertenecen a cada modelo; no se introduce un paquete duplicad
 La construccion del paquete distribuible de modelos reside en `distribution/model_bundle.py`; la seleccion de entradas no importa de vuelta al orquestador. `results/packaging/release/` conserva el empaquetado de evidencias cientificas, que es un proceso diferente. El almacenamiento de predicciones y la retencion de validaciones de software permanecen en Results. Los modulos puente de GEOROC se retiran en favor de sus implementaciones canonicas en Tools y Datasets.
 
 Las firmas nuevas incorporan las ubicaciones canonicas actualizadas; los manifiestos historicos no se reescriben ni se eliminan. Una evidencia EDA anterior puede requerir regeneracion para entrar en el cache actual.
+
+
+
+### Organizacion interna de Packaging y fine-tuning M1
+
+Packaging mantiene la responsabilidad de conservar, verificar y empaquetar evidencias locales. El inventario y las revisiones quedan en `results/packaging/review/`, las migraciones y retiros verificados de logs en `results/packaging/logs/` y la limpieza regenerable y reparacion operacional en `results/packaging/maintenance/`. Se conservan `history/` y `release/` como flujos independientes. Las guardas comunes de auditoria se concentran en `review/audit.py`; la politica compartida de rutas seguras permanece en `cache_policy.py`. Las rutas fisicas de las evidencias no cambian.
+
+M1 mantiene el pipeline de fine-tuning como unico orquestador de su campana. Sus contratos quedan en `configuration/`, sus referencias y preflight en `reference_inputs/`, la optimizacion y evaluacion externa por fold en `execution/`, y la comparacion, robustez, nominacion y publicacion de evidencia en `outcomes/`. Se conservan `academic/`, `diagnostics/` y `extrapolation/`; las guardas de rutas residen en `storage_layout.py`. No se alteran hiperparametros, objetivos, particiones ni criterios de promocion.
+
+Distribution concentra la transaccion de instalacion en `installer.py`, con validacion de bundles en `bundle_validation.py`. El evaluador de candidatos coordina la comparacion en `evaluation/candidates/evaluator.py` y publica su evidencia en `publication.py`. Runtime conserva `preboot.py` como orquestador y separa los chequeos y el contrato/reporte en `preboot_checks.py` y `preboot_report.py`. Ninguno de estos colaboradores requiere importar de vuelta a su orquestador.

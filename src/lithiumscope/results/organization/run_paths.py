@@ -1,4 +1,4 @@
-"""Separate repeated EDA executions from permanent indexes and diagnostics."""
+"""Physical paths for model-owned runs, indexes and figures."""
 from pathlib import Path, PurePosixPath
 
 
@@ -47,3 +47,19 @@ def expansion_run(results, identity):
     if old.exists() and new.exists():
         raise ValueError("Ambiguous expansion run")
     return old if old.is_dir() else new
+
+
+def figure_relative(relative):
+    parts = PurePosixPath(relative).parts
+    if len(parts) != 2 or parts[0] != "figures" or not parts[-1].endswith(".png"):
+        return relative
+    name = parts[-1]
+    if name.startswith("eda_"):
+        category = "eda"
+    elif name.startswith("research_"):
+        category = "research"
+    elif "_ood_" in name:
+        category = "applicability"
+    else:
+        category = "prediction"
+    return "/".join((parts[0], category, name))

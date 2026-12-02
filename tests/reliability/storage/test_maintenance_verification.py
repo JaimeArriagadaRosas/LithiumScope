@@ -1,6 +1,6 @@
 import subprocess
 
-from lithiumscope.results.packaging.audit import run_audit
+from lithiumscope.results.packaging.review.audit import run_audit
 from lithiumscope.results.organization.verification import verify_maintenance
 
 
@@ -104,7 +104,8 @@ def test_unplanned_scientific_addition_blocks_closure(tmp_path):
 def _operational_fixture(root, monkeypatch):
     import json
     from lithiumscope.core.configuration import loading
-    from lithiumscope.results.packaging import operational_repair, operational_retention
+    from lithiumscope.results.packaging.maintenance import operational_repair
+    from lithiumscope.results.packaging.maintenance import operational_retention
 
     subprocess.run(["git", "init", "-q"], cwd=root, check=True)
     run = root / "results/model_1/runs/training_example"
@@ -139,7 +140,7 @@ def _operational_fixture(root, monkeypatch):
 
 def test_operational_repair_groups_variants_without_touching_sources(tmp_path, monkeypatch):
     from openpyxl import load_workbook
-    from lithiumscope.results.packaging.operational_repair import refresh_operational_views
+    from lithiumscope.results.packaging.maintenance.operational_repair import refresh_operational_views
 
     _, originals, history = _operational_fixture(tmp_path, monkeypatch)
     historic_bytes = history.read_bytes()
@@ -164,8 +165,8 @@ def test_operational_repair_groups_variants_without_touching_sources(tmp_path, m
 def test_operational_compaction_preserves_exact_originals_and_protected_inputs(tmp_path, monkeypatch):
     import pandas as pd
     from zipfile import ZipFile
-    from lithiumscope.results.packaging.operational_repair import refresh_operational_views
-    from lithiumscope.results.packaging.operational_retention import compact_operational
+    from lithiumscope.results.packaging.maintenance.operational_repair import refresh_operational_views
+    from lithiumscope.results.packaging.maintenance.operational_retention import compact_operational
 
     run, originals, history = _operational_fixture(tmp_path, monkeypatch)
     historic_bytes = history.read_bytes()
@@ -194,7 +195,7 @@ def test_operational_compaction_preserves_exact_originals_and_protected_inputs(t
 def test_operational_compaction_rolls_back_on_locked_input(tmp_path, monkeypatch):
     from pathlib import Path
     import pytest
-    from lithiumscope.results.packaging.operational_retention import compact_operational
+    from lithiumscope.results.packaging.maintenance.operational_retention import compact_operational
 
     run, originals, _ = _operational_fixture(tmp_path, monkeypatch)
     audit, _ = run_audit(tmp_path)

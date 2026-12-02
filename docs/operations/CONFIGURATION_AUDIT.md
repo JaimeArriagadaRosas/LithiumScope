@@ -16,7 +16,7 @@ Esta matriz documenta consumidores inspeccionados en la rama; no se afirma una b
 | Configuración / campos | Consumidor o contrato comprobado | Hallazgo / acción pendiente |
 |---|---|---|
 | app.app.version | pyproject.toml contiene la misma versión 0.3.0 | Dos declaraciones; verificar consumidores, definir fuente única de versión. |
-| app.app.prefer_gpu | train_command._run_impl y preboot_run_preboot usan prefer_gpu=True; fine_tuning_command usa False | No gobierna esos puntos de entrada; distinguir preferencia general de política científica CPU. |
+| app.app.prefer_gpu | train_command._run_impl y preboot.run_preboot usan prefer_gpu=True; fine_tuning_command usa False | No gobierna esos puntos de entrada; distinguir preferencia general de política científica CPU. |
 | app.app.random_seed y reproducibility | core.execution.resume._scientific_config_payload incluye ambas | No asumir sin efecto; revisar uso real y relación con semillas por modelo y políticas obligatorias. |
 | app.paths | core.paths construye DATA_DIR, MODELS_DIR, RESULTS_DIR, LOGS_DIR a partir de PROJECT_ROOT/LITHIUMSCOPE_HOME | YAML no gobierna estas constantes; decidir si retirar campos o aplicar una única política de rutas portable. |
 | logging.file_level, console, console_level, max_bytes, backup_count | core.logging.session.configure_logging | Consumidos; revisar niveles válidos, rotación y retención de evidencia en operaciones prolongadas. |
@@ -27,7 +27,7 @@ Esta matriz documenta consumidores inspeccionados en la rama; no se afirma una b
 | prediction.interpretation / demonstration | Dos dominios en prediction.yaml | Identificar consumidores y separar configuraciones de demo/predicción si procede. |
 | distribution.github.* | Contrato de releases | Mantener; verificar todos los consumidores, límites y seguridad de descargas. |
 | model_1.data_sources/data/validation/optimization/competition/baseline/robustness | preflight M1 y contratos de preparación, competencia y fuente | Conservar bytes; revisar parámetros y usos antes de reestructurar. |
-| M1 fine-tuning POLICY, academic_contract, Ridge y robustez | model_1/fine_tuning/contracts.py, academic/protocol.py, otros contratos | Variables de diseño en código: 3 familias, 5x5 folds, 16 trials/fold, objetivo espacial 65/25/10, políticas de semillas y guardas. No sustituir por n_trials de competencia. Externalizar solo parámetros aprobados de una nueva identidad; las guardas quedan en código. |
+| M1 fine-tuning POLICY, academic_contract, Ridge y robustez | model_1/fine_tuning/configuration/contracts.py, academic/protocol.py, otros contratos | Variables de diseño en código: 3 familias, 5x5 folds, 16 trials/fold, objetivo espacial 65/25/10, políticas de semillas y guardas. No sustituir por n_trials de competencia. Externalizar solo parámetros aprobados de una nueva identidad; las guardas quedan en código. |
 | model_2.validation.anchor_legacy | archivo de folds 706 y hash fijados en YAML | Función científica vigente; revisar consumidores y renombrar según contrato congelado al hito C, sin modificar asignaciones. |
 | model_2.optimization.calibration_policy | model_2.training.calibration.policy acepta legacy y spatial_sigmoid | legacy es política funcional, no código muerto. Inventariar semántica por algoritmo antes de renombrar. |
 | model_2.decision_threshold.fallback | model_2.validation.configuration.validate_canonical_config exige 0.5 e informa fallback_used=False | Metadato histórico fijo no usado por camino canónico; revisar todos los consumidores antes de retirar. |

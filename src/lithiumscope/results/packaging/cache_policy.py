@@ -7,7 +7,7 @@ import re
 import stat
 
 from lithiumscope.core.reproducibility.hashing import file_sha256
-from lithiumscope.results.packaging.inventory import reparse
+from lithiumscope.results.packaging.review.inventory import reparse
 
 _BYTECODE = re.compile(r".+\.(?:cpython|pypy)-\d+(?:[-.][A-Za-z0-9_.-]+)?\.pyc$")
 _PYTEST = {".gitignore", "CACHEDIR.TAG", "README.md", "v/cache/nodeids", "v/cache/lastfailed",

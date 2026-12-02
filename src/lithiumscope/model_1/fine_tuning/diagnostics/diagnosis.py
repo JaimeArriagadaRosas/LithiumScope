@@ -8,7 +8,7 @@ from uuid import uuid4
 import numpy as np
 import pandas as pd
 
-from lithiumscope.model_1.fine_tuning.reference import load_competition
+from lithiumscope.model_1.fine_tuning.reference_inputs.reference import load_competition
 from lithiumscope.model_1.fine_tuning.diagnostics.fold_diagnostics import fold_support, error_tables, feature_shift
 from lithiumscope.results.atomic_exports import write_json
 from lithiumscope.model_1.fine_tuning.storage_layout import BASE, artifact, require_migrated
@@ -61,7 +61,7 @@ def run_diagnosis(root, run_id):
             if getattr(path.lstat(), "st_file_attributes", 0) & 0x400:
                 raise ValueError("Linked diagnostic destination")
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    from lithiumscope.model_1.fine_tuning.pipeline import _safe_directory
+    from lithiumscope.model_1.fine_tuning.storage_layout import _safe_directory
     output = artifact(base, "diagnosis", f"diagnosis_{stamp}_{uuid4().hex[:8]}")
     _safe_directory(output.parent, reader.root)
     output.mkdir(parents=True, exist_ok=False)

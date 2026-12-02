@@ -115,7 +115,7 @@ def test_academic_outer_reuses_sealed_folds(tmp_path, monkeypatch):
 def test_academic_comparison_preserves_controls_and_no_release(tmp_path):
     from lithiumscope.core.scientific.evaluation.regression_metrics import regression_metrics
     from lithiumscope.model_1.fine_tuning.academic.evidence import compare_academic, publish_academic, OUTPUTS
-    from lithiumscope.model_1.fine_tuning.contracts import FAMILIES
+    from lithiumscope.model_1.fine_tuning.configuration.contracts import FAMILIES
 
     data = academic_fixture()
     results = {}
@@ -154,8 +154,8 @@ def test_academic_execution_remains_gated():
 
 def test_consolidation_rechecks_relocated_source_inputs(tmp_path):
     from lithiumscope.core.reproducibility.hashing import file_sha256
-    from lithiumscope.model_1.fine_tuning.finalization import _verify_source_inputs
-    from lithiumscope.model_1.fine_tuning.reference import Reader
+    from lithiumscope.model_1.fine_tuning.outcomes.finalization import _verify_source_inputs
+    from lithiumscope.model_1.fine_tuning.reference_inputs.reference import Reader
 
     logical = "results/generalization/model_1_oasis_like/pilot/predictions.csv"
     physical = tmp_path / "results/model_1/experiments/benchmarks/oasis/pilot/predictions.csv"
@@ -180,8 +180,8 @@ def test_consolidation_rechecks_relocated_source_inputs(tmp_path):
 
 
 def test_consolidation_rejects_academic_inputs_not_bound_to_spatial_preflight(tmp_path):
-    from lithiumscope.model_1.fine_tuning.finalization import _verify_source_inputs
-    from lithiumscope.model_1.fine_tuning.reference import Reader
+    from lithiumscope.model_1.fine_tuning.outcomes.finalization import _verify_source_inputs
+    from lithiumscope.model_1.fine_tuning.reference_inputs.reference import Reader
 
     source = {"state": "complete", "fits": 0, "promotion": False}
     academic = {**source, "inputs": {"data/source.csv": "a" * 64}}

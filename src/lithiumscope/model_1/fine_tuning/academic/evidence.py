@@ -8,8 +8,8 @@ from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.scientific.evaluation.regression_metrics import regression_metrics
 from lithiumscope.experiments.model_1.studies.expansion.academic_bridge import benchmark_status
 from lithiumscope.model_1.fine_tuning.academic.protocol import align_academic, summarize, FOLDS, TRIALS
-from lithiumscope.model_1.fine_tuning.evidence import require_partition_table, verify_search_reports
-from lithiumscope.model_1.fine_tuning.contracts import FAMILIES
+from lithiumscope.model_1.fine_tuning.outcomes.evidence import require_partition_table, verify_search_reports
+from lithiumscope.model_1.fine_tuning.configuration.contracts import FAMILIES
 from lithiumscope.results.atomic_exports import write_json
 from lithiumscope.results.organization.sealed_reports import publish_report_tables
 from lithiumscope.model_1.methodology.reference_benchmarks import OASIS_M1

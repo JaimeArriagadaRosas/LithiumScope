@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 from openpyxl import load_workbook
 
-from lithiumscope.model_1.fine_tuning.reference import Reader
+from lithiumscope.model_1.fine_tuning.reference_inputs.reference import Reader
 from lithiumscope.results.organization.sealed_reports import (
     compact_report, logical_report_csv, publish_report_tables, verify_report_catalog,
 )

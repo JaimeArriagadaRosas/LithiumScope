@@ -9,11 +9,11 @@ from uuid import uuid4
 from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.core.reproducibility import canonical_json_hash
 from lithiumscope.results.atomic_exports import write_json
-from lithiumscope.results.packaging.cache_cleanup import _load_audit, _preflight_protection
+from lithiumscope.results.packaging.review.audit import _load_audit, _preflight_protection
 from lithiumscope.results.packaging.cache_policy import assert_idle, safe_path, verified_file
-from lithiumscope.results.packaging.inventory import git_tracked, scan
-from lithiumscope.results.packaging.log_migration import _group, _related, _under, _validate_group
-from lithiumscope.results.packaging.provenance import discover
+from lithiumscope.results.packaging.review.inventory import git_tracked, scan
+from lithiumscope.results.packaging.logs.log_migration import _group, _related, _under, _validate_group
+from lithiumscope.results.packaging.review.provenance import discover
 
 CONFIRM_FIXTURES = "ARCHIVAR FIXTURES"
 

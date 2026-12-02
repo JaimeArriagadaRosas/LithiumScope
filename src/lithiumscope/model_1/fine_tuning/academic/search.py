@@ -8,9 +8,9 @@ import numpy as np
 
 from lithiumscope.core.scientific.optimization.optuna_contract import study_contract, record_fold, run_bounded_study
 from lithiumscope.core.scientific.evaluation.regression_metrics import regression_metrics
-from lithiumscope.model_1.fine_tuning.contracts import FAMILIES
-from lithiumscope.model_1.fine_tuning.optimization import exclusive_study, completed_study_report, reconcile_abandoned_trials
-from lithiumscope.model_1.fine_tuning.execution_support import trial_progress
+from lithiumscope.model_1.fine_tuning.configuration.contracts import FAMILIES
+from lithiumscope.model_1.fine_tuning.execution.optimization import exclusive_study, completed_study_report, reconcile_abandoned_trials
+from lithiumscope.model_1.fine_tuning.execution.execution_support import trial_progress
 from lithiumscope.core.logging.context import scientific_log_context
 from lithiumscope.model_1.fine_tuning.academic.protocol import (
     SEED, FOLDS, TRIALS, STARTUP_TRIALS, WARMUP_FOLDS, academic_contract, random_splits,
@@ -29,7 +29,7 @@ def optimize_academic_train(family, x, y, groups, schema, device, *, fold, stora
     from optuna.samplers import TPESampler
     from optuna.pruners import MedianPruner
     from lithiumscope.model_1.training.factory import build_pipeline, get_algorithm
-    from lithiumscope.model_1.fine_tuning.search_space import configured_space
+    from lithiumscope.model_1.fine_tuning.execution.search_space import configured_space
     from lithiumscope.model_1.training.preprocessing.spatial_tabnet import fit_regression_estimator
 
     storage = Path(storage_path).resolve()

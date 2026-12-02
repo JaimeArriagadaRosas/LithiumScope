@@ -33,3 +33,15 @@ def verified_digest(inputs, relative, canonical_reference):
     if not matches or len(set(matches)) != 1:
         raise ValueError("Missing or ambiguous sealed evidence digest")
     return matches[0]
+
+
+def _safe_directory(path, root):
+    current = root
+    for part in path.relative_to(root).parts:
+        current /= part
+        if current.exists() or current.is_symlink():
+            if (current.is_symlink() or not current.is_dir()
+                    or getattr(current.lstat(), "st_file_attributes", 0) & 0x400):
+                raise ValueError("Unsafe refinement destination")
+        current.mkdir(exist_ok=True)
+    return current

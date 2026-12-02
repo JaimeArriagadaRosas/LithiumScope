@@ -37,7 +37,7 @@ def validate_rmse_policy(value):
 def load_rmse_refinement(control):
     """Reuse sealed same-fold control centers; bind the completed negative experiment."""
     from lithiumscope.core.paths import PROJECT_ROOT
-    from lithiumscope.model_1.fine_tuning.reference import Reader
+    from lithiumscope.model_1.fine_tuning.reference_inputs.reference import Reader
 
     policy = validate_rmse_policy(control["rmse_refinement"])
     reader = Reader(PROJECT_ROOT)
@@ -91,7 +91,7 @@ def load_rmse_refinement(control):
 
 def rmse_candidate_space(base, settings, variant, fold):
     """Independent Optuna study per arm and outer fold; score in original ppm."""
-    from lithiumscope.model_1.fine_tuning.search_space import LocalTrial
+    from lithiumscope.model_1.fine_tuning.execution.search_space import LocalTrial
 
     if variant == "xgboost__academic_domain" and settings.get("domain_refinement"):
         variant = "xgboost__rmse_identity"

@@ -4,15 +4,15 @@ from __future__ import annotations
 from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.core.reproducibility import canonical_json_hash
 from lithiumscope.model_1.fine_tuning.academic.protocol import academic_contract
-from lithiumscope.model_1.fine_tuning.contracts import FAMILIES
+from lithiumscope.model_1.fine_tuning.configuration.contracts import FAMILIES
 from lithiumscope.model_1.fine_tuning.storage_layout import BASE, artifact, require_migrated
-from lithiumscope.model_1.fine_tuning.optimization import exclusive_study
+from lithiumscope.model_1.fine_tuning.execution.optimization import exclusive_study
 
 
 def run_academic(device):
     if not academic_contract()["execution_authorized"]:
         raise RuntimeError("Academic refinement execution is not authorized")
-    from lithiumscope.model_1.fine_tuning.preflight import verify_preflight
+    from lithiumscope.model_1.fine_tuning.reference_inputs.preflight import verify_preflight
     return execute_verified_academic(verify_preflight(), device)
 
 
@@ -23,11 +23,12 @@ def execute_verified_academic(verified, device, *, confirmed=False):
     from lithiumscope.core.execution.tracker import ExperimentTracker
     from lithiumscope.core.states import RunState
     from lithiumscope.core.logging.session import run_log
-    from lithiumscope.model_1.fine_tuning.pipeline import _safe_directory, _verify_inputs, execution_contract
-    from lithiumscope.model_1.fine_tuning.reference import Reader
+    from lithiumscope.model_1.fine_tuning.storage_layout import _safe_directory
+    from lithiumscope.model_1.fine_tuning.pipeline import _verify_inputs, execution_contract
+    from lithiumscope.model_1.fine_tuning.reference_inputs.reference import Reader
     from lithiumscope.model_1.fine_tuning.academic.evaluation import evaluate_academic_family
     from lithiumscope.model_1.fine_tuning.academic.evidence import OUTPUTS, compare_academic, publish_academic
-    from lithiumscope.model_1.fine_tuning.execution_support import refinement_stage
+    from lithiumscope.model_1.fine_tuning.execution.execution_support import refinement_stage
     from lithiumscope.model_1.fine_tuning.academic.protocol import FOLDS, TRIALS
     from lithiumscope.core.paths import project_relative_path
 

@@ -100,7 +100,7 @@ def aligned_oof(reader, ref, label):
 
 def verify_domain_population(prepared, ref):
     from lithiumscope.core.paths import PROJECT_ROOT
-    from lithiumscope.model_1.fine_tuning.reference import Reader
+    from lithiumscope.model_1.fine_tuning.reference_inputs.reference import Reader
 
     reader = Reader(PROJECT_ROOT)
     for name, digest in ref["inputs"].items():
@@ -129,7 +129,7 @@ def load_domain_refinement(control):
     """Seal completed negative RMSE study and its best spatial candidate; reuse control centers."""
     from lithiumscope.core.paths import PROJECT_ROOT
     from lithiumscope.core.reproducibility.hashing import file_sha256
-    from lithiumscope.model_1.fine_tuning.reference import Reader
+    from lithiumscope.model_1.fine_tuning.reference_inputs.reference import Reader
 
     policy = validate_domain_policy(control["domain_refinement"])
     reader = Reader(PROJECT_ROOT)

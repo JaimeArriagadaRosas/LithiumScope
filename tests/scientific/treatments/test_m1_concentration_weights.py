@@ -45,7 +45,7 @@ def test_adaptive_frequency_uses_only_passed_train_targets():
 def test_exhaustive_grid_runs_each_choice_once():
     from sklearn.model_selection import KFold
     from lithiumscope.model_1.training.optimization.optimizer import optimize_with_optuna
-    from lithiumscope.model_1.fine_tuning.search_space import weighted_candidate_space
+    from lithiumscope.model_1.fine_tuning.execution.search_space import weighted_candidate_space
     variant = "xgboost__weighted_moderate"
     options = ["weighted_tail_15", "weighted_tail_20", "weighted_tail_30"]
     settings = {"centers": {"xgboost": {"1": {"treatment_policy": "nonnegative"}}},

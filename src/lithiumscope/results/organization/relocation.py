@@ -10,9 +10,9 @@ from lithiumscope.core.reproducibility import canonical_json_hash
 from lithiumscope.results.atomic_exports import write_json
 from lithiumscope.results.organization.migration import build_result_plan
 from lithiumscope.results.packaging.cache_policy import assert_idle, safe_path, verified_file
-from lithiumscope.results.packaging.inventory import scan, git_tracked
-from lithiumscope.results.packaging.provenance import discover
-from lithiumscope.results.packaging.log_migration import _related, _validate_group
+from lithiumscope.results.packaging.review.inventory import scan, git_tracked
+from lithiumscope.results.packaging.review.provenance import discover
+from lithiumscope.results.packaging.logs.log_migration import _related, _validate_group
 
 CONFIRM_RELOCATION = "REORGANIZAR RESULTADOS"
 

@@ -3,7 +3,7 @@ import json
 import pytest
 
 from lithiumscope.results.organization.layout import model_result_root, classify_result
-from lithiumscope.results.packaging.audit import run_audit
+from lithiumscope.results.packaging.review.audit import run_audit
 
 
 def test_producer_layout_preserves_current_paths(tmp_path):

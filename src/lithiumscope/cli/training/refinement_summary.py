@@ -4,7 +4,7 @@ from pathlib import Path
 
 def show_campaign_summary(directory):
     from lithiumscope.core.paths import PROJECT_ROOT
-    from lithiumscope.model_1.fine_tuning.reference import Reader
+    from lithiumscope.model_1.fine_tuning.reference_inputs.reference import Reader
 
     from lithiumscope.model_1.fine_tuning.storage_layout import BASE, area, artifact, verified_digest
     from lithiumscope.results.organization.relocations import canonical_reference

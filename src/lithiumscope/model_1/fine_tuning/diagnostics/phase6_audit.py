@@ -15,10 +15,10 @@ from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.core.reproducibility import canonical_json_hash
 from lithiumscope.core.scientific.evaluation.regression_metrics import regression_metrics
-from lithiumscope.model_1.fine_tuning.reference import Reader
+from lithiumscope.model_1.fine_tuning.reference_inputs.reference import Reader
 from lithiumscope.model_1.fine_tuning.storage_layout import BASE, artifact, require_migrated
-from lithiumscope.model_1.fine_tuning.pipeline import _safe_directory
-from lithiumscope.model_1.fine_tuning.optimization import exclusive_study
+from lithiumscope.model_1.fine_tuning.storage_layout import _safe_directory
+from lithiumscope.model_1.fine_tuning.execution.optimization import exclusive_study
 from lithiumscope.results.atomic_exports import write_json
 from lithiumscope.results.organization.relocations import canonical_reference
 

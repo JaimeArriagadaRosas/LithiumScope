@@ -6,7 +6,7 @@ import pytest
 
 @pytest.mark.parametrize("name", [
     "lithiumscope.evaluation.candidates.evaluator",
-    "lithiumscope.evaluation.candidates.evaluator_evaluate_pending_candidates",
+    "lithiumscope.evaluation.candidates.publication",
     "lithiumscope.evaluation.candidates.gates",
     "lithiumscope.evaluation.holdout.registry",
     "lithiumscope.evaluation.holdout.scoring",

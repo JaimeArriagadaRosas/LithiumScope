@@ -3,8 +3,8 @@ import json
 import pytest
 from pathlib import Path
 
-from lithiumscope.results.packaging.audit import run_audit
-from lithiumscope.results.packaging.inventory import scan
+from lithiumscope.results.packaging.review.audit import run_audit
+from lithiumscope.results.packaging.review.inventory import scan
 
 
 def _write(root, path, value):
@@ -96,7 +96,7 @@ def test_packaging_diagnostic_dispatch(monkeypatch, capsys):
 
 
 def test_retention_keeps_latest_failed_latest_valid_and_referenced_runs():
-    from lithiumscope.results.packaging.classification import classify
+    from lithiumscope.results.packaging.review.classification import classify
     rows, records = [], {}
     for number, state in enumerate(("passed", "passed", "passed", "failed"), 1):
         path = f"results/tests/run{number}/summary.json"
@@ -179,7 +179,7 @@ def test_cache_defaults_respect_explicit_environment(monkeypatch, tmp_path):
 
 
 def test_full_menu_validation_profile_is_recognized():
-    from lithiumscope.results.packaging.classification import _profile
+    from lithiumscope.results.packaging.review.classification import _profile
     record = {"arguments": ["-q", "--continue-on-collection-errors", "tests",
                             "--cov=lithiumscope", "--cov-report=xml:results/tests/run/coverage.xml",
                             "--cov-report=term-missing"],

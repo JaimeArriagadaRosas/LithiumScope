@@ -15,7 +15,7 @@ from uuid import uuid4
 from lithiumscope.results.atomic_exports import write_json
 from lithiumscope.results.packaging.cache_policy import safe_path, verified_file
 from lithiumscope.results.packaging.history.historical_portability import _unique_object, verify_derivative
-from lithiumscope.results.packaging.privacy_audit import LIMIT, inspect_text
+from lithiumscope.results.packaging.review.privacy_audit import LIMIT, inspect_text
 from lithiumscope.core.reproducibility import canonical_json_hash
 
 MAP_FIELDS = {"outputs", "artifacts", "files", "inputs"}

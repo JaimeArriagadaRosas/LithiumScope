@@ -226,7 +226,8 @@ def test_preboot_preserves_placeholders(tmp_path, monkeypatch):
     from lithiumscope.runtime import preboot
     p = tmp_path / ".gitkeep"
     p.touch()
-    monkeypatch.setattr(preboot, "DATA_DIR", tmp_path)
+    from lithiumscope.runtime import preboot_checks
+    monkeypatch.setattr(preboot_checks, "DATA_DIR", tmp_path)
     assert preboot.cleanup_gitkeep_placeholders() == 0
     assert p.exists()
 

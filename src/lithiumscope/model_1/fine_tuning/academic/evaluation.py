@@ -15,10 +15,10 @@ from lithiumscope.model_1.fine_tuning.academic.protocol import (
     SEED, FOLDS, TRIALS, academic_contract, random_splits, align_academic,
 )
 from lithiumscope.model_1.fine_tuning.academic.search import optimize_academic_train
-from lithiumscope.model_1.fine_tuning.contracts import FAMILIES
-from lithiumscope.model_1.fine_tuning.optimization import exclusive_study
+from lithiumscope.model_1.fine_tuning.configuration.contracts import FAMILIES
+from lithiumscope.model_1.fine_tuning.execution.optimization import exclusive_study
 from lithiumscope.results.atomic_exports import write_json
-from lithiumscope.model_1.fine_tuning.execution_support import progress
+from lithiumscope.model_1.fine_tuning.execution.execution_support import progress
 
 
 def _check_report(report, family, fold):

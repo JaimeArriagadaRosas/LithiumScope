@@ -8,11 +8,11 @@ from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.core.reproducibility import canonical_json_hash
 from lithiumscope.results.atomic_exports import write_json
 from lithiumscope.results.organization.inventory import organize_inventory
-from lithiumscope.results.packaging.cache_cleanup import _load_audit, _preflight_protection
+from lithiumscope.results.packaging.review.audit import _load_audit, _preflight_protection
 from lithiumscope.results.packaging.cache_policy import safe_path, verified_file
-from lithiumscope.results.packaging.inventory import git_tracked, operational_source
-from lithiumscope.results.packaging.log_migration import _related, _under, _validate_group
-from lithiumscope.results.packaging.privacy_audit import inspect_file, LIMIT
+from lithiumscope.results.packaging.review.inventory import git_tracked, operational_source
+from lithiumscope.results.packaging.logs.log_migration import _related, _under, _validate_group
+from lithiumscope.results.packaging.review.privacy_audit import inspect_file, LIMIT
 
 _TEXT = {".json", ".csv", ".tsv", ".txt", ".md", ".jsonl"}
 _MAINTENANCE = {"tests/reliability/storage/test_result_relocation.py",
