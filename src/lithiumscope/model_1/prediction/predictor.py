@@ -1,4 +1,5 @@
 from __future__ import annotations
+from lithiumscope.runtime.progress_events import progress_stage
 
 import json
 from pathlib import Path
@@ -131,33 +132,43 @@ def predict_model_1(
     *,
     destination_dir: Path | None = None,
 ) -> tuple[pd.DataFrame, Path, Path]:
-    bundle, model_path = load_latest_model("model_1")
-    frame = load_prediction_input(path, bundle["schema"])
-    output, diagnostics = predict_model_1_frame(frame, bundle=bundle)
+    with progress_stage('Carga del modelo y entradas', 'Modelo 1') as stage:
+        bundle, model_path = load_latest_model("model_1")
+        frame = load_prediction_input(path, bundle["schema"])
+        stage.finish(f"{len(frame)} casos | {model_path.parent.name}")
 
-    diagnostics.update(
-        {
-            "input_path": str(path),
-            "input_sha256": file_sha256(path),
-            "model_path": str(model_path),
-            "model_sha256": file_sha256(model_path),
-        }
-    )
-    if destination_dir is None:
-        from lithiumscope.results.prediction_storage import publish_individual
-        destination = publish_individual(RESULTS_DIR, "model_1", output, diagnostics, path, model_path)
+    with progress_stage('Predicción geoquímica M1', 'Inferencia por lote') as stage:
+        output, diagnostics = predict_model_1_frame(frame, bundle=bundle)
+        invalid = int(diagnostics.get("invalid_physical_predictions", 0))
+        insufficient = int(diagnostics.get("insufficient_evidence_rows", 0))
+        stage.finish(f"{len(output)}/{len(frame)} casos procesados | "
+                     f"inválidos: {invalid} | evidencia insuficiente: {insufficient}",
+                     warning=bool(invalid or insufficient or len(output) != len(frame)))
+
+    with progress_stage("Publicación local", "Predicciones y diagnósticos"):
+        diagnostics.update(
+            {
+                "input_path": str(path),
+                "input_sha256": file_sha256(path),
+                "model_path": str(model_path),
+                "model_sha256": file_sha256(model_path),
+            }
+        )
+        if destination_dir is None:
+            from lithiumscope.results.prediction_storage import publish_individual
+            destination = publish_individual(RESULTS_DIR, "model_1", output, diagnostics, path, model_path)
+            return output, destination, model_path
+
+        destination = (
+            destination_dir
+            / f"{path.stem}_predictions.csv"
+        )
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        output.to_csv(destination, index=False)
+
+        destination.with_name(destination.stem + "_diagnostics.json").write_text(
+            json.dumps(diagnostics, indent=2, ensure_ascii=False, default=str),
+            encoding="utf-8",
+        )
+        logger.info("Model 1 predictions written to %s", destination)
         return output, destination, model_path
-
-    destination = (
-        destination_dir
-        / f"{path.stem}_predictions.csv"
-    )
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    output.to_csv(destination, index=False)
-
-    destination.with_name(destination.stem + "_diagnostics.json").write_text(
-        json.dumps(diagnostics, indent=2, ensure_ascii=False, default=str),
-        encoding="utf-8",
-    )
-    logger.info("Model 1 predictions written to %s", destination)
-    return output, destination, model_path

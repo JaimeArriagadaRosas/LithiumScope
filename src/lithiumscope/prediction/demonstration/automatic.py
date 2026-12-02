@@ -1,5 +1,6 @@
 """Execute the versioned integrated demonstration."""
 from __future__ import annotations
+from lithiumscope.runtime.progress_events import progress_stage
 from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.core.config import load_config
@@ -14,12 +15,15 @@ from lithiumscope.prediction.execution.integrated import _run_integrated
 
 
 def run_automatic_demonstration() -> IntegratedPredictionResult:
-    session = PredictionSession.create("demonstration")
-    cases = ensure_case_ids(load_demonstration_cases())
-    demo_snapshot = session.inputs / "demonstration_cases.csv"
-    cases.to_csv(demo_snapshot, index=False)
-    overlap = audit_demo_overlap(cases)
-    demo_cfg = load_config("demonstration")["demonstration"]
+    with progress_stage('Preparación de entradas', 'Conjunto externo versionado') as stage:
+        session = PredictionSession.create("demonstration")
+        cases = ensure_case_ids(load_demonstration_cases())
+        demo_snapshot = session.inputs / "demonstration_cases.csv"
+        cases.to_csv(demo_snapshot, index=False)
+        overlap = audit_demo_overlap(cases)
+        demo_cfg = load_config("demonstration")["demonstration"]
+        stage.finish(f"{len(cases)} casos | {demo_cfg['source_name']}")
+
     imagery = prepare_case_images(
         cases,
         demonstration_imagery_cache(),

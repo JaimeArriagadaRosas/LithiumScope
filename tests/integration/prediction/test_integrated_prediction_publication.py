@@ -10,6 +10,7 @@ import pytest
 from lithiumscope.prediction.execution import integrated, model_2_scoring, outputs, session
 from lithiumscope.results.prediction_artifacts import verify_report_sources
 from lithiumscope.reporting.exports.rebuild_pdf import rebuild_pdf
+from lithiumscope.runtime.progress_events import observe_progress, progress_stage
 
 
 def model_2_score(image, *, bundle):
@@ -34,7 +35,11 @@ def test_batch_reports_missing_bad_and_abstained_cases(monkeypatch):
         "sentinel_error": [None, None, None, "no scene"],
     })
     bundle = {"features": ["example"], "operating_threshold": .6}
-    predictions, diagnostic = model_2_scoring._score_model_2_cases(data, bundle)
+    events = []
+    with observe_progress(lambda state, stage: events.append((state, stage.completed, stage.total))):
+        with progress_stage("batch"):
+            predictions, diagnostic = model_2_scoring._score_model_2_cases(data, bundle)
+    assert [(done, total) for state, done, total in events if state == "update"] == [(i, 4) for i in range(5)]
     assert predictions["case_id"].tolist() == ["a"]
     assert diagnostic["ready_cases"] == 1
     assert diagnostic["failed_cases"] == 3
@@ -52,7 +57,7 @@ def test_batch_reports_missing_bad_and_abstained_cases(monkeypatch):
 
 
 @pytest.mark.parametrize("mode", ["complete", "demonstration"])
-def test_integrated_prediction_writes_real_report_and_workbook(monkeypatch, tmp_path, mode):
+def test_integrated_prediction_writes_real_report_and_workbook(monkeypatch, tmp_path, mode, capsys):
     monkeypatch.setattr(session, "RESULTS_DIR", tmp_path / "results")
     run = session.PredictionSession.create(mode)
     frame = pd.DataFrame({
@@ -103,8 +108,21 @@ def test_integrated_prediction_writes_real_report_and_workbook(monkeypatch, tmp_
         from lithiumscope.reporting.figures import eda_figure_snapshot
         monkeypatch.setattr(eda_figure_snapshot, "snapshot_eda_figures",
                             lambda *a, **kw: pytest.fail("Predictive report must not copy research plots"))
-    result = integrated._run_integrated(session=run, model_1_input=frame,
-                                        model_2_cases=images, input_info={"fixture": True})
+    events = []
+    with observe_progress(lambda state, stage: events.append((state, stage.name, stage.completed, stage.total))):
+        result = integrated._run_integrated(session=run, model_1_input=frame,
+                                            model_2_cases=images, input_info={"fixture": True})
+    started = [name for state, name, _, _ in events if state == "start"]
+    completed = [name for state, name, _, _ in events if state == "complete"]
+    assert started == completed == [
+        "Carga de modelos", "Predicción geoquímica M1", "Predicción espacial M2",
+        "Análisis integrado", "Generación de tablas", "Renderización de figuras",
+        "Exportación Excel", "Renderización del informe PDF", "Manifiesto de ejecución",
+        "Publicación local",
+    ]
+    assert [(done, total) for state, name, done, total in events
+            if state == "update" and name == "Predicción espacial M2"] == [(0, 3), (1, 3), (2, 3), (3, 3)]
+
     assert len(result.paired) == 3
     assert result.model_1_metrics["mae"] == pytest.approx(1.)
     assert result.model_2_metrics["balanced_accuracy"] == pytest.approx(1.)
@@ -120,6 +138,20 @@ def test_integrated_prediction_writes_real_report_and_workbook(monkeypatch, tmp_
     assert (result.session.model_1 / "tables/predictions.csv").is_file()
     assert manifest["counts"]["paired_cases"] == 3
     assert manifest["counts"]["model_2_predicted_positive"] == 2
+    from lithiumscope.cli.prediction_console import display_path, integrated_summary
+    from lithiumscope.core.scientific.decision import calculate_decision
+    decision = calculate_decision(result.paired)
+    integrated_summary(result)
+    text = capsys.readouterr().out
+    assert "M1 3 | M2 3 | Emparejados 3" in text
+    assert "MAE: 1.000 ppm" in text and "Clasificados positivos: 2" in text
+    assert f"Primer puesto geoquímico: {decision.selected.iloc[0].case_id}" in text
+    assert decision.winner_id in text and "Score M2:" in text
+    assert "VP: 2 | FP: 0 | VN: 1 | FN: 0" in text
+    assert "interpretación científica integrada" not in text.lower()
+    assert text.count(display_path(result.report_path.parent)) == 1
+    assert "[OK] report.pdf" in text and "[OK] evaluation.xlsx" in text
+
     assert len(manifest["artifacts"]["maps"]) == 2
     assert len(manifest["artifacts"]["figures"]) == 9
     assert (result.session.model_1 / "figures/prediction/li_real_vs_model_1.png").is_file()
@@ -153,8 +185,12 @@ def test_publication_failure_is_not_marked_complete(monkeypatch, tmp_path):
     def fail(*args, **kwargs):
         raise OSError("workbook failure")
     monkeypatch.setattr(workbook, "write_workbook", fail)
-    with pytest.raises(OSError, match="workbook failure"):
-        outputs._write_outputs(run, frames, evidence, PredictionThresholds(20., .5, 0), run.root / "run.log")
+    events = []
+    with observe_progress(lambda state, stage: events.append((state, stage.name))):
+        with pytest.raises(OSError, match="workbook failure"):
+            outputs._write_outputs(run, frames, evidence, PredictionThresholds(20., .5, 0), run.root / "run.log")
+    assert events[-1] == ("error", "Exportación Excel")
+    assert not any(name == "Renderización del informe PDF" for _, name in events)
     status = json.loads((run.root / "publication_status.json").read_text())
     assert status["state"] == "failed"
     assert "workbook failure" in status["reason"]

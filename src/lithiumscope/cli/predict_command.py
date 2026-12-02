@@ -2,25 +2,18 @@ from pathlib import Path
 
 from lithiumscope.cli.file_picker import pick_file
 from lithiumscope.cli.prompts import choose
+from lithiumscope.cli.prediction_console import PredictionConsole, integrated_summary, display_path, number
+from lithiumscope.runtime.progress_events import observe_progress
 from lithiumscope.cli.report_viewer import open_report_in_default_browser
 from lithiumscope.core.logging.session import run_log
-from lithiumscope.prediction.analysis.interpretation import (
-    model_1_case_text,
-    model_2_case_text,
-)
 
 
 def _print_integrated_result(result) -> None:
-    print("\n" + result.interpretation)
-    print("\nARTEFACTOS")
-    print(f"  Ejecución: {result.session.root}")
-    print(f"  Reporte:   {result.report_path}")
-    print(f"  Excel:     {result.workbook_path}")
-    print(f"  Manifest:  {result.manifest_path}")
+    integrated_summary(result)
     if open_report_in_default_browser(result.report_path):
-        print("  Apertura:   reporte PDF enviado al navegador predeterminado")
+        print("  [OK] Reporte PDF enviado al navegador predeterminado")
     else:
-        print("  Apertura:   no fue posible abrir el navegador automáticamente")
+        print("  [AVISO] No fue posible abrir el navegador automáticamente")
 
 
 def _run_model_1() -> None:
@@ -32,14 +25,18 @@ def _run_model_1() -> None:
     )
     if path is None:
         return
-    with run_log("prediction", "model_1"):
+    console = PredictionConsole("MODELO 1 | PREDICCIÓN DE CONCENTRACIÓN")
+    console.open()
+    with observe_progress(console), run_log("prediction", "model_1"):
         output, destination, model_path = predict_model_1(path)
-    print(f"\nModelo: {model_path}")
-    print(f"Predicciones: {destination}")
-    print(output[["Li_icpms_predicted"]].head(10).to_string(index=False))
-    if not output.empty:
-        print("\nInterpretación:")
-        print(model_1_case_text(output.iloc[0]))
+    console.completed()
+    print("\nRESULTADOS PREDICTIVOS")
+    print(f"  Modelo: {model_path.parent.name} | Casos: {len(output)}")
+    columns = [key for key in ("case_id", "Li_icpms_predicted", "applicability_warning") if key in output]
+    print(output[columns].head(10).to_string(index=False))
+    if len(output) > 10:
+        print(f"  Vista de 10/{len(output)} casos; resultados completos en el archivo.")
+    print(f"  Archivo: {display_path(destination)}")
 
 
 def _run_model_2() -> None:
@@ -51,16 +48,18 @@ def _run_model_2() -> None:
     )
     if path is None:
         return
-    with run_log("prediction", "model_2"):
+    console = PredictionConsole("MODELO 2 | PROSPECTIVIDAD ESPACIAL")
+    console.open()
+    with observe_progress(console), run_log("prediction", "model_2"):
         payload, destination, model_path = predict_model_2(path)
-    print(f"\nModelo: {model_path}")
-    score = payload["prospectivity_score"]
-    print(f"Prospectividad: {score:.3f}" if score is not None else f"[BLOQUEADO] {payload.get('warning', 'Sin score')}")
-    print(f"Prioridad: {payload['priority'].upper()}")
-    print(f"Resultado: {destination}")
-    print("\nInterpretación:")
-    import pandas as pd
-    print(model_2_case_text(pd.Series(payload)))
+    console.completed()
+    print("\nRESULTADOS PREDICTIVOS")
+    print(f"  Modelo: {model_path.parent.name}")
+    print(f"  Score: {number(payload.get('prospectivity_score'))} | Prioridad: {payload['priority'].upper()}")
+    if payload.get("prospectivity_score") is None:
+        print(f"  [AVISO] {payload.get('warning', 'Sin score')}")
+    print(f"  Aplicabilidad: {payload.get('applicability_warning', 'N/D')}")
+    print(f"  Archivo: {display_path(destination)}")
 
 
 def _run_complete() -> None:
@@ -81,21 +80,22 @@ def _run_complete() -> None:
     )
     if model_2_path is None:
         return
-    result = run_complete_prediction(
-        Path(model_1_path),
-        Path(model_2_path),
-    )
+    console = PredictionConsole("PREDICCIÓN COMPLETA")
+    console.open()
+    with observe_progress(console):
+        result = run_complete_prediction(Path(model_1_path), Path(model_2_path))
+    console.completed()
     _print_integrated_result(result)
 
 
 def _run_demonstration() -> None:
     from lithiumscope.prediction.demonstration.automatic import run_automatic_demonstration
 
-    print(
-        "\nLithiumScope ejecutará automáticamente el conjunto externo versionado, "
-        "preparará Sentinel-2 y evaluará ambos modelos."
-    )
-    result = run_automatic_demonstration()
+    console = PredictionConsole("DEMOSTRACIÓN DE PREDICCIÓN INTEGRADA")
+    console.open()
+    with observe_progress(console):
+        result = run_automatic_demonstration()
+    console.completed()
     _print_integrated_result(result)
 
 

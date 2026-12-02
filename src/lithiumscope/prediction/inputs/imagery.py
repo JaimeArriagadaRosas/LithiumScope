@@ -10,10 +10,11 @@ from lithiumscope.tools.acquisition.sentinel2.provider import (
     Sentinel2Provider,
     SentinelAssetError,
     SentinelConfig,
-    SentinelProviderError,
     SentinelSceneUnavailable,
+    SentinelProviderError as SentinelProviderError,
     download_patch,
 )
+from lithiumscope.runtime.progress_events import observe_progress, progress_stage
 from lithiumscope.runtime.console_status import Spinner
 
 logger = get_logger("prediction.imagery")
@@ -45,33 +46,54 @@ def _resolve_coordinate_column(frame: pd.DataFrame, candidates: tuple[str, ...])
     return None
 
 
+def _standalone_progress():
+    """Preserve the acquisition indicator for callers outside prediction CLI."""
+    spinner = None
+
+    def listener(state, stage):
+        nonlocal spinner
+        message = f"Sentinel-2 | {stage.detail}" if stage.detail != "Sentinel-2" else "Sentinel-2"
+        if state == "start":
+            spinner = Spinner(message).start()
+        elif state == "update":
+            spinner.update(message)
+        elif state == "warning":
+            spinner.warn(message)
+        elif state == "error":
+            spinner.fail(message)
+        else:
+            spinner.succeed(message)
+
+    return listener
+
+
 def prepare_case_images(
     cases: pd.DataFrame,
     cache_dir: Path,
     *,
     datetime_override: str | None = None,
 ) -> pd.DataFrame:
-    longitude_column = _resolve_coordinate_column(
-        cases,
-        ("Longitude", "Longitude (X)", "longitude", "lon", "lng"),
-    )
-    latitude_column = _resolve_coordinate_column(
-        cases,
-        ("Latitude", "Latitude (Y)", "latitude", "lat"),
-    )
-    if longitude_column is None or latitude_column is None:
-        raise ValueError(
-            "Para descargar Sentinel-2 se requieren columnas de longitud y latitud."
+    with observe_progress(_standalone_progress(), if_absent=True), progress_stage("Preparación satelital", "Sentinel-2") as stage:
+        longitude_column = _resolve_coordinate_column(
+            cases,
+            ("Longitude", "Longitude (X)", "longitude", "lon", "lng"),
         )
+        latitude_column = _resolve_coordinate_column(
+            cases,
+            ("Latitude", "Latitude (Y)", "latitude", "lat"),
+        )
+        if longitude_column is None or latitude_column is None:
+            raise ValueError(
+                "Para descargar Sentinel-2 se requieren columnas de longitud y latitud."
+            )
 
-    cache_dir.mkdir(parents=True, exist_ok=True)
-    provider = Sentinel2Provider(_sentinel_config(datetime_override))
-    provider.validate()
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        provider = Sentinel2Provider(_sentinel_config(datetime_override))
+        provider.validate()
 
-    rows: list[dict] = []
-    total = len(cases)
-    spinner = Spinner(f"Sentinel-2 · preparando 0/{total} casos").start()
-    try:
+        rows: list[dict] = []
+        total = len(cases)
+        stage.update(f"0/{total} casos procesados", completed=0, total=total)
         for position, (_, row) in enumerate(cases.iterrows(), start=1):
             case_id = str(row["case_id"])
             longitude = float(row[longitude_column])
@@ -115,17 +137,11 @@ def prepare_case_images(
                 record["sentinel_error"] = str(exc)
                 logger.warning("Sentinel asset failed for case=%s: %s", case_id, exc)
             rows.append(record)
-            spinner.update(
-                f"Sentinel-2 · preparando {position}/{total} casos | "
-                f"listos={sum(item['sentinel_status'] == 'ready' for item in rows)}"
+            stage.update(
+                f"{position}/{total} casos procesados | "
+                f"listos={sum(item['sentinel_status'] == 'ready' for item in rows)}",
+                completed=position, total=total,
             )
-    except SentinelProviderError:
-        spinner.fail("Sentinel-2 · proveedor no disponible")
-        raise
-    except BaseException:
-        spinner.fail("Sentinel-2 · preparación interrumpida")
-        raise
-    else:
         ready = sum(item["sentinel_status"] == "ready" for item in rows)
-        spinner.succeed(f"Sentinel-2 · {ready}/{total} casos listos")
+        stage.finish(f"{ready}/{total} casos listos | {total-ready} no disponibles", warning=ready != total)
     return pd.DataFrame(rows)

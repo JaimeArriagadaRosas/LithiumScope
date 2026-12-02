@@ -1,4 +1,5 @@
 from __future__ import annotations
+from lithiumscope.runtime.progress_events import progress_stage
 
 import json
 from pathlib import Path
@@ -114,30 +115,37 @@ def predict_model_2(
     *,
     destination_dir: Path | None = None,
 ) -> tuple[dict, Path, Path]:
-    bundle, model_path = load_latest_model("model_2")
-    payload, diagnostics = score_model_2_image(path, bundle=bundle)
-    diagnostics.update(
-        {
-            "input_path": str(path),
-            "input_sha256": file_sha256(path),
-            "model_path": str(model_path),
-            "model_sha256": file_sha256(model_path),
-        }
-    )
-    if destination_dir is None:
-        from lithiumscope.results.prediction_storage import publish_individual
-        destination = publish_individual(RESULTS_DIR, "model_2", pd.DataFrame([payload]), diagnostics, path, model_path)
+    with progress_stage('Carga del modelo', 'Modelo 2') as stage:
+        bundle, model_path = load_latest_model("model_2")
+        stage.finish(model_path.parent.name)
+
+    with progress_stage('Predicción espacial M2', 'Extracción espectral e inferencia') as stage:
+        payload, diagnostics = score_model_2_image(path, bundle=bundle)
+        stage.finish("Score calculado" if payload["prospectivity_score"] is not None else "Abstención", warning=payload["prospectivity_score"] is None)
+
+    with progress_stage("Publicación local", "Predicciones y diagnósticos"):
+        diagnostics.update(
+            {
+                "input_path": str(path),
+                "input_sha256": file_sha256(path),
+                "model_path": str(model_path),
+                "model_sha256": file_sha256(model_path),
+            }
+        )
+        if destination_dir is None:
+            from lithiumscope.results.prediction_storage import publish_individual
+            destination = publish_individual(RESULTS_DIR, "model_2", pd.DataFrame([payload]), diagnostics, path, model_path)
+            return payload, destination, model_path
+
+        destination = (
+            destination_dir
+            / f"{path.stem}_prospectivity.csv"
+        )
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        pd.DataFrame([payload]).to_csv(destination, index=False)
+
+        destination.with_name(destination.stem + "_diagnostics.json").write_text(
+            json.dumps(diagnostics, indent=2, ensure_ascii=False, default=str),
+            encoding="utf-8",
+        )
         return payload, destination, model_path
-
-    destination = (
-        destination_dir
-        / f"{path.stem}_prospectivity.csv"
-    )
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    pd.DataFrame([payload]).to_csv(destination, index=False)
-
-    destination.with_name(destination.stem + "_diagnostics.json").write_text(
-        json.dumps(diagnostics, indent=2, ensure_ascii=False, default=str),
-        encoding="utf-8",
-    )
-    return payload, destination, model_path

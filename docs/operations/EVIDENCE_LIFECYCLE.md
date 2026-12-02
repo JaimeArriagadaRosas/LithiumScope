@@ -266,3 +266,16 @@ repositories rather than rescanning the whole checkout. The existing global
 300-line source-size gate replaces the redundant fixed-list test. The
 external-link inventory check uses a Windows directory junction when
 symlink privileges are unavailable.
+
+
+## Prediction console
+
+The four prediction routes use a dedicated execution screen. Scoped progress
+events describe real preparation, model loading, inference, analysis, figure
+generation, export and publication operations. Case counters advance only
+after processing; unavailable imagery or abstentions remain explicit
+warnings. Batch inference and PDF rendering use an activity indicator rather
+than an estimated percentage. Redirected output prints stage start and
+completion without terminal escape sequences. The final console summary
+uses recorded metrics and the same deterministic decision rule as the PDF;
+complete scientific evidence remains in the original files and logs.

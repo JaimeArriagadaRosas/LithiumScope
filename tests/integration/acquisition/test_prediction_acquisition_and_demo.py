@@ -9,6 +9,7 @@ from lithiumscope.prediction.demonstration import automatic, cases
 from lithiumscope.prediction.execution import session
 from lithiumscope.prediction.inputs import imagery
 from lithiumscope.core.hashing import file_sha256
+from lithiumscope.runtime.progress_events import observe_progress
 
 
 def demo_rows():
@@ -63,23 +64,6 @@ def test_demo_overlap_missing_sources_and_valid_audit(monkeypatch, tmp_path):
     assert result["model_2_independence"]["external_independence_verified"] is False
 
 
-class FakeSpinner:
-    def __init__(self, message):
-        self.messages = [message]
-
-    def start(self):
-        return self
-
-    def update(self, message):
-        self.messages.append(message)
-
-    def succeed(self, message):
-        self.messages.append(message)
-
-    def fail(self, message):
-        self.messages.append(message)
-
-
 def offline_provider(monkeypatch):
     events = []
     class Provider:
@@ -90,7 +74,6 @@ def offline_provider(monkeypatch):
             events.append("validated")
 
     monkeypatch.setattr(imagery, "Sentinel2Provider", Provider)
-    monkeypatch.setattr(imagery, "Spinner", FakeSpinner)
     return events
 
 
@@ -108,7 +91,12 @@ def test_acquisition_keeps_success_and_per_case_failures(monkeypatch, tmp_path):
 
     monkeypatch.setattr(imagery, "download_patch", download)
     rows = demo_rows().rename(columns={"Longitude": "lng", "Latitude": "lat"})
-    result = imagery.prepare_case_images(rows, tmp_path, datetime_override="2024-01-01/2024-12-31")
+    progress = []
+    with observe_progress(lambda state, stage: progress.append((state, stage.detail, stage.completed, stage.total))):
+        result = imagery.prepare_case_images(rows, tmp_path, datetime_override="2024-01-01/2024-12-31")
+    assert progress[-1][0] == "warning"
+    assert "1/3" in progress[-1][1]
+    assert [(done, total) for state, _, done, total in progress if state == "update"] == [(i, 3) for i in range(4)]
     assert events == ["2024-01-01/2024-12-31", "validated"]
     assert result["sentinel_status"].tolist() == ["ready", "no_scene", "asset_error"]
     assert Path(result.iloc[0]["image_path"]).is_file()

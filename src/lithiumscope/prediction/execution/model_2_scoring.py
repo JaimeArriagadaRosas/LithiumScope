@@ -1,5 +1,6 @@
 """Use the single M2 scorer for integrated and individual inference."""
 from __future__ import annotations
+from lithiumscope.runtime.progress_events import update_progress
 
 from pathlib import Path
 from collections import Counter
@@ -15,7 +16,9 @@ from lithiumscope.prediction.analysis.interpretation import model_2_case_text
 def _score_model_2_cases(cases: pd.DataFrame, bundle: dict, *, strict: bool = False, include_abstentions: bool = False) -> tuple[pd.DataFrame, dict]:
     records, failures = [], []
     missing_feature_counts = Counter()
-    for _, row in cases.iterrows():
+    for position, (_, row) in enumerate(cases.iterrows(), start=1):
+        update_progress(f"{position-1}/{len(cases)} casos procesados | caso {row['case_id']}",
+                        completed=position-1, total=len(cases))
         case_id = str(row["case_id"])
         if str(row.get("sentinel_status", "" if strict else "ready")) != "ready":
             failures.append({"case_id": case_id, "reason": str(row.get("sentinel_error", "Image unavailable"))})
@@ -41,6 +44,7 @@ def _score_model_2_cases(cases: pd.DataFrame, bundle: dict, *, strict: bool = Fa
         if not include_abstentions:
             record["scientific_interpretation"] = model_2_case_text(pd.Series(record))
         records.append(record)
+    update_progress(f"{len(cases)}/{len(cases)} casos procesados", completed=len(cases), total=len(cases))
     logger.info("M2 batch finished requested=%d returned=%d failed=%d", len(cases), len(records), len(failures))
     return pd.DataFrame(records), {
         "expected_features": list(bundle["features"]), "missing_feature_counts": dict(missing_feature_counts),

@@ -127,6 +127,9 @@ class Spinner:
     def fail(self, message: str | None = None) -> None:
         self._finish("[ERROR]", message)
 
+    def warn(self, message: str | None = None) -> None:
+        self._finish("[AVISO]", message)
+
     def stop(self, message: str | None = None) -> None:
         self._finish("[--]", message)
 
