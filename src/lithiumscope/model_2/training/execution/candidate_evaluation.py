@@ -68,7 +68,7 @@ def evaluate_candidates(algorithms, context, device, data: ScientificData, manif
             if scheduled is not None:
                 result=candidate_result(scheduled,algorithm)
             else:
-                with fit_workload_scope(demand,evidence_path=context.manifests/f"resource_plan_{algorithm}.json"):
+                with fit_workload_scope(demand,evidence_path=context.manifests/"resource_plans.json",evidence_key=algorithm):
                     result = run_classification_cv(
                     x,
                     y,

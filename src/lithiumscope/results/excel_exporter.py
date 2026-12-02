@@ -193,6 +193,12 @@ def export_workbook(path: Path, sheets: dict[str, pd.DataFrame], *, include_inde
                 data = frame.apply(lambda column: column.map(_excel_value))
                 data.to_excel(writer, sheet_name=name, index=False)
                 _style_sheet(writer.book[name])
+            if include_index:
+                index_sheet = writer.book["index"]
+                for cell in index_sheet["A"][1:]:
+                    if cell.value in writer.book.sheetnames:
+                        cell.hyperlink = "#'" + cell.value.replace("'", "''") + "'!A1"
+                        cell.font = Font(color="285F48", underline="single", bold=True)
         temporary.replace(path)
     finally:
         temporary.unlink(missing_ok=True)

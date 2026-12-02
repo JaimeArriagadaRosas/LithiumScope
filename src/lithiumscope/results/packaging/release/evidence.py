@@ -12,7 +12,7 @@ from .selection import read, run_dir
 
 TEXT = {".json", ".csv", ".yaml", ".yml", ".md", ".txt", ".log", ".jsonl", ".xml"}
 OPTIMIZATION = {".db", ".sqlite", ".sqlite3"}
-ALLOWED = TEXT | OPTIMIZATION | {".png", ".svg"}
+ALLOWED = TEXT | OPTIMIZATION | {".png", ".svg", ".xlsx"}
 DATA_TABLES = ("pipeline_steps", "model_1_feature_manifest", "stage_", "source_observation",
                "coordinate_alias", "dataset_describe", "preprocessing", "prepared_sample")
 VALIDATION = ("oof_predictions", "fold_metrics", "baseline_", "geographic_baseline",
@@ -89,9 +89,16 @@ def run_evidence(inv, model, item, final, control=False):
 
 
 def eda_evidence(inv, model, folder, *, reference=False):
-    inv.group(folder, f"{model}/02_eda/{folder.name}",
+    from lithiumscope.results.organization.eda_tables import verify_catalog, CATALOG
+    target = f"{model}/02_eda/{folder.name}"
+    logical, books = verify_catalog(folder)
+    if logical:
+        inv.add(folder / CATALOG, target + "/" + CATALOG)
+        for name in books:
+            inv.add(folder / name, f"{target}/{name}")
+    inv.group(folder, target,
               lambda p: (p.suffix in TEXT or p.name in EDA_FIGURES)
-              and (not reference or p.name in {"manifest.json", "diagnosis.json"}
+              and (not reference or p.name in {"manifest.json", "diagnosis.json", CATALOG}
                    or p.name.startswith(("cohort_", "outer_", "patch_", "sample_", "scene_", "qa_", "label_"))))
 
 

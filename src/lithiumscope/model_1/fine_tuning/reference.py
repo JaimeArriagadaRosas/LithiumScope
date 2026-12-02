@@ -21,19 +21,34 @@ class Reader:
     def __init__(self, root):
         self.root = Path(root).resolve(strict=True)
         self.hashes = {}
+        self._restored = None
 
     def checked(self, path, expected=None):
         relative = Path(path).relative_to(self.root)
         if ".." in relative.parts:
             raise ValueError("Invalid evidence path")
-        current = self.root
-        for part in Path(canonical_reference(relative.as_posix())).parts:
-            current /= part
-            info = current.lstat()
-            if current.is_symlink() or getattr(info, "st_file_attributes", 0) & 0x400:
-                raise ValueError("Linked evidence is not accepted")
-        if not current.is_file():
-            raise ValueError("Expected evidence file")
+        canonical = Path(canonical_reference(relative.as_posix()))
+        current = self.root / canonical
+        if not current.exists() and "eda" in canonical.parts and current.suffix == ".csv":
+            from tempfile import TemporaryDirectory
+            from lithiumscope.results.organization.eda_tables import logical_csv_bytes
+            from lithiumscope.results.packaging.cache_policy import safe_path
+            current = safe_path(self.root, canonical.as_posix())
+            data = logical_csv_bytes(current)
+            if self._restored is None:
+                self._restored = TemporaryDirectory(prefix="lithiumscope-evidence-")
+            current = Path(self._restored.name) / sha256(relative.as_posix().encode()).hexdigest() / current.name
+            current.parent.mkdir(parents=True, exist_ok=True)
+            current.write_bytes(data)
+        else:
+            current = self.root
+            for part in canonical.parts:
+                current /= part
+                info = current.lstat()
+                if current.is_symlink() or getattr(info, "st_file_attributes", 0) & 0x400:
+                    raise ValueError("Linked evidence is not accepted")
+            if not current.is_file():
+                raise ValueError("Expected evidence file")
         digest = file_sha256(current)
         key = relative.as_posix()
         if (expected is not None and digest != expected) or self.hashes.get(key, digest) != digest:

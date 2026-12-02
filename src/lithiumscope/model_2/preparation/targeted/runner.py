@@ -179,8 +179,8 @@ def run(source,*,cfg=None):
     upstream[relative(qa_inventory)]=file_sha256(qa_inventory)
     anchor=PROJECT_ROOT/cfg["validation"]["anchor_legacy"]["folds_file"]
     upstream[relative(anchor)]=file_sha256(anchor)
-    from lithiumscope.results.excel_exporter import export_csv_workbook
-    export_csv_workbook(directory/"exports"/"preparation_results.xlsx",sorted(directory.glob("*.csv")),strict=False)
+    from lithiumscope.results.organization.thematic_exports import export_thematic
+    export_thematic(directory/"exports", sorted(directory.glob("*.csv")), scope="preparation", strict=False)
     record=seal(directory,source,cfg,key,{"rows":len(frame),"historical_rows":len(historical),
         "new_provisional_rows":len(extra_manifest),"new_field_certified_rows":0,
         "selected_sites":len(chosen),"recovered_historical_rows":int(quality.iloc[:len(historical)].train_eligible.sum())-original_eligible,

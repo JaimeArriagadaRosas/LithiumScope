@@ -17,7 +17,7 @@ from lithiumscope.core.states import RunState
 from lithiumscope.model_2.evaluation.plots import save_competition_chart
 from lithiumscope.model_2.training.postprocess import finalize_reports
 from lithiumscope.results.dashboard import build_dashboard
-from lithiumscope.results.excel_exporter import export_csv_workbook
+from lithiumscope.results.organization.thematic_exports import export_thematic
 from lithiumscope.runtime.graceful_shutdown import get_shutdown_manager
 
 from lithiumscope.model_2.training.execution.contracts import CompetitionOutcome, CompetitionOptions, CandidateEvidence
@@ -240,14 +240,14 @@ def run_model_2_competition(
         )
 
         if refinement is not None and (set(candidates.algorithm)!=set(algorithms) or evidence_status["state"]!="complete"):
-            export_csv_workbook(context.exports/"model_2_results.xlsx",context.tables.glob("*.csv"),strict=False)
+            export_thematic(context.exports,context.tables.glob("*.csv"),scope="training", strict=False)
             context.tracker.set_state(RunState.PARTIAL,failed_algorithms=failed,reason="Incomplete paired refinement evidence")
             return CompetitionOutcome(context.root,ranking,None,[],failed)
         if candidates.empty:
             logger.error("No eligible M2 candidate: %s", context.run_id)
-            export_csv_workbook(
-                context.exports / "model_2_results.xlsx", context.tables.glob("*.csv"),
-                existing=competition_workbook_sheets(ranking, results, y, baseline, context.tables), strict=False,
+            export_thematic(
+                context.exports, context.tables.glob("*.csv"),
+                existing=competition_workbook_sheets(ranking, results, y, baseline, context.tables), scope="training", strict=False,
             )
             build_dashboard(context.root, "LithiumScope — Modelo 2")
             context.tracker.set_state(

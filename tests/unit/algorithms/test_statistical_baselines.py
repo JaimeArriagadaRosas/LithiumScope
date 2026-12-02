@@ -93,17 +93,17 @@ def test_finalizer_does_not_fit_when_no_candidate_beats_baseline(tmp_path,monkey
                             tracker=SimpleNamespace(set_state=lambda state,**kw:events.append((state,kw))))
     monkeypatch.setattr(winner_finalization,"competition_workbook_sheets",lambda *a:{})
     exports = []
-    def export_report(path, sources, *, existing=None, strict=True):
-        assert existing == {} and strict is False
+    def export_report(path, sources, *, existing=None, strict=True, scope):
+        assert existing == {} and strict is False and scope == "training"
         exports.append((path, True))
-    monkeypatch.setattr(winner_finalization, "export_csv_workbook", export_report)
+    monkeypatch.setattr(winner_finalization, "export_thematic", export_report)
     monkeypatch.setattr(winner_finalization,"build_dashboard",lambda *a:None)
     def forbidden(*a,**kw):
         raise AssertionError("No final fit allowed")
     monkeypatch.setattr(winner_finalization,"build_pipeline",forbidden)
     outcome=winner_finalization.finalize_winner(baseline,CONFIG,context,None,None,[],None,
         {"status":"pass"},p,{},rows,42)
-    assert exports == [(tmp_path / "model_1_results.xlsx", True)]
+    assert exports == [(tmp_path, True)]
     assert outcome.winner is None
     assert outcome.successful==["svm__identity"]
     assert events[0][0]==RunState.PARTIAL

@@ -17,7 +17,7 @@ from lithiumscope.model_2.training.execution.scientific_manifests import prepare
 from lithiumscope.model_2.fine_tuning.execution import refinement_state_guard
 from lithiumscope.model_2.training.postprocess import finalize_reports
 from lithiumscope.results.atomic_exports import write_json,write_table
-from lithiumscope.results.excel_exporter import export_csv_workbook
+from lithiumscope.results.organization.thematic_exports import export_thematic
 from lithiumscope.results.dashboard import build_dashboard
 from .policy import validate_final_policy
 from .reference import seal_inputs,verify_inputs
@@ -105,8 +105,8 @@ def _evaluate(context,cfg,device,prepared,closure,inputs,policy):
         path,details=persist_selected(context,refined,winner,cfg,data,manifest,device,inputs,policy,report,manifests)
     else:
         print("\nNo se justifica un nuevo ajuste definitivo: conservar referencias y revisar datos/representación.",flush=True)
-    export_csv_workbook(context.exports/"model_2_results.xlsx",context.tables.glob("*.csv"),strict=True)
-    artifacts=[*context.tables.glob("*.csv"),*context.manifests.glob("*.json"),context.exports/"model_2_results.xlsx"]
+    workbooks = export_thematic(context.exports, context.tables.glob("*.csv"), scope="training")
+    artifacts=[*context.tables.glob("*.csv"),*context.manifests.glob("*.json"),*workbooks]
     artifacts=[p for p in artifacts if p.name!="final_evaluation_completion.json"]
     write_json(context.manifests/"final_evaluation_completion.json",
         {"files":{p.relative_to(context.root).as_posix():file_sha256(p) for p in artifacts},

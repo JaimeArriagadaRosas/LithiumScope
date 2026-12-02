@@ -190,6 +190,10 @@ Extract into an isolated directory. For every workspace_map.json files entry,
 copy the stored_path member to the source_path location relative to an isolated
 workspace root. Verify sha256 after copying. Do not overwrite active files.
 Restoration reproduces portable evidence, not fitted models or omitted data.
+If an EDA folder includes table_catalog.json, its descriptive CSV tables are stored
+in the indexed workbook sheets. The catalog records the original encoding, line
+ending, dimensions and SHA-256 for exact reconstruction; do not infer values from
+the displayed precision. Technical CSV files remain separate.
 
 ## 9. Known limitations
 
@@ -231,8 +235,16 @@ def restore_check(path, entries):
             path.write_bytes(archive.read(row["stored_path"]))
             if file_sha256(path) != row["portable_sha256"]:
                 raise ValueError("Restored evidence hash mismatch")
+        from lithiumscope.results.organization.eda_tables import CATALOG, verify_catalog
+        restored_tables = 0
+        for row in entries:
+            if Path(row["source_path"]).name == CATALOG:
+                directory = safe_path(root, row["source_path"]).parent
+                logical, _ = verify_catalog(directory)
+                restored_tables += len(logical)
     return {"state": "complete", "payloads_verified": len(expected),
-            "workspace_paths_verified": len(entries), "retraining_performed": False}
+            "workspace_paths_verified": len(entries), "descriptive_tables_verified": restored_tables,
+            "retraining_performed": False}
 
 
 def build(root, directory, inv, models, required, commit):

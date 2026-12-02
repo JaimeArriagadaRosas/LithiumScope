@@ -21,7 +21,7 @@ from lithiumscope.model_1.schema import applicability_profile
 from lithiumscope.model_1.training.factory import build_pipeline
 from lithiumscope.persistence.save_model import save_model_bundle
 from lithiumscope.results.dashboard import build_dashboard
-from lithiumscope.results.excel_exporter import export_csv_workbook
+from lithiumscope.results.organization.thematic_exports import export_thematic
 
 logger = get_logger("model_1.competition")
 
@@ -67,10 +67,10 @@ def finalize_winner(baseline, config, context, dataset_manifest, device, failed,
         eligible = eligible.sort_values(["academic_target_met", "rmse_mean", "mae_mean", "r2_mean"], ascending=[False, True, True, False])
     if eligible.empty:
         logger.warning("M1_NO_ELIGIBLE_CANDIDATE run=%s", context.run_id)
-        export_csv_workbook(
-            context.exports / "model_1_results.xlsx",
+        export_thematic(
+            context.exports,
             competition_workbook_sources(context),
-            existing=competition_workbook_sheets(prepared, ranking, results, baseline), strict=False,
+            existing=competition_workbook_sheets(prepared, ranking, results, baseline), scope="training", strict=False,
         )
         build_dashboard(context.root, "LithiumScope — Modelo 1")
         context.tracker.set_state(
@@ -252,10 +252,10 @@ def finalize_winner(baseline, config, context, dataset_manifest, device, failed,
                               else context.config_snapshot/"model_1.yaml"),
     )
 
-    export_csv_workbook(
-        context.exports / "model_1_results.xlsx",
+    export_thematic(
+        context.exports,
         competition_workbook_sources(context),
-        existing=competition_workbook_sheets(prepared, ranking, results, baseline), strict=False,
+        existing=competition_workbook_sheets(prepared, ranking, results, baseline), scope="training", strict=False,
     )
     (context.exports / "winner.txt").write_text(
         (

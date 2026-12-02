@@ -154,3 +154,26 @@ El recorrido actual inventaría, limpia cachés regenerables, selecciona ejecuci
 En el entrenamiento M1 revisado, las familias de diagnósticos high_lithium_confusion, high_lithium_residuals, robustness y preprocessing pueden consolidarse por variante cuando no existen dependencias detectadas, conflictos, destinos previos, archivos versionados o entradas sin verificar. No se retiran predicciones OOF, métricas por fold, manifiestos, checkpoints, ranking, modelos ni entradas exigidas por candidate.evidence. Los originales exactos de los archivos compactados se conservan en `results/packaging/migrations/operational_compact_<id>/retired_operational.zip`, con plan y recibo verificables. Ante fallo de traslado se revierte; no se toca un archivo bloqueado. Los tests solo se compactan si existe sustitución válida equivalente y no hay referencias, índices u operaciones asociados. Los resultados no elegibles permanecen donde están.
 
 La reparación no implica certificación científica ni autorización de entrenar. Se retira este puente temporal tras estabilizar los productores de resultados y cerrar el empaquetado de ambos modelos; se mantienen las utilidades de exportación normal y los comprobantes. Pendiente: validación local en Windows de los ocho contratos ajustados y de las pruebas de reparación, compactación y reversión. Revisar `git status --short` antes de actualizar; no descartar cambios locales.
+
+
+## Thematic result presentation
+
+- EDA descriptive tables eligible for exact CSV reconstruction may be stored in
+  thematic XLSX workbooks under the original run's tables directory. The
+  table_catalog.json records the original SHA-256, encoding, dimensions and
+  line ending. Existing sealed manifests keep their original identity. Read
+  compacted descriptive tables through the logical reader, not a direct CSV
+  path. Fitted inputs and unsupported tables remain physical CSVs.
+- Training and preparation presentation exports use thematic workbooks with
+  source provenance and clickable indexes. Homogeneous variant tables can
+  share one sheet; distinct schemas remain separate. These views do not
+  replace OOF, fold, or training-input contracts.
+- Resource plans are indexed by candidate in resource_plans.json. Migrated
+  historical records retain information for exact original-byte restoration.
+- The packaging preview reports directories containing more than ten direct
+  files. This is an advisory review, not a deletion criterion. Binary states,
+  satellite imagery, and independent scientific artifacts are not considered
+  disposable merely because a directory exceeds the threshold.
+- Release evidence restoration independently validates descriptive table
+  catalogs in addition to the physical payload hashes. Existing release ZIPs
+  are not implicitly replaced by local layout changes.

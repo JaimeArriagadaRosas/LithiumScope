@@ -51,7 +51,7 @@ def estimator_thread_scope():
 
 
 @contextmanager
-def fit_workload_scope(demand, *, evidence_path=None):
+def fit_workload_scope(demand, *, evidence_path=None, evidence_key=None):
     """Reassess available RAM/CPU for this algorithm without nested parallelism."""
     policy=load_policy()
     plan=plan_workload(detect_host(include_gpu=False),policy,demand.workload())
@@ -70,16 +70,9 @@ def fit_workload_scope(demand, *, evidence_path=None):
     demand_token=_active_fit_demand.set(demand)
     try:
         if evidence_path is not None:
-            import json
-            from uuid import uuid4
-            evidence_path.parent.mkdir(parents=True,exist_ok=True)
-            temporary=evidence_path.with_name(f".{evidence_path.name}.{uuid4().hex}.tmp")
-            try:
-                temporary.write_text(json.dumps({"demand":demand.to_dict(),"plan":asdict(plan),
-                    "estimate_is_hard_cap":False},indent=2),encoding="utf-8")
-                temporary.replace(evidence_path)
-            finally:
-                temporary.unlink(missing_ok=True)
+            from lithiumscope.resources.plan_evidence import record_plan
+            record_plan(evidence_path, {"demand":demand.to_dict(),"plan":asdict(plan),
+                                        "estimate_is_hard_cap":False}, key=evidence_key)
         with estimator_thread_scope():
             yield plan
     finally:

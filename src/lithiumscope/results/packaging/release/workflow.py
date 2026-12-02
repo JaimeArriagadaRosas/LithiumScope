@@ -10,6 +10,7 @@ from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.results.atomic_exports import write_json
 from lithiumscope.results.packaging.cache_policy import assert_idle, safe_path
 from . import archive, cleanup, evidence, selection
+from lithiumscope.results.organization.folder_review import review_folders
 
 
 def git_head(root):
@@ -29,13 +30,16 @@ def run(root=PROJECT_ROOT, *, preview_only=False, notify=print):
     notify("[ETAPA 2] Diagnostico de limpieza")
     plan = cleanup.plan(root, models, protected)
     notify(f"  Candidatos elegibles: {len(plan['items'])}")
+    organization = review_folders(root / "results")
+    notify(f"  Carpetas para revision de organizacion: {len(organization)} (no bloqueante)")
     if preview_only:
-        return {"state": "preview", "cleanup": plan, "sources": len(protected)}
+        return {"state": "preview", "cleanup": plan, "sources": len(protected), "organization_review": organization}
     identity = "packaging_" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "_" + uuid4().hex[:8]
     directory = safe_path(root, "results/packaging/packages/" + identity)
     directory.mkdir(parents=True, exist_ok=False)
     try:
         write_json(directory / "cleanup_plan.json", plan)
+        write_json(directory / "organization_review.json", {"limit": 10, "findings": organization})
         notify("[ETAPA 3] Limpieza protegida")
         result = cleanup.apply(root, plan, directory)
         result["empty_directories"] = cleanup.empty_residuals(root, protected)

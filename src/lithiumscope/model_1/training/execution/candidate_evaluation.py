@@ -73,7 +73,7 @@ def evaluate_candidates(config, context, device, experiments, failed, prepared, 
             if scheduled is not None:
                 result=candidate_result(scheduled,variant_id)
             else:
-                with fit_workload_scope(demand,evidence_path=context.manifests/f"resource_plan_{variant_id}.json"):
+                with fit_workload_scope(demand,evidence_path=context.manifests/"resource_plans.json",evidence_key=variant_id):
                     result = run_nested_cv(
                     algorithm_prepared,
                     algorithm,

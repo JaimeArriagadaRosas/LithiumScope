@@ -73,7 +73,8 @@ def test_m2_eda_preserves_manifest_identity_and_reports_quality(tmp_path, monkey
     assert record["rows_prepared"] == 2
     assert record["features"] == 1
     assert record["training_reusable"] is False
-    assert (result / "tables" / "scene_quality.csv").is_file()
+    from lithiumscope.results.organization.eda_tables import read_eda_csv
+    assert len(read_eda_csv(result / "tables" / "scene_quality.csv")) == 2
     assert verify_eda(result, record["signature"])
 
 
@@ -96,10 +97,11 @@ def test_qc_review_does_not_admit_rows_or_substitute_missing_oxides(tmp_path):
     assert not review.approved_for_training.any()
     assert not review.water_basis_and_units_certified.any()
     assert not review.original_partition_identity_verified.any()
-    patterns = pd.read_csv(result / "tables/qc_missing_oxide_patterns.csv")
+    from lithiumscope.results.organization.eda_tables import read_eda_csv
+    patterns = read_eda_csv(result / "tables/qc_missing_oxide_patterns.csv")
     assert patterns.rows.sum() == 2
     assert set(patterns.missing_or_invalid_oxides) == {"<none>", "CaO"}
-    target = pd.read_csv(result / "tables/target_analytical_review.csv")
+    target = read_eda_csv(result / "tables/target_analytical_review.csv")
     assert "reported_zero" in set(target.status)
     assert path.read_bytes() == original
     manifest = json.loads((result / "manifest.json").read_text())

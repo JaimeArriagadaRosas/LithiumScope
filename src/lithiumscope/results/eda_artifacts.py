@@ -6,6 +6,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 from uuid import uuid4
+from zipfile import BadZipFile
 
 import pandas as pd
 
@@ -48,13 +49,23 @@ def verify_eda(directory: Path, expected_signature: str) -> bool:
             return False
         actual = {p.relative_to(directory).as_posix() for p in directory.rglob("*")
                   if p.is_file() and p != directory / "manifest.json"}
-        if actual != set(artifacts):
+        from lithiumscope.results.organization.eda_tables import verify_catalog, CATALOG
+        logical, books = verify_catalog(directory)
+        # Old manifests stay byte-identical. New manifests seal physical files.
+        legacy = set(logical) & set(artifacts)
+        if legacy and (legacy != set(logical) or any(artifacts[name] != logical[name]["sha256"] for name in legacy)):
+            return False
+        physical = {name: digest for name, digest in artifacts.items() if name not in legacy}
+        expected = set(physical)
+        if logical:
+            expected |= set(books) | {CATALOG}
+        if actual != expected:
             return False
         return all(not (directory / relative).is_symlink()
                    and (directory / relative).resolve().is_relative_to(directory.resolve())
                    and file_sha256(directory / relative) == digest
-                   for relative, digest in artifacts.items())
-    except (OSError, ValueError, KeyError, TypeError):
+                   for relative, digest in physical.items())
+    except (OSError, ValueError, KeyError, TypeError, BadZipFile):
         return False
 
 
@@ -74,10 +85,12 @@ def new_run(root: Path) -> Path:
 
 
 def complete_run(directory: Path, *, signature_value: str, details: dict) -> Path:
-    from lithiumscope.results.excel_exporter import export_csv_workbook
+    from lithiumscope.results.organization.thematic_exports import export_thematic
+    from lithiumscope.results.organization.eda_tables import compact_eda_tables
+    compact_eda_tables(directory)
     sources = sorted((directory / "tables").glob("*.csv"))
     if sources:
-        export_csv_workbook(directory / "exports" / "eda_results.xlsx", sources, strict=False)
+        export_thematic(directory / "exports", sources, scope="eda", strict=False)
     artifacts = {path.relative_to(directory).as_posix(): file_sha256(path)
                  for path in sorted(directory.rglob("*")) if path.is_file()}
     manifest = {

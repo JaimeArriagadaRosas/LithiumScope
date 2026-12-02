@@ -30,7 +30,7 @@ def finalize_winner(cfg, context, device, data: ScientificData, manifests: Scien
     from lithiumscope.core.states import RunState
     from lithiumscope.model_2.evaluation.artifacts import competition_workbook_sheets
     from lithiumscope.results.dashboard import build_dashboard
-    from lithiumscope.results.excel_exporter import export_csv_workbook
+    from lithiumscope.results.organization.thematic_exports import export_thematic
     from lithiumscope.model_2.schema import feature_range_profile
     from lithiumscope.model_2.training.factory import get_label
     import numpy as np
@@ -259,9 +259,9 @@ def finalize_winner(cfg, context, device, data: ScientificData, manifests: Scien
         config_snapshot_path=context.config_snapshot/"model_2.yaml",
     )
 
-    export_csv_workbook(
-        context.exports / "model_2_results.xlsx", context.tables.glob("*.csv"),
-        existing=competition_workbook_sheets(ranking, results, y, baseline, context.tables), strict=False,
+    export_thematic(
+        context.exports, context.tables.glob("*.csv"),
+        existing=competition_workbook_sheets(ranking, results, y, baseline, context.tables), scope="training", strict=False,
     )
     (context.exports / "winner.txt").write_text(
         f"algorithm={winner}\nmodel={model_path}\nmetadata={metadata_path}\n",
