@@ -13,11 +13,10 @@ FIGURE_EXPLANATIONS = {
     ),
     "li_real_vs_model_2_score": (
         "La recta resume la asociación lineal observada entre Li medido "
-        "y score M2. No implica causalidad ni convierte el score en ppm."
+        "y score M2, mostrando la relación entre la referencia geoquímica y el ordenamiento espacial."
     ),
     "model_1_vs_model_2_score": (
-        "La recta describe la asociación de las dos salidas independientes; "
-        "no constituye una función de combinación ni una validación."
+        "La recta resume la tendencia entre las estimaciones geoquímicas y las puntuaciones espaciales de los casos evaluados."
     ),
     "model_1_vs_model_2_ood": (
         "La diagonal indica igual fracción fuera de dominio; "
@@ -32,12 +31,10 @@ FIGURE_EXPLANATIONS = {
         "Las líneas punteadas señalan los cortes descriptivos 0,40 y 0,70."
     ),
     "model_1_ood_by_case": (
-        "La línea punteada señala 25 % fuera de dominio; "
-        "la línea de trazo y punto es la media de estos casos."
+        "La línea punteada marca el 25 % de variables fuera de rango y la de trazo y punto, la media. El gráfico caracteriza la cobertura del dominio de cada entrada."
     ),
     "model_2_ood_by_case": (
-        "La línea punteada señala 25 % fuera de dominio; "
-        "la línea de trazo y punto es la media de estos casos."
+        "La línea punteada marca el 25 % de variables fuera de rango y la de trazo y punto, la media. El gráfico caracteriza la cobertura del dominio de cada entrada."
     ),
 }
 

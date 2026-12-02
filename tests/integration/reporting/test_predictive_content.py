@@ -74,7 +74,6 @@ def test_predictive_figures_and_references_use_only_prediction_evidence(tmp_path
     from PIL import Image
     from lithiumscope.reporting.sections.figures import predictive_figures
     from lithiumscope.reporting.document.references import build_references
-    from lithiumscope.reporting.sections.cases.predictive_cards import _case_text
     paths = []
     for stem in ("model_2_score_by_case", "li_real_vs_model_1", "research_georoc_andes"):
         path = tmp_path / f"{stem}.png"
@@ -94,12 +93,54 @@ def test_predictive_figures_and_references_use_only_prediction_evidence(tmp_path
     assert "datafiles/cases.csv" in references
     assert "Sentinel-2" in references and "LithiumScope" in references
     assert "Memoria" not in references and "Saud" not in references
-    row = pd.Series({"scientific_interpretation":
-        "El Modelo 2 asigna un score de prioridad exploratoria de 0.432. "
-        "La categor\u00eda descriptiva usa cortes fijos. "
-        "El entorno presenta evidencia intermedia y conviene interpretarla junto con antecedentes geoqu\u00edmicos y geol\u00f3gicos. "
-        "La referencia geoqu\u00edmica m\u00e1s cercana est\u00e1 distante; interpretar con cautela."})
-    interpretation = _case_text(row, model=2)
-    assert "antecedentes geoqu\u00edmicos y geol\u00f3gicos" in interpretation
-    assert "interpretar con cautela" in interpretation
-    assert "cortes fijos" not in interpretation
+
+
+def test_case_prose_uses_recorded_values_and_actual_decision():
+    from lithiumscope.reporting.sections.cases.predictive_cards import _case_paragraphs
+    one = pd.Series({"Li_icpms_predicted": 18.863, "applicability_warning": "OUT_OF_DOMAIN"})
+    two = pd.Series({"prospectivity_score": .432, "priority": "media",
+                     "geographic_weight": .25,
+                     "geographic_applicability_warning": "DISTANT_GEOGRAPHIC_REFERENCE"})
+    integrated = pd.Series({"concordance": "divergente_m2_alto"})
+    ranked = pd.DataFrame([{"case_id": "site-x", "_m1_position": 3, "_m1_valid": True, "_selected": True}])
+    decision = SimpleNamespace(ranked=ranked, winner_id="site-x", status="EXPLORATORY")
+    text = " ".join(_case_paragraphs(one, two, integrated, 19.703, decision, "site-x"))
+    for value in ("18.863", "19.703", "0.840", "0.432", "25%", "percentil 95", "posición 3", "prioridad exploratoria"):
+        assert value in text
+    assert "cautela" not in text
+    text = " ".join(_case_paragraphs(None, pd.Series({"prospectivity_score": float("nan")}),
+                                    None, None, decision, "absent"))
+    assert "abstención" in text and "prioridad exploratoria" not in text
+    one["applicability_warning"] = "INSUFFICIENT_COORDINATE_EVIDENCE"
+    text = " ".join(_case_paragraphs(one, two, integrated, 19.703, decision, "absent"))
+    assert "no utilizable" in text and "supera su umbral" not in text
+
+
+def test_conclusion_keeps_outcomes_distinct_and_technical_scope():
+    from lithiumscope.reporting.sections.predictive_notes import build_predictive_notes
+    from lithiumscope.reporting.sections.integrated_summary import retrospective_metrics
+    context = SimpleNamespace(
+        mode="demonstration",
+        model_1_metrics={"r2": .844, "mae": 1.947, "rmse": 2.905},
+        model_2_metrics={"roc_auc": .375, "precision": .2, "recall": 1., "tp": 2, "fp": 8, "tn": 0, "fn": 0},
+        decision=SimpleNamespace(winner_id="spectral", status="EXPLORATORY",
+                                 selected=pd.DataFrame({"case_id": ["chemical", "spectral"], "_m2_score": [.395, .432]}),
+                                 retrospective={"best_observed_in_top3": "chemical"}),
+        model_1_identity={}, model_2_identity={}, runtime={}, input_info={},
+        model_2_predictions=pd.DataFrame(), lithium_threshold_ppm=22.25,
+        model_2_classification_threshold=.309,
+        overlap_audit={"status": "independencia no verificada"},
+    )
+    story = build_predictive_notes(context, build_styles())
+    text = " ".join(p.getPlainText() for p in story)
+    for value in ("Conclusiones del análisis predictivo", "0.844", "1.947", "0.432",
+                  "spectral como prioridad exploratoria", "chemical ocupó el primer puesto",
+                  "independencia no verificada", "Nota técnica"):
+        assert value in text
+    assert "8 falsos positivos" in " ".join(retrospective_metrics(context))
+    context.model_1_metrics = {}
+    context.model_2_metrics = {}
+    context.decision.winner_id = None
+    context.decision.reason = "Empate espectral."
+    text = " ".join(p.getPlainText() for p in build_predictive_notes(context, build_styles()))
+    assert "Empate espectral." in text and "0.844" not in text and "seleccionó spectral" not in text

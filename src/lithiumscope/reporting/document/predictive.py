@@ -18,7 +18,7 @@ def build_predictive_document(context, styles):
     raw.extend(build_spatial(context, styles, include_preview=False, predictive=True))
     raw.extend([
         paragraph("Concordancia y divergencias", styles["LS_H2"]),
-        paragraph("Las estimaciones de concentración y las puntuaciones de prioridad describen evidencias distintas. Las gráficas comparan únicamente los casos de esta ejecución; una discrepancia no implica por sí sola un error.", styles["LS_Body"]),
+        paragraph("Las gráficas relacionan la concentración estimada con la prioridad espacial, mostrando los acuerdos y diferencias entre las dimensiones geoquímica y espectral de los casos evaluados.", styles["LS_Body"]),
     ])
     raw.extend(paragraph(text, styles["LS_Body"]) for text in predictive_associations(context))
     raw.extend(predictive_figures(context, "association"))

@@ -77,7 +77,7 @@ def predictive_paragraphs(context):
     """Interpret the current cases, not the development performance."""
     n1, n2, paired = map(len, (context.model_1_predictions, context.model_2_predictions, context.paired))
     yield (f"Se evaluaron {n1} casos con el M1 y {n2} con el M2; {paired} cuentan con ambas salidas. "
-           "La concentración estimada y la prioridad espacial se interpretan conjuntamente, sin confundir sus unidades ni su alcance.")
+           "La concentración estimada caracteriza la dimensión geoquímica y el score caracteriza la prioridad espacial.")
     stats = context.statistics
     scores, positives = stats.get("score_count"), stats.get("positive_count")
     counts = stats.get("concordance_counts", {})
@@ -85,7 +85,7 @@ def predictive_paragraphs(context):
     if scores is not None and positives is not None:
         text.append(f"El umbral operativo del M2 clasificó {positives} de {scores} puntuaciones válidas como positivas, independientemente de su categoría descriptiva.")
     if counts:
-        text.append(f"Se observaron {counts.get('concordante_alta', 0)} concordancias altas y {counts.get('concordante_baja', 0)} bajas, "
+        text.append(f"El análisis registró {counts.get('concordante_alta', 0)} casos de concordancia alta y {counts.get('concordante_baja', 0)} de concordancia baja, "
                     f"junto con {counts.get('divergente_m1_alto', 0)} divergencias con M1 alto y {counts.get('divergente_m2_alto', 0)} con M2 alto.")
         top = context.concordance
         if {"case_id", "concordance"} <= set(top.columns):
@@ -100,13 +100,13 @@ def predictive_paragraphs(context):
             values = frame["applicability_warning"].dropna().astype(str).str.upper()
             warnings.append(f"{label}: {int(values.ne('OK').sum())} de {len(values)} casos con diagnóstico distinto de OK")
     if warnings:
-        yield "La aplicabilidad condiciona la interpretación (" + "; ".join(warnings) + "). Las fichas conservan los diagnósticos individuales."
+        yield "Diagnóstico de aplicabilidad (" + "; ".join(warnings) + "). Los gráficos y las fichas detallan la cobertura del dominio de cada caso."
 
 
 def retrospective_metrics(context):
     """Only metrics supported by this execution and its reference observations."""
     yield ("Cuando existen mediciones o etiquetas de referencia, se comparan con las predicciones ya obtenidas. "
-           "Estas métricas describen exclusivamente el conjunto evaluado; no certifican una validación independiente.")
+           "Los indicadores cuantifican la correspondencia de las predicciones con las referencias de esta ejecución.")
     for label, metrics, keys in (
         ("M1", context.model_1_metrics, (("rmse", "RMSE", " ppm"), ("mae", "MAE", " ppm"), ("r2", "R²", ""))),
         ("M2", context.model_2_metrics, (("roc_auc", "ROC-AUC", ""), ("average_precision", "precisión promedio", ""),
@@ -116,7 +116,14 @@ def retrospective_metrics(context):
                   if key in metrics and number(metrics[key]) != "N/D"]
         if values:
             reference = "con concentraciones de referencia" if label == "M1" else "con etiquetas derivadas del umbral experimental"
-            yield f"En los casos {reference}, {label} obtuvo " + ", ".join(values) + "."
+            text = f"En los casos {reference}, {label} obtuvo " + ", ".join(values) + "."
+            if label == "M1" and number(metrics.get("mae")) != "N/D":
+                text += " El MAE resume la magnitud media de las diferencias en ppm."
+            if label == "M2" and all(number(metrics.get(k), 0) != "N/D" for k in ("tp", "fp", "tn", "fn")):
+                text += (f" La clasificación registró {number(metrics['tp'], 0)} verdaderos positivos, "
+                         f"{number(metrics['fp'], 0)} falsos positivos, {number(metrics['tn'], 0)} verdaderos negativos "
+                         f"y {number(metrics['fn'], 0)} falsos negativos.")
+            yield text
 
 def predictive_associations(context):
     correlations = context.correlations
@@ -129,4 +136,4 @@ def predictive_associations(context):
         if name not in labels or pearson == "N/D" or spearman == "N/D":
             continue
         yield (f"{name}: Pearson {pearson} y Spearman {spearman}, "
-               f"en {row['n']} casos. La asociaci\u00f3n es descriptiva y no establece causalidad.")
+               f"en {row['n']} casos. Los coeficientes resumen la dirección y magnitud de la asociación observada.")

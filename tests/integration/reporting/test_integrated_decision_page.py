@@ -130,7 +130,7 @@ def test_rendered_decision_is_dynamic_in_its_own_section(tmp_path):
     third = render(exploratory, tmp_path / "exploratory.pdf")
     assert "Etapa 2 - Comparación espectral" in third
     assert "El caso site-8 obtuvo la prioridad exploratoria" in third
-    assert "solo site-3 cumple las condiciones de aplicabilidad del M2" in third
+    assert "site-3 es el único candidato con diagnóstico M2 aplicable" in third
 
     unavailable = _cases()
     unavailable["model_1_applicability_warning"] = "INSUFFICIENT_INPUT"

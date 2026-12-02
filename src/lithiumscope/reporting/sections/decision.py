@@ -44,8 +44,8 @@ def _candidate_description(decision):
         text += f" Sin ganador justificable. {decision.reason}"
     applicable = decision.selected[decision.selected["_m2_ok"]]
     if decision.status == "EXPLORATORY" and len(applicable) == 1:
-        text += f" Esta selección es exploratoria, pues solo {applicable.iloc[0].case_id} cumple las condiciones de aplicabilidad del M2."
-    return text + " El score emplea los descriptores espectrales, no solo el RGB."
+        text += f" {applicable.iloc[0].case_id} es el único candidato con diagnóstico M2 aplicable; la prioridad se ordenó mediante los scores válidos."
+    return text + " Las vistas RGB contextualizan los descriptores espectrales empleados en la comparación."
 
 
 def _image_cards(decision, styles, previews, *, compact=False):
@@ -97,7 +97,7 @@ def ranking_table(decision, ranked, *, summary=False):
             result,
         ])
     return table(
-        rows, title=("Candidatos preseleccionados" if summary else "Clasificaci\u00f3n geoqu\u00edmica completa"), explanation='Las posiciones y cotas reflejan la regla del M1; el resultado conserva la clasificación de aplicabilidad y distingue la selección exploratoria.', widths=[
+        rows, title=("Candidatos preseleccionados" if summary else "Clasificaci\u00f3n geoqu\u00edmica completa"), explanation='Las posiciones y cotas ordenan las estimaciones del M1; el score M2 y el resultado identifican la prioridad y su aplicabilidad.', widths=[
             2.7 * cm, 2.7 * cm, 3.1 * cm, 2.3 * cm, 2.8 * cm, 3.0 * cm
         ], font_size=7.0,
     )
@@ -156,17 +156,16 @@ def build_decision_summary(context, styles):
     heading = "Decisión integrada: de candidatos a una prioridad"
     story = [paragraph(heading, styles["LS_H1"]),
              paragraph(f"De los {count} casos emparejados, el M1 establece la preselección y el M2 "
-                       "examina la prioridad relativa. Las predicciones ya calculadas se conservan; "
-                       "el litio observado no participa en la decisión.", styles["LS_Body"]),
+                       "ordena los candidatos por prioridad relativa. El litio observado se reserva para el contraste retrospectivo.", styles["LS_Body"]),
              paragraph("Etapa 1 - Preselección por Modelo 1", styles["LS_H2"]),
-             paragraph(f"Regla M1: {decision.m1_rule}. Se distingue la aplicabilidad de las estimaciones exploratorias.",
+             paragraph(f"Regla M1: {decision.m1_rule}. La regla considera la aplicabilidad de las estimaciones.",
                        styles["LS_Body"])]
     required = {"case_id", "_m1_ppm", "_m1_rank_score", "_m1_position", "_m2_score", "_m1_ok"}
     if decision.selected.empty or not required <= set(decision.selected.columns):
         return story + [paragraph("Etapa 2 - Comparación espectral", styles["LS_H2"]),
                         paragraph(decision.reason or "Sin casos comparables.", styles["LS_Body"])]
     grid = ranking_table(decision, decision.selected, summary=True)
-    grid.academic_explanation = "Se conserva el orden de preselección; la clasificación completa se presenta a continuación."
+    grid.academic_explanation = "Las cotas de concentración ordenan los candidatos cuando están disponibles; la clasificación completa se presenta a continuación."
     story.append(grid)
     story.append(paragraph("Etapa 2 - Comparación espectral", styles["LS_H2"]))
     story.append(paragraph(f"Regla M2: {decision.m2_rule}.", styles["LS_Body"]))
@@ -191,9 +190,7 @@ def retrospective_paragraph(decision, styles):
             text += "La prioridad asignada mediante M2 coincidi\u00f3 con el caso de mayor concentraci\u00f3n observada. "
         else:
             text += "La prioridad asignada mediante M2 no coincidi\u00f3 con el caso de mayor concentraci\u00f3n observada. "
-        text += ("Este contraste no permite atribuir una mejora al M2 sin evaluar ambos m\u00e9todos "
-                 "en m\u00e1s conjuntos independientes. La independencia geogr\u00e1fica de la "
-                 "demostraci\u00f3n no est\u00e1 certificada.")
+        text += " El contraste describe el ordenamiento obtenido en esta ejecución."
         return paragraph(text, styles["LS_Body"])
 
 
@@ -202,8 +199,7 @@ def build_decision_details(context, styles, *, include_retrospective=True):
     decision = context.decision
     required = {"case_id", "_m1_ppm", "_m1_rank_score", "_m1_position", "_m2_score", "_m1_ok"}
     story = [paragraph(("Clasificación completa y comprobación retrospectiva" if include_retrospective else "Clasificación completa de los casos"), styles["LS_H1"]),
-             paragraph("Se conserva el orden de todos los casos, incluidos los que no avanzaron a la comparación espectral. "
-                       "El contraste con el litio observado se realiza después de seleccionar la prioridad y no modifica el resultado.",
+             paragraph("La clasificación presenta el orden geoquímico de todos los casos y sus puntuaciones espaciales. Los primeros puestos concentran la preselección para la segunda etapa.",
                        styles["LS_Body"])]
     if not decision.ranked.empty and required <= set(decision.ranked.columns):
         story.append(ranking_table(decision, decision.ranked))

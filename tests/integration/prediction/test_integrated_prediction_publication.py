@@ -129,7 +129,7 @@ def test_integrated_prediction_writes_real_report_and_workbook(monkeypatch, tmp_
     assert json.loads((result.session.root / "joint/publication_status.json").read_text())["state"] == "complete"
     if mode == "demonstration":
         assert model_calls == [("model_1", "training_m1"), ("model_2", "training_m2")]
-        assert "experimental" in manifest["title"]
+        assert manifest["title"] == "LithiumScope - Demostración de predicción integrada"
         assert (result.session.root / "joint/model_selection_evidence.json").is_file()
     else:
         assert model_calls == [("model_1", None), ("model_2", None)]

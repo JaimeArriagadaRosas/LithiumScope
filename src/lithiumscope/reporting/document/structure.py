@@ -10,6 +10,7 @@ from lithiumscope.reporting.rendering.primitives import paragraph
 from lithiumscope.reporting.rendering.styles import LINE
 
 INTRODUCTIONS = {
+    "Análisis espacial y predictivo": "El análisis reúne la distribución geográfica, las estimaciones de concentración y las puntuaciones espaciales para caracterizar los sectores evaluados.",
     "Trazabilidad y procedencia": "Los resultados de la demostraci\u00f3n dependen de las versiones concretas de los modelos y de las entradas disponibles. Los identificadores, hashes y diagn\u00f3sticos permiten separar los resultados de esta ejecuci\u00f3n de los de otros entrenamientos y comprobar qu\u00e9 informaci\u00f3n se utiliz\u00f3 realmente.",
     "Anexos": "La evidencia complementaria permite examinar la selecci\u00f3n cient\u00edfica de los modelos, las representaciones gr\u00e1ficas y los resultados individuales. Las m\u00e9tricas de entrenamiento se mantienen diferenciadas de las predicciones de la demostraci\u00f3n; sus poblaciones y protocolos pueden ser distintos.",
 

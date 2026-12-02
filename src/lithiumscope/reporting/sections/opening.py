@@ -16,7 +16,7 @@ def build_opening(context, styles):
              "mientras que el Modelo 2 analiza la evidencia espectral y, cuando corresponde, geográfica")
     if context.mode == "demonstration" or getattr(context, "model_2_identity", {}).get("bands"):
         text += " a partir de imágenes Sentinel-2 (European Space Agency, s. f.)"
-    text += ". Ambas salidas se interpretan conjuntamente después de la inferencia, sin intercambiar predicciones entre modelos."
+    text += ". Ambas salidas se interpretan conjuntamente después de la inferencia para caracterizar y priorizar los sectores evaluados."
     story = [
         paragraph("Casos de evaluación y contexto espacial", styles["LS_H1"]),
         paragraph(text, styles["LS_Body"]),
@@ -27,8 +27,7 @@ def build_opening(context, styles):
         image.academic_figure = (
             "Parches satelitales de los casos evaluados",
             "Cada recuadro identifica una entrada disponible. La vista RGB ayuda a reconocer "
-            "el entorno espacial, pero no reproduce todas las bandas ni los descriptores utilizados "
-            "por el modelo. La ausencia de un parche no equivale a un valor de prospectividad bajo.",
+            "el entorno espacial y complementa el análisis multibanda empleado por el modelo. Los recuadros sin imagen identifican entradas no disponibles.",
             "Elaboración propia a partir de las imágenes Sentinel-2 de la ejecución.",
         )
         story.append(image)
@@ -38,11 +37,10 @@ def build_opening(context, styles):
             rows = [["Caso", "Caso"]]
             rows.extend([ids[i], ids[i+1] if i+1<len(ids) else ""] for i in range(0,len(ids),2))
             story.append(table(rows, widths=[8*cm,8*cm], title="Identidades de los casos evaluados",
-                               explanation="No se dispone de una vista RGB conjunta; se conservan las identidades sin inventar imágenes."))
+                               explanation="Las identidades vinculan los casos con sus resultados predictivos."))
         else:
             story.append(paragraph("No hay casos emparejados ni una vista satelital disponible.",styles["LS_Body"]))
     story.append(paragraph(
-        "La evaluación permite estudiar la concordancia y las diferencias entre las dos salidas. "
-        "La prioridad exploratoria que se presenta a continuación no acredita por sí sola un yacimiento "
-        "ni sustituye la comprobación geológica y de laboratorio.", styles["LS_Body"]))
+        "La lectura conjunta permite comparar las concentraciones estimadas con los patrones espaciales y "
+        "espectrales, identificar sectores de interés y orientar la planificación de nuevos muestreos.", styles["LS_Body"]))
     return story

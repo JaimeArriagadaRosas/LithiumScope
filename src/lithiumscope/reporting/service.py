@@ -8,9 +8,7 @@ from lithiumscope.reporting.context import ReportContext
 def report_title(mode: str, *identities: dict) -> str:
     if mode != "demonstration":
         return "LithiumScope - Predicción completa"
-    if any(identity.get("selection") == "experimental_demonstration" for identity in identities):
-        return "LithiumScope - Demostración integrada experimental"
-    return "LithiumScope - Demostración integrada automática"
+    return "LithiumScope - Demostración de predicción integrada"
 
 
 def write_pdf_report(

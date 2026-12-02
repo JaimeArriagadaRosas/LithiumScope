@@ -131,8 +131,9 @@ def test_pdf_report_is_generated_with_case_sections(tmp_path: Path):
     if importlib.util.find_spec("pypdf"):
         from pypdf import PdfReader
         text = " ".join(" ".join(page.extract_text() for page in PdfReader(str(destination)).pages).split())
-        assert "case_a" in text and "Interpretacion M1." in text and "Interpretacion M2." in text
-        assert "Lectura integrada." in text
+        assert "case_a" in text and "8.000 ppm" in text and "0.175" in text
+        assert "17.000 ppm" in text and "OUT_OF_DOMAIN" in text
+        assert "Conclusiones del análisis predictivo" in text
         assert "Anexo cient" not in text and "Competencia de alternativas" not in text
         assert "Memoria acad" not in text and "Validacion de entrenamiento" not in text
         assert "github.com/JaimeArriagadaRosas/LithiumScope" in text
