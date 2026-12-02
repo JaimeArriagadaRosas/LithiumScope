@@ -26,7 +26,7 @@ def build_styles():
         styles.add(ParagraphStyle(f"LS_H{level}", parent=body, fontName=NAMES[1],
                                   alignment=TA_LEFT, leftIndent=(level-1)*TAB, keepWithNext=True))
     styles.add(ParagraphStyle("LS_Caption", parent=body, fontSize=9, leading=13.5, alignment=TA_CENTER))
-    styles.add(ParagraphStyle("LS_Reference", parent=body, leading=24, leftIndent=TAB, firstLineIndent=-TAB))
+    styles.add(ParagraphStyle("LS_Reference", parent=body, leading=24, alignment=TA_LEFT, leftIndent=TAB, firstLineIndent=-TAB))
     return styles
 
 

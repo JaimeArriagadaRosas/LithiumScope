@@ -1,38 +1,80 @@
-"""Bibliography of the prediction inputs and the project itself."""
+"""Render APA 7 references from the recorded input and model identities."""
 import re
+from urllib.parse import quote
 
-from lithiumscope.reporting.rendering.primitives import paragraph
+from reportlab.lib.enums import TA_CENTER
+from reportlab.lib.styles import ParagraphStyle
+
+from lithiumscope.reporting.document.source_catalog import CATALOG, Reference, training_references
+from lithiumscope.reporting.rendering.primitives import AcademicParagraph, paragraph
 
 
-def build_references(context, styles):
-    result = [paragraph("Referencias bibliográficas", styles["LS_H1"]),
-              paragraph("Se identifican las fuentes de los datos y del software utilizados en la predicción. Las tablas y figuras de elaboración propia indican su procedencia en cada bloque.", styles["LS_Body"])]
-    entries = []
-    source = (context.input_info or {}).get("demonstration", context.input_info or {})
+def _inputs(context):
+    info = context.input_info or {}
+    return info.get("demonstration", info)
+
+
+def _repository_reference(source):
     repository = source.get("source_repository")
-    name = source.get("source_name")
-    if isinstance(repository, str) and re.fullmatch(r"[\w.-]+/[\w.-]+", repository):
-        owner, project = repository.split("/")
-        commit = source.get("source_commit")
-        link = f"https://github.com/{repository}"
-        if isinstance(commit, str) and re.fullmatch(r"[0-9a-f]{40}", commit):
-            link = f"{link}/tree/{commit}"
-        title = "Andes paleoelevation" if repository == "siwill22/andes_paleoelevation" else project
-        entry = f"{owner}. (s. f.). {title} [Repositorio de datos]. GitHub. {link}"
-        if name:
-            entry += f". Fuente identificada en la ejecución: {name}."
-        if source.get("source_path"):
-            entry += f" Archivo de origen: {source['source_path']}."
-        entries.append(entry)
-    elif name:
-        entries.append(f"{name}. [Fuente de datos identificada en la ejecución; referencia bibliográfica completa no registrada].")
+    if not isinstance(repository, str) or not re.fullmatch(r"[\w.-]+/[\w.-]+", repository):
+        return None
+    owner, project = repository.split("/")
+    link = f"https://github.com/{repository}"
+    commit = source.get("source_commit")
+    path = source.get("source_path")
+    if isinstance(commit, str) and re.fullmatch(r"[0-9a-f]{40}", commit):
+        link = f"{link}/blob/{commit}/{quote(path, safe='/')}" if isinstance(path, str) and path else f"{link}/tree/{commit}"
+    title = path if isinstance(path, str) and path else project
+    return Reference(owner, "s. f.", title, link, "Conjunto de datos", "GitHub")
+
+
+def collect_references(context):
+    entries = []
+    source = _inputs(context)
+    mirror = _repository_reference(source)
+    if mirror:
+        entries.append(mirror)
+    if (source.get("source_repository") == "siwill22/andes_paleoelevation"
+            and str(source.get("source_name", "")).startswith("Castro et al. 2021")):
+        entries.append(CATALOG["castro_article"])
+    for group in ("model_1", "model_2"):
+        entries.extend(training_references(group, getattr(context, f"{group}_identity", {})))
     if context.model_2_identity.get("bands") or "sentinel_scene_id" in context.model_2_predictions.columns:
-        entries.append("European Space Agency. (s. f.). Sentinel-2. "
-                       "https://www.esa.int/Applications/Observing_the_Earth/Copernicus/Sentinel-2")
+        entries.extend((CATALOG["sentinel2"], CATALOG["earth_search"]))
     link = "https://github.com/JaimeArriagadaRosas/LithiumScope"
     commit = context.runtime.get("git_commit")
     if isinstance(commit, str) and re.fullmatch(r"[0-9a-f]{40}", commit):
         link = f"{link}/tree/{commit}"
-    entries.append(f"LithiumScope. (s. f.). LithiumScope [Software y repositorio de código]. GitHub. {link}")
-    result.extend(paragraph(entry, styles["LS_Reference"]) for entry in sorted(entries, key=str.casefold))
+    entries.append(Reference("Arriagada Rosas, J.", "s. f.", "LithiumScope", link, "Software", "GitHub", short_author="Arriagada Rosas"))
+    return sorted(set(entries), key=lambda item: (item.author.casefold(), item.year, item.title.casefold()))
+
+
+def training_source_paragraphs(context):
+    for group, label in (("model_1", "M1"), ("model_2", "M2")):
+        identity = getattr(context, f"{group}_identity", {})
+        if not identity:
+            continue
+        refs = training_references(group, identity)
+        if refs:
+            citations = "; ".join(ref.citation() for ref in sorted(refs, key=lambda ref: ref.author.casefold()))
+            yield f"El entrenamiento de {label} utiliz\u00f3 las fuentes de datos identificadas ({citations})."
+        else:
+            yield f"La procedencia bibliográfica del dataset de entrenamiento de {label} no consta en la identidad registrada."
+    source = _inputs(context)
+    if (source.get("source_repository") == "siwill22/andes_paleoelevation"
+            and str(source.get("source_name", "")).startswith("Castro et al. 2021")):
+        yield "Los casos de evaluación derivan de Castro et al. (2021), mediante la copia versionada de Andes paleoelevation (siwill22, s. f.)."
+    elif (mirror := _repository_reference(source)):
+        yield f"Los datos de entrada proceden del repositorio identificado ({mirror.citation()})."
+    if context.model_2_identity.get("bands") or "sentinel_scene_id" in context.model_2_predictions.columns:
+        yield "La fuente de imágenes es Sentinel-2 (European Space Agency, s. f.), con acceso al catálogo Earth Search (Element 84, s. f.)."
+    yield "Las predicciones y el informe se producen con el software LithiumScope (Arriagada Rosas, s. f.)."
+
+
+def build_references(context, styles):
+    heading_style = ParagraphStyle("LS_H1", parent=styles["LS_H1"], alignment=TA_CENTER)
+    result = [paragraph("Referencias bibliográficas", heading_style)]
+    # Reference entries use their own escaped markup; the prose punctuation
+    # normalizer must never modify bibliographic titles or author-date syntax.
+    result.extend(AcademicParagraph(ref.markup(), styles["LS_Reference"]) for ref in collect_references(context))
     return result

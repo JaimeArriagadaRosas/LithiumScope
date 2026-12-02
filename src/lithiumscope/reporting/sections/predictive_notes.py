@@ -1,4 +1,5 @@
 """Common limitations and concise provenance of the inference run."""
+from lithiumscope.reporting.document.references import training_source_paragraphs
 from lithiumscope.reporting.rendering.formatting import number
 from lithiumscope.reporting.rendering.primitives import paragraph
 
@@ -33,5 +34,6 @@ def build_predictive_notes(context, styles):
     result.append(paragraph("Modelos utilizados: " + "; ".join(identities) + "." if identities else "No se dispone de identificadores de modelos.", body))
     commit = context.runtime.get("git_commit")
     if commit:
-        result.append(paragraph(f"Revisión del software (LithiumScope, s. f.): {commit}. Los hashes, configuraciones y registros completos se conservan en el manifiesto de predicción y la evidencia científica correspondiente.", body))
+        result.append(paragraph(f"Revisión del software: {commit}. Los hashes, configuraciones y registros completos se conservan en el manifiesto de predicción y la evidencia científica correspondiente.", body))
+    result.extend(paragraph(text, body) for text in training_source_paragraphs(context))
     return result

@@ -5,6 +5,7 @@ import re
 from reportlab.platypus import Image, KeepTogether, PageBreak, Paragraph, Spacer, Table
 
 from lithiumscope.reporting.document.numbering import Numbering
+from lithiumscope.reporting.document.evidence_pagination import keep_evidence_openings
 from lithiumscope.reporting.rendering.primitives import paragraph
 from lithiumscope.reporting.rendering.styles import LINE
 
@@ -109,7 +110,7 @@ def compose(items, styles):
                 elif level>1:
                     out.append(Spacer(1,LINE))
                 identifier = counter.heading(level)
-                head = paragraph(f"{identifier}. {title}",styles[name])
+                head = paragraph(f"{identifier}. {title}",item.style)
                 intro = None if prose(nxt) else paragraph(introductory(title,nxt),styles["LS_Body"])
                 out.append(head)
                 if intro is not None:
@@ -119,7 +120,7 @@ def compose(items, styles):
             out.extend(numbered_block(item,counter,styles))
         else:
             out.append(item)
-    return out
+    return keep_evidence_openings(out)
 
 
 def subsections(items, styles):

@@ -164,6 +164,8 @@ def load_model_with_identity(model_group: str, *, candidate_run_id: str | None =
         "candidate_status": candidate_status,
         "release_promoted_by_demonstration": False,
     }
+    if isinstance(metadata.get("training_source_keys"), list):
+        identity["training_source_keys"] = list(metadata["training_source_keys"])
     if model_group == "model_2":
         bands = bundle.get("bands") or bundle.get("band_names") or (bundle.get("patch_input_contract") or {}).get("bands")
         identity["bands"] = list(bands) if isinstance(bands, (list, tuple)) else None

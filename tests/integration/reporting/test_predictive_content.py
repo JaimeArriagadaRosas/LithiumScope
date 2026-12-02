@@ -90,7 +90,8 @@ def test_predictive_figures_and_references_use_only_prediction_evidence(tmp_path
     selected = list(predictive_figures(context, "association")) + list(predictive_figures(context, "retrospective"))
     assert [Path(image.filename).stem for image in selected] == ["model_2_score_by_case", "li_real_vs_model_1"]
     references = " ".join(item.getPlainText() for item in build_references(context, build_styles()))
-    assert "Castro et al. 2021" in references and "datafiles/cases.csv" in references
+    assert "Castro, A." in references and "10.1130/GES02338.1" in references
+    assert "datafiles/cases.csv" in references
     assert "Sentinel-2" in references and "LithiumScope" in references
     assert "Memoria" not in references and "Saud" not in references
     row = pd.Series({"scientific_interpretation":
