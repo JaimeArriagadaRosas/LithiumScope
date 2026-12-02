@@ -1,6 +1,6 @@
 r"""Auditoría reproducible de fuentes externas sin modificar el entrenamiento M2.
 
-Uso: python scripts/scientific/model_1/external_lithium_evidence_audit.py --dataset-root D:\...\2026-11-12
+Uso: python scripts/scientific/model_1/external_lithium_evidence_audit.py --dataset-root <directorio-de-datos>
 No descarga datos ni autoriza etiquetas para entrenamiento.
 """
 from __future__ import annotations

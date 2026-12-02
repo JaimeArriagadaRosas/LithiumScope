@@ -232,7 +232,7 @@ requieren decisión explícita posterior; M2 permanece congelado.
 4. Registrar por fase commits, código, tests, comando CMD local exacto,
    outputs, hashes, resultados y decisión. Diferenciar implementado de validado.
    Actualizar README/state al cerrar cada fase; conservar historial negativo.
-5. Usuario ejecuta localmente en D:\Documentos\MDL\Informatico\Apredizaje\LithiumScope.
+5. Usuario ejecuta localmente en LithiumScope (clon local).
    No usar conexión remota sin autorización actual; no afirmar ejecución local
    desde GitHub. No publicar datasets/evidencias privadas. Mantener M2 intacto.
 6. No hay comando pendiente ahora: el siguiente trabajo es auditoría documental

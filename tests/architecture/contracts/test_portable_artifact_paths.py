@@ -59,8 +59,7 @@ def test_dynamic_paths_urls_and_ambiguous_references():
         '# Example: D:/synthetic/example\n'
     )
     rows = scan_text("src/example.py", source)
-    assert all(row["severity"] == "warning" for row in rows)
-    assert {row["line"] for row in rows} == {4, 5, 6}
+    assert {row["line"]: row["severity"] for row in rows} == {5: "warning", 6: "warning"}
     assert scan_text("config/app.yaml", "path: results/model_1\nurl: https://example.org/foo") == []
 
 
@@ -93,8 +92,10 @@ def test_tracked_portability_report_covers_scopes_and_does_not_touch_files(tmp_p
     assert report["coverage"]["binary"] == 1
     assert {row["path"] for row in report["findings"] if row["severity"] == "error"} == {
         "src/example.py", "scripts/example.ps1", "config/app.yaml"}
-    assert {row["scope"] for row in report["findings"] if row["severity"] == "warning"} == {
-        "test_review", "documentation", "historical_or_data", "pattern_review"}
+    assert {row["scope"] for row in report["findings"] if row["severity"] == "warning"} == {"documentation"}
+    assert {row["scope"] for row in report["findings"] if row["severity"] == "info"} == {
+        "test_review", "historical_or_data", "pattern_review"}
+    assert report["informational"] == 3 and report["warnings"] == 1
     assert "private/operational.csv" not in json.dumps(report)
     assert all((tmp_path / name).read_text(encoding="utf-8") == content for name, content in files.items())
 

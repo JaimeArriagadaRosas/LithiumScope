@@ -172,7 +172,7 @@ def compile_report(root: Path) -> Path:
         lines.extend([
             "",
             "## Verificación adicional de la validación histórica",
-            f"Se localizaron predicciones OOF originales de {evidence['training_run_id']} en D:/Descargas/LithiumScope.",
+            f"Se localizaron predicciones OOF originales de {evidence['training_run_id']} en los registros recuperados del entrenamiento histórico.",
             "Hash de datos, etiquetas q75 y tamaño de folds contrastados con el release activo.",
             "Partición reconstruida de 66 grupos en 5 folds: ningún solapamiento entre entrenamiento y evaluación.",
             "Medias por fold CatBoost: ROC-AUC 0.573398; Average Precision 0.308807; Balanced Accuracy 0.498309.",

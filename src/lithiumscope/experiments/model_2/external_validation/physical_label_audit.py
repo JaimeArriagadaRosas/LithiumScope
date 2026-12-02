@@ -57,7 +57,7 @@ def run(root:Path,out:Path)->dict:
     georoc=georoc_links(contract.iloc[706:].copy(),screen,bibliography,queue)
     quality=[]
     for i,item in contract.iterrows():
-        if i%125==0: print("PATCH",i,"/783",flush=True)
+        if i%125==0: print("PATCH",f"{i}/783",flush=True)
         metrics=patch_quality(item)
         quality.append({"manifest_index":i,"sample_id":str(item.sample_id),**metrics})
     quality=pd.DataFrame(quality)

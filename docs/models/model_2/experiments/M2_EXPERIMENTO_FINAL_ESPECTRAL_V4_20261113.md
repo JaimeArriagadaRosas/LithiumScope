@@ -60,23 +60,23 @@ set "PYTHONIOENCODING=utf-8"
 
 Primero adquirir todas las nuevas bandas para las 706 originales. El proceso es reanudable desde caché. Si quedan fallos de descarga o QA, no entrenar:
 ```cmd
-"D:\Librerias\Python312\python.exe" -m scripts.scientific.m2_rededge_v4_build --cohort 706
+python -m scripts.scientific.m2_rededge_v4_build --cohort 706
 ```
 
 Solo cuando cohort_706/build_status.json indique complete:
 ```cmd
-"D:\Librerias\Python312\python.exe" -m scripts.scientific.m2_rededge_v4_competition --cohort 706
-"D:\Librerias\Python312\python.exe" -m scripts.scientific.m2_v4_document_result --phase fixed
-"D:\Librerias\Python312\python.exe" -m scripts.scientific.m2_rededge_v4_nested --cohort 706
-"D:\Librerias\Python312\python.exe" -m scripts.scientific.m2_v4_document_result --phase nested
+python -m scripts.scientific.m2_rededge_v4_competition --cohort 706
+python -m scripts.scientific.m2_v4_document_result --phase fixed
+python -m scripts.scientific.m2_rededge_v4_nested --cohort 706
+python -m scripts.scientific.m2_v4_document_result --phase nested
 ```
 
 Para los sitios reales nuevos, fuera del menú (la prueba de su efecto requiere al menos diez aceptados y el E1 terminado):
 ```cmd
-"D:\Librerias\Python312\python.exe" -m scripts.scientific.m2_v4_new_sites
-"D:\Librerias\Python312\python.exe" -m scripts.scientific.m2_v4_new_sites --fetch 5
-"D:\Librerias\Python312\python.exe" -m scripts.scientific.m2_v4_new_site_effect --min-new 10 --buffer-km 5
-"D:\Librerias\Python312\python.exe" -m scripts.scientific.m2_v4_document_result --phase new_sites
+python -m scripts.scientific.m2_v4_new_sites
+python -m scripts.scientific.m2_v4_new_sites --fetch 5
+python -m scripts.scientific.m2_v4_new_site_effect --min-new 10 --buffer-km 5
+python -m scripts.scientific.m2_v4_document_result --phase new_sites
 ```
 
 Todos los temporales, descargas, matrices, documentos de resultados y cachés quedan en el disco D. Los resultados y checkpoints de E1/E2/E3 se guardan en results/scientific_simulations/m2_rededge_v4_20261113.

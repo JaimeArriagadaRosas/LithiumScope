@@ -194,8 +194,7 @@ def download_release_asset(
     parsed=urlsplit(release.asset_url)
     if parsed.scheme!="https" or parsed.hostname!="github.com" or parsed.username or parsed.password:
         raise ValueError("URL de descarga no pertenece a GitHub HTTPS")
-    expected_path=f"/{cfg['repository']}/releases/download/"
-    if not parsed.path.startswith(expected_path):
+    if not parsed.path.startswith(f"/{cfg['repository']}/releases/download/"):
         raise ValueError("El asset no pertenece al repositorio configurado")
     def transfer():
         with requests.get(release.asset_url,headers={"User-Agent":"LithiumScope"},

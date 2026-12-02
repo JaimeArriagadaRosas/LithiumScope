@@ -19,7 +19,7 @@ El trabajador busca una escena de 2025 por coordenada, verifica su capa SCL y ob
 El proceso es **reanundable**; si se interrumpe, repetir:
 
 ```powershell
-Set-Location "D:\Documentos\MDL\Informatico\Apredizaje\LithiumScope-Scientific-Lab"
+# Ejecutar desde la raiz del clon cientifico
 $env:PYTHONPATH="$PWD\src"
 python -u -m lithiumscope.experiments.georoc.background_georoc_exploratory
 ```

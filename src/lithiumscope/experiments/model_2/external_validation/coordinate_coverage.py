@@ -154,7 +154,7 @@ def run_candidate_audit(
         "GEOROC_coordinate_precision_caution":"Extent is a source bounding-box proxy. A zero-width extent DOES NOT certify the published coordinate accuracy or sampling site.",
         "imagery_status":"No Sentinel-2 scenes fetched for candidate GEOROC points in this audit",
         "extra_M2_sample_count_is_only_potential":"Requires valid site provenance, source metadata, new Sentinel patches, domain-shift tests, common target definition.",
-        "source_selector_issue":"M2 sample_source currently selects Longitude (X)/Latitude (Y) if columns exist, even when NULL for GEOROC rows; it ignores per-row Longitude/Latitude.",
+        "source_selector_issue":"M2 sample_source currently selects Longitude (X) and Latitude (Y) if columns exist, even when NULL for GEOROC rows; it ignores per-row Longitude and Latitude.",
         "sample_id_issue":"M2 sample_source prefers Sample and would generate synthetic sample_N IDs for GEOROC unless coalescing source_sample per row.",
     }
     (out/"m2_georoc_candidate_suitability.json").write_text(

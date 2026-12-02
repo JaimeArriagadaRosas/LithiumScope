@@ -8,9 +8,9 @@ El ensayo canónico del 12-11-2026 comparó Random Forest clásico y regularizad
 
 La prioridad de esta campaña es encontrar **mediciones de litio verificables, sitios independientes y una mejor distribución geográfica**, no agregar indiscriminadamente bandas, imágenes repetidas o muestras de materiales incompatibles.
 
-## 2. Material adquirido (exclusivamente disco D)
+## 2. Material adquirido (almacenamiento externo)
 
-Raíz: `D:\Documentos\MDL\Informatico\Apredizaje\LithiumScope-Datasets-Externos\2026-11-12`.
+Raíz de datos: `<directorio-datos-externos>/2026-11-12`. Sustituir el marcador por la ubicación real de los datos en el equipo.
 
 | Fuente y archivo | Casos | Material | Estado |
 |---|---:|---|---|
@@ -56,7 +56,7 @@ Salidas externas:
 
 El script falla si hay fuentes vacías, faltantes, reportes de ArcGIS truncados, errores API o cifras de población distintas de las verificadas; no modifica fuentes ni artefactos de entrenamiento. Ejecutar desde la raíz del clon:
 
-    & 'D:\Librerias\Python312\python.exe' scripts\external_lithium_evidence_audit.py --dataset-root 'D:\Documentos\MDL\Informatico\Apredizaje\LithiumScope-Datasets-Externos\2026-11-12' --training-manifest 'data\processed\model_2\vnext_expanded\training_manifest.csv'
+    & python scripts\external_lithium_evidence_audit.py --dataset-root '<directorio-datos-externos>/2026-11-12' --training-manifest 'data\processed\model_2\vnext_expanded\training_manifest.csv'
 
 ## 5. Decisión y acciones siguientes
 

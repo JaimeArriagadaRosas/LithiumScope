@@ -64,7 +64,7 @@ Salidas experimentales, deliberadamente **sin seguimiento Git**:
 Comando CMD desde la raíz del clon:
 
     set "PYTHONPATH=%CD%\src"
-    "D:\Librerias\Python312\python.exe" -m lithiumscope.model_2.methodology.spectral_overfit_pilot --root "%CD%" --output "%CD%\results\scientific_simulations\m2_spectral_overfit_20261112" --bootstrap 200
+    python -m lithiumscope.model_2.methodology.spectral_overfit_pilot --root "%CD%" --output "%CD%\results\scientific_simulations\m2_spectral_overfit_20261112" --bootstrap 200
 
 La ejecución compara las mismas 783 observaciones de test y no usa imágenes aumentadas en test. La detección de deriva revisa hashes de las fuentes del protocolo, el registro activo y la integridad de la caché de imágenes. **Ningún modelo ni release se activa**.
 

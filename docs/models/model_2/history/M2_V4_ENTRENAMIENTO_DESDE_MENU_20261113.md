@@ -50,8 +50,8 @@ Las métricas antiguas E1/E2 escritas en la bitácora histórica son **observaci
 En la raíz del clon del disco D:
 
 ```cmd
-cd /d "D:\Documentos\MDL\Informatico\Apredizaje\LithiumScope-Scientific-Lab"
-"D:\Librerias\Python312\python.exe" main.py
+REM Ejecutar desde la raiz del clon cientifico
+python main.py
 ```
 
 Elegir la opción **Entrenamiento** y luego **2. Modelo 2** como siempre. La consola anunciará `Modelo 2 v4: 170 características espectrales reales`, las 706 muestras históricas y los seis algoritmos.

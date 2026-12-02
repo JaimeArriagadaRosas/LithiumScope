@@ -54,7 +54,7 @@ Para no perder horas de entrenamiento, una falla de un informe NO elimina los mo
 
 Desde CMD en la raíz del repositorio, una vez que finalice una competencia:
 
-    "D:\Librerias\Python312\python.exe" -m lithiumscope.model_2.training.postprocess --manifest "data/processed/model_2/vnext_expanded/training_manifest.csv" --tables "results/model_2/runs/training_YYYYMMDD_HHMMSS_m0300/tables" --output "results/model_2/runs/training_YYYYMMDD_HHMMSS_m0300/tables"
+    python -m lithiumscope.model_2.training.postprocess --manifest "data/processed/model_2/vnext_expanded/training_manifest.csv" --tables "results/model_2/runs/training_YYYYMMDD_HHMMSS_m0300/tables" --output "results/model_2/runs/training_YYYYMMDD_HHMMSS_m0300/tables"
 
 Cambiar training_YYYYMMDD_HHMMSS_m0300 por el ID real del entrenamiento. Este comando **no entrena**, no sobrescribe candidatos y no activa modelos. Se imprime también automáticamente dentro de evidence_report_status.json con rutas reales cuando hay que reparar un informe.
 

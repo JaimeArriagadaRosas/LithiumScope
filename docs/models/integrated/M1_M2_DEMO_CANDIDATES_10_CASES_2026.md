@@ -21,8 +21,8 @@ La sesión demonstration_20261112_163353_m0300 falló porque build_overall_inter
 
 ## Ejecutar desde CMD
 
-    cd /d "D:\Documentos\MDL\Informatico\Apredizaje\LithiumScope-Scientific-Lab"
-    "D:\Librerias\Python312\python.exe" main.py
+    REM Ejecutar desde la raiz del clon cientifico
+    python main.py
 
 Seleccionar Realizar predicción y luego 4. Demostración integrada automática; el reporte se genera y se abre automáticamente sin preguntas adicionales.
 

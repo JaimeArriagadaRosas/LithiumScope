@@ -73,6 +73,6 @@ El **código diagnóstico** y la integración de políticas pueden aprobarse con
 Desde la raíz del clon, en CMD:
 
     set "PYTHONPATH=%CD%\src"
-    "D:\Librerias\Python312\python.exe" -m lithiumscope.model_2.training.diagnostic_audit --manifest data/processed/model_2/vnext_expanded/training_manifest.csv --tables results/model_2/runs/training_20261112_123451_m0300/tables --output results/scientific_simulations/m2_six_algorithm_diagnostics_20261113
+    python -m lithiumscope.model_2.training.diagnostic_audit --manifest data/processed/model_2/vnext_expanded/training_manifest.csv --tables results/model_2/runs/training_20261112_123451_m0300/tables --output results/scientific_simulations/m2_six_algorithm_diagnostics_20261113
 
 Resultados: `results/scientific_simulations/m2_six_algorithm_diagnostics_20261113/`.

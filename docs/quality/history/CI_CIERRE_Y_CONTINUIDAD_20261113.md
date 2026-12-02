@@ -31,7 +31,7 @@ Las seis variantes no llegaron a ejecutar sus pruebas; fallaron durante la colec
 
 ## 3. Simulación de CI limpia y verificaciones
 
-Se construyó un worktree temporal exclusivamente de QA en D:\Documentos\MDL\Informatico\Apredizaje\LithiumScope-CI-Validation-20261113. Solo tiene archivos versionados y los cambios seleccionados, sin datasets ni los .joblib que Git excluye.
+Se construyó un worktree temporal exclusivamente de QA en LithiumScope-CI-Validation-20261113 (clon local). Solo tiene archivos versionados y los cambios seleccionados, sin datasets ni los .joblib que Git excluye.
 
 | Evidencia | Resultado |
 |---|---|

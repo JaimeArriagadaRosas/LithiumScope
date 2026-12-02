@@ -17,11 +17,12 @@ def main():
     try:
         report = audit_repository(args.root)
     except (OSError, subprocess.CalledProcessError):
-        report = {"schema_version": 1, "state": "ERROR", "reason": "inventory_unavailable",
-                  "errors": 1, "warnings": 0, "findings": [], "incomplete": []}
+        report = {"schema_version": 2, "state": "ERROR", "reason": "inventory_unavailable",
+                  "errors": 1, "warnings": 0, "informational": 0, "findings": [], "incomplete": []}
     print("PORTABILITY | Git-tracked text")
     print(f"State: {report['state']} | Errors: {report['errors']} | Warnings: {report['warnings']}")
     print(f"Tracked: {report.get('tracked_files', 'unknown')} | Text: {report.get('text_files', 'unknown')}")
+    print("Informational: {} (provenance and recognized patterns)".format(report.get("informational", 0)))
     rows = report["findings"] + report["incomplete"]
     for severity, limit in (("error", 30), ("warning", 10)):
         selected = [row for row in rows if row["severity"] == severity]

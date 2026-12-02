@@ -28,7 +28,7 @@ Entrada GEOROC: `results/scientific_simulations/vnext_20261106/georoc_source_val
 Inventario ya generado sin descarga:
 `results/scientific_simulations/m2_spectral_expansion_20261113/georoc_candidate_inventory.csv`
 y `candidate_inventory_summary.json`. Se reproduce con:
-`PYTHONPATH=src D:\\Librerias\\Python312\\python.exe scripts/scientific/m2_spectral_expansion_preflight.py` (usar sintaxis CMD/PowerShell apropiada).
+`PYTHONPATH=src python scripts/scientific/m2_spectral_expansion_preflight.py` (usar sintaxis CMD/PowerShell apropiada).
 
 ## 3. Nuevas observaciones Sentinel-2: exactamente qué añadir
 

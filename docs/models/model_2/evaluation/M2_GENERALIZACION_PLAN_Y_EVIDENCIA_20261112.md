@@ -80,10 +80,10 @@ Desde la raíz del repositorio:
 
 ```cmd
 set "PYTHONPATH=%CD%\src"
-"D:\Librerias\Python312\python.exe" -m lithiumscope.experiments.model_2.studies.refinement.regularization --output "results\scientific_simulations\m2_generalization_20261112\repeat_regularization"
-"D:\Librerias\Python312\python.exe" -m lithiumscope.experiments.model_2.studies.refinement.data_ablation --output "results\scientific_simulations\m2_generalization_20261112\repeat_ablation"
-"D:\Librerias\Python312\python.exe" -m pytest tests -q
-"D:\Librerias\Python312\python.exe" -m ruff check src tests main.py
+python -m lithiumscope.experiments.model_2.studies.refinement.regularization --output "results\scientific_simulations\m2_generalization_20261112\repeat_regularization"
+python -m lithiumscope.experiments.model_2.studies.refinement.data_ablation --output "results\scientific_simulations\m2_generalization_20261112\repeat_ablation"
+python -m pytest tests -q
+python -m ruff check src tests main.py
 ```
 
 No crear una nueva versión del modelo sin evaluar resultados, reproducibilidad, incertidumbre, criterios de independencia y aprobación humana. Las salidas de los experimentos se guardan en `results/scientific_simulations/m2_generalization_20261112` del disco D.

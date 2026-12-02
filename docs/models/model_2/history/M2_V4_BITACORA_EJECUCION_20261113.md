@@ -16,7 +16,7 @@
 1. Se verificó el estado anterior `5a3fb81` (M2 v4 implementado), registro de releases y caché: 3/706 parches históricos reales y 1 sitio nuevo GEOROC aceptado.
 2. Se modificó exclusivamente `scripts/scientific/m2_rededge_v4_build.py` para permitir adquisiciones paralelas mediante `ThreadPoolExecutor`, con máximo de 16 conexiones, manteniendo orden de filas y caché SHA por muestra. Se comprobó Ruff.
 3. Se inició la adquisición histórica con 8 workers:
-   `python -u -m scripts.scientific.m2_rededge_v4_build --cohort 706 --workers 8`, usando `D:\Librerias\Python312\python.exe` y `PYTHONPATH=<raíz>\src`.
+   `python -u -m scripts.scientific.m2_rededge_v4_build --cohort 706 --workers 8`, usando `python` y `PYTHONPATH=<raíz>\src`.
 4. Se inició la adquisición GEOROC separada de hasta 29 grupos pendientes (sin incorporarlos automáticamente):
    `python -u -m scripts.scientific.m2_v4_new_sites --fetch 29`.
 5. Se debe comprobar que el `build_status.json` indique `complete` y que el CSV de 170 dimensiones tenga exactamente 706 filas; de lo contrario no lanzar E1/E2.

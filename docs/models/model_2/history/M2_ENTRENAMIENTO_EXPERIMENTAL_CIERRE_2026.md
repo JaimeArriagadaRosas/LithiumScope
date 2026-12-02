@@ -43,8 +43,8 @@ Los archivos binarios de los tres candidatos restaurados se verificaron mediante
 
 ## Para ejecutar MANUALMENTE desde CMD
 
-    cd /d "D:\Documentos\MDL\Informatico\Apredizaje\LithiumScope-Scientific-Lab"
-    "D:\Librerias\Python312\python.exe" main.py
+    REM Ejecutar desde la raiz del clon cientifico
+    python main.py
 
 Seleccionar Entrenamiento y luego opción 2. Esto inicia la competencia completa; la restauración y los tests NO la iniciaron.
 

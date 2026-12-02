@@ -1,11 +1,10 @@
 """Read-only static portability screening of Git-tracked workspace files."""
 from __future__ import annotations
 
-import ast
 from collections import Counter
-import io
 import os
 from pathlib import Path
+from .portability_semantics import python_strings, text_context
 import re
 import subprocess
 import tokenize
@@ -21,9 +20,9 @@ TEXT_NAMES = {"Dockerfile", "Makefile", "MANIFEST.in", "LICENSE", ".gitignore",
 URL = re.compile(r"(?:https?|ftp|s3|gs|ssh)://[^\s\"'<>]+", re.I)
 RULES = {
     "windows_absolute": re.compile(r"(?<![\w])(?:[A-Za-z]:[\\/]+)[^\s\"'<>]*"),
-    "unc": re.compile(r"(?<![\\:/])\\{2,}[\w.-]+\\+[\w.$-]+"),
+    "unc": re.compile(r"(?<![\w\\:/])\\{2,}[\w.-]+\\+[\w.$-]+"),
     "file_uri": re.compile(r"file:/+[^\s\"'<>]+", re.I),
-    "posix_absolute": re.compile(r"(?<![\w:/\\])/(?![/*])[\w.~@+-]+(?:/[\w.~@+%-]+)*"),
+    "posix_absolute": re.compile(r"(?<![\w:/\\.*~<%+\-])/(?![/*])[\w.~@+-]+(?:/[\w.~@+%-]+)*"),
     "forward_unc_or_url": re.compile(r"(?<![\w:/\\])//[\w.-]+/[\w.$-]+"),
 }
 LOCAL_ROOTS = {
@@ -40,7 +39,7 @@ def _scope(name):
         return "pattern_review"
     if first == "tests":
         return "test_review"
-    if first == "docs":
+    if first == "docs" or Path(name).suffix.lower() in {".md", ".rst"}:
         return "documentation"
     if first in {"results", "logs", "models", "data"}:
         return "historical_or_data"
@@ -69,56 +68,34 @@ def _matches(value):
 
 
 def _severity(kind, scope, context):
-    if scope != "operational" or context in {"docstring", "comment", "fstring_fragment", "regex_pattern"}:
-        return "warning"
+    # Provenance and recognized patterns remain visible in the full report.
+    if scope == "pattern_review":
+        return "info" if kind in {"posix_review", "posix_local", "system_path"} else "warning"
+    if context == "glob_pattern" and kind in {"windows_absolute", "posix_local", "unc", "file_uri", "system_path"}:
+        return "error" if scope == "operational" else "warning"
+    if context in {"regex_pattern", "string_pattern", "relative_suffix", "glob_pattern"}:
+        if kind in {"windows_absolute", "unc", "file_uri"} and context not in {"regex_pattern", "string_pattern"}:
+            return "warning"
+        return "info"
+    if scope == "historical_or_data":
+        return "info"
+    if scope == "test_review":
+        return "warning" if context == "direct_path_io" else "info"
+    if context in {"docstring", "comment"} or scope == "documentation":
+        return "warning" if kind in {"windows_absolute", "posix_local", "unc", "file_uri"} else "info"
     if kind in {"posix_review", "system_path", "forward_unc_or_url"}:
-        # Absolute-looking URI endpoints, OS resources and network URLs
-        # need semantic review; do not silently treat them as portable.
         return "warning"
     return "error"
-
-
-def _python_strings(source):
-    tree = ast.parse(source)
-    docstrings = {
-        id(node.body[0].value)
-        for node in ast.walk(tree)
-        if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))
-        and node.body and isinstance(node.body[0], ast.Expr)
-        and isinstance(node.body[0].value, ast.Constant)
-        and isinstance(node.body[0].value.value, str)
-    }
-    fragments = {id(value) for node in ast.walk(tree) if isinstance(node, ast.JoinedStr)
-                 for value in node.values[1:] if isinstance(value, ast.Constant)}
-    # Regex expressions describe patterns rather than operational path values.
-    # Keep findings visible for review; do not suppress literal path findings.
-    regex_patterns = {id(node.args[0]) for node in ast.walk(tree)
-                      if isinstance(node, ast.Call) and node.args
-                      and isinstance(node.func, ast.Attribute)
-                      and isinstance(node.func.value, ast.Name)
-                      and node.func.value.id == "re" and node.func.attr == "compile"
-                      and isinstance(node.args[0], ast.Constant)}
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Constant) and isinstance(node.value, str):
-            context = ("docstring" if id(node) in docstrings else
-                       "fstring_fragment" if id(node) in fragments else
-                       "regex_pattern" if id(node) in regex_patterns else "literal")
-            for kind, _ in _matches(node.value):
-                # AST lines locate the literal, including decoded escape sequences.
-                yield node.lineno, kind, context
-    for token in tokenize.generate_tokens(io.StringIO(source).readline):
-        if token.type == tokenize.COMMENT:
-            for kind, offset in _matches(token.string):
-                yield token.start[0] + offset, kind, "comment"
 
 
 def scan_text(name, source):
     """Return file/line/category only; never reproduce a private matched path."""
     scope = _scope(name)
     if Path(name).suffix.lower() in {".py", ".pyi"}:
-        hits = _python_strings(source)
+        hits = ((line, kind, context) for line, value, context in python_strings(source)
+                for kind, _ in _matches(value))
     else:
-        hits = ((number, kind, "comment" if line.lstrip().startswith("#") else "text")
+        hits = ((number, kind, text_context(name, line))
                 for number, line in enumerate(source.splitlines(), 1)
                 for kind, _ in _matches(line))
     unique = {(line, kind, context) for line, kind, context in hits}
@@ -185,11 +162,12 @@ def audit_repository(root, *, limit=MAX_BYTES):
             incomplete.append({"path": name, "state": status, "scope": scope,
                                "severity": "error" if scope == "operational" else "warning"})
     counts = Counter(row["severity"] for row in findings + incomplete)
-    return {"schema_version": 1, "scope": "git_tracked_worktree_static_screen",
+    return {"schema_version": 2, "scope": "git_tracked_worktree_static_screen",
             "state": "ERROR" if counts["error"] else "REVIEW" if counts["warning"] else "OK",
             "tracked_files": len(coverage),
             "text_files": sum(row["state"] == "text" for row in coverage),
             "coverage": dict(Counter(row["state"] for row in coverage)),
-            "errors": counts["error"], "warnings": counts["warning"],
+            "errors": counts["error"], "warnings": counts["warning"], "informational": counts["info"],
+            "findings_by_scope": dict(Counter(row["scope"] for row in findings)),
             "findings": findings, "incomplete": incomplete,
             "skipped": [row for row in coverage if row["state"] != "text"]}

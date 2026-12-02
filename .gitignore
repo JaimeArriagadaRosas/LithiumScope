@@ -28,10 +28,6 @@ results/model_1/*
 results/model_2/*
 logs/*
 
-!data/**/.gitkeep
-!models/**/.gitkeep
-!results/**/.gitkeep
-!logs/.gitkeep
 
 models/active_models.json
 models/installed_release.json
@@ -41,7 +37,6 @@ results/release_candidates/*
 results/predictions/*
 
 results/tests/*
-!results/tests/.gitkeep
 
 results/diagnostics/*
 results/scientific_simulations/sim_*
@@ -91,7 +86,6 @@ results/scientific_simulations/sentinel_methodology_20261112/
 !/results/model_2/validation/leakage_control/experiment_manifest.json
 !/results/model_2/validation/leakage_control/fold_metrics.csv
 !/results/model_2/validation/leakage_control/predictions.csv
-!results/**/.gitkeep
 
 
 # Historical archive and private local dependencies are never committed.
