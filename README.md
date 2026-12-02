@@ -153,6 +153,6 @@ Cargar modelos serializados como `.joblib` puede ejecutar código. Utilizar úni
 - [Citación del software](CITATION.cff)
 - [Licencia académica y no comercial](LICENSE)
 
-LithiumScope tiene código fuente de acceso público y permite el uso, la modificación y la redistribución no comerciales conforme a su licencia. Para usos comerciales se requiere un acuerdo comercial escrito e independiente con el titular de los derechos, sujeto a las condiciones económicas acordadas.
+LithiumScope es un proyecto académico de código fuente de acceso público, orientado a la investigación, la enseñanza y la experimentación científica. Su licencia permite gratuitamente el uso, la modificación y la redistribución con fines no comerciales, incluida la evaluación universitaria. La explotación comercial requiere un acuerdo previo y escrito con el titular de los derechos correspondientes, sujeto a las condiciones económicas acordadas.
 
 Los materiales y datasets de terceros conservan sus propias condiciones de utilización, atribución y redistribución.

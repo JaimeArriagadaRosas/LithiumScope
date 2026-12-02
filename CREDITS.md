@@ -27,7 +27,7 @@ La procedencia de los datos y sus respectivas referencias se encuentran document
 
 ## Licencia y citación
 
-LithiumScope se distribuye bajo la [Licencia académica y no comercial](LICENSE). El uso no comercial es gratuito conforme a sus términos. Cualquier uso comercial requiere un acuerdo comercial escrito e independiente con el titular de los derechos, sujeto a las condiciones económicas acordadas.
+LithiumScope se distribuye bajo su [licencia académica y no comercial](LICENSE). Su utilización en enseñanza, evaluación universitaria e investigación científica no comercial es gratuita conforme a sus términos. La explotación comercial requiere un acuerdo previo y escrito con el titular de los derechos correspondientes.
 
 Los recursos de terceros conservan sus propias condiciones de utilización y atribución.
 
