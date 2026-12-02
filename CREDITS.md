@@ -2,7 +2,7 @@
 
 ## Autoría del software
 
-**LithiumScope fue desarrollado Jaime Arriagada Rosas, único autor del código de este repositorio.** Es un proyecto académico independiente, con implementación, arquitectura, experimentos y sistema de ejecución propios.
+**LithiumScope fue desarrollado Jaime Arriagada Rosas, autor del código de este repositorio.** Es un proyecto académico independiente, con implementación, arquitectura, experimentos y sistema de ejecución propios.
 
 El **Proyecto Anillo OASIS ATE240015** es un contexto académico y temático. Su mención **no implica que OASIS haya creado, programado, financiado, mantenido o avalado este repositorio**. Tampoco supone participación de sus investigadores en el desarrollo del código de LithiumScope.
 
