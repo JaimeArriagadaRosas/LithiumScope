@@ -89,13 +89,14 @@ def test_rendered_decision_is_dynamic_in_its_own_section(tmp_path):
             title="LithiumScope - Demo",
             run_id="fixture",
             mode="demonstration",
-            interpretation=(
-                "INTERPRETACIÓN CIENTÍFICA INTEGRADA\n"
-                "Pregunta del Modelo 1: datos\n"
-                "Pregunta del Modelo 2: imágenes\n"
-                "Cobertura de la ejecución:\n"
-                "- Casos evaluados por Modelo 1: 10"
-            ),
+            model_1_predictions=data,
+            model_2_predictions=data,
+            model_1_metrics={},
+            model_2_metrics={},
+            correlations=data.iloc[0:0],
+            concordance=data.iloc[0:0],
+            statistics={},
+            overlap_audit=None,
             figures=(),
             maps=(),
             paired=data,
@@ -110,8 +111,8 @@ def test_rendered_decision_is_dynamic_in_its_own_section(tmp_path):
         pages=[p.extract_text() for p in PdfReader(str(target)).pages]
         decision_page=next(i for i,t in enumerate(pages) if "Decisi\u00f3n integrada" in t)
         assert decision_page>0
-        assert any("Cobertura de la ejecuci\u00f3n:" in t for t in pages[:decision_page])
-        assert not any("Cobertura de la ejecuci\u00f3n:" in t for t in pages[decision_page:])
+        assert any("El M1 y el M2 evaluaron 10 y 10 casos" in t for t in pages[:decision_page])
+        assert not any("El M1 y el M2 evaluaron 10 y 10 casos" in t for t in pages[decision_page:])
         return " ".join(" ".join(pages[decision_page:]).split())
 
     first = render(_cases(), tmp_path / "first.pdf")

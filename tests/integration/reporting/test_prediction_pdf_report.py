@@ -219,28 +219,24 @@ def test_spatial_section_retains_coverage_in_academic_section():
         title="LithiumScope - Demo",
         run_id="demo",
         mode="demonstration",
-        interpretation=(
-            "INTERPRETACIÓN CIENTÍFICA INTEGRADA\n"
-            "\n"
-            "Pregunta del Modelo 1: uno\n"
-            "Pregunta del Modelo 2: dos\n"
-            "\n"
-            "Cobertura de la ejecución:\n"
-            "- Casos evaluados por Modelo 1: 10"
-        ),
+        model_1_predictions=pd.DataFrame(index=range(10)),
+        model_2_predictions=pd.DataFrame(index=range(10)),
+        paired=pd.DataFrame(index=range(10)),
+        model_1_metrics={},
+        model_2_metrics={},
+        correlations=pd.DataFrame(),
+        concordance=pd.DataFrame(),
+        statistics={},
+        overlap_audit=None,
         figures=(),
         maps=(),
     )
     story = build_spatial(context, build_styles())
 
-    coverage_index = next(
-        index
-        for index, item in enumerate(story)
-        if getattr(item, "getPlainText", lambda: "")()
-        == "Cobertura de la ejecución:"
-    )
-    assert coverage_index > 0
-    assert "Casos evaluados por Modelo 1: 10" in story[coverage_index + 1].getPlainText()
+    texts = [item.getPlainText() for item in story if hasattr(item, "getPlainText")]
+    coverage = next(text for text in texts if text.startswith("El M1 y el M2 evaluaron"))
+    assert "10 y 10 casos" in coverage and "10 se emparejaron" in coverage
+    assert "no a una validaci\u00f3n definitiva" in coverage
 
 
 def test_model_2_ood_count_uses_applicability_warning():
@@ -252,3 +248,66 @@ def test_model_2_ood_count_uses_applicability_warning():
         ]
     )
     assert _out_of_domain_count(frame) == 2
+
+def test_integrated_summary_preserves_dynamic_evidence_in_prose():
+    from lithiumscope.reporting.sections.integrated_summary import interpretation_paragraphs
+    concordance = pd.DataFrame({
+        "case_id": ["a", "b"], "concordance": ["concordante_alta", "divergente_m2_alto"],
+        "prospectivity_score": [.4, .5], "Li_icpms_predicted": [24, 12],
+    })
+    context = SimpleNamespace(
+        model_1_predictions=pd.DataFrame(index=range(10)),
+        model_2_predictions=pd.DataFrame(index=range(10)),
+        paired=pd.DataFrame(index=range(10)),
+        model_1_metrics={"rmse": 2.905, "mae": 1.947, "r2": .844},
+        model_2_metrics={"roc_auc": .375, "average_precision": .225, "balanced_accuracy": .5,
+                         "precision": .2, "recall": 1., "f1": .333},
+        concordance=concordance,
+        correlations=pd.DataFrame([{"relationship": "Li real frente a Li predicho M1",
+                                    "pearson": .953, "spearman": .939, "n": 10}]),
+        statistics={"positive_count": 10, "score_count": 10,
+                    "concordance_counts": {"concordante_alta": 1, "divergente_m2_alto": 9}},
+        overlap_audit={"status": "independencia no verificada: faltan fuentes M2 expandidas",
+                       "sample_id_matches": 0, "coordinate_matches": 0},
+    )
+    texts = list(interpretation_paragraphs(context))
+    text = " ".join(texts)
+    assert len(texts) == 7
+    assert all(not t.startswith("-") and "\n" not in t for t in texts)
+    for value in ("2.905", "1.947", "0.844", "0.375", "0.225", "0.500", "0.200",
+                  "1.000", "0.333", "10 de 10", "0.953", "0.939", "9 con M2 alto y M1 bajo",
+                  "independencia no verificada", "destac\u00f3 los siguientes casos: a"):
+        assert value in text
+    context.statistics["positive_count"] = 0
+    assert "ausencia de positivos" in " ".join(interpretation_paragraphs(context))
+
+
+def test_opening_combines_provenance_and_model_roles_in_one_paragraph():
+    from lithiumscope.reporting.sections.opening import build_opening
+    context = SimpleNamespace(
+        paired=pd.DataFrame({"case_id": ["a", "b"]}), figures=(), mode="demonstration",
+        input_info={"demonstration": {"source_repository": "siwill22/andes_paleoelevation"}},
+    )
+    story = build_opening(context, build_styles())
+    intro = story[1].getPlainText()
+    assert all(value in intro for value in ("2 casos", "siwill22", "Modelo 1", "Modelo 2", "Sentinel-2"))
+    assert not hasattr(story[2], "getPlainText")
+
+def test_summary_adapts_to_new_counts_metrics_and_missing_evidence():
+    from lithiumscope.reporting.sections.integrated_summary import interpretation_paragraphs
+    context = SimpleNamespace(
+        mode="complete", model_1_predictions=pd.DataFrame(index=range(45)),
+        model_2_predictions=pd.DataFrame(index=range(38)),
+        paired=pd.DataFrame(index=range(31)),
+        model_1_metrics={"rmse": 8.123, "mae": 4.567, "r2": .512},
+        model_2_metrics={}, correlations=pd.DataFrame(), concordance=pd.DataFrame(),
+        statistics={}, overlap_audit=None,
+    )
+    text = " ".join(interpretation_paragraphs(context))
+    assert all(value in text for value in ("45 y 38 casos", "31 se emparejaron",
+                                          "8.123", "4.567", "0.512",
+                                          "no dispone de etiquetas"))
+    assert "demostraci\u00f3n exploratoria" not in text
+    assert "0.40" not in text and "0.70" not in text
+    assert "auditor\u00eda de independencia" not in text
+    assert "0.953" not in text

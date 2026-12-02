@@ -4,6 +4,7 @@ from reportlab.lib.units import cm
 from reportlab.platypus import Image, KeepTogether, PageBreak, Spacer
 
 from lithiumscope.reporting.rendering.primitives import paragraph
+from lithiumscope.reporting.sections.integrated_summary import interpretation_paragraphs
 
 
 def build_spatial(context, styles, *, include_preview=True) -> list:
@@ -25,14 +26,6 @@ def build_spatial(context, styles, *, include_preview=True) -> list:
             styles["LS_H1"],
         ),
     ]
-
-    interpretation_lines = context.interpretation.splitlines()
-    if (
-        interpretation_lines
-        and interpretation_lines[0].strip().upper()
-        == "INTERPRETACIÓN CIENTÍFICA INTEGRADA"
-    ):
-        interpretation_lines = interpretation_lines[1:]
 
     story.append(
         paragraph(
@@ -57,17 +50,8 @@ def build_spatial(context, styles, *, include_preview=True) -> list:
             "Elaboraci\u00f3n propia a partir de las im\u00e1genes Sentinel-2 de la ejecuci\u00f3n.")
         story.append(image)
 
-    for item in interpretation_lines:
-        stripped = item.strip()
-        if stripped:
-            story.append(
-                paragraph(
-                    item,
-                    styles["LS_Body"],
-                )
-            )
-        else:
-            story.append(Spacer(1, 4))
+    for text in interpretation_paragraphs(context):
+        story.append(paragraph(text, styles["LS_Body"]))
 
     if not context.maps:
         return story

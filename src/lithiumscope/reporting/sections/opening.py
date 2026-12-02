@@ -8,22 +8,19 @@ from lithiumscope.reporting.rendering.primitives import paragraph, table
 def build_opening(context, styles):
     paired = context.paired
     count = len(paired)
+    source = (getattr(context, "input_info", None) or {}).get("demonstration", {})
+    text = f"Esta evaluación reúne {count} casos emparejados"
+    if source.get("source_repository") == "siwill22/andes_paleoelevation":
+        text += " procedentes del repositorio Andes paleoelevation (siwill22, s. f.)"
+    text += (". El Modelo 1 estima la concentración de litio mediante datos geoquímicos, "
+             "mientras que el Modelo 2 analiza la evidencia espectral y, cuando corresponde, geográfica")
+    if context.mode == "demonstration" or getattr(context, "model_2_identity", {}).get("bands"):
+        text += " a partir de imágenes Sentinel-2 (European Space Agency, s. f.)"
+    text += ". Ambas salidas se interpretan conjuntamente después de la inferencia, sin intercambiar predicciones entre modelos."
     story = [
         paragraph("Casos de evaluación y contexto espacial", styles["LS_H1"]),
-        paragraph(
-            f"Esta ejecución reúne {count} casos emparejados para examinar dos fuentes "
-            "complementarias de evidencia. El Modelo 1 estima la concentración de litio "
-            "a partir de los datos geoquímicos, mientras que el Modelo 2 utiliza los "
-            "descriptores espectrales y, cuando corresponde, evidencia geográfica. "
-            "Las salidas se interpretan de manera conjunta después de la inferencia.",
-            styles["LS_Body"],
-        ),
+        paragraph(text, styles["LS_Body"]),
     ]
-    source = (getattr(context, "input_info", None) or {}).get("demonstration", {})
-    if source.get("source_repository") == "siwill22/andes_paleoelevation":
-        story.append(paragraph("Los casos proceden del repositorio andes paleoelevation (siwill22, s. f.).", styles["LS_Body"]))
-    if context.mode == "demonstration" or getattr(context, "model_2_identity", {}).get("bands"):
-        story.append(paragraph("La evidencia multibanda corresponde a Sentinel-2 (European Space Agency, s. f.).", styles["LS_Body"]))
     preview = next((p for p in context.figures if p.stem == "sentinel_inputs" and p.is_file()), None)
     if preview is not None:
         image = Image(str(preview), width=16.8*cm, height=14.4*cm, kind="proportional")
