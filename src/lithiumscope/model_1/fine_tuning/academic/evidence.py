@@ -12,7 +12,7 @@ from lithiumscope.model_1.fine_tuning.evidence import require_partition_table, v
 from lithiumscope.model_1.fine_tuning.contracts import FAMILIES
 from lithiumscope.results.atomic_exports import write_json
 from lithiumscope.results.organization.sealed_reports import publish_report_tables
-from lithiumscope.results.reference_benchmarks import OASIS_M1
+from lithiumscope.model_1.methodology.reference_benchmarks import OASIS_M1
 
 TABLES = {"summary", "predictions", "fold_metrics", "paired_controls", "optimization", "parameters",
           "published_benchmark"}

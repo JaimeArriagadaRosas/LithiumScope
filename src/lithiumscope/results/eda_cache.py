@@ -2,45 +2,27 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from lithiumscope.results.organization.run_paths import eda_run
-from lithiumscope.core.configuration.loading import load_config
 from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import RESULTS_DIR
-from lithiumscope.core.reproducibility import canonical_json_hash
-from lithiumscope.core.execution.resume import build_training_signature
 from lithiumscope.core.logging.session import get_logger
 from lithiumscope.results.atomic_exports import write_json
 from lithiumscope.results.eda_artifacts import verify_eda
 
 
-def key_for(group,source):
-    from importlib.metadata import version
-    if group not in {"model_1","model_2"}:
+def index_path(group, key):
+    if group not in {"model_1", "model_2"}:
         raise ValueError("Unknown model group")
-    cfg=load_config(group)
-    if group=="model_1":
-        from lithiumscope.model_1.preparation.research_guard import require_training_source
-        require_training_source(source)
-        upstream=build_training_signature(group,source,("app",group))
-    else:
-        from lithiumscope.model_2.preparation.features.v4_inputs import build_scientific_training_signature
-        upstream=build_scientific_training_signature(source,cfg)
-    package=Path(__file__).resolve().parents[1]
-    relevant=(package/group,package/"core"/"scientific",package/"datasets",package/"results",package/"core"/"configuration")
-    return canonical_json_hash({"upstream":upstream,"config":cfg,"source_sha256":file_sha256(source),
-        "code":{p.relative_to(package).as_posix():file_sha256(p) for r in relevant for p in sorted(r.rglob("*.py"))},
-        "versions":{name:version(name) for name in ("matplotlib","numpy","pandas","scikit-learn")}})
-
-
-def index_path(group,key):
+    if not isinstance(key, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", key):
+        raise ValueError("Invalid EDA cache identity")
     directory = RESULTS_DIR / group / "eda" / "index"
     return directory / (key + ".json")
 
 
-def lookup(group,source):
-    key=key_for(group,source)
+def lookup(group, source, key):
     path=index_path(group,key)
     if not path.is_file():
         return None
@@ -64,9 +46,9 @@ def lookup(group,source):
     return None
 
 
-def record(group,source,evidence,key):
+def record(group, source, evidence, key, current_key):
     evidence=Path(evidence)
-    if key_for(group,source)!=key:
+    if current_key != key:
         raise ValueError("EDA inputs changed during analysis")
     manifest=json.loads((evidence/"manifest.json").read_text(encoding="utf-8"))
     if evidence.resolve()!=eda_run(RESULTS_DIR, group, evidence.name).resolve() or manifest.get("model_group")!=group or manifest.get("source_sha256")!=file_sha256(source):

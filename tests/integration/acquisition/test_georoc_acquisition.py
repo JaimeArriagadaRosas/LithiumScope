@@ -13,16 +13,16 @@ from lithiumscope.tools.acquisition.georoc.query_flow import (
     compile_file_form,
 )
 
-from lithiumscope.tools.georoc.query.georoc_query_models import (
+from lithiumscope.tools.acquisition.georoc.georoc_query_models import (
     Form,
     Input,
 )
 
-from lithiumscope.tools.georoc.query.georoc_query_actions import (
+from lithiumscope.tools.acquisition.georoc.georoc_query_actions import (
     resolve_postpage_action,
 )
 
-from lithiumscope.tools.georoc.query.georoc_query_diagnostics import (
+from lithiumscope.tools.acquisition.georoc.georoc_query_diagnostics import (
     diagnose_query_exception,
     format_query_failure,
 )
@@ -175,7 +175,7 @@ def test_query_diagnostics_exposes_http_status_url_and_body(
         request=request,
     )
 
-    from lithiumscope.tools.georoc.query import georoc_query_diagnostics as diag
+    from lithiumscope.tools.acquisition.georoc import georoc_query_diagnostics as diag
 
     monkeypatch.setattr(
         diag,

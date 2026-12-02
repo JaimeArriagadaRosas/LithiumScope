@@ -221,3 +221,13 @@ fechadas, pero las rutas vigentes para ejecucion directa son:
 No se mantienen modulos puente para las rutas retiradas. El inventario de
 referencias CLI reconoce los subpaquetes; el catalogo de reubicaciones registra
 las nuevas ubicaciones. No se cambian algoritmos, modelos, datos ni releases.
+
+
+
+### Responsabilidades del codigo fuente
+
+Los resultados EDA pertenecen a cada modelo; no se introduce un paquete duplicado de analisis en Results. Los modelos conservan sus pipelines, estadisticas y revisiones particulares. Core concentra la identidad reproducible del EDA (`core/reproducibility/eda_identity.py`) y los contratos cientificos de folds (`core/scientific/evaluation/fold_profiles.py`). Reporting genera las figuras descriptivas (`reporting/figures/eda_profiles.py`) y el dashboard HTML (`reporting/exports/dashboard.py`). Experiments coordina el EDA y la preparacion y recopila sus evidencias; Results conserva exclusivamente sus operaciones de almacenamiento, integridad, exportacion y cache. La clave del cache se calcula en el coordinador y se comprueba de nuevo antes de indexar una ejecucion.
+
+La construccion del paquete distribuible de modelos reside en `distribution/model_bundle.py`; la seleccion de entradas no importa de vuelta al orquestador. `results/packaging/release/` conserva el empaquetado de evidencias cientificas, que es un proceso diferente. El almacenamiento de predicciones y la retencion de validaciones de software permanecen en Results. Los modulos puente de GEOROC se retiran en favor de sus implementaciones canonicas en Tools y Datasets.
+
+Las firmas nuevas incorporan las ubicaciones canonicas actualizadas; los manifiestos historicos no se reescriben ni se eliminan. Una evidencia EDA anterior puede requerir regeneracion para entrar en el cache actual.

@@ -13,16 +13,16 @@ from lithiumscope.tools.acquisition.georoc.query_flow import (
     compile_file_form,
 )
 
-from lithiumscope.tools.georoc.query.georoc_query_models import (
+from lithiumscope.tools.acquisition.georoc.georoc_query_models import (
     Form,
     Input,
 )
 
-from lithiumscope.tools.georoc.query.georoc_query_actions import (
+from lithiumscope.tools.acquisition.georoc.georoc_query_actions import (
     resolve_postpage_action,
 )
 
-from lithiumscope.tools.georoc.query.georoc_query_diagnostics import (
+from lithiumscope.tools.acquisition.georoc.georoc_query_diagnostics import (
     diagnose_query_exception,
     format_query_failure,
 )
@@ -31,7 +31,7 @@ from lithiumscope.tools.georoc.query.georoc_query_diagnostics import (
 def test_encoding_detection_checks_beyond_first_half_megabyte(
     tmp_path,
 ):
-    from lithiumscope.tools.georoc.processing.georoc_raw_reader import (
+    from lithiumscope.datasets.readers.georoc_raw_reader import (
         detect_georoc_encoding,
     )
 
@@ -53,13 +53,13 @@ def test_encoding_detection_checks_beyond_first_half_megabyte(
 def test_source_checkpoint_can_be_reprocessed_without_network(
     tmp_path,
 ):
-    from lithiumscope.tools.georoc.processing.georoc_download_finalize import (
+    from lithiumscope.tools.acquisition.georoc.download_finalize import (
         finish_source_checkpoint,
     )
-    from lithiumscope.tools.georoc.query.georoc_query_log import (
+    from lithiumscope.tools.acquisition.georoc.georoc_query_log import (
         BoundedRunLog,
     )
-    from lithiumscope.tools.georoc.processing.georoc_source_checkpoint import (
+    from lithiumscope.tools.acquisition.georoc.source_checkpoint import (
         source_path_for,
     )
 
@@ -100,7 +100,7 @@ def test_source_checkpoint_can_be_reprocessed_without_network(
 
 def test_schema_profile_reports_material_candidates():
     import pandas as pd
-    from lithiumscope.tools.georoc.processing.georoc_schema_profile import (
+    from lithiumscope.datasets.validation.georoc.schema_profile import (
         profile_georoc_schema,
     )
 
@@ -145,13 +145,13 @@ def test_schema_profile_is_logged_before_filter_failure(
 ):
     import pandas as pd
     import pytest
-    from lithiumscope.tools.georoc.processing.georoc_postprocess import (
+    from lithiumscope.datasets.adapters.georoc.postprocessing import (
         process_georoc_text_export,
     )
-    from lithiumscope.tools.georoc.query.georoc_query_log import (
+    from lithiumscope.tools.acquisition.georoc.georoc_query_log import (
         BoundedRunLog,
     )
-    from lithiumscope.tools.georoc.processing.georoc_schema_profile import (
+    from lithiumscope.datasets.validation.georoc.schema_profile import (
         log_georoc_schema_profile,
     )
 

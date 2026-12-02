@@ -9,7 +9,7 @@ import pandas as pd
 
 from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import DATA_DIR, RESULTS_DIR
-from lithiumscope.results.eda_protocol import fold_protocol
+from lithiumscope.core.scientific.evaluation.fold_profiles import fold_protocol
 
 RUN = "20261128T140304_53dc238d"
 MANIFEST_SHA = "0ca38f9795abbe7ba112e41b0442a2f311fba55d0fc82ddecb756490a58963cf"

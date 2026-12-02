@@ -3,10 +3,11 @@ from __future__ import annotations
 
 import pandas as pd
 
+from lithiumscope.results.eda_artifacts import write_descriptive_csvs
+
 
 def write_descriptive_tables(tables,combined,target,group,metadata,qa,directory):
-    for name,frame in tables.items():
-        frame.to_csv(directory/f"{name}.csv",index=name=="spearman_correlations")
+    write_descriptive_csvs(tables, directory)
     combined[[target,group,*metadata]].to_csv(directory/"sample_provenance.csv",index=False)
     if "sentinel_scene_id" in combined:
         scene=combined.groupby("sentinel_scene_id",dropna=False)[target].agg(["count","median"])

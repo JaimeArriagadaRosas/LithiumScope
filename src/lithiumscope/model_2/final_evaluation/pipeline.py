@@ -18,7 +18,7 @@ from lithiumscope.model_2.fine_tuning.execution import refinement_state_guard
 from lithiumscope.model_2.training.postprocess import finalize_reports
 from lithiumscope.results.atomic_exports import write_json,write_table
 from lithiumscope.results.organization.thematic_exports import export_thematic
-from lithiumscope.results.dashboard import build_dashboard
+from lithiumscope.reporting.exports.dashboard import build_dashboard
 from .policy import validate_final_policy
 from .reference import seal_inputs,verify_inputs
 from .evaluation import evaluate_archived

@@ -6,7 +6,8 @@ import pandas as pd
 import pytest
 
 from lithiumscope.results.eda_artifacts import complete_run, new_run, verify_eda
-from lithiumscope.results.eda_protocol import attach_training_eda, fold_protocol
+from lithiumscope.results.eda_artifacts import attach_training_eda
+from lithiumscope.core.scientific.evaluation.fold_profiles import fold_protocol
 
 
 def cohort():
@@ -54,3 +55,20 @@ def test_training_eda_reference_requires_hashes_and_exact_protocol(tmp_path):
     (folder / "tables/outer_train_summary.csv").write_text("changed")
     with pytest.raises(ValueError, match="integrity"):
         attach_training_eda(folder, context, protocol)
+
+
+
+def test_identity_tracks_relocated_scientific_and_rendering_code(tmp_path):
+    from lithiumscope.core.reproducibility.eda_identity import _code_identity, signature, cache_key
+
+    source = tmp_path / "source.csv"
+    frame = pd.DataFrame({"Li": [1.0, 2.0]})
+    frame.to_csv(source, index=False)
+    code = _code_identity("model_1")
+    assert {"core/scientific/data/pipeline_audit.py",
+            "core/scientific/evaluation/scientific_checks.py",
+            "core/reproducibility/eda_identity.py",
+            "reporting/figures/eda_profiles.py"} <= code.keys()
+    assert "results/eda_figures.py" not in code
+    assert signature("model_1", source, {}, frame) == signature("model_1", source, {}, frame)
+    assert cache_key("model_1", source, {}, "a") != cache_key("model_1", source, {}, "b")

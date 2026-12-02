@@ -29,7 +29,7 @@ from lithiumscope.model_1.training.preprocessing.tabular import FeatureSchema
 from lithiumscope.resources.detection.device import detect_device
 from lithiumscope.resources.manager import estimator_thread_scope
 from lithiumscope.results.atomic_exports import write_table, write_legacy_evidence_json
-from lithiumscope.results.reference_benchmarks import OASIS_M1
+from lithiumscope.model_1.methodology.reference_benchmarks import OASIS_M1
 
 FEATURE_RUN="20261126T163711_3f9dd35a"
 FEATURE_SHA="ecb7314e6a4b7ad370d715af7e326c3bd557c06e3284655ec19f3c9f022a044f"

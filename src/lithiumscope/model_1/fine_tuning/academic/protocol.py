@@ -15,7 +15,7 @@ from lithiumscope.experiments.model_1.studies.expansion.academic_bridge import P
 from lithiumscope.model_1.validation.reference_checkpoint import RUN, MANIFEST_SHA, SOURCE_SHA
 from lithiumscope.model_1.fine_tuning.reference import Reader
 from lithiumscope.model_1.fine_tuning.contracts import FAMILIES, EFFECTIVE_CONFIG
-from lithiumscope.results.reference_benchmarks import OASIS_M1
+from lithiumscope.model_1.methodology.reference_benchmarks import OASIS_M1
 
 SEED = EFFECTIVE_CONFIG["academic"]["seed"]
 FOLDS = EFFECTIVE_CONFIG["academic"]["outer_folds"]

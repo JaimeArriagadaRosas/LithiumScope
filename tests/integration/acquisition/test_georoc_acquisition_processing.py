@@ -13,16 +13,16 @@ from lithiumscope.tools.acquisition.georoc.query_flow import (
     compile_file_form,
 )
 
-from lithiumscope.tools.georoc.query.georoc_query_models import (
+from lithiumscope.tools.acquisition.georoc.georoc_query_models import (
     Form,
     Input,
 )
 
-from lithiumscope.tools.georoc.query.georoc_query_actions import (
+from lithiumscope.tools.acquisition.georoc.georoc_query_actions import (
     resolve_postpage_action,
 )
 
-from lithiumscope.tools.georoc.query.georoc_query_diagnostics import (
+from lithiumscope.tools.acquisition.georoc.georoc_query_diagnostics import (
     diagnose_query_exception,
     format_query_failure,
 )
@@ -59,7 +59,7 @@ def test_compile_file_form_routes_to_chem_comp_txt():
 
 
 def test_bounded_run_log_keeps_recent_lines(tmp_path):
-    from lithiumscope.tools.georoc.query.georoc_query_log import (
+    from lithiumscope.tools.acquisition.georoc.georoc_query_log import (
         BoundedRunLog,
     )
 
@@ -91,7 +91,7 @@ def test_bounded_run_log_keeps_recent_lines(tmp_path):
 
 
 def test_resolve_download_href_supports_georoc_checkie():
-    from lithiumscope.tools.georoc.query.georoc_query_download_links import (
+    from lithiumscope.tools.acquisition.georoc.georoc_query_download_links import (
         resolve_download_href,
     )
 
@@ -108,7 +108,7 @@ def test_resolve_download_href_supports_georoc_checkie():
 
 
 def test_resolve_download_href_leaves_regular_links_unchanged():
-    from lithiumscope.tools.georoc.query.georoc_query_download_links import (
+    from lithiumscope.tools.acquisition.georoc.georoc_query_download_links import (
         resolve_download_href,
     )
 
@@ -119,7 +119,7 @@ def test_resolve_download_href_leaves_regular_links_unchanged():
 
 def test_dataset_health_accepts_valid_li_coordinates():
     import pandas as pd
-    from lithiumscope.tools.georoc.processing.georoc_dataset_health import (
+    from lithiumscope.datasets.validation.georoc.dataset_health import (
         assess_dataset_health,
     )
 
@@ -143,7 +143,7 @@ def test_dataset_health_accepts_valid_li_coordinates():
 def test_dataset_health_rejects_dataset_without_usable_li():
     import pandas as pd
     import pytest
-    from lithiumscope.tools.georoc.processing.georoc_dataset_health import (
+    from lithiumscope.datasets.validation.georoc.dataset_health import (
         assess_dataset_health,
     )
 
@@ -163,7 +163,7 @@ def test_dataset_health_rejects_dataset_without_usable_li():
 
 
 def test_raw_reader_falls_back_to_cp1252(tmp_path):
-    from lithiumscope.tools.georoc.processing.georoc_raw_reader import (
+    from lithiumscope.datasets.readers.georoc_raw_reader import (
         read_georoc_raw,
     )
 
@@ -213,7 +213,7 @@ def test_postprocess_decodes_filters_and_writes_utf8(
     tmp_path,
 ):
     import pandas as pd
-    from lithiumscope.tools.georoc.processing.georoc_postprocess import (
+    from lithiumscope.datasets.adapters.georoc.postprocessing import (
         process_georoc_text_export,
     )
 

@@ -12,7 +12,7 @@ from lithiumscope.core.paths import DATA_DIR, RESULTS_DIR
 from lithiumscope.core.reproducibility import canonical_json_hash
 from lithiumscope.experiments.generalization.partitions import partitions
 from lithiumscope.experiments.generalization.prepared import load_snapshot
-from lithiumscope.results.eda_protocol import fold_protocol
+from lithiumscope.core.scientific.evaluation.fold_profiles import fold_protocol
 from ..preparation.evidence import BASE_SHA, checked_file, read
 from ..preparation.fold_preparation import matrix_digest
 from ..preparation.variants import VARIANTS, fit_variant, transform

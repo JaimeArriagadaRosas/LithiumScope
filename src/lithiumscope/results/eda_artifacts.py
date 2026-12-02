@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from hashlib import sha256
 import json
 from pathlib import Path
 from uuid import uuid4
@@ -11,31 +10,6 @@ from zipfile import BadZipFile
 import pandas as pd
 
 from lithiumscope.core.reproducibility.hashing import file_sha256
-from lithiumscope.core.reproducibility import canonical_json_hash
-
-
-def frame_digest(frame: pd.DataFrame) -> str:
-    return sha256(frame.to_csv(index=True).encode("utf-8")).hexdigest()
-
-
-def signature(group: str, source: Path, config: dict, frame: pd.DataFrame, *, protocol=None) -> str:
-    package = Path(__file__).resolve().parents[1]
-    roots = [package / group, package / "core" / "scientific", package / "datasets",
-             package / "results"]
-    code = {p.relative_to(package).as_posix(): file_sha256(p)
-            for root in roots for p in sorted(root.rglob("*.py"))}
-    from importlib.metadata import version
-    for name in ("pipeline_audit.py", "scientific_checks.py", "configuration/schema.py", "configuration/loading.py"):
-        path = package / "core" / name
-        code[path.relative_to(package).as_posix()] = file_sha256(path)
-    return canonical_json_hash({
-        "model": group, "scope": "descriptive_full_dataset",
-        "source_sha256": file_sha256(source), "config": config,
-        "prepared_sha256": frame_digest(frame), "code": code,
-        "schema": [(str(c), str(d)) for c, d in zip(frame.columns, frame.dtypes, strict=True)],
-        "versions": {p: version(p) for p in ("numpy", "pandas", "scikit-learn", "matplotlib")},
-        "protocol": protocol,
-    })
 
 
 def verify_eda(directory: Path, expected_signature: str) -> bool:
@@ -113,3 +87,31 @@ def fail_run(directory: Path, error: Exception) -> None:
     (directory / "failure.json").write_text(json.dumps({
         "state": "failed", "error_type": type(error).__name__, "error": str(error),
     }, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def attach_training_eda(directory: Path, context, protocol: dict) -> Path:
+    """Reference exactly the inspected evidence, without consuming its statistics for fit."""
+    manifest_path = directory / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if not verify_eda(directory, manifest["signature"]):
+        raise ValueError("EDA evidence failed integrity verification")
+    if manifest.get("development_protocol") != protocol:
+        raise ValueError("EDA evidence belongs to different development folds")
+    required = {"tables/outer_train_summary.csv", "tables/outer_train_features.csv"}
+    if not required <= set(manifest["artifacts"]):
+        raise ValueError("EDA TRAIN-only evidence is incomplete")
+    summary = pd.read_csv(directory / "tables/outer_train_summary.csv")
+    if list(summary["fold"]) != list(range(1, protocol["fold_count"] + 1)):
+        raise ValueError("EDA fold coverage differs")
+    target = context.manifests / "eda_evidence.json"
+    payload = {"eda_run_id": directory.name, "manifest_sha256": file_sha256(manifest_path),
+               "signature": manifest["signature"], "development_protocol": protocol,
+               "scope": "reporting_and_preflight_only", "fitted_transform_reuse": False}
+    target.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    return target
+
+
+def write_descriptive_csvs(tables, directory):
+    """Export shared descriptive tables, preserving the correlation index."""
+    for name, frame in tables.items():
+        frame.to_csv(directory / f"{name}.csv", index=name == "spearman_correlations")

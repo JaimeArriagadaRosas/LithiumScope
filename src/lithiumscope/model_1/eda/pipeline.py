@@ -5,6 +5,7 @@ from pathlib import Path
 
 from lithiumscope.results.organization.run_paths import eda_runs
 from lithiumscope.core.configuration.loading import load_config
+from lithiumscope.core.reproducibility.eda_identity import signature
 from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.logging.session import get_logger
 from lithiumscope.core.paths import RESULTS_DIR
@@ -14,7 +15,7 @@ from lithiumscope.model_1.validation.spatial import materialize_regression_split
 from lithiumscope.core.scientific.evaluation.fold_profiles import fold_profiles
 from lithiumscope.core.scientific.evaluation.spatial_audit import audit_spatial_folds
 from lithiumscope.results.eda_artifacts import (
-    complete_run, fail_run, find_compatible, new_run, signature,
+    complete_run, fail_run, find_compatible, new_run,
 )
 from lithiumscope.model_1.eda.statistics import descriptive_tables
 from lithiumscope.model_1.eda.quality_review import quality_review
@@ -22,7 +23,8 @@ from lithiumscope.model_1.eda.representativeness import coverage_tables
 from lithiumscope.model_1.eda.spatial_review import identity_review, spatial_sensitivity
 from lithiumscope.model_1.eda.artifacts import write_descriptive_tables
 from lithiumscope.model_1.eda.visualization import render_profiles
-from lithiumscope.results.eda_protocol import fold_protocol, attach_training_eda
+from lithiumscope.core.scientific.evaluation.fold_profiles import fold_protocol
+from lithiumscope.results.eda_artifacts import attach_training_eda
 
 
 logger = get_logger("model_1.eda")

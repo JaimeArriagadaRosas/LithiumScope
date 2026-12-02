@@ -3,10 +3,11 @@ from __future__ import annotations
 
 import pandas as pd
 
+from lithiumscope.results.eda_artifacts import write_descriptive_csvs
+
 
 def write_descriptive_tables(tables, prepared, directory):
-    for name,frame in tables.items():
-        frame.to_csv(directory/f"{name}.csv",index=name=="spearman_correlations")
+    write_descriptive_csvs(tables, directory)
     prepared.audit.to_frame().to_csv(directory/"preparation_stages.csv",index=False)
     pd.DataFrame(prepared.audit.source_records).to_csv(directory/"stage_sources.csv",index=False)
     prepared.audit.exclusions_frame().to_csv(directory/"stage_exclusions.csv",index=False)

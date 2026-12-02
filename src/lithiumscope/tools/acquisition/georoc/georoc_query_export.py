@@ -5,17 +5,17 @@ import pandas as pd
 import requests
 
 from lithiumscope.runtime.console_status import Spinner
-from lithiumscope.tools.georoc.processing.georoc_postprocess import (
+from lithiumscope.datasets.adapters.georoc.postprocessing import (
     process_georoc_text_export,
 )
 from lithiumscope.tools.acquisition.georoc.georoc_query_html import (
     norm,
 )
 from lithiumscope.tools.acquisition.georoc.georoc_query_log import BoundedRunLog
-from lithiumscope.tools.georoc.processing.georoc_schema_profile import (
+from lithiumscope.datasets.validation.georoc.schema_profile import (
     log_georoc_schema_profile,
 )
-from lithiumscope.tools.georoc.processing.georoc_source_checkpoint import (
+from lithiumscope.tools.acquisition.georoc.source_checkpoint import (
     persist_response_source,
 )
 

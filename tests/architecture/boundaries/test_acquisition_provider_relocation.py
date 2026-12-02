@@ -2,10 +2,12 @@ from importlib import import_module
 import pytest
 
 @pytest.mark.parametrize("name", ["actions","diagnostics","download","download_links","export","html","log","models","payload","transfer"])
-def test_georoc_query_alias(name):
+def test_georoc_query_uses_canonical_module(name):
     old="lithiumscope.tools.georoc.query.georoc_query_"+name
     new="lithiumscope.tools.acquisition.georoc.georoc_query_"+name
-    assert import_module(old) is import_module(new)
+    assert import_module(new).__name__ == new
+    with pytest.raises(ModuleNotFoundError):
+        import_module(old)
 
 
 def test_raster_alias():

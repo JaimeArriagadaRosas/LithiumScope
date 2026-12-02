@@ -1,4 +1,4 @@
-"""Check historical module identity and the shared harmonization contract."""
+"""Check retired module paths and the shared harmonization contract."""
 from importlib import import_module
 
 import pandas as pd
@@ -12,6 +12,10 @@ import pytest
   ],
   [
     "lithiumscope.tools.georoc.processing.georoc_material_filter",
+    "lithiumscope.datasets.adapters.georoc.material"
+  ],
+  [
+    "lithiumscope.tools.georoc.processing.georoc_material_parser",
     "lithiumscope.datasets.adapters.georoc.material"
   ],
   [
@@ -39,8 +43,10 @@ import pytest
     "lithiumscope.tools.acquisition.georoc.source_checkpoint"
   ]
 ])
-def test_legacy_module_identity(old, new):
-    assert import_module(old) is import_module(new)
+def test_retired_georoc_modules(old, new):
+    assert import_module(new).__name__ == new
+    with pytest.raises(ModuleNotFoundError):
+        import_module(old)
 
 
 def test_harmonization_public_api():
@@ -53,7 +59,7 @@ def test_harmonization_public_api():
 
 def test_shared_name_normalization():
     from lithiumscope.datasets.adapters.georoc.normalization import norm
-    from lithiumscope.tools.georoc.query.georoc_query_html import norm as legacy
+    from lithiumscope.tools.acquisition.georoc.georoc_query_html import norm as acquisition
 
-    assert legacy is norm
+    assert acquisition is norm
     assert norm("Li (ppm)") == "LIPPM"

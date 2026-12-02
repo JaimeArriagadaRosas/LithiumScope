@@ -1,10 +1,11 @@
-"""Isolated responsibility with unchanged original API."""
+"""Resolve release entries from a run catalog or an installed model."""
 from __future__ import annotations
 
+import json
+
 def _active_artifact_release_entry(
-    model_group: str,
+    model_group: str, active_release_candidate, active_model_path, read_active_models,
 ) -> dict | None:
-    from lithiumscope.results.release import active_model_path, active_release_candidate, json, read_active_models
     catalog_entry = active_release_candidate(
         model_group
     )

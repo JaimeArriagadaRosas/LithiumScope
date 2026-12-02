@@ -24,7 +24,7 @@ from lithiumscope.model_1.training.preprocessing.tabular import FeatureSchema
 from lithiumscope.resources.detection.device import detect_device
 from lithiumscope.resources.manager import estimator_thread_scope
 from lithiumscope.results.atomic_exports import write_table, write_legacy_evidence_json
-from lithiumscope.results.reference_benchmarks import OASIS_M1
+from lithiumscope.model_1.methodology.reference_benchmarks import OASIS_M1
 
 BASE="control"
 SELECTED="inner_selected"

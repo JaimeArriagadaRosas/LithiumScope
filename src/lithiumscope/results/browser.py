@@ -6,7 +6,7 @@ import webbrowser
 
 from lithiumscope.core.paths import RESULTS_DIR
 from lithiumscope.results.organization.layout import model_result_root
-from lithiumscope.results.dashboard import open_dashboard
+from lithiumscope.reporting.exports.dashboard import open_dashboard
 
 
 def list_runs(model_group: str) -> list[Path]:

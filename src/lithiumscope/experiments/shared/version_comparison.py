@@ -26,7 +26,7 @@ def run_version_comparison(*, output_root=None, groups=("model_1", "model_2")):
 def _compare_group(destination, groups):
     destination.mkdir(parents=True,exist_ok=False)
     records={}
-    from lithiumscope.results.reference_benchmarks import OASIS_M1
+    from lithiumscope.model_1.methodology.reference_benchmarks import OASIS_M1
     for group in groups:
         available,issues=discover_models(group)
         record={"models":{role:identity for role,(_,identity) in available.items()},

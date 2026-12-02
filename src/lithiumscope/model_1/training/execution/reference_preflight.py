@@ -11,7 +11,8 @@ from lithiumscope.model_1.validation.reference_checkpoint import (
     SOURCE_SHA, load_reference_checkpoint,
 )
 from lithiumscope.model_1.validation.spatial import materialize_regression_splits
-from lithiumscope.results.eda_protocol import attach_training_eda, fold_protocol
+from lithiumscope.results.eda_artifacts import attach_training_eda
+from lithiumscope.core.scientific.evaluation.fold_profiles import fold_protocol
 from lithiumscope.results.atomic_exports import write_json
 
 EDA_RUN = "eda_20261128T113124_016337Z_5451af22"

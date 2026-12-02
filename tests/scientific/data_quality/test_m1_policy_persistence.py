@@ -36,7 +36,7 @@ def test_ordinary_save_snapshot_rejects_research_before_writing(tmp_path):
 
 
 def test_ordinary_eda_cache_rejects_research(tmp_path):
-    from lithiumscope.results.eda_cache import key_for
+    from lithiumscope.experiments.data_lab.workflow import key_for
     with pytest.raises(ValueError, match="Research-only dataset"):
         key_for("model_1", research_source(tmp_path))
 

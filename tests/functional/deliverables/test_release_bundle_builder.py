@@ -5,7 +5,7 @@ import zipfile
 import joblib
 
 from lithiumscope.core.reproducibility.hashing import file_sha256
-import lithiumscope.results.release as release_module
+import lithiumscope.distribution.model_bundle as release_module
 
 
 def _artifact(root: Path, model_group: str, run_id: str) -> Path:

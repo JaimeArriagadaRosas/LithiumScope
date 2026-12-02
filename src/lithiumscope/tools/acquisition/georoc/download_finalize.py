@@ -8,14 +8,14 @@ from lithiumscope.runtime.console_status import Spinner
 from lithiumscope.datasets.validation.georoc.dataset_health import (
     assess_dataset_health_file,
 )
-from lithiumscope.tools.georoc.query.georoc_query_export import (
+from lithiumscope.tools.acquisition.georoc.georoc_query_export import (
     materialize_download,
     validate_export,
 )
 from lithiumscope.datasets.adapters.georoc.postprocessing import (
     process_georoc_text_export,
 )
-from lithiumscope.tools.georoc.query.georoc_query_log import (
+from lithiumscope.tools.acquisition.georoc.georoc_query_log import (
     BoundedRunLog,
 )
 from lithiumscope.datasets.validation.georoc.schema_profile import (

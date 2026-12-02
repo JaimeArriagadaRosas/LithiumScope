@@ -14,7 +14,7 @@ def main(argv: list[str] | None = None) -> int:
     promote.add_argument("--confirm", action="store_true", required=True)
     args = parser.parse_args(argv)
     if args.command == "bundle":
-        from lithiumscope.results.release import prepare_release_candidate_bundle
+        from lithiumscope.distribution.model_bundle import prepare_release_candidate_bundle
 
         manifest, bundle = prepare_release_candidate_bundle()
         print(f"Manifest: {manifest}\nBundle: {bundle}")

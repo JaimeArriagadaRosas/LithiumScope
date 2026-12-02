@@ -16,7 +16,7 @@ from lithiumscope.core.execution.context import RunContext
 from lithiumscope.core.states import RunState
 from lithiumscope.model_2.evaluation.plots import save_competition_chart
 from lithiumscope.model_2.training.postprocess import finalize_reports
-from lithiumscope.results.dashboard import build_dashboard
+from lithiumscope.reporting.exports.dashboard import build_dashboard
 from lithiumscope.results.organization.thematic_exports import export_thematic
 from lithiumscope.runtime.graceful_shutdown import get_shutdown_manager
 

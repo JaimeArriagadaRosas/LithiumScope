@@ -2,6 +2,8 @@
 from pathlib import Path
 import json
 
+import pandas as pd
+
 from lithiumscope.results.organization.run_paths import eda_run
 from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.results.eda_artifacts import verify_eda
@@ -78,3 +80,39 @@ def load_checkpoint(source, cfg, root, research_root):
         except (OSError, ValueError, KeyError, TypeError) as exc:
             issues[key] = f"{type(exc).__name__}: {exc}"
     return eda, manifest, profiles, issues
+
+
+def collect(snapshot, evidence, treatments, treatment_manifest):
+    snapshot, evidence, treatments = map(Path,(snapshot,evidence,treatments))
+    prepared=json.loads((snapshot/"manifest.json").read_text(encoding="utf-8"))
+    eda=json.loads((evidence/"manifest.json").read_text(encoding="utf-8"))
+    if prepared["source_sha256"] != eda["source_sha256"]:
+        raise ValueError("EDA and prepared dataset source hashes differ")
+    if file_sha256(Path(eda["source_path"])) != prepared["source_sha256"]:
+        raise ValueError("Original dataset changed after preparation")
+    def records(path, omit=()):
+        frame=pd.read_csv(path)
+        return json.loads(frame.drop(columns=list(omit),errors="ignore").to_json(orient="records"))
+    table=records(treatments/"treatments.csv", ("feature_names",))
+    fold_data=records(treatments/"fold_summary.csv")
+    source_table=evidence/"tables"/"cohort_summary.csv"
+    batch_report = None
+    if prepared["model_group"] == "model_1":
+        from lithiumscope.experiments.generalization.batch_audit import summarize_batches
+        payload = json.loads((snapshot/"prepared.json").read_text(encoding="utf-8"))
+        batch_report = summarize_batches(Path(eda["source_path"]),payload)
+        if file_sha256(Path(eda["source_path"])) != prepared["source_sha256"]:
+            raise ValueError("Source changed during batch audit")
+        # Positions in treatment plans refer to the ordered snapshot rows.
+        partitions = json.loads((treatments/"partitions.json").read_text(encoding="utf-8"))
+        ids = payload["row_ids"]
+        for batch in batch_report["batches"]:
+            members = set(batch["row_ids"])
+            batch["outer_partition_counts"] = [{"fold":p["fold"],
+                "train":sum(ids[i] in members for i in p["train"]),
+                "test":sum(ids[i] in members for i in p["test"])} for p in partitions]
+    return {"batch_audit":batch_report,"prepared_path":str(snapshot), "eda_path":str(evidence), "treatments_path":str(treatments),
+        "prepared_manifest":prepared, "treatment_manifest":treatment_manifest,
+        "eda_manifest":eda, "source_unchanged":True,
+        "fold_summary":fold_data,"treatments":table,
+        "cohort_summary":records(source_table) if source_table.is_file() else []}

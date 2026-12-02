@@ -77,7 +77,7 @@ def test_fold_contract_preserves_outer_and_inner_membership():
     import pandas as pd
     from lithiumscope.experiments.data_lab.preparation.fold_preparation import prepare_folds
     from lithiumscope.experiments.generalization.partitions import partitions
-    from lithiumscope.results.eda_protocol import fold_protocol
+    from lithiumscope.core.scientific.evaluation.fold_profiles import fold_protocol
     from lithiumscope.model_1.training.preprocessing.tabular import OXIDES
     n=12
     x=pd.DataFrame({c:np.arange(1,n+1,dtype=float) for c in OXIDES})
@@ -102,7 +102,7 @@ def test_cold_m1_snapshot_calls_canonical_preparation_and_reuses_snapshot(tmp_pa
     import pandas as pd
     from lithiumscope.experiments.generalization import prepared
     from lithiumscope.model_1.preparation.training_data import prepare_training_data
-    from lithiumscope.results.eda_protocol import fold_protocol
+    from lithiumscope.core.scientific.evaluation.fold_profiles import fold_protocol
     from lithiumscope.model_1.validation.spatial import materialize_regression_splits
     from lithiumscope.experiments.generalization.partitions import partitions
     source = tmp_path / "combined.csv"
@@ -180,7 +180,7 @@ def test_evaluation_checks_every_matrix_before_fitting():
     from lithiumscope.experiments.data_lab.evaluation.checkpoint import verified_matrices
     from lithiumscope.experiments.data_lab.preparation.fold_preparation import prepare_folds
     from lithiumscope.experiments.generalization.partitions import partitions
-    from lithiumscope.results.eda_protocol import fold_protocol
+    from lithiumscope.core.scientific.evaluation.fold_profiles import fold_protocol
     from lithiumscope.model_1.training.preprocessing.tabular import OXIDES
     n=18
     x=pd.DataFrame({c:np.arange(1,n+1,dtype=float) for c in OXIDES})

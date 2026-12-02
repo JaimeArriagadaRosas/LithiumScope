@@ -20,7 +20,7 @@ from lithiumscope.model_1.evaluation.plots import save_competition_chart
 from lithiumscope.model_1.schema import applicability_profile
 from lithiumscope.model_1.training.factory import build_pipeline
 from lithiumscope.persistence.save_model import save_model_bundle
-from lithiumscope.results.dashboard import build_dashboard
+from lithiumscope.reporting.exports.dashboard import build_dashboard
 from lithiumscope.results.organization.thematic_exports import export_thematic
 
 logger = get_logger("model_1.competition")

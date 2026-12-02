@@ -20,7 +20,7 @@ from lithiumscope.experiments.model_1.data_expansion.sensitivity_data import loa
 from lithiumscope.model_1.training.preprocessing.tabular import FeatureSchema
 from lithiumscope.resources.detection.device import detect_device
 from lithiumscope.results.atomic_exports import write_table, write_legacy_evidence_json
-from lithiumscope.results.reference_benchmarks import OASIS_M1
+from lithiumscope.model_1.methodology.reference_benchmarks import OASIS_M1
 
 BRIDGE="20261126T153931_23ea0e09"
 BRIDGE_SHA256="603d44eb4e49d948e16820f9ad7e08edf1cf1c8d00653030d57d4fdd91fc4ea4"

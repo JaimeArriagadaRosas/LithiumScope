@@ -1,6 +1,6 @@
 """Publish the winning competition presentation without changing model evidence."""
 from lithiumscope.model_2.evaluation.artifacts import competition_workbook_sheets
-from lithiumscope.results.dashboard import build_dashboard
+from lithiumscope.reporting.exports.dashboard import build_dashboard
 from lithiumscope.results.organization.thematic_exports import export_thematic
 from lithiumscope.results.organization.candidate_diagnostics import compact_candidate_diagnostics
 

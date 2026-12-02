@@ -4,7 +4,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from lithiumscope.results.eda_figures import _figure, save_figures
+from lithiumscope.reporting.figures.eda_profiles import _figure, save_figures
 
 
 def render_profiles(directory,frame,target,tables):

@@ -19,7 +19,7 @@ from lithiumscope.experiments.model_1.training_methods.fitting import _base_fit
 from lithiumscope.experiments.model_1.treatments.policies import Arm
 from lithiumscope.resources.detection.device import detect_device
 from lithiumscope.results.atomic_exports import write_table, write_legacy_evidence_json
-from lithiumscope.results.reference_benchmarks import OASIS_M1
+from lithiumscope.model_1.methodology.reference_benchmarks import OASIS_M1
 
 PILOT="20261126T123613_24ef3f6c"
 SEED=42

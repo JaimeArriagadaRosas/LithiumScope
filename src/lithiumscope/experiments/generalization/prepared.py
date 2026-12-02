@@ -139,9 +139,9 @@ def prepare_version(group, source, *, run_eda=True, root=None):
     eda_key = None
     if run_eda:
         from lithiumscope.results import eda_cache
-        evidence = eda_cache.lookup(group, source)
-        if evidence is None:
-            eda_key = eda_cache.key_for(group, source)
+        from lithiumscope.experiments.data_lab.workflow import key_for
+        eda_key = key_for(group, source)
+        evidence = eda_cache.lookup(group, source, eda_key)
     if destination.exists():
         load_snapshot(destination, key)
         if not run_eda or evidence is not None:
@@ -156,7 +156,7 @@ def prepare_version(group, source, *, run_eda=True, root=None):
         else:
             raise ValueError("Unknown model group")
         evidence = eda(source, config=cfg)
-        eda_cache.record(group, source, evidence, eda_key)
+        eda_cache.record(group, source, evidence, eda_key, key_for(group, source))
         return destination, evidence
     if group == "model_1":
         from lithiumscope.model_1.preparation.training_data import prepare_training_data
@@ -193,7 +193,7 @@ def prepare_version(group, source, *, run_eda=True, root=None):
     if identity(group, source, cfg) != key:
         raise ValueError("Prepared source changed during processing")
     if eda_key is not None:
-        eda_cache.record(group, source, evidence, eda_key)
+        eda_cache.record(group, source, evidence, eda_key, key_for(group, source))
     destination = save_snapshot(root, key, group, source, x, y, groups, sources, eligible,
                                 numeric, categorical, eda_path=evidence)
     summary = json.loads((destination / "manifest.json").read_text(encoding="utf-8"))["summary"]

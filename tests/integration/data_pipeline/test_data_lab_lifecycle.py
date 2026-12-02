@@ -43,7 +43,7 @@ def test_eda_does_not_prepare_treatments(monkeypatch,tmp_path):
     (evidence/"manifest.json").write_text('{"state":"completed"}',encoding="utf-8")
     from lithiumscope.results import eda_cache
     monkeypatch.setattr(eda_cache,"lookup",lambda *_:None)
-    monkeypatch.setattr(eda_cache,"key_for",lambda *_:"test")
+    monkeypatch.setattr(workflow,"key_for",lambda *_:"test")
     monkeypatch.setattr(eda_cache,"record",lambda *_:None)
     monkeypatch.setattr(pipeline,"run_eda",lambda source:evidence)
     path,state,record=workflow.analyze("model_1",Path("source.csv"),include_candidates=False)
@@ -55,6 +55,7 @@ def test_cached_eda_skips_preparation(monkeypatch,tmp_path):
     from lithiumscope.results import eda_cache
     from lithiumscope.model_1.eda import pipeline
     (tmp_path/"manifest.json").write_text('{"state":"completed"}',encoding="utf-8")
+    monkeypatch.setattr(workflow,"key_for",lambda *_:"test")
     monkeypatch.setattr(eda_cache,"lookup",lambda *_:tmp_path)
     monkeypatch.setattr(pipeline,"run_eda",lambda *_:pytest.fail("No repeat EDA"))
     path,state,_=workflow.analyze("model_1",Path("source.csv"),include_candidates=False)
@@ -80,19 +81,22 @@ def test_eda_cache_rejects_corruption_and_wrong_owner(monkeypatch,tmp_path):
     from lithiumscope.results import eda_cache
     from lithiumscope.results.eda_artifacts import new_run,complete_run
     monkeypatch.setattr(eda_cache,"RESULTS_DIR",tmp_path)
-    monkeypatch.setattr(eda_cache,"key_for",lambda *_:"source-key")
     source=tmp_path/"source.csv"
     source.write_text("Li\n10\n")
     run=new_run(tmp_path/"model_1"/"eda")
     (run/"tables"/"summary.csv").write_text("rows\n1\n")
     complete_run(run,signature_value="signature",details={
         "model_group":"model_1","source_sha256":file_sha256(source)})
-    eda_cache.record("model_1",source,run,"source-key")
-    assert eda_cache.lookup("model_1",source)==run
+    with pytest.raises(ValueError, match="inputs changed"):
+        eda_cache.record("model_1",source,run,"source-key","changed-key")
+    with pytest.raises(ValueError, match="Invalid EDA cache identity"):
+        eda_cache.lookup("model_1",source,"../outside")
+    eda_cache.record("model_1",source,run,"source-key","source-key")
+    assert eda_cache.lookup("model_1",source,"source-key")==run
     with pytest.raises(ValueError,match="owner"):
-        eda_cache.record("model_2",source,run,"source-key")
+        eda_cache.record("model_2",source,run,"source-key","source-key")
     (run/"tables"/"summary.csv").write_text("changed")
-    assert eda_cache.lookup("model_1",source) is None
+    assert eda_cache.lookup("model_1",source,"source-key") is None
 
 
 def test_missing_canonical_still_runs_candidate_sequence(monkeypatch):

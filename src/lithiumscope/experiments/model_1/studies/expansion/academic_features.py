@@ -22,7 +22,7 @@ from lithiumscope.model_1.schema import validate_training_schema
 from lithiumscope.model_1.training.preprocessing.tabular import FeatureSchema
 from lithiumscope.resources.detection.device import detect_device
 from lithiumscope.results.atomic_exports import write_table, write_legacy_evidence_json
-from lithiumscope.results.reference_benchmarks import OASIS_M1
+from lithiumscope.model_1.methodology.reference_benchmarks import OASIS_M1
 import re
 
 RECOVERY="20261126T163242_d5f5c5fe"

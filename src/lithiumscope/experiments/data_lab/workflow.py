@@ -7,6 +7,22 @@ from lithiumscope.core.logging.session import get_logger
 from .source_studies.registry import run_candidate_eda, studies_for
 
 
+def key_for(group,source):
+    if group not in {"model_1","model_2"}:
+        raise ValueError("Unknown model group")
+    cfg=load_config(group)
+    if group=="model_1":
+        from lithiumscope.model_1.preparation.research_guard import require_training_source
+        require_training_source(source)
+        from lithiumscope.core.execution.resume import build_training_signature
+        upstream=build_training_signature(group,source,("app",group))
+    else:
+        from lithiumscope.model_2.preparation.features.v4_inputs import build_scientific_training_signature
+        upstream=build_scientific_training_signature(source,cfg)
+    from lithiumscope.core.reproducibility.eda_identity import cache_key
+    return cache_key(group, source, cfg, upstream)
+
+
 def analyze(group, source, *, include_candidates=True, source_error=None, source_blocked=False, display_canonical=None):
     if group=="model_1":
         from lithiumscope.model_1.eda.pipeline import run_eda
@@ -24,11 +40,11 @@ def analyze(group, source, *, include_candidates=True, source_error=None, source
     try:
         if source is None:
             raise (ValueError if source_blocked else FileNotFoundError)(source_error or "Canonical source unavailable")
-        evidence=eda_cache.lookup(group,source)
+        key=key_for(group,source)
+        evidence=eda_cache.lookup(group,source,key)
         if evidence is None:
-            key=eda_cache.key_for(group,source)
             evidence=run_eda(source)
-            eda_cache.record(group,source,evidence,key)
+            eda_cache.record(group,source,evidence,key,key_for(group,source))
         else:
             print(f"[OK] EDA descriptivo reutilizado: {evidence.name}")
         manifest = json.loads((evidence/"manifest.json").read_text(encoding="utf-8"))
@@ -57,7 +73,7 @@ def analyze(group, source, *, include_candidates=True, source_error=None, source
 def existing_eda(group, source):
     """Require exact, intact descriptive evidence from the independent EDA stage."""
     from lithiumscope.results.eda_cache import lookup
-    path=lookup(group,source)
+    path=lookup(group,source,key_for(group,source))
     if path is not None:
         return path
     raise FileNotFoundError("Ejecute primero el análisis exploratorio para esta fuente y configuración")
@@ -81,7 +97,7 @@ def prepare(group,source):
     except FileNotFoundError:
         directory,manifest=prepare_treatments(group,snapshot,cfg)
     show_treatments(directory,manifest)
-    from lithiumscope.results.eda_verification import collect
+    from lithiumscope.experiments.data_lab.preparation.evidence import collect
     record=collect(snapshot,evidence,directory,manifest)
     batch_report = record["batch_audit"]
     if batch_report is not None:

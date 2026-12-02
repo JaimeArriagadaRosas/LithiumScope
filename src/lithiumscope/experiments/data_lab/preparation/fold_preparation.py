@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 
 from lithiumscope.core.reproducibility import canonical_json_hash
-from lithiumscope.results.eda_protocol import fold_protocol
+from lithiumscope.core.scientific.evaluation.fold_profiles import fold_protocol
 from lithiumscope.experiments.generalization.partitions import partitions
 from .variants import VARIANTS, fit_variant, transform
 

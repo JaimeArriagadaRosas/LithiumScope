@@ -11,17 +11,14 @@ from lithiumscope.persistence.active_models import (
     read_active_models,
 )
 from lithiumscope.results.catalog import active_release_candidate
+from lithiumscope.distribution.release_entries import _active_artifact_release_entry
 
 
 
 
 def build_release_candidate_manifest() -> Path:
-    model_1 = _active_artifact_release_entry(
-        "model_1"
-    )
-    model_2 = _active_artifact_release_entry(
-        "model_2"
-    )
+    model_1 = _active_artifact_release_entry("model_1", active_release_candidate, active_model_path, read_active_models)
+    model_2 = _active_artifact_release_entry("model_2", active_release_candidate, active_model_path, read_active_models)
 
     if model_1 is None or model_2 is None:
         missing = []
@@ -222,5 +219,3 @@ def prepare_release_candidate_bundle() -> tuple[Path, Path]:
         manifest_path
     )
     return manifest_path, bundle_path
-
-from lithiumscope.results.release_active_entries import _active_artifact_release_entry

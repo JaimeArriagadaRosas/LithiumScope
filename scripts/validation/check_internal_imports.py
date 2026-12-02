@@ -18,7 +18,7 @@ def find_obsolete_imports(root: Path) -> list[str]:
     mapping = json.loads((root / "src/lithiumscope/tools/inspection/catalogs/module-relocation.json").read_text(encoding="utf-8"))
     retired = {old: new for old, new in mapping.items()
                if old.startswith(("lithiumscope.cli.", "lithiumscope.core.", "lithiumscope.datasets.", "lithiumscope.experiments.analysis.",
-                                  "lithiumscope.experiments."))
+                                  "lithiumscope.experiments.", "lithiumscope.tools.georoc.", "lithiumscope.results."))
                and not _exists(src, old)}
     retired_packages = tuple("lithiumscope.experiments." + name for name in (
         "acquisition", "georoc", "analysis", "model_1.targeted", "model_1.balanced",

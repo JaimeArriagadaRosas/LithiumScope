@@ -5,10 +5,10 @@ from pathlib import Path
 import requests
 
 from lithiumscope.runtime.console_status import Spinner
-from lithiumscope.tools.georoc.query.georoc_query_log import (
+from lithiumscope.tools.acquisition.georoc.georoc_query_log import (
     BoundedRunLog,
 )
-from lithiumscope.tools.georoc.query.georoc_query_transfer import (
+from lithiumscope.tools.acquisition.georoc.georoc_query_transfer import (
     stream_response_to_file,
 )
 

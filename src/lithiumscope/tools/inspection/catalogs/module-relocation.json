@@ -440,5 +440,12 @@
   "lithiumscope.core.scientific.report_values": "lithiumscope.core.scientific.integration.report_values",
   "lithiumscope.core.pipeline_audit": "lithiumscope.core.scientific.data.pipeline_audit",
   "lithiumscope.core.scientific_checks": "lithiumscope.core.scientific.evaluation.scientific_checks",
-  "lithiumscope.core.scientific.checkpoint_identity": "lithiumscope.core.reproducibility.checkpoint_identity"
+  "lithiumscope.core.scientific.checkpoint_identity": "lithiumscope.core.reproducibility.checkpoint_identity",
+  "lithiumscope.tools.georoc.processing.georoc_material_parser": "lithiumscope.datasets.adapters.georoc.material",
+  "lithiumscope.results.release_active_entries": "lithiumscope.distribution.release_entries",
+  "lithiumscope.results.release": "lithiumscope.distribution.model_bundle",
+  "lithiumscope.results.dashboard": "lithiumscope.reporting.exports.dashboard",
+  "lithiumscope.results.eda_figures": "lithiumscope.reporting.figures.eda_profiles",
+  "lithiumscope.results.eda_protocol": "lithiumscope.core.scientific.evaluation.fold_profiles",
+  "lithiumscope.results.reference_benchmarks": "lithiumscope.model_1.methodology.reference_benchmarks"
 }

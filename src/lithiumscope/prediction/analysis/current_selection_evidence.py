@@ -189,7 +189,7 @@ def _m2_diagnostics(selected,root):
 
 def gather_current(m1,m2,*,root):
     selected={group:_selected(group,ident,root) for group,ident in (("model_1",m1),("model_2",m2))}
-    from lithiumscope.results.reference_benchmarks import OASIS_M1
+    from lithiumscope.model_1.methodology.reference_benchmarks import OASIS_M1
     return {"state":"CURRENT_SELECTION_EVIDENCE","models":selected,"oasis_m1":OASIS_M1,
             "paired":{g:_paired(g,s,root) for g,s in selected.items()},
             "m1_targeted":_targeted(selected["model_1"],root),
