@@ -65,4 +65,4 @@ Los 50 archivos que estaban sueltos en docs/models se conservan. Los nombres en 
 | VERSIONING.md | [docs/operations/VERSIONING.md](../../docs/operations/VERSIONING.md) |
 | PREDICTION_WORKFLOWS.md | [docs/operations/PREDICTION_WORKFLOWS.md](../../docs/operations/PREDICTION_WORKFLOWS.md) |
 | M2_EXPERIMENTAL_CANDIDATE_REGISTRY_2026.json | [results/model_2/diagnostics/historical/M2_EXPERIMENTAL_CANDIDATE_REGISTRY_2026.json](../../results/model_2/diagnostics/historical/M2_EXPERIMENTAL_CANDIDATE_REGISTRY_2026.json) |
-| M2_V4_STANDALONE_RESET_AUDIT_20261113.json | [results/packaging/migrations/historical/M2_V4_STANDALONE_RESET_AUDIT_20261113.json](../../results/packaging/migrations/historical/M2_V4_STANDALONE_RESET_AUDIT_20261113.json) |
+| M2_V4_STANDALONE_RESET_AUDIT_20261113.json | [Historical reset audit](model_2/history/M2_V4_STANDALONE_RESET_AUDIT_20261113.json) |

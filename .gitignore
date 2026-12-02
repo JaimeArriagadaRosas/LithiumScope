@@ -96,6 +96,7 @@ results/scientific_simulations/sentinel_methodology_20261112/
 
 # Historical archive and private local dependencies are never committed.
 /results/packaging/historical/
+/results/packaging/packages/
 
 # Local import audit reports and downloaded release catalog.
 /results/packaging/imports/
@@ -107,8 +108,4 @@ results/scientific_simulations/sentinel_methodology_20261112/
 !/results/model_2/diagnostics/historical/
 /results/model_2/diagnostics/historical/*
 !/results/model_2/diagnostics/historical/M2_EXPERIMENTAL_CANDIDATE_REGISTRY_2026.json
-!/results/packaging/migrations/
-/results/packaging/migrations/*
-!/results/packaging/migrations/historical/
 /results/packaging/migrations/historical/*
-!/results/packaging/migrations/historical/M2_V4_STANDALONE_RESET_AUDIT_20261113.json

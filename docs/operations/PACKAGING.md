@@ -1,5 +1,25 @@
 # Distribución y empaquetado de LithiumScope
 
+## Flujo vigente: evidencia del release (02-12-2026)
+
+La opción 3 → 6 ejecuta selección de candidatos científicos finales, inventario, limpieza protegida, empaquetado y restauración verificada. No promociona modelos, no entrena y no publica releases. Los paquetes documentales son el histórico independiente y `scientific-evidence.zip`. Los modelos instalables y la demostración PDF se distribuyen por separado.
+
+```text
+results/packaging/
+  historical/
+  packages/
+    packaging_<run_id>/
+      cleanup_plan.json
+      cleanup_receipt.json
+      scientific-evidence.zip
+      manifest.json
+      verification.json
+```
+
+Cada ejecución conserva su identidad. La selección reconoce el cierre académico M1 y la evaluación final M2, verifica los hashes de los pesos locales sin empaquetarlos y sigue las referencias explícitas de los entrenamientos. Si falta un contrato de selección o una dependencia congelada, se bloquea. No altera los criterios de elegibilidad para publicación.
+
+Se preservan las referencias activas, los estados de validación representativos, las ejecuciones incompletas y el histórico. Los grupos elegibles se retiran de forma reversible fuera del checkout; la limpieza sin candidatos continúa con el ZIP. `preview_only=True` no realiza mutaciones. El ZIP contiene data, EDA, entrenamiento, fine-tuning y validación por modelo, además de integración, software, decisiones e índices. Los hashes originales se distinguen de las representaciones portables. No se incluyen pesos, datasets brutos, píxeles, exportaciones duplicadas ni paquetes anidados. La restauración de evidencia no equivale a repetir el entrenamiento. Las secciones siguientes documentan el mecanismo de distribución existente y antecedentes.
+
 ## Tres artefactos diferentes
 
 **1. Código de la aplicación.** Configurado por `pyproject.toml`, con `setuptools`, código Python en `src/lithiumscope/`, entradas `lithiumscope` y `lithiumscope-inspect`. `main.py` es el arranque del checkout y no constituye por sí solo un instalador independiente.

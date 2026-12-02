@@ -63,62 +63,21 @@ def test_external_link_not_followed(tmp_path):
     assert rows[0]["hash_state"] == "link_skipped"
 
 
-def _forbid_historical(monkeypatch):
-    from lithiumscope.results.packaging import log_migration, log_copy, log_retirement
-    from lithiumscope.results.organization import fixtures, migration, relocation
-    def forbidden(*args, **kwargs):
-        pytest.fail("Historical maintenance must not run")
-    for module, name in ((log_migration, "plan_log_migration"), (log_copy, "apply_log_copy"),
-                         (log_retirement, "plan_log_retirement"), (log_retirement, "apply_log_retirement"),
-                         (fixtures, "plan_fixtures"), (fixtures, "archive_fixtures"),
-                         (migration, "plan_result_migration"), (relocation, "apply_result_migration")):
-        monkeypatch.setattr(module, name, forbidden)
-    return forbidden
 
 
-def _empty_maintenance(monkeypatch, tmp_path, calls, preview):
+
+
+def test_packaging_diagnostic_dispatch(monkeypatch, capsys):
     from lithiumscope.cli.results import packaging_command
-    from lithiumscope.results.packaging import audit, cache_cleanup, operational_repair, operational_retention
-    from lithiumscope.results.organization import verification
-    forbidden = _forbid_historical(monkeypatch)
-    monkeypatch.setattr(audit, "run_audit", lambda **kwargs: (
-        calls.append("audit") or tmp_path, {"state": "complete", "files": 0, "dependency_links": 0}))
-    monkeypatch.setattr(cache_cleanup, "plan_cache_cleanup", lambda *a, **k: (
-        tmp_path, {"files": 0, "directories": [], "bytes": 0, "critical_inputs": {},
-                   "skipped": {}, "categories": {}}, "test"))
-    monkeypatch.setattr(cache_cleanup, "apply_cache_cleanup", forbidden)
-    monkeypatch.setattr(packaging_command, "clear_screen", lambda: calls.append("clear"))
-    def repair(directory, *, preview_only, progress):
-        assert directory == tmp_path and preview_only is preview and callable(progress)
-        calls.append("repair")
-        return {"state": "preview" if preview else "complete", "selected": {},
-                "reports": {}, "directory": tmp_path}
-    def compact(directory, selected, *, reports):
-        assert not preview and directory == tmp_path and selected == {} and reports == {}
-        calls.append("compact")
-        return None, {"state": "complete", "removed": 0, "generated": 0}
-    def close(directory, receipts, *, progress, interrupted=False):
-        assert directory == tmp_path and receipts == [] and not interrupted
-        calls.append("closure")
-        return tmp_path, {"state": "complete", "stable_baseline_files": 0,
-                          "critical_inputs_verified": 0, "critical_input_count": 0,
-                          "relocated_files_verified": 0, "copied_logs_verified": 0,
-                          "unexpected_changes": [], "remaining_dependencies": 0,
-                          "new_unresolved_dependencies": [], "new_inventory_or_record_issues": []}
-    monkeypatch.setattr(operational_repair, "refresh_operational_views", repair)
-    monkeypatch.setattr(operational_retention, "compact_operational", forbidden if preview else compact)
-    monkeypatch.setattr(verification, "verify_maintenance", close)
+    from lithiumscope.results.packaging.release import workflow
 
-
-def test_packaging_diagnostic_dispatch(monkeypatch, tmp_path, capsys):
-    from lithiumscope.cli.results import packaging_command
     calls = []
-    _empty_maintenance(monkeypatch, tmp_path, calls, True)
+    monkeypatch.setattr(packaging_command, "clear_screen", lambda: calls.append("clear"))
+    monkeypatch.setattr(workflow, "run", lambda *, preview_only: (
+        calls.append(preview_only) or {"state": "preview"}))
     packaging_command.run(preview_only=True)
-    output = capsys.readouterr().out
-    assert calls == ["clear", "audit", "repair", "closure"]
-    assert "No se eliminaron" in output and "[ETAPA 5]" in output
-    assert "[BLOQUEADO]" not in output
+    assert calls == ["clear", True]
+    assert "No se eliminaron" in capsys.readouterr().out
 
 
 def test_retention_keeps_latest_failed_latest_valid_and_referenced_runs():
@@ -155,17 +114,13 @@ def test_hash_conflict_is_not_a_verified_historical_reference(tmp_path):
 
 def test_packaging_flow_has_no_submenu(monkeypatch, tmp_path, capsys):
     from lithiumscope.cli.results import packaging_command
-    from lithiumscope.cli import prompts
-    calls = []
-    monkeypatch.setattr(prompts, "choose", lambda *_: pytest.fail("Unexpected submenu"))
+    from lithiumscope.results.packaging.release import workflow
+
     monkeypatch.setattr("builtins.input", lambda *_: pytest.fail("Unexpected prompt"))
-    _empty_maintenance(monkeypatch, tmp_path, calls, False)
+    monkeypatch.setattr(packaging_command, "clear_screen", lambda: None)
+    monkeypatch.setattr(workflow, "run", lambda **kw: {"state": "complete", "directory": tmp_path})
     packaging_command.run()
-    assert calls == ["clear", "audit", "repair", "compact", "closure"]
-    output = capsys.readouterr().out
-    assert "No se eliminaron" in output
-    assert all(f"[ETAPA {i}]" in output for i in range(1, 6))
-    assert "[BLOQUEADO]" not in output
+    assert "[OK]" in capsys.readouterr().out
 
 
 def test_storage_diagnosis_includes_unknown_roots_caches_and_empty_logs(tmp_path):
@@ -247,51 +202,59 @@ def test_inventory_includes_operational_root_files(tmp_path):
 
 @pytest.mark.parametrize("preview_only", [False, True])
 def test_maintenance_automatic_conservative_policy(monkeypatch, tmp_path, preview_only):
-    from lithiumscope.cli.results import packaging_command
-    from lithiumscope.results.packaging import audit, cache_cleanup
-    from lithiumscope.results.organization import verification
+    from types import SimpleNamespace
+    from lithiumscope.results.packaging.release import workflow
 
     calls = []
-    def forbidden(*args, **kwargs):
-        pytest.fail("Prompt or reserved mutation executed")
+    monkeypatch.setattr(workflow, "assert_idle", lambda root: None)
+    monkeypatch.setattr(workflow.selection, "select", lambda root: (
+        {"model_1": {"final": {"run_id": "training_example"}}}, {}))
+    monkeypatch.setattr(workflow.evidence, "build_inventory", lambda *a: SimpleNamespace(sources={}))
+    monkeypatch.setattr(workflow.cleanup, "plan", lambda *a: {"items": []})
+    monkeypatch.setattr(workflow.cleanup, "apply", lambda *a: (
+        calls.append("cleanup") or {"state": "complete", "retired": 0}))
+    monkeypatch.setattr(workflow.cleanup, "empty_residuals", lambda *a: [])
+    monkeypatch.setattr(workflow, "git_head", lambda root: "abc")
+    monkeypatch.setattr(workflow.archive, "build", lambda *a: (
+        calls.append("archive") or {"state": "complete", "workspace_paths_verified": 0}))
+    result = workflow.run(tmp_path, preview_only=preview_only)
+    assert calls == ([] if preview_only else ["cleanup", "archive"])
+    assert result["state"] == ("preview" if preview_only else "complete")
+    if preview_only:
+        assert list(tmp_path.iterdir()) == []
+    else:
+        assert result["directory"].parent.name == "packages"
 
-    def apply(kind):
-        def operation(*args, **kwargs):
-            calls.append(kind)
-            return {"state": "complete"}
-        return operation
+def test_release_archive_deduplicates_and_restores(tmp_path):
+    from zipfile import ZipFile
+    from lithiumscope.results.packaging.release import archive
 
-    monkeypatch.setattr("builtins.input", forbidden)
-    monkeypatch.setattr(audit, "run_audit", lambda **kw: (tmp_path, {}))
-    monkeypatch.setattr(cache_cleanup, "plan_cache_cleanup",
-                        lambda *a, **kw: (tmp_path, {"files": 1, "directories": []}, "id"))
-    monkeypatch.setattr(cache_cleanup, "apply_cache_cleanup", apply("cache"))
-    _forbid_historical(monkeypatch)
-    from lithiumscope.results.packaging import operational_repair, operational_retention
-    selected = {"model_1/training/latest": {"run_id": "training_example"}}
-    reports = {"model_1/training/latest": {"state": "complete", "omissions": []}}
-    def repair(directory, *, preview_only=False, progress):
-        assert directory == tmp_path and callable(progress)
-        calls.append("preview" if preview_only else "repair")
-        return {"state": "preview" if preview_only else "complete", "selected": selected,
-                "reports": reports, "directory": tmp_path}
-    def compact(directory, selection, *, reports):
-        assert directory == tmp_path and selection == selected
-        assert reports["model_1/training/latest"]["state"] == "complete"
-        calls.append("compact")
-        return tmp_path, {"state": "complete", "removed": 2, "generated": 1}
-    monkeypatch.setattr(operational_repair, "refresh_operational_views", repair)
-    monkeypatch.setattr(operational_retention, "compact_operational", forbidden if preview_only else compact)
-    from lithiumscope.cli.results import packaging_display
-    for name in ("audit_summary", "plan_summary", "receipt_summary"):
-        monkeypatch.setattr(packaging_command, name, lambda *a: None)
-    for name in ("migration_summary", "copy_summary", "closure_summary"):
-        monkeypatch.setattr(packaging_display, name, lambda *a: None)
-    def close(audit_path, receipts, **kwargs):
-        assert kwargs.get("interrupted", False) is False
-        assert [kind for kind, _ in receipts] == ([] if preview_only else ["cache", "operational"])
-        calls.append("closure")
-        return tmp_path, {"state": "complete"}
-    monkeypatch.setattr(verification, "verify_maintenance", close)
-    packaging_command.run(preview_only=preview_only)
-    assert calls == (["preview", "closure"] if preview_only else ["cache", "repair", "compact", "repair", "closure"])
+    root = tmp_path / "workspace"
+    root.mkdir()
+    for name in ("one.csv", "two.csv"):
+        (root / name).write_bytes(b"x,y\n1,2\n")
+    path = tmp_path / "package.zip"
+    with ZipFile(path, "w") as z:
+        entries = archive.collect(root, {"one.csv": "model_1/01_data/one.csv",
+                                         "two.csv": "model_2/01_data/two.csv"}, z, {})
+    assert len({e["stored_path"] for e in entries}) == 1
+    assert {e["logical_path"] for e in entries} == {"model_1/01_data/one.csv", "model_2/01_data/two.csv"}
+    assert archive.restore_check(path, entries)["workspace_paths_verified"] == 2
+
+
+def test_release_archive_rejects_changed_frozen_input(tmp_path):
+    from zipfile import ZipFile
+    from lithiumscope.results.packaging.release import archive
+
+    (tmp_path / "run.json").write_text('{"metric": 1}', encoding="utf-8")
+    with ZipFile(tmp_path / "package.zip", "w") as z:
+        with pytest.raises(ValueError, match="Frozen input changed"):
+            archive.collect(tmp_path, {"run.json": "run.json"}, z, {"run.json": "0" * 64})
+
+
+def test_release_cleanup_noop_does_not_create_retirement(tmp_path, monkeypatch):
+    from lithiumscope.results.packaging.release import cleanup
+
+    monkeypatch.setattr(cleanup, "assert_idle", lambda root: None)
+    assert cleanup.apply(tmp_path, {"items": []}, tmp_path / "packaging_test")["retired"] == 0
+    assert list(tmp_path.iterdir()) == []

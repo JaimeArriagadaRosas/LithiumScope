@@ -74,9 +74,10 @@ def assert_idle(root):
     me = psutil.Process()
     if me.children(recursive=True):
         raise RuntimeError("Stop child processes before cache cleanup")
+    ancestors = {parent.pid for parent in me.parents()}
     needle = str(root).replace("\\", "/").casefold()
     for process in psutil.process_iter(["pid", "name"]):
-        if process.pid == os.getpid():
+        if process.pid == os.getpid() or process.pid in ancestors:
             continue
         name = (process.info.get("name") or "").lower()
         if not any(token in name for token in ("python", "pytest", "ruff", "lithiumscope")):

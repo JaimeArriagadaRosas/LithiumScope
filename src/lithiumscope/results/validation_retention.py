@@ -43,7 +43,7 @@ def external_references(root, records, *, historical_progress=False):
             if not p.is_file() or p.suffix.lower() not in SUFFIXES:
                 continue
             rel = p.relative_to(root).as_posix()
-            if rel.startswith(("results/packaging/migrations/", "results/packaging/audits/")) or rel.startswith(candidate_roots):
+            if rel.startswith(("results/packaging/migrations/", "results/packaging/audits/", "results/packaging/packages/", "results/tests/retention/")) or rel.startswith(candidate_roots):
                 continue
             if rel in {"results/tests/validation/index.json", "results/tests/focused/index.json"}:
                 continue
@@ -151,7 +151,7 @@ def retire(root, candidates, *, reason):
                               "retired_result": {"run_id": directory.name,
                                                  "summary_sha256": file_sha256(summary),
                                                  "reason": reason}})
-    out = root / "results/packaging/migrations" / ("test_retention_" + uuid4().hex)
+    out = root / "results/tests/retention" / ("test_retention_" + uuid4().hex)
     out.mkdir(parents=True, exist_ok=False)
     receipt = {"state": "prepared", "reason": reason, "retirement": items}
     write_json(out / "receipt.json", receipt)
