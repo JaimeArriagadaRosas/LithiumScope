@@ -11,7 +11,7 @@
 
 LithiumScope es una aplicación local, modular y reproducible para investigar la concentración de litio en muestras de roca y la prioridad exploratoria de áreas geográficas. Integra aprendizaje automático, geoquímica, teledetección y evaluación científica en un mismo entorno, sin requerir un servidor permanente.
 
-El proyecto fue desarrollado desde cero por **Jaime Arriagada Rosas**, autor del código de este repositorio. El Proyecto Anillo OASIS ATE240015 y la memoria académica relacionada constituyen antecedentes temáticos y metodológicos, no autoría ni aval del software. La implementación, los experimentos y las decisiones metodológicas son propios de LithiumScope.
+LithiumScope es un proyecto académico independiente que toma como antecedentes temáticos y metodológicos el Proyecto Anillo OASIS ATE240015 y la memoria académica relacionada. La autoría del software y las atribuciones correspondientes se detallan en la sección de créditos.
 
 ## Documentación
 
