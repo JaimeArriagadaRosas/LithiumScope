@@ -112,14 +112,14 @@ def test_rendered_decision_is_dynamic_in_its_own_section(tmp_path):
         assert decision_page>0
         assert any("Cobertura de la ejecuci\u00f3n:" in t for t in pages[:decision_page])
         assert not any("Cobertura de la ejecuci\u00f3n:" in t for t in pages[decision_page:])
-        return "\n".join(pages[decision_page:])
+        return " ".join(" ".join(pages[decision_page:]).split())
 
     first = render(_cases(), tmp_path / "first.pdf")
     changed = _cases()
     changed.loc[changed.case_id == "site-8", "prospectivity_score"] = .01
     second = render(changed, tmp_path / "second.pdf")
-    assert "site-8 - PRIORIDAD" in first
-    assert "site-3 - PRIORIDAD" in second
+    assert "El caso site-8 obtuvo la prioridad relativa" in first
+    assert "El caso site-3 obtuvo la prioridad relativa" in second
     assert first != second
 
     exploratory = _cases()
@@ -128,9 +128,8 @@ def test_rendered_decision_is_dynamic_in_its_own_section(tmp_path):
     exploratory.loc[exploratory.case_id == "site-3", "model_2_applicability_warning"] = "OK"
     third = render(exploratory, tmp_path / "exploratory.pdf")
     assert "Etapa 2 - Comparación espectral" in third
-    assert "site-8 - PRIORIDAD" in third
-    assert "Prioridad exploratoria: site-8" in third
-    assert "Único M2 aplicable: site-3" in third
+    assert "El caso site-8 obtuvo la prioridad exploratoria" in third
+    assert "solo site-3 cumple las condiciones de aplicabilidad del M2" in third
 
     unavailable = _cases()
     unavailable["model_1_applicability_warning"] = "INSUFFICIENT_INPUT"
@@ -212,8 +211,42 @@ def test_opening_and_decision_occupy_first_two_content_pages(tmp_path):
     assert "1. Casos de evaluaci\u00f3n" in pages[4]
     assert "Figura 1.1." in pages[4]
     assert "2. Decisi\u00f3n integrada" in pages[5]
-    assert "site-8 - PRIORIDAD" in pages[5]
-    assert "Prioridad relativa: site-8" in pages[5]
+    assert "site-8 - PRIORIDAD" not in pages[5]
+    assert "Score M2:" not in pages[5]
+    assert "De izquierda a derecha" in pages[5]
+    assert "El caso site-8 obtuvo la prioridad relativa" in " ".join(pages[5].split())
     assert "3. Clasificaci\u00f3n completa" in pages[6]
     assert all(identity in pages[6] for identity in data.case_id)
-    assert "Comprobaci\u00f3n retrospectiva" in pages[6]
+    assert "La comprobaci\u00f3n retrospectiva se realiza" in pages[6]
+
+def test_candidate_figure_has_only_images_and_one_ordered_explanation(tmp_path):
+    from pathlib import Path
+    from PIL import Image as RasterImage
+    from reportlab.platypus import Image
+    from lithiumscope.reporting.sections.decision import _image_cards
+    from lithiumscope.reporting.document.structure import numbered_block
+    from lithiumscope.reporting.document.numbering import Numbering
+
+    data = _cases()
+    data["model_2_applicability_warning"] = "OUT_OF_DOMAIN"
+    data.loc[data.case_id == "site-2", "model_2_applicability_warning"] = "OK"
+    decision = calculate_decision(data)
+    tiles = {}
+    for identity in decision.selected.case_id:
+        path = tmp_path / f"{identity}.png"
+        RasterImage.new("RGB", (100,100)).save(path)
+        tiles[identity] = path
+    styles = build_styles()
+    figure = _image_cards(decision, styles, tiles, compact=True)
+    cells = figure._cellvalues[0]
+    assert len(cells) == len(decision.selected)
+    assert all(isinstance(cell, Image) for cell in cells)
+    assert [Path(cell.filename).stem for cell in cells] == decision.selected.case_id.tolist()
+    counter = Numbering(section=2)
+    text = numbered_block(figure, counter, styles)[-1].getPlainText()
+    assert text.startswith("La Figura 2.1")
+    assert all(f"{position} corresponde a {identity}" in text
+               for position, identity in zip(("primera", "segunda", "tercera"), decision.selected.case_id))
+    assert f"El caso {decision.winner_id} obtuvo la prioridad exploratoria" in text
+    assert "site-2" in text and "M2 aplicable" in text
+    assert "M2 exploratorio" in text

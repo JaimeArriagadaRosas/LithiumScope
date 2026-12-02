@@ -4,9 +4,8 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
-import pandas as pd
 from reportlab.lib.units import cm
-from reportlab.platypus import Image, KeepTogether, Spacer, Table, TableStyle
+from reportlab.platypus import Image, Spacer, Table, TableStyle
 
 from lithiumscope.reporting.rendering.primitives import paragraph, table
 
@@ -28,38 +27,47 @@ def _image_or_note(path_value, styles, size=3.6):
     return Image(str(path), width=size * cm, height=size * cm)
 
 
-def _image_cards(selected: pd.DataFrame, winner_id: str | None, styles, previews, *, compact=False):
-    cards = []
-    for _, row in selected.iterrows():
-        case_id = str(row.case_id)
-        winner = case_id == winner_id
-        heading = paragraph(
-            f"{case_id} - {'PRIORIDAD' if winner else 'CANDIDATO'}",
-            styles["LS_Small"],
-        )
+def _candidate_description(decision):
+    """Describe the displayed order and actual decision without changing either."""
+    positions = ("primera", "segunda", "tercera")
+    entries = []
+    for i, (_, row) in enumerate(decision.selected.iterrows()):
+        status = ("aplicable" if bool(row["_m2_ok"]) else
+                  "exploratorio" if bool(row.get("_m2_valid", False)) else "no disponible")
         score = _fmt(row["_m2_score"], 3)
-        status = ("M2 aplicable" if bool(row["_m2_ok"]) else
-                  "M2 exploratorio" if bool(row.get("_m2_valid", False)) else "M2 no disponible")
-        contents = [[heading], [_image_or_note(previews.get(case_id), styles, 2.4 if compact else 3.6)], [
-            paragraph(f"Score M2: {score}", styles["LS_Small"])
-        ], [paragraph(status, styles["LS_Small"])]]
-        card = Table(contents, colWidths=[5.35 * cm], hAlign="CENTER")
-        card.setStyle(TableStyle([
-            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-            ("TOPPADDING", (0, 0), (-1, -1), 1 if compact else 4),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 1 if compact else 3),
-        ]))
-        cards.append(card)
-    while len(cards) < 3:
-        cards.append("")
-    aligned = Table([cards[:3]], colWidths=[5.55 * cm] * 3, hAlign="CENTER")
+        entries.append(f"la {positions[i]} corresponde a {row.case_id}, con score {score} y M2 {status}")
+    text = "De izquierda a derecha, " + (", ".join(entries[:-1]) + " y " + entries[-1] if len(entries) > 1 else entries[0]) + "."
+    if decision.winner_id:
+        label = {"PROVISIONAL": "provisional", "EXPLORATORY": "exploratoria"}.get(decision.status, "relativa")
+        text += f" El caso {decision.winner_id} obtuvo la prioridad {label}."
+    else:
+        text += f" Sin ganador justificable. {decision.reason}"
+    applicable = decision.selected[decision.selected["_m2_ok"]]
+    if decision.status == "EXPLORATORY" and len(applicable) == 1:
+        text += f" Esta selección es exploratoria, pues solo {applicable.iloc[0].case_id} cumple las condiciones de aplicabilidad del M2."
+    return text + " El score emplea los descriptores espectrales, no solo el RGB."
+
+
+def _image_cards(decision, styles, previews, *, compact=False):
+    selected = decision.selected
+    size = 3.4 if compact else 3.6
+    images = [_image_or_note(previews.get(str(row.case_id)), styles, size)
+              for _, row in selected.iterrows()]
+    count = len(images)
+    aligned = Table([images], colWidths=[16.65 * cm / count] * count, hAlign="CENTER")
     aligned.setStyle(TableStyle([
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
         ("LEFTPADDING", (0, 0), (-1, -1), 2),
         ("RIGHTPADDING", (0, 0), (-1, -1), 2),
+        ("TOPPADDING", (0, 0), (-1, -1), 1),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 1),
     ]))
-    aligned.academic_figure = ("Vistas RGB de los candidatos priorizados", "Las vistas RGB permiten comparar visualmente los parches de los casos preseleccionados, pero no sustituyen los descriptores espectrales de M2.", "Elaboraci\u00f3n propia a partir de las im\u00e1genes Sentinel-2 de la ejecuci\u00f3n.")
+    aligned.academic_figure = (
+        "Vistas RGB de los candidatos",
+        _candidate_description(decision),
+        "Imágenes Sentinel-2 de la ejecución; elaboración propia.",
+    )
     return aligned
 
 
@@ -133,27 +141,10 @@ def build_decision_page(context, styles, *, summary=False) -> list:
         return story
 
     story.extend([
-        paragraph("Etapa 2 - Comparación espectral de las tres imágenes" if len(decision.selected)==3 else f"Etapa 2 - Comparación espectral ({len(decision.selected)} casos)", styles["LS_H2"]),
-        _image_cards(decision.selected, decision.winner_id, styles, getattr(context, "decision_previews", {}), compact=False),
-        paragraph(
-            "Las imágenes RGB son vistas ilustrativas; el score M2 procede "
-            "de los descriptores espectrales declarados por el modelo, no solo del RGB.",
-            styles["LS_Small"],
-        ),
-        Spacer(1, 0.10 * cm),
+        paragraph("Etapa 2 - Comparación espectral", styles["LS_H2"]),
+        paragraph(f"Regla M2: {decision.m2_rule}.", styles["LS_Body"]),
+        _image_cards(decision, styles, getattr(context, "decision_previews", {})),
     ])
-    heading = (
-        f"Prioridad { {'PROVISIONAL': 'provisional', 'EXPLORATORY': 'exploratoria'}.get(decision.status, 'relativa')}: "
-        f"{decision.winner_id}"
-        if decision.winner_id else "Sin ganador justificable"
-    )
-    story.append(paragraph(heading, styles["LS_H2"]))
-    story.append(paragraph(f"Regla M2: {decision.m2_rule}.", styles["LS_Small"]))
-    applicable = decision.selected[decision.selected["_m2_ok"]]
-    if decision.status == "EXPLORATORY" and len(applicable) == 1:
-        story.append(paragraph(f"Único M2 aplicable: {applicable.iloc[0].case_id}.", styles["LS_Small"]))
-    if decision.winner_id is None:
-        story.append(paragraph(decision.reason, styles["LS_Small"]))
     if decision.retrospective:
         story.append(retrospective_paragraph(decision, styles))
     return story
@@ -179,40 +170,32 @@ def build_decision_summary(context, styles):
     story.append(grid)
     story.append(paragraph("Etapa 2 - Comparación espectral", styles["LS_H2"]))
     story.append(paragraph(f"Regla M2: {decision.m2_rule}.", styles["LS_Body"]))
-    cards = _image_cards(decision.selected, decision.winner_id, styles,
-                         getattr(context, "decision_previews", {}), compact=True)
-    cards.academic_figure = ("Vistas RGB de los candidatos",
-                             "El score emplea los descriptores espectrales, no solo el RGB.",
-                             "Imágenes Sentinel-2 de la ejecución; elaboración propia.")
-    story.append(cards)
-    if decision.winner_id:
-        label = {"PROVISIONAL": "provisional", "EXPLORATORY": "exploratoria"}.get(decision.status, "relativa")
-        conclusion = f"Prioridad {label}: {decision.winner_id}."
-    else:
-        conclusion = f"Sin ganador justificable. {decision.reason}"
-    applicable = decision.selected[decision.selected["_m2_ok"]]
-    if decision.status == "EXPLORATORY" and len(applicable) == 1:
-        conclusion += f" Único M2 aplicable: {applicable.iloc[0].case_id}."
-    story.append(paragraph(conclusion, styles["LS_Body"]))
+    story.append(_image_cards(decision, styles, getattr(context, "decision_previews", {}), compact=True))
     return story
 
 
 def retrospective_paragraph(decision, styles):
     if decision.retrospective:
         retrospective = decision.retrospective
-        return paragraph(
-            "Comprobación retrospectiva (sin influir en la selección): "
-            f"mayor Li observado entre los tres = "
-            f"{retrospective['best_observed_in_top3']}; "
-            f"acierto del primer puesto M1 = "
-            f"{'sí' if retrospective['m1_first_matches_observed'] else 'no'}; "
-            f"acierto tras priorizar con M2 = "
-            f"{('N/D' if retrospective['m2_winner_matches_observed'] is None else 'sí' if retrospective['m2_winner_matches_observed'] else 'no')}. "
-            "No se atribuye ganancia al M2 sin comparar ambos métodos en "
-            "más conjuntos independientes. La independencia "
-            "geográfica de la demostración no está certificada.",
-            styles["LS_Small"],
-        )
+        observed = retrospective["best_observed_in_top3"]
+        first = retrospective["m1_first_matches_observed"]
+        winner = retrospective["m2_winner_matches_observed"]
+        text = ("La comprobaci\u00f3n retrospectiva se realiza despu\u00e9s de la selecci\u00f3n. "
+                f"El caso {observed} present\u00f3 la mayor concentraci\u00f3n de litio observada "
+                "entre los candidatos preseleccionados. ")
+        text += ("El primer puesto del M1 coincidi\u00f3 con ese resultado. " if first else
+                 "El primer puesto del M1 no coincidi\u00f3 con ese resultado. ")
+        if winner is None:
+            text += "No fue posible comprobar el acierto de la prioridad asignada mediante M2. "
+        elif winner:
+            text += "La prioridad asignada mediante M2 coincidi\u00f3 con el caso de mayor concentraci\u00f3n observada. "
+        else:
+            text += "La prioridad asignada mediante M2 no coincidi\u00f3 con el caso de mayor concentraci\u00f3n observada. "
+        text += ("Este contraste no permite atribuir una mejora al M2 sin evaluar ambos m\u00e9todos "
+                 "en m\u00e1s conjuntos independientes. La independencia geogr\u00e1fica de la "
+                 "demostraci\u00f3n no est\u00e1 certificada.")
+        return paragraph(text, styles["LS_Body"])
+
 
 
 def build_decision_details(context, styles):
