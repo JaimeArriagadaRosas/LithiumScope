@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZIP_DEFLATED
 
 from openpyxl import Workbook
+from lithiumscope.results.excel_exporter import _style_sheet
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.results.atomic_exports import write_json
 from lithiumscope.results.packaging.cache_policy import safe_path
@@ -217,8 +218,9 @@ the original row spans, encoding and hashes for exact CSV reconstruction.
 
 
 def workbook(path, entries, models):
-    book = Workbook(write_only=True)
-    sheet = book.create_sheet("files")
+    book = Workbook()
+    sheet = book.active
+    sheet.title = "files"
     keys = list(entries[0]) if entries else []
     sheet.append(keys)
     for row in entries:
@@ -229,7 +231,10 @@ def workbook(path, entries, models):
         for run in value["runs"]:
             sheet.append([model, run["run_id"], run["commit"], run["state"],
                           value["run_id"] == run["run_id"]])
+    for sheet in book:
+        _style_sheet(sheet)
     book.save(path)
+    book.close()
 
 
 def restore_check(path, entries):

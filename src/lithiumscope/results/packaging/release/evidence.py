@@ -149,7 +149,7 @@ def preparation(inv, model, final):
         inv.notes.append("M2 prepared row manifest retained; feature matrix and satellite pixels excluded.")
     else:
         base = root / "results/model_1/data_preparation"
-        inv.group(base, "model_1/01_data/preparation",
+        inv.group(base, "model_1/01_data",
                   lambda p: p.name in {"manifest.json", "data_closure.json", "source_decisions.json",
                                       "treatment_decisions.json", "partitions.json", "transform_contracts.json"})
         inv.notes.append("M1 training population is recorded in final folds and OOF tables; raw input excluded.")
@@ -224,7 +224,7 @@ def shared_evidence(inv, models, commit):
                 raise ValueError("Incomplete integrated demonstration")
             inv.group(folder, f"integration/{identity}/{model}",
                       lambda p: p.suffix in TEXT and p.name not in {"dashboard.html"})
-        inv.notes.append("Matching integrated demonstration retained; the PDF is distributed separately.")
+        inv.notes.append("Matching integrated demonstration retained.")
     else:
         inv.notes.append("Integrated demonstration for the selected pair is pending.")
     tests = []
@@ -238,7 +238,15 @@ def shared_evidence(inv, models, commit):
         path = max(tests, key=lambda p: p.parent.name)
         inv.group(path.parent, f"software/{path.parent.name}",
                   lambda p: p.name in {"summary.json", "coverage.xml", "junit.xml",
-                                      "criterion_evidence.json", "pytest.log", "progress.log"})
+                                      "criterion_evidence.json", "pytest.log", "progress.log",
+                                      "verification_report.md", "architecture.json"})
+        validation = read(path)
+        for key in ("log", "progress_log"):
+            relative = validation.get(key)
+            if isinstance(relative, str) and relative.startswith("logs/"):
+                linked = safe_path(root, relative)
+                if linked.is_file():
+                    inv.add(linked, f"software/{path.parent.name}/logs/{linked.name}")
     else:
         inv.notes.append("Full software validation for the packaging commit is pending.")
 
@@ -264,9 +272,4 @@ def build_inventory(root, models, required, commit=None):
         if path.is_file():
             inv.add(path, "integration/config/" + name)
     shared_evidence(inv, models, commit)
-    for name in ("M1_CIERRE_CIENTIFICO_20261201.md", "M1_SELECCION_REDUCCION_DATOS_20261129.md"):
-        path = root / "docs/scientific/continuity/2026-11-26" / name
-        if path.is_file():
-            # Original documents remain in the code repository; package refers to them via source provenance.
-            inv.notes.append("Decision record in versioned source: " + path.relative_to(root).as_posix())
     return inv

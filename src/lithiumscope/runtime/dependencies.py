@@ -45,6 +45,7 @@ IMAGERY_DEPENDENCIES = {
 }
 
 DEV_DEPENDENCIES = {
+    "setuptools": "setuptools",
     "pytest": "pytest",
     "pytest-cov": "pytest_cov",
     "ruff": "ruff",

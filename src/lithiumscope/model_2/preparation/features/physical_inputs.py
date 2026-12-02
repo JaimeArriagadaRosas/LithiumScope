@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from lithiumscope.core.cache_layout import cache_entry
+from lithiumscope.core.reproducibility.cache_layout import cache_entry
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.datasets.management.sources.model_2_paths import resolve_image_path
 from lithiumscope.model_2.preparation.features.physical_v5 import BANDS, physical_reflectance

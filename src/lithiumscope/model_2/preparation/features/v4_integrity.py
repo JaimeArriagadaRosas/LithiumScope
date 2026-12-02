@@ -7,7 +7,7 @@ import hashlib
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.cache_layout import cache_entry
+from lithiumscope.core.reproducibility.cache_layout import cache_entry
 from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.core.reproducibility import canonical_json_hash
 from lithiumscope.core.hashing import file_sha256

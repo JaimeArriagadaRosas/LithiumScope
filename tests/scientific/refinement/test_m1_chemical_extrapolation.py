@@ -93,7 +93,7 @@ def test_extrapolation_checkpoint_prevents_duplicate_fits(tmp_path, monkeypatch)
     assert len(calls) == 26
     np.testing.assert_array_equal(result.predictions, cached.predictions)
     assert cached.fold_table.resumed.all()
-    (root / protocol.VARIANT / "fold_01.json").write_text("{}")
+    (root / protocol.VARIANT / "fold_01/fold_01.json").write_text("{}")
     with pytest.raises(ValueError, match="Unresolved"):
         protocol.evaluate_extrapolation(data, reference, root, policy=policy)
     assert len(calls) == 26

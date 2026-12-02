@@ -72,7 +72,8 @@ def test_pytest_selection_contract_and_junit_properties(tmp_path, expression, ex
                "--strict-markers", "--junitxml", str(report), "tests"]
     if expression:
         command.extend(["-m", expression])
-    env = dict(os.environ, PYTHONPATH=str(root), PYTEST_DISABLE_PLUGIN_AUTOLOAD="1")
+    env = dict(os.environ, PYTHONPATH=os.pathsep.join((str(root / "src"), str(root))),
+               PYTEST_DISABLE_PLUGIN_AUTOLOAD="1")
     env.pop("PYTEST_ADDOPTS", None)
     result = subprocess.run(command, cwd=tmp_path, env=env, capture_output=True,
                             text=True, timeout=30)

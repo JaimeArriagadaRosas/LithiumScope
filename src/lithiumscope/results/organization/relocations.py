@@ -17,7 +17,7 @@ def canonical_reference(relative: str) -> str:
     prior = "results/model_1/experiments/expansion/features/audit"
     if relative == prior or relative.startswith(prior + "/"):
         return "results/model_1/experiments/expansion/feature_audit" + relative[len(prior):]
-    from lithiumscope.core.cache_layout import cache_relative
+    from lithiumscope.core.reproducibility.cache_layout import cache_relative
     import re
     for prefix in ("results/model_1/experiments/expansion/", "results/model_1/expansion/"):
         if relative.startswith(prefix):

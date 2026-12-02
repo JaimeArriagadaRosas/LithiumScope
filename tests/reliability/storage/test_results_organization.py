@@ -100,7 +100,7 @@ def test_expansion_runs_preserve_historical_identity(tmp_path):
 
 
 def test_satellite_cache_keeps_sample_pairs_and_legacy_paths(tmp_path):
-    from lithiumscope.core.cache_layout import cache_entry, cache_relative
+    from lithiumscope.core.reproducibility.cache_layout import cache_entry, cache_relative
     from lithiumscope.results.organization.relocations import canonical_reference
 
     identity = "003e8688882c7dcd7601be"

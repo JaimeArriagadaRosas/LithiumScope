@@ -5,7 +5,7 @@ import math
 from pathlib import Path
 
 import pandas as pd
-from lithiumscope.core.cache_layout import cache_entry
+from lithiumscope.core.reproducibility.cache_layout import cache_entry
 from lithiumscope.core.reproducibility import canonical_json_hash
 from lithiumscope.results.atomic_exports import write_json
 from lithiumscope.tools.acquisition.sentinel2.configuration import sentinel_config

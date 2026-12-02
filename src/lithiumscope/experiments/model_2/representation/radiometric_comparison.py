@@ -24,7 +24,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.cache_layout import cache_entry
+from lithiumscope.core.reproducibility.cache_layout import cache_entry
 from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.experiments.model_2.studies.refinement.ablation_protocol import PARAMS, HISTORICAL_N, build_inputs, define_outer_fold, fit_classifier, score_metrics
 from lithiumscope.model_2.diagnostics.paired_uncertainty import bootstrap_group_delta

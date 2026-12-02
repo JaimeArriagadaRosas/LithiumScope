@@ -25,7 +25,7 @@ import urllib.request
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.cache_layout import cache_entry
+from lithiumscope.core.reproducibility.cache_layout import cache_entry
 from lithiumscope.model_2.methodology.spectral.satellite_quality import (
     ScientificScenePolicy, choose_scene, scene_day, scene_metadata,
 )
