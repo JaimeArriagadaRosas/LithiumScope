@@ -124,6 +124,9 @@ def evaluate_candidates(algorithms, context, device, data: ScientificData, manif
                 result.inner_operating_predictions.to_csv(context.tables / f"inner_operating_{algorithm}.csv", index=False)
             table.to_csv(context.tables / f"oof_predictions_{algorithm}.csv", index=False)
 
+        from lithiumscope.model_2.representation_names import spectral_name
+        if "spectral_treatment" in result.fold_table:
+            result.fold_table["spectral_treatment_name"]=result.fold_table.spectral_treatment.map(spectral_name)
         record_evidence(
             row, context.tracker, logger, algorithm,
             {

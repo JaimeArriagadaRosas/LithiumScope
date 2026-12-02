@@ -59,6 +59,13 @@ def verify_serialized_candidate(original,restored,probe,*,model_group):
         columns=list(original["features"])
         if restored["features"]!=columns:
             raise ValueError("Serialized spectral feature schema differs")
+        fusion=original.get("geographic_fusion")
+        if restored.get("geographic_fusion")!=fusion:
+            raise ValueError("Serialized geographic fusion contract differs")
+        if fusion is not None:
+            if fusion.get("coordinate_columns")!=["latitude","longitude"]:
+                raise ValueError("Invalid geographic inference schema")
+            columns=columns+fusion["coordinate_columns"]
         for bundle in (original,restored):
             if not np.array_equal(bundle["estimator"].classes_,[0,1]):
                 raise ValueError("Serialized classifier class order differs")

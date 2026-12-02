@@ -32,7 +32,7 @@ def _run_m1():
 def _run_m2():
     from lithiumscope.core.logging.session import run_log,get_logger
     from lithiumscope.core.logging.training import training_session,register_training_run
-    print("FINE-TUNING M2 | RANDOM FOREST / EXTRA TREES")
+    print("FINE-TUNING M2 | AJUSTE DIRIGIDO Y EVALUACIÓN FINAL")
     print("Referencia fija; ajuste dirigido y comparación pareada; sin nuevas adquisiciones ni promoción.")
     try:
         from lithiumscope.model_2.fine_tuning.pipeline import run_candidate_refinement
@@ -45,6 +45,8 @@ def _run_m2():
             register_training_run("model_2",outcome.run_dir)
         if outcome.winner:
             _print_outcome(outcome,"Fine-tuning M2")
+        elif not outcome.failed and not outcome.ranking.empty:
+            print(f"[OK] Evaluación final sin nuevo candidato | Evidencias: {outcome.run_dir}")
         else:
             print(f"[INCOMPLETO] Fine-tuning M2 | Evidencias: {outcome.run_dir}")
     except (OSError,ValueError,RuntimeError,KeyError,ImportError,AssertionError,TypeError) as exc:

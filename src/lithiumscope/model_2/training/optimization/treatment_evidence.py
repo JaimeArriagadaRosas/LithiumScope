@@ -5,6 +5,7 @@ from lithiumscope.results.atomic_exports import write_table
 
 
 def export_trials(study,storage_path,expected_folds):
+    from lithiumscope.model_2.representation_names import spectral_name
     rows=[]
     for trial in study.get_trials(deepcopy=False):
         refinement=[trial.user_attrs.get(f"refinement_fold_{i}") for i in range(1,expected_folds+1)]
@@ -19,6 +20,7 @@ def export_trials(study,storage_path,expected_folds):
         rows.append({"trial":trial.number,"state":trial.state.name,"matched_startup":trial.number<4,
             "population_treatment":trial.params.get("population_treatment"),
             "spectral_treatment":trial.params.get("spectral_treatment"),
+            "spectral_treatment_name":spectral_name(trial.params.get("spectral_treatment")),
             "roc_auc_mean":(extra["refinement_auc_mean"] if refined else trial.value) if trial.state.name=="COMPLETE" else None,
             "objective_mean":trial.value if trial.state.name=="COMPLETE" else None,
             "evaluated_folds":trial.user_attrs.get("evaluated_inner_folds",0),

@@ -85,6 +85,10 @@ def prepare_spectral_input(path: Path, bundle: dict, *, allow_acquisition: bool 
         if bands != DEFAULT_BAND_NAMES or len(expected) != 170:
             raise SpectralAbstention("ABSTAIN_INVALID_FEATURE_SCHEMA", "V4 requires the 126 + 44 feature contract.")
         metadata = verified_meta if verified_meta is not None else _source_metadata(path)
+        if bundle.get("geographic_fusion") is not None:
+            if verified_meta is None:
+                raise SpectralAbstention("ABSTAIN_MISSING_VERIFIED_COORDINATES","La combinación espectral-geográfica requiere coordenadas del parche verificadas.")
+            diagnostics["prediction_coordinates"]={k:float(verified_meta[k]) for k in ("latitude","longitude")}
         try:
             frozen = find_frozen_rededge(path, metadata)
             if frozen is not None:

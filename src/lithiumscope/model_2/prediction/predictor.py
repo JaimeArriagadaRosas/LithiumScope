@@ -39,7 +39,24 @@ def score_model_2_image(
     expected = list(bundle["features"])
     valid_coverage = spectral["joint_valid_fraction"]
     missing = []
-    score = float(bundle["estimator"].predict_proba(frame[expected])[0, 1])
+    fusion=bundle.get("geographic_fusion")
+    components={}
+    if fusion is not None:
+        from lithiumscope.model_2.final_evaluation.geography import append_coordinates
+        from lithiumscope.model_2.final_evaluation.fusion import SpectralGeographicEstimator
+        if not isinstance(bundle["estimator"],SpectralGeographicEstimator):
+            raise ValueError("Geographic fusion metadata and estimator differ")
+        coords=spectral.get("prediction_coordinates")
+        if not coords:
+            raise ValueError("Hybrid prediction requires verified patch coordinates")
+        hybrid=append_coordinates(frame[expected],pd.DataFrame([coords]))
+        combined,sp,geo,dist=bundle["estimator"].predict_components(hybrid)
+        score=float(combined[0])
+        components={"spectral_score":float(sp[0]),"geographic_score":float(geo[0]),
+            "geographic_weight":float(bundle["estimator"].weight),"nearest_train_m":float(dist[0]),
+            "variant_id":bundle.get("variant_id")}
+    else:
+        score = float(bundle["estimator"].predict_proba(frame[expected])[0, 1])
     if not np.isfinite(score) or not 0 <= score <= 1:
         raise ValueError("Estimator emitted an invalid prospectivity score")
     operating_threshold = float(
@@ -63,12 +80,14 @@ def score_model_2_image(
         "out_of_training_range_fraction": applicability,
         "applicability_warning": ("OUT_OF_DOMAIN" if applicability > .25 else "OK") if profile_complete else "INSUFFICIENT_PROFILE",
         "warning": "Prioritization score, not deposit probability.",
+        **components,
     }
     if required_coverage is not None:
         payload["quality_status"] = "EVALUATED"
         payload["joint_valid_fraction"] = valid_coverage
     diagnostics = {
         "expected_features": expected,
+        **components,
         "missing_features": missing,
         "profile_complete": profile_complete,
         **spectral,
