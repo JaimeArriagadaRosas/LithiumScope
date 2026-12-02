@@ -1,7 +1,6 @@
 """Select blend and calibration from archived grouped development OOF only."""
 from dataclasses import dataclass
 import numpy as np
-import pandas as pd
 from sklearn.linear_model import LogisticRegression
 
 from lithiumscope.core.scientific.classification_metrics import classification_metrics,validate_binary_inputs

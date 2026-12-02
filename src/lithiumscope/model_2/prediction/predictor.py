@@ -44,7 +44,9 @@ def score_model_2_image(
     if fusion is not None:
         from lithiumscope.model_2.final_evaluation.geography import append_coordinates
         from lithiumscope.model_2.final_evaluation.fusion import SpectralGeographicEstimator
-        if not isinstance(bundle["estimator"],SpectralGeographicEstimator):
+        if (not isinstance(bundle["estimator"],SpectralGeographicEstimator)
+                or fusion.get("coordinate_columns")!=["latitude","longitude"]
+                or float(fusion["weight"])!=bundle["estimator"].weight):
             raise ValueError("Geographic fusion metadata and estimator differ")
         coords=spectral.get("prediction_coordinates")
         if not coords:
@@ -54,7 +56,8 @@ def score_model_2_image(
         score=float(combined[0])
         components={"spectral_score":float(sp[0]),"geographic_score":float(geo[0]),
             "geographic_weight":float(bundle["estimator"].weight),"nearest_train_m":float(dist[0]),
-            "variant_id":bundle.get("variant_id")}
+            "variant_id":bundle.get("variant_id"),
+            "geographic_applicability_warning":("DISTANT_GEOGRAPHIC_REFERENCE" if dist[0]>fusion.get("inner_nearest_distance_q95_m",float("inf")) else "OK")}
     else:
         score = float(bundle["estimator"].predict_proba(frame[expected])[0, 1])
     if not np.isfinite(score) or not 0 <= score <= 1:

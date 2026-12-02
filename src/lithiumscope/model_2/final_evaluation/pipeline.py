@@ -41,8 +41,14 @@ def _completed(context):
     if any(file_sha256(context.root/name)!=digest for name,digest in sealed["files"].items()):
         raise ValueError("Completed final evaluation evidence differs")
     model=summary.get("model_path")
-    if model and (not Path(model).is_file() or file_sha256(model)!=sealed["model_sha256"]):
-        raise ValueError("Completed candidate artifact differs")
+    if model:
+        path=Path(model)
+        if not path.is_file() or file_sha256(path)!=sealed["model_sha256"]:
+            raise ValueError("Completed candidate artifact differs")
+        integrity=read_json(path.parent/"artifact_integrity.json")["files"]
+        if not {"model.joblib","metadata.json"}<=set(integrity) or any(
+            Path(name).name!=name or file_sha256(path.parent/name)!=digest for name,digest in integrity.items()):
+            raise ValueError("Completed candidate integrity differs")
     ranking=pd.read_csv(context.tables/"competition_ranking.csv")
     return CompetitionOutcome(context.root,ranking,summary.get("winner"),ranking.algorithm.tolist(),[])
 
@@ -100,13 +106,13 @@ def _evaluate(context,cfg,device,prepared,closure,inputs,policy):
     else:
         print("\nNo se justifica un nuevo ajuste definitivo: conservar referencias y revisar datos/representación.",flush=True)
     export_csv_workbook(context.exports/"model_2_results.xlsx",context.tables.glob("*.csv"),strict=True)
-    build_dashboard(context.root,"LithiumScope — M2 · Evaluación final espectral-geográfica")
-    artifacts=[context.tables/"competition_ranking.csv",context.manifests/"final_evaluation_decision.json",
-        context.exports/"model_2_results.xlsx",context.tables/"final_evaluation_paired.csv"]
+    artifacts=[*context.tables.glob("*.csv"),*context.manifests.glob("*.json"),context.exports/"model_2_results.xlsx"]
+    artifacts=[p for p in artifacts if p.name!="final_evaluation_completion.json"]
     write_json(context.manifests/"final_evaluation_completion.json",
         {"files":{p.relative_to(context.root).as_posix():file_sha256(p) for p in artifacts},
          "model_sha256":file_sha256(path) if path else None})
     context.tracker.set_state(RunState.COMPLETED,winner=winner,model_path=str(path) if path else None,
         final_decision=report["decision"],final_candidate_details=details,release_gate_pass=False,
         release_gate_reason="no_independent_external_holdout",failed_algorithms=[],outer_model_fits=0)
+    build_dashboard(context.root,"LithiumScope — M2 · Evaluación final espectral-geográfica")
     return CompetitionOutcome(context.root,ranking,winner,ranking.algorithm.tolist(),[])

@@ -163,11 +163,13 @@ def rank_three_candidates(
         measured.append({
             "zone":str(name),
             "model_1_predicted_li_ppm":ppm,
-            "model_2_spectral_score":prediction.get("prospectivity_score"),
+            "model_2_spectral_score":prediction.get("spectral_score",prediction.get("prospectivity_score")),
+            "model_2_prospectivity_score":prediction.get("prospectivity_score"),
+            **({k:prediction.get(k) for k in ("geographic_score","geographic_weight","nearest_train_m")} if bundle.get("geographic_fusion") else {}),
             "image_quality_status":prediction.get("quality_status","UNKNOWN"),
             "warning":prediction.get("warning"),
         })
-    if any(x["model_2_spectral_score"] is None for x in measured):
+    if any(x["model_2_prospectivity_score"] is None for x in measured):
         return {
             "status":"ABSTAIN_ONE_OR_MORE_ZONES",
             "three_zones_comparable":False,
@@ -175,14 +177,16 @@ def rank_three_candidates(
             "reason":"At least one input failed the new candidate quality gate",
             "zones":measured,
         }
-    ranked=sorted(measured,key=lambda d:d["model_2_spectral_score"],reverse=True)
+    ranked=sorted(measured,key=lambda d:d["model_2_prospectivity_score"],reverse=True)
     for rank,entry in enumerate(ranked,1):
-        entry["spectral_rank"]=rank
+        entry["prospectivity_rank"]=rank
+        if not bundle.get("geographic_fusion"):
+            entry["spectral_rank"]=rank
     return {
         "status":"RANKED_EXPERIMENTALLY",
         "three_zones_comparable":True,
         "best_zone":ranked[0]["zone"],
-        "ranking_criterion":"M2 descending spectral score",
+        "ranking_criterion":("M2 descending spectral-geographic score" if bundle.get("geographic_fusion") else "M2 descending spectral score"),
         "model1_ppm_not_used_to_fit_or_rank":True,
         "not_an_extraction_feasibility_assessment":True,
         "zones":ranked,

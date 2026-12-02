@@ -46,7 +46,10 @@ def _run_m2():
         if outcome.winner:
             _print_outcome(outcome,"Fine-tuning M2")
         elif not outcome.failed and not outcome.ranking.empty:
-            print(f"[OK] Evaluación final sin nuevo candidato | Evidencias: {outcome.run_dir}")
+            from lithiumscope.model_2.preparation.targeted.evidence import read_json
+            record=read_json(outcome.run_dir/"run.json")
+            state="OK" if record["state"]=="completed" else "INCOMPLETO"
+            print(f"[{state}] M2 sin nuevo candidato | Evidencias: {outcome.run_dir}")
         else:
             print(f"[INCOMPLETO] Fine-tuning M2 | Evidencias: {outcome.run_dir}")
     except (OSError,ValueError,RuntimeError,KeyError,ImportError,AssertionError,TypeError) as exc:

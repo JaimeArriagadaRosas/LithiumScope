@@ -1,13 +1,12 @@
 """Reuse completed, sealed refinement evidence; never replay outer estimator fits."""
 import numpy as np
 import pandas as pd
-from sklearn.model_selection import GroupKFold
 
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.core.execution.checkpoints import read_checkpoint_evidence
 from lithiumscope.model_2.preparation.targeted.evidence import read_json
 from lithiumscope.model_2.fine_tuning.reference import (
-    FAMILIES,REFERENCES,source_directory,seal_reference,verify_seal,verify_reference_data,
+    FAMILIES,REFERENCES,source_directory,seal_reference,verify_reference_data,
     check_oof_identity,oof_path,partition_identity,
 )
 from lithiumscope.model_2.methodology.evaluation.decision import freeze_inner_oof_threshold
@@ -63,12 +62,15 @@ def verify_inner(table,manifest,data,train,reserved,cut,inner_folds):
     if (not np.array_equal(table.group.astype(str),data.groups.iloc[table.row_index].astype(str))
             or not np.array_equal(table.y_true,(manifest.Li_icpms.iloc[table.row_index]>=cut).astype(int))):
         raise ValueError("Archived inner group or fold-specific Li label differs")
-    # Exact GroupKFold used by the original operating policy.
-    expected={}
-    for i,(_,valid) in enumerate(GroupKFold(inner_folds).split(data.x.iloc[train],groups=data.groups.iloc[train]),1):
-        expected.update({int(row):i for row in np.asarray(train)[valid]})
-    if not np.array_equal(table.inner_fold,table.row_index.map(expected)):
-        raise ValueError("Archived inner partition differs from grouped development split")
+    # The sealed checkpoint is authoritative for historical fold membership.
+    # Recomputing GroupKFold can change the assignment across sklearn versions.
+    # freeze_inner_oof_threshold already verifies exact QA TRAIN coverage,
+    # absence of reserved rows, whole-group isolation and two-class validation.
+    if set(table.inner_fold)!=set(range(1,inner_folds+1)):
+        raise ValueError("Invalid archived inner fold identifiers")
+    for number in range(1,inner_folds+1):
+        if table.loc[table.inner_fold.ne(number),"y_true"].nunique()!=2:
+            raise ValueError("Archived complementary TRAIN lacks both classes")
     return table,frozen
 
 

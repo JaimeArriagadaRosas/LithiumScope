@@ -48,7 +48,6 @@ def final_spectral(context,refined,family,cfg,data,manifest,device,inputs,indice
     if family==summary["winner"]:
         path,metadata,contract=verified_previous_candidate(refined,summary)
         from lithiumscope.persistence.model_deserialization import load_model_artifact
-        from lithiumscope.persistence.final_fit_contract import freeze_final_fit
         from lithiumscope.core.scientific.checkpoint_identity import _data_identity
         params=read_json(refined/"manifests/winner_final_params.json")
         fit=contract["manifest"]
@@ -109,7 +108,10 @@ def persist_selected(context,refined,arm,cfg,data,manifest,device,inputs,policy,
         final_metrics=fusion.evidence["calibrated_inner_metrics" if fusion.calibrator is not None else "raw_inner_metrics"]
         fusion_contract={"method":"nearest_eligible_train_haversine_equal_distance_ties",
             "coordinate_columns":list(COORDINATES),"weight":fusion.weight,"calibration":fusion.evidence["calibration"],
-            "requires_verified_patch_coordinates":True}
+            "requires_verified_patch_coordinates":True,
+            "inner_nearest_distance_q95_m":float(inner.nearest_train_m.quantile(.95)),
+            "calibrator_parameters":None if fusion.calibrator is None else {
+                "coefficient":float(fusion.calibrator.coef_[0,0]),"intercept":float(fusion.calibrator.intercept_[0])}}
         write_json(context.manifests/"final_fusion_policy.json",fusion.evidence)
         inner=inner.assign(fused_score=fusion.inner_scores)
     write_table(context.tables/"winner_operating_development_oof.csv",inner)
@@ -145,7 +147,7 @@ def persist_selected(context,refined,arm,cfg,data,manifest,device,inputs,policy,
         "samples":len(data.x),"training_samples_after_quality":len(x),"train_only_quality":data.quality_audit,
         "dataset_sha256":digest,"final_fit_contract_sha256":contract["identity_sha256"],
         "eligible_for_individual_release":False,"activation_forbidden":True,"real_rededge_same_scene_required":True,
-        "model1_chemistry_used_as_m2_features":False,"provisional_georoc_sample_count":len(x)-min(len(x),706),
+        "model1_chemistry_used_as_m2_features":False,"provisional_georoc_sample_count":len(data.x)-min(len(data.x),706),
         "metrics":classification_metrics(table.y_true,table.prospectivity_score),
         "final_evaluation":report,"release_gate":{"pass":False,"reason":"no_independent_external_holdout"},
         "scope_note":"Development prospectivity ranking, not deposit probability."}

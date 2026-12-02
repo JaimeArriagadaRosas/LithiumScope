@@ -1078,7 +1078,7 @@
     "current_refinement": {
       "branch": "feat/m2-targeted-data-refinement",
       "base_commit": "bd91e7af636b4441c5cde5386004d7f2f8a44a26",
-      "phase": "fine_tuning",
+      "phase": "final_evaluation",
       "state": "implemented_pending_manual_validation",
       "menu": [
         5,
@@ -1094,7 +1094,7 @@
       "next": [
         "local_focused_tests",
         "execute_2_2_2",
-        "review_paired_refinement"
+        "review_final_evaluation"
       ],
       "eda_closed": true,
       "eda_evidence": {
@@ -1168,7 +1168,7 @@
         "roc_auc_mean": 0.6230581209230295
       },
       "fine_tuning": {
-        "state": "implemented_pending_manual_validation",
+        "state": "completed",
         "reference_run": "training_20261201_182816_m0300_3035cd8b",
         "families": [
           "random_forest",
@@ -1177,6 +1177,25 @@
         "trials_per_study": 12,
         "max_inner_fits": 396,
         "calibration_selection": "paired_development_only",
+        "promotion": false,
+        "run": "training_20261201_203920_m0300_bb47f714",
+        "winner": "extra_trees",
+        "roc_auc_mean": 0.6229993288244717,
+        "average_precision_mean": 0.394587,
+        "mean_gap": 0.22
+      },
+      "final_evaluation": {
+        "state": "implemented_pending_manual_validation",
+        "outer_fits": 0,
+        "geographic_weights": [
+          0,
+          0.25,
+          0.5,
+          0.75
+        ],
+        "candidate_limit": 1,
+        "reference_run": "training_20261201_182816_m0300_3035cd8b",
+        "refined_run": "training_20261201_203920_m0300_bb47f714",
         "promotion": false
       }
     }
@@ -1357,7 +1376,7 @@
       },
       "model_2": {
         "milestone": "C",
-        "stage": "fine_tuning",
+        "stage": "final_evaluation",
         "status": "implemented_pending_manual_validation"
       }
     },

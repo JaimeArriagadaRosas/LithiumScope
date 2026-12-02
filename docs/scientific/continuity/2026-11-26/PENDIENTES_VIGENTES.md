@@ -229,3 +229,5 @@ EDA cerrado (706 filas, 516 sitios, 25 conflictivos, 10 imágenes deficientes; 2
 01/12 — cierre M2 completo (408/408, 12/12), integración de entrenamiento dirigida implementada en GitHub. Pendiente tests focalizados y ejecución manual 2 > 1 > 2; no repetir el laboratorio.
 
 01/12 — competencia M2 completa (RF 0.623058 AUC, ET 0.619980). Fine-tuning RF/ET dirigido implementado: 12 trials/estudio, validación pareada, calibración interna, sin nuevas adquisiciones ni promoción. Pendiente tests focalizados y ejecución manual 2 > 2 > 2.
+
+01/12 — fine-tuning M2 completado (ET AUC 0.622999, AP 0.394587, GAP 0.2200). Evaluación final híbrida espectral-geográfica implementada; conserva las dos ejecuciones verificadas, cero ajustes exteriores nuevos, selección interna de peso/calibración, candidato único opcional. Nombres científicos descriptivos, IDs históricos conservados. Pendiente tests locales y ejecución directa 2 > 2 > 2; si no se justifica mejora, revisar tratamiento de datos/entrenamiento.

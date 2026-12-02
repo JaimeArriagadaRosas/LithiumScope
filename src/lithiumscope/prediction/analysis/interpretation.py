@@ -104,6 +104,10 @@ def model_2_case_text(row: pd.Series) -> str:
             "El entorno presenta una semejanza relativamente baja con los patrones "
             "priorizados por el modelo dentro de su dominio de entrenamiento."
         )
+    if pd.notna(row.get("geographic_weight")):
+        text += f" La combinación utiliza {float(row['geographic_weight']):.0%} de ponderación geográfica antes de su calibración."
+        if row.get("geographic_applicability_warning")=="DISTANT_GEOGRAPHIC_REFERENCE":
+            text += " La referencia geoquímica más cercana está a una distancia mayor que el percentil 95 observado en desarrollo; interpretar con cautela."
     if row.get("applicability_warning") == "INSUFFICIENT_PROFILE":
         text += " El perfil de aplicabilidad es insuficiente; no se certifica el dominio."
     elif ood > 0.25:
