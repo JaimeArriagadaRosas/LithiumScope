@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[3]
 def test_documentation_is_markdown_except_assets():
     docs = ROOT / "docs"
     assert {p.name for p in docs.iterdir()} == {
-        "README.md", "FUTURE.md", "architecture", "theory", "operations", "assets",
+        "README.md", "FUTURE.md", "architecture", "theory", "operations", "datasets", "assets",
     }
     for path in docs.rglob("*"):
         if not path.is_file() or path.is_relative_to(docs / "assets"):
