@@ -7,6 +7,7 @@ import hashlib
 import numpy as np
 import pandas as pd
 
+from lithiumscope.core.cache_layout import cache_entry
 from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.core.reproducibility import canonical_json_hash
 from lithiumscope.core.hashing import file_sha256
@@ -38,6 +39,6 @@ def verify_rededge_cohort(manifest_path: Path, matrix_path: Path, quality_path: 
             raise ValueError(f"Red-edge feature values differ: {sample.sample_id}")
         max_abs_difference = max(max_abs_difference,float(np.max(np.abs(reconstructed-stored))))
         token = hashlib.sha256(str(sample.sample_id).encode()).hexdigest()[:22]
-        records.append({**actual,"sidecar_sha256":file_sha256(cache/f"{token}.json")})
+        records.append({**actual,"sidecar_sha256":file_sha256(cache_entry(cache, f"{token}.json", digits=2))})
     return {"sample_count":len(records),"feature_count":44,"maximum_absolute_difference":max_abs_difference,
             "verified_local_only":True,"source_identity_sha256":canonical_json_hash(records)}

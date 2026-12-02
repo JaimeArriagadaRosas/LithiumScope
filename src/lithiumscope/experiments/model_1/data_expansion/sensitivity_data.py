@@ -9,6 +9,7 @@ from pathlib import Path
 import pandas as pd
 import numpy as np
 
+from lithiumscope.results.organization.run_paths import expansion_run
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.core.paths import RESULTS_DIR, DATA_DIR
 from lithiumscope.experiments.model_1.data_expansion.cohorts import GOOD_STATES, POOLS, train_domain_fraction
@@ -70,7 +71,7 @@ def historical_tokens(frame):
 
 def load_evidence(run):
     folder=Path(run).resolve()
-    if folder.parent!=(RESULTS_DIR/"model_1/experiments/expansion").resolve():
+    if folder != expansion_run(RESULTS_DIR, folder.name).resolve():
         raise ValueError("Expected existing expansion run")
     m=read(folder/"manifest.json")
     p=folder/"provenance_followup"

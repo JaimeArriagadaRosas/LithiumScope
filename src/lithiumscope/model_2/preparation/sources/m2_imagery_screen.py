@@ -5,6 +5,7 @@ import math
 from pathlib import Path
 
 import pandas as pd
+from lithiumscope.core.cache_layout import cache_entry
 from lithiumscope.core.reproducibility import canonical_json_hash
 from lithiumscope.results.atomic_exports import write_json
 from lithiumscope.tools.acquisition.sentinel2.configuration import sentinel_config
@@ -32,7 +33,7 @@ def check_scene(lat,lon,cfg,cache,*,provider=None):
         "endpoint":settings.stac_url,"collection":settings.collection,"cloud_max":settings.cloud_cover_max,
         "limit":min(settings.search_limit,20),"patch_size":settings.patch_size_m,"assets":sorted(ASSETS),
         "revision":"canonical_provider_v3"}
-    path=Path(cache)/(canonical_json_hash(identity)+".json")
+    path=cache_entry(cache, canonical_json_hash(identity)+".json")
     try:
         if path.is_file():
             receipt=json.loads(path.read_text(encoding="utf-8"))

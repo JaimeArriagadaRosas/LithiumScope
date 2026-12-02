@@ -2,6 +2,7 @@
 from pathlib import Path
 import json
 
+from lithiumscope.results.organization.relocations import canonical_reference
 from lithiumscope.core.hashing import file_sha256
 
 # Identifiers and hashes are frozen in the 26 November scientific closure.
@@ -51,6 +52,9 @@ def inspect_history(key, results_root, base_digest):
     records = []
     for relative, digest in HISTORICAL.get(key, ()):
         folder = Path(results_root) / relative
+        translated = canonical_reference("results/" + relative)
+        if not folder.exists():
+            folder = Path(results_root) / translated.removeprefix("results/")
         result = {"path": relative, "manifest_sha256": digest}
         try:
             manifest = verify_manifest(folder, digest)

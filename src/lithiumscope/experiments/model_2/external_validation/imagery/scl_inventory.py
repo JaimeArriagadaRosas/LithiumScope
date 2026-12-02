@@ -17,6 +17,7 @@ import math
 import numpy as np
 import pandas as pd
 
+from lithiumscope.core.cache_layout import cache_entry
 from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.tools.acquisition.sentinel2.provider import _read_patch
 from lithiumscope.model_2.methodology.spectral.satellite_quality import (
@@ -61,7 +62,7 @@ def run(root:Path,out:Path, *,max_new:int=0)->dict:
         scene_id=str(row.scene_id)
         try:
             if scene_id not in scenes:
-                path=cache/(scene_id+".json")
+                path=cache_entry(cache, scene_id+".json")
                 item=json.loads(path.read_text(encoding="utf-8"))
                 if item.get("id")!=scene_id:
                     raise ValueError("Scene metadata cache ID mismatch")

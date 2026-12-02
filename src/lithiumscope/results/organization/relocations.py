@@ -17,6 +17,19 @@ def canonical_reference(relative: str) -> str:
     prior = "results/model_1/experiments/expansion/features/audit"
     if relative == prior or relative.startswith(prior + "/"):
         return "results/model_1/experiments/expansion/feature_audit" + relative[len(prior):]
+    from lithiumscope.core.cache_layout import cache_relative
+    import re
+    for prefix in ("results/model_1/experiments/expansion/", "results/model_1/expansion/"):
+        if relative.startswith(prefix):
+            remainder = relative[len(prefix):]
+            if re.fullmatch(r"[0-9]{8}T[0-9]{6}_[0-9a-f]{8}", remainder.split("/")[0]):
+                return "results/model_1/experiments/expansion/runs/" + remainder
+    if len(parts) >= 3 and parts[:2] == ("results", "model_2"):
+        parent = parts[-2]
+        if (parent in {"scene_metadata", "stac_item_cache", "stac_cache"} and "experiments" in parts
+                and parts[-1].endswith(".json")) or (
+                parent == "patches" and "rededge_v4" in parts and re.fullmatch(r"[0-9a-f]{22}\.(?:json|npy)", parts[-1])):
+            return "/".join((*parts[:-1], *cache_relative(parts[-1], digits=2 if parent == "patches" else 1).parts))
     if relative in SPLIT_ARTIFACT_RELOCATIONS:
         return SPLIT_ARTIFACT_RELOCATIONS[relative]
     for previous, current in {**M1_RELOCATIONS, **GENERALIZATION_RELOCATIONS, **SIMULATION_RELOCATIONS, **TEST_RELOCATIONS, **FINE_TUNING_RELOCATIONS}.items():

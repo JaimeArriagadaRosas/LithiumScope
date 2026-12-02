@@ -198,3 +198,12 @@ Treatment review workbooks live under the execution's own exports directory.
 The packaging review flags mixed execution containers and possible singleton
 chains without applying automatic flattening. A directory containing only one
 existing run is not evidence that its producer cannot create further runs.
+
+Expansion preparation runs are separated from academic and recovery studies
+under expansion/runs. Satellite cache entries use a single deterministic
+bucket: two hexadecimal characters for red-edge cube/sidecar pairs, one for
+scene metadata. Existing flat entries remain readable, while ambiguous
+duplicates are rejected. Bucket file counts are advisory rather than a hard
+limit; no acquisition or recomputation is required to relocate existing
+bytes. The offline red-edge verification continues to validate each sample,
+its exact scene and the original patch hashes.

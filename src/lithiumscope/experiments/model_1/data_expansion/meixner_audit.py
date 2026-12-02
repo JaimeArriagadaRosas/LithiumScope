@@ -7,6 +7,7 @@ from uuid import uuid4
 from pathlib import Path
 import numpy as np
 import pandas as pd
+from lithiumscope.results.organization.run_paths import expansion_run
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.core.paths import DATA_DIR, RESULTS_DIR
 from lithiumscope.datasets.management.sources.local import local_training_source
@@ -31,7 +32,7 @@ def run():
     query=rows.loc[~rows.repeat&rows.Li_ppm.notna()].copy()
     source=local_training_source("model_1")
     digest=file_sha256(source)
-    expansion=RESULTS_DIR/"model_1/experiments/expansion"/EXPANSION
+    expansion=expansion_run(RESULTS_DIR, EXPANSION)
     if file_sha256(expansion/"manifest.json")!=EXPANSION_SHA:
         raise ValueError("Expansion manifest differs")
     evidence,_,_,_,links=load_evidence(expansion)

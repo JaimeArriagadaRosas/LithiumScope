@@ -24,6 +24,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from lithiumscope.core.cache_layout import cache_entry
 from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.experiments.model_2.studies.refinement.ablation_protocol import PARAMS, HISTORICAL_N, build_inputs, define_outer_fold, fit_classifier, score_metrics
 from lithiumscope.model_2.diagnostics.paired_uncertainty import bootstrap_group_delta
@@ -51,7 +52,7 @@ def build_feature_caches(
     for i,sample in contract.iterrows():
         scene_id=str(sample.sentinel_scene_id)
         if scene_id not in scene_cache:
-            file=cache_path/(scene_id+".json")
+            file=cache_entry(cache_path, scene_id+".json")
             if not file.is_file():raise FileNotFoundError(f"STAC scene metadata missing {scene_id}")
             item=json.loads(file.read_text(encoding="utf-8"))
             if str(item.get("id"))!=scene_id:

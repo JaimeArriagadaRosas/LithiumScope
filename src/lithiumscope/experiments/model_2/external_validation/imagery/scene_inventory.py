@@ -25,6 +25,7 @@ import urllib.request
 import numpy as np
 import pandas as pd
 
+from lithiumscope.core.cache_layout import cache_entry
 from lithiumscope.model_2.methodology.spectral.satellite_quality import (
     ScientificScenePolicy, choose_scene, scene_day, scene_metadata,
 )
@@ -55,7 +56,7 @@ def get_json(url:str, timeout_s:int=15) -> dict:
 
 def fetch_metadata(scene_id:str,cache:Path, *,remote:bool)->tuple[dict|None,str]:
     safe=scene_id.replace("/","_").replace("\\","_")
-    dest=cache/(safe+".json")
+    dest=cache_entry(cache, safe+".json")
     if dest.is_file():
         existing=json.loads(dest.read_text(encoding="utf-8"))
         if str(existing.get("id"))!=scene_id:
@@ -69,7 +70,7 @@ def fetch_metadata(scene_id:str,cache:Path, *,remote:bool)->tuple[dict|None,str]
             data=get_json(url,timeout_s=18)
             if data.get("id")!=scene_id:
                 raise ValueError("Remote STAC item ID mismatch")
-            cache.mkdir(parents=True,exist_ok=True)
+            dest.parent.mkdir(parents=True,exist_ok=True)
             tmp=dest.with_suffix(".json.pending")
             tmp.write_text(json.dumps(data,ensure_ascii=False,indent=2),
                            encoding="utf-8")

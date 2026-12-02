@@ -15,6 +15,7 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import KFold
 
+from lithiumscope.results.organization.run_paths import expansion_run
 from lithiumscope.core.config import load_config
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.core.paths import PROJECT_ROOT, RESULTS_DIR, DATA_DIR
@@ -160,7 +161,7 @@ def run():
     # Historical filtered query may omit extra elements at acquisition. Reuse
     # verified Andean precompiled partitions, but never equate rounded coords
     # and Li alone with sample identity. Require the same exact match contract.
-    research=RESULTS_DIR/"model_1/experiments/expansion"/EXPANSION
+    research=expansion_run(RESULTS_DIR, EXPANSION)
     mp=research/"manifest.json"
     research_matches=[]
     research_values=[]

@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from lithiumscope.results.organization.run_paths import expansion_run
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.core.paths import DATA_DIR, RESULTS_DIR
 from lithiumscope.datasets.management.sources.local import local_training_source
@@ -77,8 +78,7 @@ def historical_matches(audit, features, base, prepared_indices):
 
 def run(expansion):
     folder=Path(expansion).resolve()
-    root=(RESULTS_DIR/"model_1/experiments/expansion").resolve()
-    if folder.parent!=root:
+    if folder != expansion_run(RESULTS_DIR, folder.name).resolve():
         raise ValueError("Use an existing M1 expansion run folder")
     manifest=json.loads((folder/"manifest.json").read_text(encoding="utf-8"))
     required={"row_audit.csv","candidate_features.csv","raw_metadata_inventory.json"}

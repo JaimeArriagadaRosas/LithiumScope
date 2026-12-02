@@ -32,3 +32,18 @@ def canonical_eda_reference(relative):
         if parts[2] == "eda_index" and parts[1] == "model_2":
             return "/".join((*parts[:2], "eda", "index", *parts[3:]))
     return relative
+
+
+def expansion_runs(results):
+    return Path(results) / "model_1/experiments/expansion/runs"
+
+
+def expansion_run(results, identity):
+    import re
+    if not isinstance(identity, str) or not re.fullmatch(r"[0-9]{8}T[0-9]{6}_[0-9a-f]{8}", identity):
+        raise ValueError("Invalid expansion run identity")
+    new = expansion_runs(results) / identity
+    old = new.parent.parent / identity
+    if old.exists() and new.exists():
+        raise ValueError("Ambiguous expansion run")
+    return old if old.is_dir() else new

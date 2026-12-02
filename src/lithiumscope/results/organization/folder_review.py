@@ -21,7 +21,7 @@ def review_folders(root, limit=10):
             category = "recovery_state"
         elif "train_treatments" in parts:
             category = "treatment_matrices"
-        elif path.name in {"patches", "scene_metadata", "stac_item_cache"}:
+        elif any(part in {"patches", "scene_metadata", "stac_item_cache", "stac_cache"} for part in parts):
             category = "imagery_or_cache"
         elif path.name == "figures":
             category = "figures"

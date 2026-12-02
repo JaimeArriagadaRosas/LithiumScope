@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import KFold
 
+from lithiumscope.results.organization.run_paths import expansion_run
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.core.paths import RESULTS_DIR, DATA_DIR
 from lithiumscope.datasets.management.sources.local import local_training_source
@@ -66,7 +67,7 @@ def corroborate(raw, candidate, historic):
 
 
 def run():
-    folder=RESULTS_DIR/"model_1/experiments/expansion"/EXPANSION
+    folder=expansion_run(RESULTS_DIR, EXPANSION)
     if file_sha256(folder/"manifest.json")!=EXPANSION_SHA:
         raise ValueError("Expansion manifest differs")
     follow=folder/"provenance_followup"

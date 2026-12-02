@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
+from lithiumscope.core.cache_layout import cache_entry
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.datasets.management.sources.model_2_paths import resolve_image_path
 from lithiumscope.model_2.preparation.features.physical_v5 import BANDS, physical_reflectance
@@ -45,10 +46,10 @@ def load_physical_sample(row, *, base_sha, rededge_sha, scene_hash, scene_cache,
                                coordinates,rtol=0,atol=1e-8)):
         raise ValueError("Base sidecar does not match manifest")
     token=sha256(str(row.sample_id).encode()).hexdigest()[:22]
-    rededge=Path(rededge_cache)/f"{token}.npy"
-    red_meta_path=rededge.with_suffix(".json")
+    rededge=cache_entry(rededge_cache, f"{token}.npy", digits=2)
+    red_meta_path=cache_entry(rededge_cache, f"{token}.json", digits=2)
     red_meta=json.loads(red_meta_path.read_text(encoding="utf-8"))
-    scene_path=Path(scene_cache)/f"{scene_id}.json"
+    scene_path=cache_entry(scene_cache, f"{scene_id}.json")
     _, descriptor_hash=scene_item(scene_id,cache=scene_cache,allow_network=False)
     if descriptor_hash!=scene_hash or file_sha256(rededge)!=rededge_sha or red_meta.get("patch_sha256")!=rededge_sha:
         raise ValueError("Red-edge evidence changed")

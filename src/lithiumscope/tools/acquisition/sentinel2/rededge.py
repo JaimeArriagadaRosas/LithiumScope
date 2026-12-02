@@ -13,6 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
+from lithiumscope.core.cache_layout import cache_entry
 from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.datasets.management.sources.model_2_paths import resolve_image_path
 from lithiumscope.tools.acquisition.sentinel2.patch_io import _read_patch
@@ -35,9 +36,9 @@ def sha(path: Path) -> str:
 def scene_item(scene_id: str, *, cache: Path = SCENE_CACHE, allow_network: bool = True) -> tuple[dict, str]:
     if "/" in scene_id or "\\" in scene_id or not scene_id:
         raise ValueError("Invalid STAC scene identifier")
-    path = cache / (scene_id + ".json")
+    path = cache_entry(cache, scene_id + ".json")
     extra = PROJECT_ROOT / "results/model_2/experiments/representation/rededge_v4/stac_cache"
-    target = extra / (scene_id + ".json")
+    target = cache_entry(extra, scene_id + ".json")
     if path.is_file():
         item = json.loads(path.read_text(encoding="utf-8"))
     elif target.is_file():
@@ -53,7 +54,7 @@ def scene_item(scene_id: str, *, cache: Path = SCENE_CACHE, allow_network: bool 
         # Store NEW scenes separately; never alter the 111-scene inventory.
         if item.get("id") != scene_id or item.get("collection") != "sentinel-2-l2a":
             raise ValueError("Unexpected STAC response")
-        extra.mkdir(parents=True, exist_ok=True)
+        target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(json.dumps(item, indent=2), encoding="utf-8")
     if item.get("id") != scene_id or item.get("collection") != "sentinel-2-l2a":
         raise ValueError("STAC cache scene or collection mismatch")
@@ -102,13 +103,14 @@ def cached_rededge_sample(
     if not (np.isfinite(float(sample.latitude)) and np.isfinite(float(sample.longitude))):
         raise ValueError("Invalid sample coordinates")
     identity = hashlib.sha256(sample_id.encode("utf-8")).hexdigest()[:22]
-    patch_file = output / (identity + ".npy")
-    meta_file = output / (identity + ".json")
+    patch_file = cache_entry(output, identity + ".npy", digits=2)
+    meta_file = cache_entry(output, identity + ".json", digits=2)
     if not allow_acquisition and not (patch_file.is_file() and meta_file.is_file()):
         raise FileNotFoundError(f"Local red-edge cube or metadata missing: {sample_id}")
     descriptor, descriptor_hash = (scene_item(scene_id) if allow_acquisition else scene_item(scene_id, allow_network=False))
     if allow_acquisition:
-        output.mkdir(parents=True, exist_ok=True)
+        patch_file.parent.mkdir(parents=True, exist_ok=True)
+        meta_file.parent.mkdir(parents=True, exist_ok=True)
     expected = {
         "sample_id": sample_id,
         "source_image_sha256": sha(original),
