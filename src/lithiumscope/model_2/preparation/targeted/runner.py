@@ -13,7 +13,7 @@ from lithiumscope.model_2.preparation.features.v4_inputs import load_spectral_v4
 from lithiumscope.model_2.eda.quality import patch_quality
 from lithiumscope.model_2.data.sample_source import _spatial_group
 from lithiumscope.tools.acquisition.sentinel2.provider import Sentinel2Provider
-from lithiumscope.experiments.data_lab.source_studies.m2_imagery_screen import diagnostic_config
+from lithiumscope.model_2.preparation.sources.m2_imagery_screen import diagnostic_config
 from .evidence import BASE,inputs,key_for,require_ready,seal,relative,read_json,workspace_path
 from .selection import original_rows,select_sites
 from .imagery import acquire_site,archive_patch
@@ -56,7 +56,7 @@ def run(source,*,cfg=None):
     queue=select_sites(source_table,review,historical,cfg,quality)
     write_table(directory/"source_provenance.csv",review)
     write_table(directory/"candidate_queue.csv",queue)
-    from lithiumscope.experiments.data_lab.source_studies.m2_public_intake import gard_subset,acquire,GARD_RECORD,GARD_FILES
+    from lithiumscope.model_2.preparation.sources.m2_public_intake import gard_subset,acquire,GARD_RECORD,GARD_FILES
     from lithiumscope.core.paths import PROJECT_ROOT
     gard=PROJECT_ROOT/"data/raw/model_2/research/gard_whole_rock_2019"
     decisions={"georoc_77":"not_located_no_reconstruction","mcgee_carran_2025":"deferred_transfer_and_linkage",

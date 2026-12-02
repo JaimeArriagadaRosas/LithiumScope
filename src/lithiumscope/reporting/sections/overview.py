@@ -3,7 +3,7 @@ from __future__ import annotations
 from reportlab.lib.units import cm
 from reportlab.platypus import KeepTogether, PageBreak, Spacer
 
-from lithiumscope.reporting.primitives import (
+from lithiumscope.reporting.rendering.primitives import (
     paragraph,
     table,
 )
@@ -84,7 +84,7 @@ def build_overview(context, styles) -> list:
                     styles["LS_Small"],
                 ),
             ],
-        ],
+        ], title='Identidad de los artefactos utilizados', explanation='Los identificadores y hashes permiten reconstruir la procedencia exacta de los modelos y sus datos, sin confundirlos con otras versiones.',
         widths=[5.4 * cm, 10.6 * cm],
         font_size=7.2,
     )
@@ -133,7 +133,7 @@ def build_overview(context, styles) -> list:
         if len(source_rows) > 1:
             source_block.append(
                 table(
-                    source_rows,
+                    source_rows, title='Procedencia de los datos de entrada', explanation='Los campos identifican la fuente, la selección temporal y el contrato de emparejamiento cuando están registrados.',
                     widths=[5.0 * cm, 11.0 * cm],
                     font_size=7.5,
                 )
@@ -203,7 +203,7 @@ def build_overview(context, styles) -> list:
                         )
                         or "ninguna",
                     ],
-                ],
+                ], title='Diagnósticos de aplicabilidad y cobertura', explanation='Las advertencias, ausencias y fallos delimitan las condiciones en que resulta interpretable cada predicción.',
                 widths=[
                     5.0 * cm,
                     5.5 * cm,

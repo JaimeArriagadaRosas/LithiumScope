@@ -1,0 +1,1 @@
+"""Reporting sections selection components."""

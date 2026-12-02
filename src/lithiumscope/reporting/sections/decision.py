@@ -5,11 +5,10 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from reportlab.lib import colors
 from reportlab.lib.units import cm
 from reportlab.platypus import Image, KeepTogether, Spacer, Table, TableStyle
 
-from lithiumscope.reporting.primitives import paragraph, table
+from lithiumscope.reporting.rendering.primitives import paragraph, table
 
 
 def _fmt(value, digits: int = 2) -> str:
@@ -48,10 +47,6 @@ def _image_cards(selected: pd.DataFrame, winner_id: str | None, styles, previews
         card.setStyle(TableStyle([
             ("ALIGN", (0, 0), (-1, -1), "CENTER"),
             ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-            ("BOX", (0, 0), (-1, -1), 1.2 if winner else 0.5,
-             colors.HexColor("#198063") if winner else colors.HexColor("#BAC6D1")),
-            ("BACKGROUND", (0, 0), (-1, -1),
-             colors.HexColor("#E8F5EE") if winner else colors.HexColor("#F3F6F8")),
             ("TOPPADDING", (0, 0), (-1, -1), 4),
             ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
         ]))
@@ -64,6 +59,7 @@ def _image_cards(selected: pd.DataFrame, winner_id: str | None, styles, previews
         ("LEFTPADDING", (0, 0), (-1, -1), 2),
         ("RIGHTPADDING", (0, 0), (-1, -1), 2),
     ]))
+    aligned.academic_figure = ("Vistas RGB de los candidatos priorizados", "Las vistas RGB permiten comparar visualmente los parches de los casos preseleccionados, pero no sustituyen los descriptores espectrales de M2.", "Elaboraci\u00f3n propia a partir de las im\u00e1genes Sentinel-2 de la ejecuci\u00f3n.")
     return aligned
 
 
@@ -112,21 +108,10 @@ def build_decision_page(context, styles) -> list:
             result,
         ])
     comparison = table(
-        rows, widths=[
+        rows, title='Priorización geoquímica de los casos', explanation='Las posiciones y cotas reflejan la regla del M1; el resultado conserva la clasificación de aplicabilidad y distingue la selección exploratoria.', widths=[
             2.7 * cm, 2.7 * cm, 3.1 * cm, 2.3 * cm, 2.8 * cm, 3.0 * cm
         ], font_size=7.0,
     )
-    for k, row in enumerate(decision.ranked.itertuples(index=False), start=1):
-        name = str(row.case_id)
-        if name == decision.winner_id:
-            color = "#DCEFE3"
-        elif name in top_ids:
-            color = "#EAF2FA"
-        else:
-            continue
-        comparison.setStyle(TableStyle([
-            ("BACKGROUND", (0, k), (-1, k), colors.HexColor(color))
-        ]))
     story.append(comparison)
     story.append(Spacer(1, 0.12 * cm))
     story.append(paragraph(

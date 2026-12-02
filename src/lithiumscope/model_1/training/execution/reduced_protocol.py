@@ -190,7 +190,7 @@ def final_training_inputs(prepared, config, device, context, winner_result, seed
               "academic_target_met": bool(target_met), "spatial_development": spatial,
               "effective_config_sha256": file_sha256(context.manifests / "reduced_effective_config.yaml")}
     if config.get("candidate_refinement", {}).get("domain_refinement"):
-        from lithiumscope.model_1.fine_tuning.domain_comparison import record_domain_spatial
+        from lithiumscope.model_1.fine_tuning.academic.domain_comparison import record_domain_spatial
         report["domain_comparison"] = record_domain_spatial(prepared, config, context, spatial)
     elif config.get("candidate_refinement"):
         report["refinement_comparison"] = compare_reviewed_candidate(prepared, config, context, winner_result, spatial)

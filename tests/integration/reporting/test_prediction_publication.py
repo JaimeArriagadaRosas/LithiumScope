@@ -5,8 +5,8 @@ import shutil
 import pandas as pd
 import pytest
 
-from lithiumscope.reporting import rebuild_pdf
-from lithiumscope.reporting.workbook import write_workbook
+from lithiumscope.reporting.exports import rebuild_pdf
+from lithiumscope.reporting.exports.workbook import write_workbook
 from lithiumscope.results.prediction_artifacts import artifact_hashes, verify_report_sources
 
 

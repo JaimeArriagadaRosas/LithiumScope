@@ -31,7 +31,7 @@ def test_dedup_keeps_170_input_contract():
 
 
 def test_gard_trace_foreign_key(tmp_path):
-    from lithiumscope.experiments.data_lab.source_studies.m2_public_intake import gard_subset
+    from lithiumscope.model_2.preparation.sources.m2_public_intake import gard_subset
     sample,trace=tmp_path/"sample.csv",tmp_path/"trace.csv"
     pd.DataFrame({"sample_id":[1,2,3],"trace_id":[10,10,20],"latitude":[-25.,-26.,0.],
         "longitude":[-67.,-68.,0.],"material":["rock"]*3}).to_csv(sample,index=False)

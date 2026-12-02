@@ -3,8 +3,8 @@ import json
 from types import SimpleNamespace
 
 from lithiumscope.prediction.analysis.model_selection_evidence import gather_selection_evidence
-from lithiumscope.reporting.sections.model_selection import build_model_selection
-from lithiumscope.reporting.styles import build_styles
+from lithiumscope.reporting.sections.selection.model_selection import build_model_selection
+from lithiumscope.reporting.rendering.styles import build_styles
 
 
 def test_current_annex_does_not_substitute_historical_metrics(tmp_path):
@@ -24,7 +24,7 @@ def test_current_annex_does_not_substitute_historical_metrics(tmp_path):
 
 def test_recovered_m2_diagnostics_require_identity_and_snapshot(tmp_path):
     from lithiumscope.prediction.analysis.current_selection_evidence import _m2_diagnostics
-    from lithiumscope.reporting.sections.current_selection import build_current_selection
+    from lithiumscope.reporting.sections.selection.current_selection import build_current_selection
 
     selected={"run_id":"training_new_2","model_sha256":"model","dataset_sha256":"dataset"}
     folder=tmp_path/"results/model_2/validation/version_comparisons/run/recovered_reports"

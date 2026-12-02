@@ -12,7 +12,7 @@ from reportlab.platypus import SimpleDocTemplate, PageBreak
 from lithiumscope.core.scientific.decision import calculate_decision
 from lithiumscope.reporting.sections.decision import build_decision_page
 from lithiumscope.reporting.sections.spatial import build_spatial
-from lithiumscope.reporting.styles import build_styles
+from lithiumscope.reporting.rendering.styles import build_styles
 
 
 def _cases():
@@ -81,7 +81,7 @@ def test_missing_q90_switches_all_candidates_to_same_fallback():
     assert "Li estimado M1" in result.m1_rule
 
 
-def test_rendered_page_is_dynamic_and_exactly_page_two(tmp_path):
+def test_rendered_decision_is_dynamic_in_its_own_section(tmp_path):
     PdfReader = pytest.importorskip("pypdf").PdfReader
 
     def render(data, target):
@@ -101,19 +101,18 @@ def test_rendered_page_is_dynamic_and_exactly_page_two(tmp_path):
             paired=data,
             decision=calculate_decision(data),
         )
-        story = build_spatial(context, build_styles())
-        assert len([x for x in story if isinstance(x, PageBreak)]) == 2
-        doc = SimpleDocTemplate(
-            str(target), pagesize=A4, leftMargin=44,
-            rightMargin=44, topMargin=44, bottomMargin=45,
-        )
+        from lithiumscope.reporting.document.structure import compose
+        styles=build_styles()
+        story=compose(build_spatial(context,styles)+build_decision_page(context,styles),styles)
+        doc=SimpleDocTemplate(str(target),pagesize=A4,leftMargin=44,rightMargin=44,
+                              topMargin=44,bottomMargin=45)
         doc.build(story)
-        pages = PdfReader(str(target)).pages
-        assert len(pages) >= 3
-        assert "Decisión integrada" in pages[1].extract_text()
-        assert "Cobertura de la ejecución:" in pages[2].extract_text()
-        assert "Cobertura de la ejecución:" not in pages[1].extract_text()
-        return pages[1].extract_text()
+        pages=[p.extract_text() for p in PdfReader(str(target)).pages]
+        decision_page=next(i for i,t in enumerate(pages) if "Decisi\u00f3n integrada" in t)
+        assert decision_page>0
+        assert any("Cobertura de la ejecuci\u00f3n:" in t for t in pages[:decision_page])
+        assert not any("Cobertura de la ejecuci\u00f3n:" in t for t in pages[decision_page:])
+        return "\n".join(pages[decision_page:])
 
     first = render(_cases(), tmp_path / "first.pdf")
     changed = _cases()

@@ -46,6 +46,7 @@ imagery = [
   "imagecodecs>=2024.12"
 ]
 dev = [
+  "setuptools>=77",
   "catboost>=1.2.8",
   # Six-family M2 unit/CI tests require a working XGBoost estimator.
   "xgboost>=2.1",

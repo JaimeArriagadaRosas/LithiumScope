@@ -143,7 +143,7 @@ def run_model_1_preflight(
     strategy = None
     if not errors:
         if config.get("candidate_refinement", {}).get("domain_refinement"):
-            from lithiumscope.model_1.fine_tuning.domain_refinement import verify_domain_population
+            from lithiumscope.model_1.fine_tuning.academic.domain_refinement import verify_domain_population
             verify_domain_population(prepared, config["candidate_refinement"])
             outer_splits, strategy = prepared.outer_splits, prepared.validation_strategy
             if require_groups or strategy != "kfold_random" or len(outer_splits) != outer_folds:

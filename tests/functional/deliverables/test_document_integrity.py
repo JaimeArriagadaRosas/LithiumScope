@@ -2,7 +2,7 @@ from reportlab.pdfgen.canvas import Canvas
 
 from lithiumscope.tools.inspection.pdf_integrity import inspect_pdf
 from lithiumscope.results.evidence import latest_document
-from lithiumscope.reporting.formatting import number, fraction, nonnegative_interval, operating_classification
+from lithiumscope.reporting.rendering.formatting import number, fraction, nonnegative_interval, operating_classification
 
 
 def test_readonly_structural_check(tmp_path):

@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from lithiumscope.model_1.fine_tuning.fold_diagnostics import fold_support, error_tables, feature_shift
+from lithiumscope.model_1.fine_tuning.diagnostics.fold_diagnostics import fold_support, error_tables, feature_shift
 from lithiumscope.model_1.fine_tuning.reference import align_oof
 
 

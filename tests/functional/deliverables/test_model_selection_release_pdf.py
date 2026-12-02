@@ -12,10 +12,10 @@ from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.prediction.analysis.model_selection_evidence import (
     gather_selection_evidence, required_historical_paths, M1_RUNS, M2_RUNS,
 )
-from lithiumscope.reporting.sections.model_selection import (
+from lithiumscope.reporting.sections.selection.model_selection import (
     build_model_selection,
 )
-from lithiumscope.reporting.styles import build_styles
+from lithiumscope.reporting.rendering.styles import build_styles
 from lithiumscope.prediction.execution.session import load_model_with_identity
 
 
@@ -168,7 +168,7 @@ def test_partial_historical_annex_never_invents_metrics(synthetic_history):
 
 def test_integrated_renderer_stays_original_and_has_selection_section():
     from inspect import getsource
-    from lithiumscope.reporting.pdf import write_pdf_report
+    from lithiumscope.reporting.rendering.pdf import write_pdf_report
     source = getsource(write_pdf_report)
     assert "build_model_selection" in source
     assert "build_performance" in source

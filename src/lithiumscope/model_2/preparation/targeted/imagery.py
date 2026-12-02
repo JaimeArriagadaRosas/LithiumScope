@@ -6,8 +6,8 @@ import json
 import numpy as np
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.core.paths import PROJECT_ROOT
-from lithiumscope.experiments.data_lab.source_studies.m2_imagery_screen import check_scene
-from lithiumscope.experiments.data_lab.source_studies.m2_patch_pilot import BANDS,inspect_patch
+from lithiumscope.model_2.preparation.sources.m2_imagery_screen import check_scene
+from lithiumscope.model_2.preparation.sources.m2_patch_pilot import BANDS,inspect_patch
 from lithiumscope.model_2.preparation.image_preprocessing import preprocess_image
 from lithiumscope.model_2.preparation.features.spectral import extract_spectral_features
 from lithiumscope.model_2.preparation.features.rededge import reflectance_from_dn,extract_rededge_v4,append_rededge_features
@@ -37,7 +37,7 @@ def extract(receipt_path):
 
 
 def acquire_site(lat,lon,cfg,cache,provider,*,excluded_scene=None):
-    from lithiumscope.experiments.data_lab.source_studies.m2_imagery_screen import diagnostic_config,ASSETS
+    from lithiumscope.model_2.preparation.sources.m2_imagery_screen import diagnostic_config,ASSETS
     # Use cached pilot scene search for expansion. Recovery searches alternate scenes.
     if excluded_scene:
         options=provider.search_candidate_scenes(lat,lon,datetime=diagnostic_config(cfg).datetime,max_items=20)

@@ -19,7 +19,7 @@ STUDIES=(
     SourceStudy("georoc_candidate_eda",("model_1",),_PREFIX+"georoc.candidate_eda","profile"),
     SourceStudy("m1_source_eda",("model_1",),_PREFIX+"sequential","run_sources",True),
     SourceStudy("georoc_external_evidence",("model_2",),_PREFIX+"georoc.workflow","run"),
-    SourceStudy("m2_source_eda",("model_2",),_PREFIX+"m2_sources","run_sources",True),
+    SourceStudy("m2_source_eda",("model_2",),"lithiumscope.model_2.preparation.sources.m2_sources","run_sources",True),
     SourceStudy("chen",("model_1",),_PREFIX+"chen","run"),
     SourceStudy("meixner",("model_1",),_PREFIX+"meixner","parse_a1"),
     SourceStudy("whole_rock",("model_1",),_PREFIX+"whole_rock","parse_tables"),

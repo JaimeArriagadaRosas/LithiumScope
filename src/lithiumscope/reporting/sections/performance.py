@@ -3,9 +3,9 @@ from __future__ import annotations
 from reportlab.lib.units import cm
 from reportlab.platypus import PageBreak
 
-from lithiumscope.reporting.formatting import number
+from lithiumscope.reporting.rendering.formatting import number
 from lithiumscope.reporting.sections.performance_concordance import performance_concordance
-from lithiumscope.reporting.primitives import (
+from lithiumscope.reporting.rendering.primitives import (
     paragraph,
     table,
 )
@@ -27,24 +27,20 @@ def build_performance(context, styles) -> list:
     story: list = [
         PageBreak(),
         paragraph(
-            "4. Metricas externas",
+            "Resultados del Modelo 1",
             styles["LS_H1"],
         ),
-        paragraph(
-            "Modelo 1",
-            styles["LS_H2"],
-        ),
         table(
-            _metric_rows(context.model_1_metrics),
+            _metric_rows(context.model_1_metrics), title='Indicadores de evaluación del Modelo 1', explanation='RMSE y MAE expresan los errores de concentración; el resto de los indicadores describe la evaluación de los casos disponibles.',
             widths=[8.0 * cm, 7.0 * cm],
             font_size=8.5,
         ),
         paragraph(
-            "Modelo 2",
-            styles["LS_H2"],
+            "Resultados del Modelo 2",
+            styles["LS_H1"],
         ),
         table(
-            _metric_rows(context.model_2_metrics),
+            _metric_rows(context.model_2_metrics), title='Indicadores de evaluación del Modelo 2', explanation='Los indicadores de ordenamiento y de clasificación describen aspectos diferentes de la prospectividad y dependen del alcance de la evaluación.',
             widths=[8.0 * cm, 7.0 * cm],
             font_size=8.5,
         ),
@@ -143,7 +139,7 @@ def build_performance(context, styles) -> list:
             )
         story.append(
             table(
-                rows,
+                rows, title='Comparación de evaluación actual y entrenamiento', explanation='El delta distingue los resultados del conjunto evaluado de los indicadores de entrenamiento; la comparabilidad depende del protocolo y de las poblaciones.',
                 widths=[
                     2.5 * cm,
                     3.0 * cm,

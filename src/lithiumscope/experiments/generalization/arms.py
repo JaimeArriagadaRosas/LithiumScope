@@ -36,13 +36,7 @@ M2_REGULAR = {
 }
 
 
-def correlation_columns(x, threshold=.98):
-    corr = x.corr(method="spearman").abs()
-    keep = []
-    for name in x:
-        if not any(pd.notna(corr.loc[name, prev]) and corr.loc[name, prev] >= threshold for prev in keep):
-            keep.append(name)
-    return keep
+from lithiumscope.core.scientific.feature_selection import correlation_columns
 
 
 def prepare_regression_arm(arm, seed, x, y, groups, sources, numeric, categorical):

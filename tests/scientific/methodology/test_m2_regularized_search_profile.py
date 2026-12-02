@@ -111,16 +111,21 @@ def test_legacy_rf_v2_and_extra_trees_searches_remain_available():
 
 def test_current_profile_preserves_regularized_ranges_and_searches_spectral_treatment():
     cfg=load_config("model_2")["optimization"]
-    assert cfg["treatment_search_profile"]=="spectral_refinement_v1"
+    assert cfg["treatment_search_profile"]=="targeted_refinement_v2"
     class TreatmentProbe(ProbeTrial):
         def suggest_categorical(self,name,choices):
             if name=="spectral_treatment":
                 self.calls.append((name,tuple(choices)))
-                return "v3_126"
+                return "v4_deduplicated"
+            if name=="population_treatment":
+                self.calls.append((name,tuple(choices)))
+                return "site_group_weighted"
             return super().suggest_categorical(name,choices)
     for name in ("random_forest","extra_trees"):
         trial=TreatmentProbe()
         params=parameter_space_for(name,get_algorithm(name),cfg)(trial)
-        assert params["spectral_treatment"]=="v3_126"
+        assert params["spectral_treatment"]=="v4_deduplicated"
+        assert params["population_treatment"]=="site_group_weighted"
         assert params["min_samples_leaf"]==10
-        assert ("spectral_treatment",("v4","v3_126")) in trial.calls
+        assert ("spectral_treatment",("v4","v4_deduplicated")) in trial.calls
+        assert ("population_treatment",("reference","site_group_weighted")) in trial.calls

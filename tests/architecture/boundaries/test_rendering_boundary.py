@@ -7,7 +7,7 @@ import pytest
 from lithiumscope.core.scientific.decision import calculate_decision
 from lithiumscope.reporting.figures.decision_previews import prepare_decision_previews
 from lithiumscope.reporting.sections.decision import build_decision_page
-from lithiumscope.reporting.styles import build_styles
+from lithiumscope.reporting.rendering.styles import build_styles
 
 
 def test_renderer_handles_insufficient_columns_without_fake_rank():
@@ -54,7 +54,7 @@ def test_reporting_has_no_imports_of_model_prediction_or_experiment_layers():
 
 
 def test_legacy_formatting_exports_resolve_to_shared_values():
-    from lithiumscope.reporting import formatting
+    from lithiumscope.reporting.rendering import formatting
     from lithiumscope.core.scientific import report_values
     assert formatting.nonnegative_interval is report_values.nonnegative_interval
     assert formatting.operating_classification is report_values.operating_classification

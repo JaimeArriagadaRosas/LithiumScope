@@ -83,7 +83,7 @@ def inputs(source,cfg,*,refresh=True):
             run_eda(source,config=cfg)
         if inventory is None:
             print("    Generando inventario de fuentes necesario...",flush=True)
-            from lithiumscope.experiments.data_lab.source_studies.m2_sources import run_sources
+            from lithiumscope.model_2.preparation.sources.m2_sources import run_sources
             run_sources(source,canonical_state="complete")
         return inputs(source,cfg,refresh=False)
     if canonical is None or inventory is None:
@@ -96,7 +96,7 @@ def code_identity():
     # Bind the preparation implementation and the exact image extraction contract.
     from lithiumscope.model_2.preparation.features import spectral,rededge
     from lithiumscope.model_2.preparation import image_preprocessing
-    from lithiumscope.experiments.data_lab.source_studies import m2_imagery_screen,m2_patch_pilot,m2_public_intake
+    from lithiumscope.model_2.preparation.sources import m2_imagery_screen,m2_patch_pilot,m2_public_intake
     files=[*Path(__file__).parent.glob("*.py"),*[Path(x.__file__) for x in (
         spectral,rededge,image_preprocessing,m2_imagery_screen,m2_patch_pilot,m2_public_intake)]]
     return canonical_json_hash({"code":{p.name:file_sha256(p) for p in sorted(files)},

@@ -63,7 +63,7 @@ def run_evidence(inv, model, item, final, control=False):
     target = f"{model}/{stage}/{identity}"
     inv.add(folder / "run.json", target + "/run.json")
     # Exact configuration snapshots preserve the original configuration manifest.
-    inv.group(folder / "config", target + "/config")
+    inv.group(folder / "config", f"{target}/config")
     inv.group(folder / "manifests", target + "/manifests", lambda p: not p.name.startswith("resource_plan"))
     inv.group(folder / "checkpoints", target + "/optimization",
               lambda p: p.suffix in OPTIMIZATION or p.name.startswith(("fold_", "optuna_", "algorithm", "checkpoint_identity")))
@@ -106,8 +106,9 @@ def preparation(inv, model, final):
     if model == "model_2":
         manifest = read(run_dir(root, model, final) / "manifests/dataset_manifest.json")
         raw = manifest["source_path"].replace("\\", "/")
-        if "/results/" in raw:
-            raw = "results/" + raw.split("/results/", 1)[1]
+        anchor = "/".join(("", "results", ""))
+        if anchor in raw:
+            raw = "results/" + raw.split(anchor, 1)[1]
         prepared = safe_path(root, raw).parent
         if file_sha256(safe_path(root, raw)) != manifest["source_sha256"]:
             raise ValueError("Prepared M2 population hash differs")

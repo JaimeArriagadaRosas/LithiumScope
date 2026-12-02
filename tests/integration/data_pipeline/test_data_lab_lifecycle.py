@@ -61,13 +61,19 @@ def test_cached_eda_skips_preparation(monkeypatch,tmp_path):
     assert path==tmp_path and state=="complete"
 
 
-def test_source_registry_is_model_aware_without_automatic_m2_acquisition(monkeypatch):
+def test_source_registry_is_model_aware_with_explicit_m2_source_study(monkeypatch):
     from lithiumscope.experiments.data_lab.source_studies import registry
     assert any(s.key=="m1_source_eda" and s.automatic_eda for s in registry.studies_for("model_1"))
     assert any(s.key=="georoc_candidate_eda" and not s.automatic_eda for s in registry.studies_for("model_1"))
     assert any(s.key=="georoc_external_evidence" for s in registry.studies_for("model_2"))
-    monkeypatch.setattr(registry,"import_module",lambda *_:pytest.fail("Unexpected automatic M2 study"))
-    assert registry.run_candidate_eda("model_2",Path("manifest.csv"))==[]
+    from types import SimpleNamespace
+    calls=[]
+    def load(module):
+        calls.append(module)
+        return SimpleNamespace(run_sources=lambda source,canonical_state: ([{"state":canonical_state}],[],None))
+    monkeypatch.setattr(registry,"import_module",load)
+    assert registry.run_candidate_eda("model_2",Path("manifest.csv"))==[{"state":"complete"}]
+    assert calls==["lithiumscope.model_2.preparation.sources.m2_sources"]
 
 
 def test_eda_cache_rejects_corruption_and_wrong_owner(monkeypatch,tmp_path):

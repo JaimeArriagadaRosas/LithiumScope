@@ -159,6 +159,12 @@ def test_first_real_main_run_must_use_v4_matrix_signature(
         captured.append(source.resolve())
         return source, evidence
 
+    from copy import deepcopy
+    historical = deepcopy(model2_v4)
+    historical["training"]["targeted_preparation"]["enabled"] = False
+    historical["optimization"]["treatment_search_profile"] = "spectral_refinement_v1"
+    original_config = c.load_config
+    monkeypatch.setattr(c, "load_config", lambda name: historical if name == "model_2" else original_config(name))
     monkeypatch.setattr(c, "set_global_seed", lambda *a, **kw: None)
     monkeypatch.setattr(v4_inputs, "verify_spectral_v4_source", record_verified_matrix)
     monkeypatch.setattr(
@@ -185,7 +191,8 @@ def test_menu_option_two_routes_normal_competition_without_fit(monkeypatch, caps
         lambda **kw: SimpleNamespace(accelerator="cpu", name="CPU"),
     )
     monkeypatch.setattr(train_command, "device_summary", lambda *_: None)
-    manifest = PROJECT_ROOT / "data/processed/model_2/training_manifest.csv"
+    from lithiumscope.core.config import load_config
+    manifest = PROJECT_ROOT / load_config("model_2")["training"]["manifest_path"]
     monkeypatch.setattr(dataset_provisioning, "require_model_2_expanded_manifest", lambda: manifest)
 
     @contextmanager
@@ -208,10 +215,10 @@ def test_menu_option_two_routes_normal_competition_without_fit(monkeypatch, caps
     train_command._run_impl()
     displayed = capsys.readouterr().out
     assert calls == [(manifest, "cpu")]
-    assert "Modelo 2: 170 características" in displayed
+    assert "Modelo 2: cohorte preparada" in displayed
     assert "Modelo 2 v4" not in displayed
     assert "2. Modelo 2 " in displayed and "Competencia de prospectividad espacial" in displayed
-    assert "Modelo 2: RF, Extra Trees, HGB, XGBoost, CatBoost y SVM-RBF." in displayed
+    assert "cuatro tratamientos dentro del presupuesto de Optuna" in displayed
 
 
 @requires_local_expanded_v4

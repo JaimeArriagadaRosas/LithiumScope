@@ -15,7 +15,7 @@ from lithiumscope.model_1.validation.reference_checkpoint import REFERENCES
 from lithiumscope.model_1.fine_tuning.contracts import FAMILIES
 from lithiumscope.model_1.fine_tuning.reference import align_oof
 from lithiumscope.model_1.fine_tuning.extrapolation.protocol import VARIANT
-from lithiumscope.model_1.fine_tuning.fold_diagnostics import error_tables
+from lithiumscope.model_1.fine_tuning.diagnostics.fold_diagnostics import error_tables
 
 
 def verify_paired_metrics(prepared, result):

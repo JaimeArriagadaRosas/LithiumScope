@@ -3,7 +3,7 @@ import pandas as pd
 
 from lithiumscope.model_2.eda.population import identity_profiles, target_profiles
 from lithiumscope.model_2.eda.spectral_review import quality_review
-from lithiumscope.experiments.data_lab.source_studies.m2_intake import screen
+from lithiumscope.model_2.preparation.sources.m2_intake import screen
 
 
 def test_identical_spectra_contradictions_are_not_deleted():
@@ -36,7 +36,7 @@ def test_quality_diagnostic_preserves_all_rows():
 
 
 def test_real_patch_pilot_rejects_invalid_rededge(tmp_path):
-    from lithiumscope.experiments.data_lab.source_studies.m2_patch_pilot import BANDS, inspect_patch
+    from lithiumscope.model_2.preparation.sources.m2_patch_pilot import BANDS, inspect_patch
 
     scene={"id":"example","assets":{b:{"href":b,"raster:bands":[{"scale":.0001,"offset":0.}]}
            for b in BANDS}}
@@ -54,7 +54,7 @@ def test_real_patch_pilot_rejects_invalid_rededge(tmp_path):
 
 
 def test_ordinary_pilot_excludes_transfer_and_nearby():
-    from lithiumscope.experiments.data_lab.source_studies.m2_candidate_queue import consolidate
+    from lithiumscope.model_2.preparation.sources.m2_candidate_queue import consolidate
     base=pd.DataFrame({"Latitude":[-30.,-20.],"Longitude":[-70.,-65.],"Li_icpms":[10.,40.]})
     raw=pd.DataFrame({"Latitude":[-25.,-25.,-26.],"Longitude":[-67.,-67.,-68.],
                       "Li_icpms":[20.,20.,400.],"Sample_type":["WHOLE ROCK"]*3})
@@ -66,7 +66,7 @@ def test_ordinary_pilot_excludes_transfer_and_nearby():
 
 
 def test_canonical_provider_query_uses_closed_interval(tmp_path):
-    from lithiumscope.experiments.data_lab.source_studies.m2_imagery_screen import check_scene, ASSETS
+    from lithiumscope.model_2.preparation.sources.m2_imagery_screen import check_scene, ASSETS
     cfg={"imagery":{"stac_url":"https://example.org/v1","collection":"sentinel-2-l2a",
         "datetime":"2020-01-01/..","cloud_cover_max":35,"search_limit":20,
         "scene_cache_decimals":4,"patch_size_m":640,"patch_pixels":32,"bands":["red"]}}

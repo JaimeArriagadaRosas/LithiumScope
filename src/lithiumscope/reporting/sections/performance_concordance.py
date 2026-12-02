@@ -4,8 +4,8 @@ from __future__ import annotations
 from reportlab.lib.units import cm
 from reportlab.platypus import PageBreak
 
-from lithiumscope.reporting.formatting import number
-from lithiumscope.reporting.primitives import paragraph, table
+from lithiumscope.reporting.rendering.formatting import number
+from lithiumscope.reporting.rendering.primitives import paragraph, table
 
 
 def performance_concordance(context, styles) -> list:
@@ -54,7 +54,7 @@ def performance_concordance(context, styles) -> list:
             )
         story.append(
             table(
-                rows,
+                rows, title='Asociaciones entre las variables evaluadas', explanation='Los coeficientes Pearson y Spearman describen la asociación lineal y de rangos en los casos comunes; el tamaño de la muestra condiciona su lectura.',
                 widths=[
                     9.0 * cm,
                     1.5 * cm,
@@ -124,7 +124,7 @@ def performance_concordance(context, styles) -> list:
                             )
                         ),
                     ],
-                ],
+                ], title='Distribución de concordancia entre modelos', explanation='Los recuentos diferencian acuerdos y discrepancias sin forzar equivalencia entre concentración y prospectividad.',
                 widths=[10.5 * cm, 5.5 * cm],
                 font_size=8,
             )
@@ -171,7 +171,7 @@ def performance_concordance(context, styles) -> list:
                             "N/D",
                         ),
                     ],
-                ],
+                ], title='Comprobación de solapamiento entre poblaciones', explanation='Los identificadores, las coordenadas y el estado de la auditoría permiten valorar si se ha comprobado la independencia de los casos.',
                 widths=[5.5 * cm, 10.5 * cm],
                 font_size=8,
             )

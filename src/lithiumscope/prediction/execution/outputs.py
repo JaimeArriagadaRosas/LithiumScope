@@ -31,7 +31,7 @@ def _publish_outputs(session, frames, evidence, thresholds, run_log_path):
     from lithiumscope.reporting.figures.charts import save_integrated_figures
     from lithiumscope.reporting.figures.satellite import save_satellite_input_preview
     from lithiumscope.reporting.service import report_title, write_pdf_report
-    from lithiumscope.reporting.workbook import write_workbook
+    from lithiumscope.reporting.exports.workbook import write_workbook
 
     def relative(path):
         return session_relative_path(session.root, path)

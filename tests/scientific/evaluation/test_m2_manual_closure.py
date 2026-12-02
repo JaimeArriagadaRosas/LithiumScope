@@ -104,7 +104,7 @@ def test_model2_menu_option_2_restores_six_algorithm_competition(monkeypatch, tm
                                    run_dir=tmp_path,winner="catboost",
                                    ranking=pd.DataFrame(),failed=[])))
     menu._run_impl()
-    assert called==["environment","expanded_783","six_algorithms"]
+    assert called==["environment","six_algorithms"]
 
 
 def test_model2_menu_option_0_leaves_everything_untouched(monkeypatch):

@@ -58,7 +58,7 @@ def write_pdf_report(
         decision_previews = prepare_decision_previews(
             decision.selected, model_2_identity, path.parent / "decision_previews"
         )
-    from lithiumscope.reporting.pdf import write_pdf_report as render_pdf
+    from lithiumscope.reporting.rendering.pdf import write_pdf_report as render_pdf
     context = ReportContext(
         title=title,
         run_id=run_id,

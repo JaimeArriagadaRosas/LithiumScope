@@ -2,25 +2,6 @@ from pathlib import Path
 import subprocess
 
 
-EXPECTED_GITKEEP_PATHS = {
-    "data/raw/model_1/.gitkeep",
-    "data/raw/model_2/.gitkeep",
-    "data/interim/model_1/.gitkeep",
-    "data/interim/model_2/.gitkeep",
-    "data/processed/model_1/.gitkeep",
-    "data/processed/model_2/.gitkeep",
-    "models/model_1/trained/.gitkeep",
-    "models/model_1/metadata/.gitkeep",
-    "models/model_2/trained/.gitkeep",
-    "models/model_2/metadata/.gitkeep",
-    "results/model_1/figures/.gitkeep",
-    "results/model_1/metrics/.gitkeep",
-    "results/model_2/figures/.gitkeep",
-    "results/model_2/metrics/.gitkeep",
-    "logs/.gitkeep",
-}
-
-
 def _tracked_paths(root: Path) -> set[str]:
     try:
         result = subprocess.run(
@@ -48,10 +29,18 @@ def test_repository_contains_no_notebooks():
     assert not list(root.rglob("*.ipynb"))
 
 
-def test_repository_keeps_runtime_architecture_placeholders():
+def test_repository_has_no_runtime_placeholders():
     root = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
-    actual = _tracked_paths(root)
-    assert EXPECTED_GITKEEP_PATHS <= actual
+    assert not _tracked_paths(root)
+
+
+def test_runtime_directory_contract_creates_missing_paths(tmp_path, monkeypatch):
+    from lithiumscope.core import paths
+    directories = tuple(tmp_path / p.relative_to(paths.PROJECT_ROOT) for p in paths.RUNTIME_DIRECTORIES)
+    monkeypatch.setattr(paths, "RUNTIME_DIRECTORIES", directories)
+    paths.ensure_runtime_directories()
+    assert all(p.is_dir() for p in directories)
+    assert not list(tmp_path.rglob(".gitkeep"))
 
 
 def test_cli_menu_remains_thin():

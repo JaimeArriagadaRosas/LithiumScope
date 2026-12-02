@@ -5,7 +5,7 @@ Prediction owns inputs, scientific analysis and integrated execution. Reporting 
 There are no compatibility aliases under Prediction. The relocation inventory records historical destinations. Use:
 - `lithiumscope.prediction.execution.complete.run_complete_prediction`
 - `lithiumscope.prediction.demonstration.automatic.run_automatic_demonstration`
-- `python -m lithiumscope.reporting.rebuild_pdf --run <run-directory-or-id>`
+- `python -m lithiumscope.reporting.exports.rebuild_pdf --run <run-directory-or-id>`
 - `python -m lithiumscope.evaluation.holdout`
 
 Integrated outputs use typed frames, evidence and threshold contracts, atomic CSV/JSON writes, portable paths relative to the prediction session, hashes for published files and a publication status file. Historical report reconstruction uses saved evidence rather than training or inference. Report titles preserve experimental demonstration identity. The source manifest and imagery provenance must remain verifiable.

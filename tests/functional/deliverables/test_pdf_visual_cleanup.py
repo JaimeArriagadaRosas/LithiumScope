@@ -11,7 +11,7 @@ from lithiumscope.reporting.figures.chart_guides import (
     bar_guides, scatter_guides,
 )
 from lithiumscope.reporting.sections.figures import FIGURE_EXPLANATIONS
-from lithiumscope.reporting.styles import build_styles
+from lithiumscope.reporting.rendering.styles import build_styles
 
 
 def _sample():

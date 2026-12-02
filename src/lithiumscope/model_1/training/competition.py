@@ -141,7 +141,7 @@ def run_model_1_competition(dataset_path: Path, device: DeviceInfo, *, reference
             require_groups=False)
         verify_candidate_population(prepared, config)
         if refinement.get("domain_refinement"):
-            from lithiumscope.model_1.fine_tuning.domain_refinement import restrict_population
+            from lithiumscope.model_1.fine_tuning.academic.domain_refinement import restrict_population
             prepared = restrict_population(prepared, refinement["domain_refinement"])
         inputs = evaluation_inputs(x=prepared.x, y=prepared.y, groups=prepared.groups,
             splits=prepared.outer_splits, policy={"config": config, "schema": prepared.schema,
@@ -215,7 +215,7 @@ def run_model_1_competition(dataset_path: Path, device: DeviceInfo, *, reference
         from lithiumscope.model_1.fine_tuning.parameter_recovery import verify_candidate_population
         from lithiumscope.model_1.training.execution.reduced_protocol import reuse_reviewed_treatment
         if refinement.get("domain_refinement"):
-            from lithiumscope.model_1.fine_tuning.domain_comparison import record_domain_diagnostic
+            from lithiumscope.model_1.fine_tuning.academic.domain_comparison import record_domain_diagnostic
             record_domain_diagnostic(prepared, config, context)
             config = reuse_reviewed_treatment(config, context, prepared=prepared)
         else:
@@ -258,14 +258,14 @@ def run_model_1_competition(dataset_path: Path, device: DeviceInfo, *, reference
     failed: list[str] = []
 
     if refinement and refinement.get("rmse_refinement") and not refinement.get("domain_refinement"):
-        from lithiumscope.model_1.fine_tuning.rmse_diagnostics import record_control_diagnostics
+        from lithiumscope.model_1.fine_tuning.diagnostics.rmse_diagnostics import record_control_diagnostics
         record_control_diagnostics(prepared, config, context)
     evaluate_candidates(config, context, device, experiments, failed, prepared, results, rows)
     if refinement and refinement.get("domain_refinement"):
-        from lithiumscope.model_1.fine_tuning.domain_comparison import record_academic_comparison
+        from lithiumscope.model_1.fine_tuning.academic.domain_comparison import record_academic_comparison
         record_academic_comparison(prepared, config, context, results, rows)
     elif refinement and refinement.get("rmse_refinement"):
-        from lithiumscope.model_1.fine_tuning.rmse_diagnostics import record_rmse_comparison
+        from lithiumscope.model_1.fine_tuning.diagnostics.rmse_diagnostics import record_rmse_comparison
         record_rmse_comparison(prepared, config, context, results, rows)
     elif refinement and refinement.get("tail_refinement"):
         from lithiumscope.model_1.evaluation.artifacts import record_weight_comparison

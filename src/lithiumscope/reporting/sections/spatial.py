@@ -3,8 +3,7 @@ from __future__ import annotations
 from reportlab.lib.units import cm
 from reportlab.platypus import Image, KeepTogether, PageBreak, Spacer
 
-from lithiumscope.reporting.primitives import paragraph
-from lithiumscope.reporting.sections.decision import build_decision_page
+from lithiumscope.reporting.rendering.primitives import paragraph
 
 
 def build_spatial(context, styles) -> list:
@@ -52,39 +51,14 @@ def build_spatial(context, styles) -> list:
         None,
     )
     if satellite_preview is not None:
-        story.append(
-            KeepTogether(
-                [
-                    Image(
-                        str(satellite_preview),
-                        width=15.8 * cm,
-                        height=13.2 * cm,
-                        kind="proportional",
-                    ),
-                    paragraph(
-                        "Vista RGB de los parches Sentinel-2 reales "
-                        "utilizados como entrada del Modelo 2. Cada "
-                        "recuadro corresponde a un caso; el modelo "
-                        "opera sobre el parche multibanda completo, "
-                        "no solo sobre esta visualización RGB.",
-                        styles["LS_Small"],
-                    ),
-                    Spacer(1, 8),
-                ]
-            )
-        )
+        image = Image(str(satellite_preview), width=15.8*cm, height=13.2*cm, kind="proportional")
+        image.academic_figure = ("Parches satelitales de los casos",
+            "Cada recuadro corresponde a un caso; el modelo opera sobre el parche multibanda completo, no solo sobre la vista RGB.",
+            "Elaboraci\u00f3n propia a partir de las im\u00e1genes Sentinel-2 de la ejecuci\u00f3n.")
+        story.append(image)
 
     for item in interpretation_lines:
         stripped = item.strip()
-        if stripped == "Cobertura de la ejecución:":
-            paired = getattr(context, "paired", None)
-            if (context.mode in ("demonstration", "complete")
-                    and paired is not None and len(paired) >= 3):
-                # Preserve page one and the former page-two contents: insert
-                # one independently calculated decision page between them.
-                story.append(PageBreak())
-                story.extend(build_decision_page(context, styles))
-            story.append(PageBreak())
         if stripped:
             story.append(
                 paragraph(
@@ -121,30 +95,9 @@ def build_spatial(context, styles) -> list:
                 "",
             ),
         )
-        block = [
-            paragraph(
-                title,
-                styles["LS_H2"],
-            ),
-        ]
-        if description:
-            block.append(
-                paragraph(
-                    description,
-                    styles["LS_Small"],
-                )
-            )
-        block.extend(
-            [
-                Image(
-                    str(path),
-                    width=16.0 * cm,
-                    height=10.2 * cm,
-                    kind="proportional",
-                ),
-                Spacer(1, 8),
-            ]
-        )
-        story.append(KeepTogether(block))
+        image = Image(str(path), width=16*cm, height=10.2*cm, kind="proportional")
+        image.academic_figure = (title, description or "Mapa generado a partir de las coordenadas y resultados registrados.",
+                                "Elaboraci\u00f3n propia a partir de las coordenadas y predicciones de la ejecuci\u00f3n.")
+        story.append(image)
 
     return story

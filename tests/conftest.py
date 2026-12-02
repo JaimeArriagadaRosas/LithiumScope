@@ -29,3 +29,26 @@ def pytest_configure(config):
     owned = TemporaryDirectory(prefix="direct-", dir=directory)
     config.add_cleanup(owned.cleanup)
     config.option.basetemp = str(Path(owned.name) / "cases")
+
+@pytest.fixture(scope="session", autouse=True)
+def synthetic_report_font_family():
+    from lithiumscope.reporting.rendering import fonts
+    try:
+        fonts.ensure_fonts()
+    except RuntimeError:
+        import reportlab
+        from reportlab.pdfbase import pdfmetrics
+        from reportlab.pdfbase.ttfonts import TTFont
+        from unittest.mock import patch
+        root = Path(reportlab.__file__).parent / "fonts"
+        for name, filename in zip(fonts.NAMES, ("Vera.ttf", "VeraBd.ttf", "VeraIt.ttf", "VeraBI.ttf")):
+            pdfmetrics.registerFont(TTFont(name, str(root / filename)))
+        pdfmetrics.registerFontFamily(fonts.FAMILY, normal=fonts.NAMES[0],
+                                     bold=fonts.NAMES[1], italic=fonts.NAMES[2],
+                                     boldItalic=fonts.NAMES[3])
+        with patch.object(fonts, "ensure_fonts", lambda: None), \
+             patch("lithiumscope.reporting.rendering.styles.ensure_fonts", lambda: None), \
+             patch("lithiumscope.reporting.rendering.primitives.ensure_fonts", lambda: None):
+            yield
+    else:
+        yield

@@ -15,7 +15,7 @@ from lithiumscope.reporting.figures.satellite import (
     _satellite_preview_grid_shape,
     save_satellite_input_preview,
 )
-from lithiumscope.reporting.formatting import (
+from lithiumscope.reporting.rendering.formatting import (
     nonnegative_interval,
     operating_classification,
 )
@@ -25,7 +25,7 @@ from lithiumscope.core.scientific.report_context import (
 from lithiumscope.reporting.sections.spatial import (
     build_spatial,
 )
-from lithiumscope.reporting.styles import build_styles
+from lithiumscope.reporting.rendering.styles import build_styles
 
 
 def test_pdf_report_is_generated_with_case_sections(tmp_path: Path):
@@ -214,7 +214,7 @@ def test_model_2_descriptive_category_is_distinct_from_operating_classification(
     assert "señal espacial/espectral elevada" not in integrated
 
 
-def test_spatial_section_breaks_immediately_before_coverage():
+def test_spatial_section_retains_coverage_in_academic_section():
     context = SimpleNamespace(
         title="LithiumScope - Demo",
         run_id="demo",
@@ -239,7 +239,8 @@ def test_spatial_section_breaks_immediately_before_coverage():
         if getattr(item, "getPlainText", lambda: "")()
         == "Cobertura de la ejecución:"
     )
-    assert isinstance(story[coverage_index - 1], PageBreak)
+    assert coverage_index > 0
+    assert "Casos evaluados por Modelo 1: 10" in story[coverage_index + 1].getPlainText()
 
 
 def test_model_2_ood_count_uses_applicability_warning():

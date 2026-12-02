@@ -9,7 +9,7 @@ import pytest
 
 from lithiumscope.prediction.execution import integrated, model_2_scoring, outputs, session
 from lithiumscope.results.prediction_artifacts import verify_report_sources
-from lithiumscope.reporting.rebuild_pdf import rebuild_pdf
+from lithiumscope.reporting.exports.rebuild_pdf import rebuild_pdf
 
 
 def model_2_score(image, *, bundle):
@@ -137,7 +137,7 @@ def test_integrated_prediction_writes_real_report_and_workbook(monkeypatch, tmp_
 
 def test_publication_failure_is_not_marked_complete(monkeypatch, tmp_path):
     from lithiumscope.prediction.execution.contracts import PredictionFrames, PredictionEvidence, PredictionThresholds
-    from lithiumscope.reporting import workbook
+    from lithiumscope.reporting.exports import workbook
 
     monkeypatch.setattr(session, "RESULTS_DIR", tmp_path)
     run = session.PredictionSession.create("complete")

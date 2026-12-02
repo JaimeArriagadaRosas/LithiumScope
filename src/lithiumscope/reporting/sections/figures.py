@@ -3,7 +3,7 @@ from __future__ import annotations
 from reportlab.lib.units import cm
 from reportlab.platypus import Image, KeepTogether, PageBreak, Spacer
 
-from lithiumscope.reporting.primitives import paragraph
+from lithiumscope.reporting.rendering.primitives import paragraph
 
 
 FIGURE_EXPLANATIONS = {
@@ -50,21 +50,11 @@ def build_figures(context, styles) -> list:
     for figure in context.figures:
         if not figure.is_file() or figure.stem == "sentinel_inputs":
             continue
-        block = [
-            paragraph(
-                figure.stem.replace("_", " ").title(),
-                styles["LS_H2"],
-            ),
-            Image(
-                str(figure),
-                width=16.0 * cm,
-                height=10.0 * cm,
-                kind="proportional",
-            ),
-        ]
+        image = Image(str(figure), width=16*cm, height=10*cm, kind="proportional")
+        title = figure.stem.replace("_", " ").title()
         description = FIGURE_EXPLANATIONS.get(figure.stem)
-        if description:
-            block.append(paragraph(description, styles["LS_Small"]))
-        block.append(Spacer(1, 8))
-        story.append(KeepTogether(block))
+        if not description:
+            description = "Representaci\u00f3n del artefacto cient\u00edfico identificado por su nombre; consulte los datos de la ejecuci\u00f3n para su interpretaci\u00f3n."
+        image.academic_figure = (title, description, "Elaboraci\u00f3n propia a partir de las predicciones y diagn\u00f3sticos registrados.")
+        story.append(image)
     return story

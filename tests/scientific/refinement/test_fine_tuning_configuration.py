@@ -87,7 +87,7 @@ def test_tail_policy_preserves_historical_configuration():
 
 def test_rmse_policy_is_bounded_and_keeps_weighting_history():
     from lithiumscope.core.config import load_config
-    from lithiumscope.model_1.fine_tuning.rmse_refinement import validate_rmse_policy, STRATEGIES
+    from lithiumscope.model_1.fine_tuning.academic.rmse_refinement import validate_rmse_policy, STRATEGIES
     from lithiumscope.model_1.fine_tuning.configuration.policy import validate_candidate_policy
 
     candidate = load_config("model_1_fine_tuning")["candidate"]
@@ -105,7 +105,7 @@ def test_rmse_policy_is_bounded_and_keeps_weighting_history():
 def test_rmse_space_reopens_parameters_and_seals_arm(variant):
     from optuna.trial import FixedTrial
     from lithiumscope.model_1.training.algorithms.xgboost import optuna_space
-    from lithiumscope.model_1.fine_tuning.rmse_refinement import STRATEGIES, rmse_candidate_space
+    from lithiumscope.model_1.fine_tuning.academic.rmse_refinement import STRATEGIES, rmse_candidate_space
 
     name = "xgboost__rmse_" + variant
     center = {"n_estimators": 400, "learning_rate": .05, "max_depth": 6,
@@ -139,7 +139,7 @@ def test_rmse_transforms_preserve_ppm_and_are_not_historical_options():
 def test_rmse_residual_diagnostics_are_descriptive_and_complete():
     import numpy as np
     import pandas as pd
-    from lithiumscope.model_1.fine_tuning.rmse_diagnostics import residual_tables
+    from lithiumscope.model_1.fine_tuning.diagnostics.rmse_diagnostics import residual_tables
 
     x = pd.DataFrame({"a": [1., 2., 3., np.nan], "b": ["A", "A", "B", "B"]})
     groups, features, worst = residual_tables(x, [5., 10., 50., 60.], [5., 9., 40., 30.],
@@ -154,7 +154,7 @@ def test_rmse_residual_diagnostics_are_descriptive_and_complete():
 
 def test_domain_policy_preserves_reference_range_and_history():
     from lithiumscope.core.config import load_config
-    from lithiumscope.model_1.fine_tuning.domain_refinement import validate_domain_policy
+    from lithiumscope.model_1.fine_tuning.academic.domain_refinement import validate_domain_policy
     from lithiumscope.model_1.fine_tuning.configuration.policy import validate_candidate_policy
 
     candidate = load_config("model_1_fine_tuning")["candidate"]
@@ -170,7 +170,7 @@ def test_domain_policy_preserves_reference_range_and_history():
 
 def test_restricted_outer_folds_keep_original_membership():
     import numpy as np
-    from lithiumscope.model_1.fine_tuning.domain_refinement import restricted_splits, fold_ids
+    from lithiumscope.model_1.fine_tuning.academic.domain_refinement import restricted_splits, fold_ids
 
     folds = [(np.array([2, 3, 4, 5]), np.array([0, 1])),
              (np.array([0, 1, 4, 5]), np.array([2, 3])),
@@ -186,7 +186,7 @@ def test_restricted_outer_folds_keep_original_membership():
 
 def test_domain_metric_means_are_separate_from_global():
     import numpy as np
-    from lithiumscope.model_1.fine_tuning.domain_comparison import evaluate_predictions
+    from lithiumscope.model_1.fine_tuning.academic.domain_comparison import evaluate_predictions
 
     y = np.array([6., 10., 20., 30., 43.])
     p = np.array([6., 12., 20., 30., 43.])
@@ -202,8 +202,8 @@ def test_domain_metric_means_are_separate_from_global():
 def test_domain_search_is_xgboost_squared_loss_only():
     from optuna.trial import FixedTrial
     from lithiumscope.model_1.training.algorithms.xgboost import optuna_space
-    from lithiumscope.model_1.fine_tuning.rmse_refinement import STRATEGIES, rmse_candidate_space
-    from lithiumscope.model_1.fine_tuning.domain_refinement import VARIANT
+    from lithiumscope.model_1.fine_tuning.academic.rmse_refinement import STRATEGIES, rmse_candidate_space
+    from lithiumscope.model_1.fine_tuning.academic.domain_refinement import VARIANT
 
     center = {"n_estimators": 400, "learning_rate": .05, "max_depth": 6,
               "subsample": .9, "colsample_bytree": .9, "treatment_policy": "nonnegative",

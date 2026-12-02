@@ -159,7 +159,7 @@ def test_software_menu_executes_full_preflight_runner(monkeypatch, tmp_path):
     assert captured["cwd"] == tmp_path
 
 
-def test_integral_treatment_dispatch_uses_final_m1_and_full_existing_m2(monkeypatch,tmp_path):
+def test_integral_treatment_dispatch_uses_final_m1_and_bounded_m2(monkeypatch,tmp_path):
     from contextlib import nullcontext
     from lithiumscope.experiments.data_lab.closure import runner
     from lithiumscope.experiments.generalization import screen
@@ -184,7 +184,7 @@ def test_integral_treatment_dispatch_uses_final_m1_and_full_existing_m2(monkeypa
     monkeypatch.setattr(screen,"run_screen",lambda group,source,**kw:calls.append((group,source,kw)) or runs[group])
     monkeypatch.setattr(lab,"choose",lambda *_: (_ for _ in ()).throw(AssertionError("extra prompt")))
     assert lab._treatment_experiments(groups=("model_1","model_2"))
-    assert calls==[("new_m1","model_1"),("model_2","model_2",{"all_families":True})]
+    assert calls==[("new_m1","model_1"),("model_2","model_2",{})]
     for group, area in (("model_1", "closure"), ("model_2", "screening")):
         report = tmp_path / group / "data_preparation/verification/treatments" / area / "latest_complete.json"
         record = json.loads(report.read_text(encoding="utf-8"))
