@@ -2,9 +2,6 @@
 import re
 from urllib.parse import quote
 
-from reportlab.lib.enums import TA_CENTER
-from reportlab.lib.styles import ParagraphStyle
-
 from lithiumscope.reporting.document.source_catalog import CATALOG, Reference, training_references
 from lithiumscope.reporting.rendering.primitives import AcademicParagraph, paragraph
 
@@ -72,8 +69,16 @@ def training_source_paragraphs(context):
 
 
 def build_references(context, styles):
-    heading_style = ParagraphStyle("LS_H1", parent=styles["LS_H1"], alignment=TA_CENTER)
-    result = [paragraph("Referencias bibliográficas", heading_style)]
+    result = [
+        paragraph("Referencias bibliogr\u00e1ficas", styles["LS_H1"]),
+        paragraph(
+            "Se presentan las fuentes bibliogr\u00e1ficas de los datos empleados en el entrenamiento "
+            "de los modelos y en la evaluaci\u00f3n predictiva, junto con la referencia del software "
+            "utilizado. Las referencias distinguen las publicaciones originales de las copias y "
+            "los cat\u00e1logos de datos consultados.",
+            styles["LS_Body"],
+        ),
+    ]
     # Reference entries use their own escaped markup; the prose punctuation
     # normalizer must never modify bibliographic titles or author-date syntax.
     result.extend(AcademicParagraph(ref.markup(), styles["LS_Reference"]) for ref in collect_references(context))

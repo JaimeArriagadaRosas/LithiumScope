@@ -38,7 +38,14 @@ def test_apa_entries_are_sorted_deduplicated_and_formatted():
                                     "castro_article", "sentinel2", "earth_search")} <= set(refs)
     assert any("geoch_Castro%2B%2B2021.csv" in ref.url for ref in refs)
     assert not any("OASIS" in ref.title or "GREENPEG" in ref.title for ref in refs)
-    rendered = build_references(context, build_styles())[1:]
+    block = build_references(context, build_styles())
+    assert block[0].style.name == "LS_H1" and block[0].style.alignment == TA_LEFT
+    assert block[1].style.name == "LS_Body" and "fuentes" in block[1].getPlainText()
+    rendered = block[2:]
+    assert len(rendered) == len(refs)
+    composed = compose(block, build_styles())
+    assert composed[0].style.alignment == TA_LEFT
+    assert composed[1].getPlainText() == block[1].getPlainText()
     assert all(p.style.alignment == TA_LEFT and p.style.leading == 24 and p.style.firstLineIndent == -36
                and p.style.leftIndent == 36 for p in rendered)
     assert all("<i>" in ref.markup() and "<link href=" in ref.markup() for ref in refs)
