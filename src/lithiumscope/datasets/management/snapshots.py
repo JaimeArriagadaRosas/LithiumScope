@@ -89,18 +89,30 @@ def verify_snapshot(directory: Path, expected_identity: dict | None = None) -> d
 def _version_lock(root: Path, version_id: str):
     """Serialize writers and recovery; never remove an unknown writer's lock."""
     locks = root / ".locks"
-    if locks.is_symlink():
-        raise ValueError("Snapshot locks may not be a symbolic link")
-    locks.mkdir(exist_ok=True)
     lock = locks / version_id
-    try:
-        lock.mkdir()
-    except FileExistsError as exc:
-        raise RuntimeError(f"Snapshot version busy: {version_id}; retry after writer exits") from exc
+    # A concurrent writer can remove the empty parent before lock acquisition.
+    for _ in range(32):
+        if locks.is_symlink():
+            raise ValueError("Snapshot locks may not be a symbolic link")
+        locks.mkdir(exist_ok=True)
+        try:
+            lock.mkdir()
+        except FileNotFoundError:
+            continue
+        except FileExistsError as exc:
+            raise RuntimeError(f"Snapshot version busy: {version_id}; retry after writer exits") from exc
+        break
+    else:
+        raise RuntimeError("Snapshot lock acquisition interrupted; retry")
     try:
         yield
     finally:
         lock.rmdir()
+        try:
+            locks.rmdir()
+        except OSError:
+            # Another version may still have a writer; never remove its lock.
+            pass
 
 
 def materialize_snapshot(root: Path, sources: dict[str, Path], *, policy: dict,

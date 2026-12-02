@@ -103,3 +103,7 @@ results/scientific_simulations/sentinel_methodology_20261112/
 /results/model_2/diagnostics/historical/*
 !/results/model_2/diagnostics/historical/M2_EXPERIMENTAL_CANDIDATE_REGISTRY_2026.json
 /results/packaging/migrations/historical/*
+
+# Local research candidates, never published as code.
+/results/model_1/data_preparation/candidates/
+/results/model_2/data_preparation/candidates/

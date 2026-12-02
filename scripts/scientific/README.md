@@ -44,3 +44,5 @@ Las auditorias que reciben --output mantienen el argumento explicito. Para las a
 | historical_m2_competition_audit | results/model_2/diagnostics/training/competition |
 | m2_physical_v5_706_precision | results/model_2/diagnostics/representation/physical_features |
 | m2_v4_full_inference_parity | results/model_2/diagnostics/inference/parity |
+
+Historical inference parity uses the consolidated manifest, workbooks and imagery metadata in results/diagnostics/inference/historical_parity. Model and image bytes are resolved from verified local references. Workbooks preserve original CSV strings and are reconstructed temporarily for verification; they are not training inputs.

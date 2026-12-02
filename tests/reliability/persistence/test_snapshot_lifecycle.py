@@ -65,6 +65,7 @@ def test_concurrent_writer_does_not_replace_in_progress_version(tmp_path):
             proceed.set()
         first = future.result(timeout=10)
     assert build().reused
+    assert not (root / ".locks").exists()
     assert verify_snapshot(first.directory)
 
 
@@ -78,4 +79,13 @@ def test_failed_transform_releases_lock_and_does_not_publish(tmp_path):
     with pytest.raises(RuntimeError, match="injected"):
         materialize_snapshot(root, {"source": source}, policy={}, transform_revision="test", transform=fail)
     assert not list_snapshots(root)
-    assert not list((root / ".locks").iterdir())
+    assert not (root / ".locks").exists()
+
+def test_distinct_version_locks_cleanup_only_after_last_writer(tmp_path):
+    from lithiumscope.datasets.management.snapshots import _version_lock
+    with _version_lock(tmp_path, "first"):
+        with _version_lock(tmp_path, "second"):
+            assert (tmp_path / ".locks" / "first").is_dir()
+            assert (tmp_path / ".locks" / "second").is_dir()
+        assert (tmp_path / ".locks" / "first").is_dir()
+    assert not (tmp_path / ".locks").exists()

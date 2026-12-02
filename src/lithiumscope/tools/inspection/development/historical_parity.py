@@ -6,6 +6,7 @@ from pathlib import Path
 
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.results.atomic_exports import write_json
+from lithiumscope.tools.inspection.development.parity_evidence import RELATIVE, restored_evidence
 
 RUN="demonstration_20261113_212844_m0300"
 EXPECTED={
@@ -15,12 +16,15 @@ CASE_SHA="51b41d1f643ad7c0a05e64df6726a8f301169f4f03fdd9cad92604559842188a"
 
 
 def _required(root):
-    archive=root/"results/predictions"/RUN
-    paths=[root/"examples/integrated_demo/cases.csv",archive/"prediction_manifest.json",
-           archive/"inputs/demonstration_cases.csv"]
-    for group,(run_id,_) in EXPECTED.items():
-        directory=root/"models"/group/"trained"/run_id
-        paths.extend([directory/"model.joblib",directory/"metadata.json",archive/group/"predictions.csv"])
+    archive = root / RELATIVE
+    paths = [root / "examples/integrated_demo/cases.csv", archive / "manifest.json",
+             archive / "summary.json", archive / "comparisons.xlsx",
+             archive / "frozen_evidence/inputs.xlsx", archive / "frozen_evidence/predictions.xlsx",
+             archive / "frozen_evidence/imagery_manifest.json",
+             archive / "frozen_evidence/prediction_manifest.json"]
+    for group, (run_id, _) in EXPECTED.items():
+        directory = root / "models" / group / "trained" / run_id
+        paths.extend([directory / "model.joblib", directory / "metadata.json"])
     return paths
 
 
@@ -29,7 +33,6 @@ def verify(root, output):
     root,output=Path(root).resolve(),Path(output)
     if not output.resolve().is_relative_to(root):
         raise ValueError("Historical parity output must remain in workspace")
-    archive=root/"results/predictions"/RUN
     inputs=_required(root)
     report={"state":"BLOCKED","scope":"historical ten-case inference parity; not external validation",
             "training":False,"activation":False,"acquisition":False,"comparisons":{}}
@@ -38,6 +41,18 @@ def verify(root, output):
         report.update(reason="historical_artifacts_absent",missing=missing)
         write_json(output,report)
         return report
+    try:
+        with restored_evidence(root) as archive:
+            return _compare(root, output, archive, inputs, report)
+    except FileNotFoundError as exc:
+        report.update(reason="historical_artifacts_absent", missing=[str(exc.filename)])
+    except (OSError, ValueError, KeyError, TypeError, AssertionError) as exc:
+        report.update(state="ERROR", reason="historical_evidence_invalid", detail=str(exc))
+    write_json(output, report)
+    return report
+
+
+def _compare(root, output, archive, inputs, report):
     import pandas as pd
     import numpy as np
     hashes={path:file_sha256(path) for path in inputs}
@@ -47,7 +62,9 @@ def verify(root, output):
         report.update(state="ERROR",reason="historical_manifest_or_case_identity_mismatch")
         write_json(output,report)
         return report
-    cases=pd.read_csv(archive/"inputs/demonstration_cases.csv")
+    if file_sha256(archive/"source_cases.csv") != CASE_SHA:
+        raise ValueError("Frozen source case identity mismatch")
+    cases=pd.read_csv(archive/"cases.csv")
     pd.testing.assert_frame_equal(pd.read_csv(root/"examples/integrated_demo/cases.csv"),cases,
                                   check_exact=False,rtol=0,atol=1e-10)
     if len(cases)!=10 or not cases.case_id.is_unique:
@@ -71,10 +88,10 @@ def verify(root, output):
         name=str(row.case_id)
         if Path(name).name!=name or name in {".",".."}:
             raise ValueError("Invalid case identity")
-        path=root/"data/interim/model_2/integrated_demo"/f"{name}.npy"
+        path=archive/"imagery"/f"{name}.npy"
         side=path.with_suffix(".json")
         if not path.is_file() or not side.is_file():
-            report.update(reason="historical_imagery_absent",missing=[p.relative_to(root).as_posix() for p in (path,side) if not p.is_file()])
+            report.update(reason="historical_imagery_absent",missing=[p.name for p in (path,side) if not p.is_file()])
             write_json(output,report)
             return report
         for p in (path,side):

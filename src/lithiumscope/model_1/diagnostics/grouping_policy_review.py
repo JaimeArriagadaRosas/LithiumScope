@@ -11,6 +11,7 @@ from uuid import uuid4
 import pandas as pd
 from sklearn.model_selection import GroupKFold
 
+from lithiumscope.datasets.management.candidate_paths import candidate_root
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.core.paths import RESULTS_DIR
 from lithiumscope.datasets.management.snapshots import verify_snapshot
@@ -108,7 +109,7 @@ def audit(folder, output_root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--candidate", type=Path, default=RESULTS_DIR / "dataset_candidates/m1_analytical" / VERSION)
+    parser.add_argument("--candidate", type=Path, default=candidate_root("model_1", RESULTS_DIR) / "analytical" / VERSION)
     args = parser.parse_args()
     folder, report = audit(args.candidate, RESULTS_DIR / "model_1/diagnostics/grouping_policy_review")
     print(json.dumps({"directory": str(folder), **report}, indent=2, ensure_ascii=False))

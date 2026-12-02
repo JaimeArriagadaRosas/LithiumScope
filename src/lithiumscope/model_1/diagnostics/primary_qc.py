@@ -10,6 +10,7 @@ from uuid import uuid4
 
 import pandas as pd
 
+from lithiumscope.datasets.management.candidate_paths import candidate_root
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.core.paths import PROJECT_ROOT, RESULTS_DIR
 from lithiumscope.datasets.management.snapshots import verify_snapshot
@@ -158,7 +159,7 @@ def audit(candidate_folder, workbook, output_root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--candidate", type=Path, default=RESULTS_DIR / "dataset_candidates/m1_metadata" / CANDIDATE)
+    parser.add_argument("--candidate", type=Path, default=candidate_root("model_1", RESULTS_DIR) / "metadata" / CANDIDATE)
     parser.add_argument("--workbook", type=Path, default=PROJECT_ROOT / "data/raw/model_1/primary_sources/macusani" / WORKBOOK)
     args = parser.parse_args()
     folder, report = audit(args.candidate, args.workbook,

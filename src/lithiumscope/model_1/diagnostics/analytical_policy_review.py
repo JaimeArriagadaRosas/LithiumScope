@@ -9,6 +9,7 @@ from uuid import uuid4
 
 import pandas as pd
 
+from lithiumscope.datasets.management.candidate_paths import candidate_root
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.core.paths import PROJECT_ROOT, RESULTS_DIR
 from lithiumscope.datasets.management.snapshots import materialize_snapshot, verify_snapshot
@@ -118,10 +119,10 @@ def audit(candidate_folder, workbook, snapshot_root, output_root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--candidate", type=Path, default=RESULTS_DIR / "dataset_candidates/m1_metadata" / CANDIDATE)
+    parser.add_argument("--candidate", type=Path, default=candidate_root("model_1", RESULTS_DIR) / "metadata" / CANDIDATE)
     parser.add_argument("--workbook", type=Path, default=PROJECT_ROOT / "data/raw/model_1/primary_sources/macusani" / WORKBOOK)
     args = parser.parse_args()
-    folder, report = audit(args.candidate, args.workbook, RESULTS_DIR / "dataset_candidates/m1_analytical",
+    folder, report = audit(args.candidate, args.workbook, candidate_root("model_1", RESULTS_DIR) / "analytical",
                            RESULTS_DIR / "model_1/diagnostics/analytical_policy_review")
     print(json.dumps({"directory": str(folder), **report}, indent=2, ensure_ascii=False))
     return 0 if report["state"] == "passed" else 10

@@ -14,6 +14,7 @@ from sklearn.ensemble import RandomForestRegressor, HistGradientBoostingRegresso
 from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
 
+from lithiumscope.datasets.management.candidate_paths import candidate_root
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.core.paths import PROJECT_ROOT, RESULTS_DIR
 from lithiumscope.core.reproducibility import canonical_json_hash
@@ -159,8 +160,8 @@ def run(plan_folder, metadata, analytical, historical, output_root, *, execute=F
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--plan", type=Path, required=True)
-    parser.add_argument("--metadata", type=Path, default=RESULTS_DIR / "dataset_candidates/m1_metadata" / design.CANDIDATE)
-    parser.add_argument("--analytical", type=Path, default=RESULTS_DIR / "dataset_candidates/m1_analytical" / design.VERSION)
+    parser.add_argument("--metadata", type=Path, default=candidate_root("model_1", RESULTS_DIR) / "metadata" / design.CANDIDATE)
+    parser.add_argument("--analytical", type=Path, default=candidate_root("model_1", RESULTS_DIR) / "analytical" / design.VERSION)
     parser.add_argument("--historical", type=Path, default=PROJECT_ROOT / "data/processed/model_1/prepared_versions" / design.PREPARED)
     parser.add_argument("--execute", action="store_true")
     parser.add_argument("--authorize-plan")

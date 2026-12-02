@@ -12,7 +12,7 @@ From the repository root, with LithiumScope installed (or PYTHONPATH=src):
 - python -m lithiumscope.datasets.management.candidates georoc <source1.csv> <source2.csv> --minimum-predictors 8
 - python -m lithiumscope.datasets.management.candidates compare <old.csv> <new.csv> --identity source_dataset source_unique_id
 
-The CLI writes immutable research artifacts under results/dataset_candidates.
+The CLI writes immutable research artifacts under results/<model_group>/data_preparation/candidates. The list command returns paths relative to results/; pass one of those paths to verify. The former m1_metadata and m1_analytical catalogs are now metadata and analytical, with their version identities unchanged.
 No acquisition from the network or production promotion occurs. The GEOROC
 workflow caches independent harmonizations and then combines their observations
 without automatic cross-source deduplication. Its admission report covers the

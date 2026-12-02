@@ -15,6 +15,7 @@ from lithiumscope.core.paths import RESULTS_DIR
 from lithiumscope.datasets.adapters.georoc.ingestion import ingest_georoc_files
 from lithiumscope.datasets.adapters.registry import get_adapter
 from lithiumscope.datasets.adapters.spectral.archives import selected_text_member, list_text_members
+from lithiumscope.datasets.management.candidate_paths import GROUPS, candidate_root, reference_group
 from lithiumscope.datasets.management.snapshots import (dataset_implementation_revision, list_snapshots,
     materialize_snapshot, materialize_sources, verify_snapshot)
 from lithiumscope.datasets.provenance.comparison import compare_versions
@@ -159,16 +160,21 @@ def main():
     compare.add_argument("after", type=Path)
     compare.add_argument("--identity", nargs="+", required=True)
     args = parser.parse_args()
-    root = RESULTS_DIR / "dataset_candidates"
     if args.command == "members":
         print(json.dumps(list_text_members(args.archive), indent=2, ensure_ascii=False))
         return
     if args.command == "list":
-        print(json.dumps(list_snapshots(root), indent=2, ensure_ascii=False))
+        records = []
+        for group in GROUPS:
+            root = candidate_root(group, RESULTS_DIR)
+            records.extend({**record, "model_group": group,
+                            "path": (root / record["path"]).relative_to(RESULTS_DIR).as_posix()}
+                           for record in list_snapshots(root))
+        print(json.dumps(records, indent=2, ensure_ascii=False))
         return
     if args.command == "verify":
-        directory = (root / args.directory).resolve()
-        if not directory.is_relative_to(root.resolve()):
+        directory = (RESULTS_DIR / args.directory).resolve()
+        if not any(directory.is_relative_to(candidate_root(group, RESULTS_DIR).resolve()) for group in GROUPS):
             raise ValueError("Candidate version outside catalog")
         print(json.dumps(verify_snapshot(directory), indent=2, ensure_ascii=False))
         return
@@ -176,12 +182,12 @@ def main():
         options = json.loads(args.options.read_text(encoding="utf-8")) if args.options else {}
         if not isinstance(options, dict):
             raise ValueError("Adapter options must be a JSON object")
-        result = adapt_reference(args.source, key=args.key, options=options, root=root / "adapted" / args.key,
+        result = adapt_reference(args.source, key=args.key, options=options, root=candidate_root(reference_group(args.key), RESULTS_DIR) / "adapted" / args.key,
                                  member=args.member, recover_corrupt=args.recover_corrupt)
     elif args.command == "audit":
-        result = audit_candidate(args.source, root=root / "audit", policy=candidate_policy(args.model), recover_corrupt=args.recover_corrupt)
+        result = audit_candidate(args.source, root=candidate_root(args.model, RESULTS_DIR) / "audit", policy=candidate_policy(args.model), recover_corrupt=args.recover_corrupt)
     elif args.command == "georoc":
-        result = build_georoc_candidates(args.sources, root=root / "georoc",
+        result = build_georoc_candidates(args.sources, root=candidate_root("model_1", RESULTS_DIR) / "georoc",
                     policy=candidate_policy("model_1"), minimum_predictors=args.minimum_predictors,
                     iron_total_mode=args.iron_total_mode, recover_corrupt=args.recover_corrupt)
     else:

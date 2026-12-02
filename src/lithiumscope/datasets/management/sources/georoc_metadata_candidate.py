@@ -12,6 +12,7 @@ from pathlib import Path
 import pandas as pd
 import numpy as np
 
+from lithiumscope.datasets.management.candidate_paths import candidate_root
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.core.paths import PROJECT_ROOT, RESULTS_DIR
 from lithiumscope.datasets.adapters.georoc.metadata import reported_rock_label
@@ -205,7 +206,7 @@ def main():
     parser.add_argument("--primary", type=Path, default=None, help="Original export with citation footer")
     args = parser.parse_args()
     primary = args.primary or args.raw.with_name(args.raw.name + ".source")
-    snapshot = build(args.frozen, args.raw, RESULTS_DIR / "dataset_candidates/m1_metadata", primary)
+    snapshot = build(args.frozen, args.raw, candidate_root("model_1", RESULTS_DIR) / "metadata", primary)
     print(json.dumps({"directory": str(snapshot.directory), "version_id": snapshot.version_id,
                       "reused": snapshot.reused, "fits": 0, "production_changed": False}))
 
