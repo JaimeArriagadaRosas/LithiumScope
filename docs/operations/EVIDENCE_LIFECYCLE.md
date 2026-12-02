@@ -19,7 +19,7 @@ results/packaging/audits/<audit_id>/ con manifest.json, inventory.csv, dependenc
 ## Paquetes futuros
 
 - *-artifacts.zip: bundle instalable M1/M2 y contrato de opción 4, sin cambiarlo.
-- *-scientific-evidence.zip: fuente/identidad autorizada, EDA, entrenamiento, fine-tuning, validación, software_validation, demostración y documentación.
+- *-scientific-evidence.zip: procedencia y preparación reproducible de datos, EDA, entrenamiento, fine-tuning, validación científica, demostración y decisiones en docs/. Excluye datasets, matrices, pesos, código fuente y auditorías generales del software.
 - *-development-history.zip: investigaciones, descartes, procedencia histórica, recuperados, releases anteriores y decisiones.
 
 Cada ZIP: manifiesto, inventario, hashes SHA256, procedencia, commit, run_id y comprobación de restauración. Separar paquete público de backup privado, filtrar secretos y derechos de datos, preservar hashes originales; las copias sanitizadas tienen identidad propia. No eliminar releases anteriores antes de verificar recuperación. La nueva generación de logs se diseña después del inventario y limpieza, sin migrar nada durante el diagnóstico.

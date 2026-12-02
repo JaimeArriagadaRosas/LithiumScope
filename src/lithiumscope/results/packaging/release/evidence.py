@@ -227,28 +227,6 @@ def shared_evidence(inv, models, commit):
         inv.notes.append("Matching integrated demonstration retained.")
     else:
         inv.notes.append("Integrated demonstration for the selected pair is pending.")
-    tests = []
-    for path in (root / "results/tests/validation/runs").glob("*/summary.json"):
-        value = read(path)
-        if (value.get("git_commit") == commit and value.get("state") == "passed"
-                and value.get("exit_code") == 0 and value.get("git_identity_unchanged")
-                and not value.get("tracked_worktree_dirty") and not value.get("untracked_code_present")):
-            tests.append(path)
-    if tests:
-        path = max(tests, key=lambda p: p.parent.name)
-        inv.group(path.parent, f"software/{path.parent.name}",
-                  lambda p: p.name in {"summary.json", "coverage.xml", "junit.xml",
-                                      "criterion_evidence.json", "pytest.log", "progress.log",
-                                      "verification_report.md", "architecture.json"})
-        validation = read(path)
-        for key in ("log", "progress_log"):
-            relative = validation.get(key)
-            if isinstance(relative, str) and relative.startswith("logs/"):
-                linked = safe_path(root, relative)
-                if linked.is_file():
-                    inv.add(linked, f"software/{path.parent.name}/logs/{linked.name}")
-    else:
-        inv.notes.append("Full software validation for the packaging commit is pending.")
 
 
 def build_inventory(root, models, required, commit=None):

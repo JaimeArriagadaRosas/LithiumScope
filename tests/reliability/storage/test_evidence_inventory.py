@@ -273,3 +273,25 @@ def test_release_cleanup_noop_does_not_create_retirement(tmp_path, monkeypatch):
     monkeypatch.setattr(cleanup, "assert_idle", lambda root: None)
     assert cleanup.apply(tmp_path, {"items": []}, tmp_path / "packaging_test")["retired"] == 0
     assert list(tmp_path.iterdir()) == []
+
+
+def test_scientific_archive_excludes_general_software_validation(tmp_path):
+    import json
+    from zipfile import ZipFile
+    from lithiumscope.results.packaging.release import archive, evidence
+
+    run = tmp_path / "results/tests/validation/runs/example"
+    run.mkdir(parents=True)
+    summary = {"git_commit": "abc", "state": "passed", "exit_code": 0,
+               "git_identity_unchanged": True, "tracked_worktree_dirty": False}
+    (run / "summary.json").write_text(json.dumps(summary), encoding="utf-8")
+    inv = evidence.Inventory(tmp_path)
+    evidence.shared_evidence(inv, {}, "abc")
+    assert not inv.sources and all("software validation" not in n.lower() for n in inv.notes)
+    dest = tmp_path / "package"
+    dest.mkdir()
+    archive.build(tmp_path, dest, inv, {}, {}, "abc")
+    with ZipFile(dest / archive.ARCHIVE) as z:
+        assert "docs/SELECTION.md" in z.namelist()
+        assert not any(n.startswith(("software/", "decisions/", "docs/validation/")) for n in z.namelist())
+    assert (run / "summary.json").is_file()

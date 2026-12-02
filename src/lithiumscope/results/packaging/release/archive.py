@@ -119,8 +119,8 @@ def readme(models, notes):
 ## 1. Overview
 
 This compact archive preserves the scientific process leading to the selected models.
-It complements the versioned source and the separate development history. It does not
-contain fitted weights, raw datasets, satellite pixel collections or duplicated exports.
+It complements the versioned source and separate development history. Excluded: fitted weights,
+raw or processed training datasets, feature matrices, satellite pixels, source code and software test audits.
 
 ## 2. Selected models
 
@@ -141,8 +141,8 @@ scientific-evidence/
 |   |-- 04_fine_tuning/
 |   `-- 05_validation/
 |-- integration/
-|-- software/
-|-- decisions/
+|-- docs/
+|   `-- SELECTION.md
 |-- README.md
 |-- manifest.json
 |-- history_index.xlsx
@@ -164,21 +164,23 @@ Model 2 compares original, refined and fusion candidates on recorded development
 
 ## 5. Model reconstruction
 
-1. Identify the selected run and associated software commit in the manifest.
-2. Restore the configuration snapshots and recover the input populations using the
-   recorded hashes, preparation rules, feature schemas and row/fold identities.
+1. Identify each run and check out its recorded Git commit in an isolated workspace.
+   Use run.json for the recorded Python, dependency and resource versions.
+2. Recover the input sources and reproduce acquisition, cleaning and feature preparation
+   from 01_data, 02_eda and the recorded configuration snapshots. Match dataset hashes,
+   feature schemas and row/fold identities before fitting.
 3. Reproduce the EDA and training competition, then the documented refinement
    stages using the recorded search studies and selected parameters.
 4. Compare reconstructed predictions and metrics with the archived OOF and fold evidence.
 5. Consult development-history.zip for earlier release evidence when needed.
 
-Raw inputs must be provisioned independently. A new execution is not assumed to be
+Acquire the datasets independently; this archive records how to reconstruct them. A new execution is not assumed to be
 identical merely because the archived files have been restored.
 
 ## 6. Evaluation and comparison
 
 Keep development, spatial and external evaluation scopes distinct. Read the
-original decision records and model metadata rather than interpreting scores alone.
+[selection record](docs/SELECTION.md) and model metadata rather than interpreting scores alone.
 No release gate is changed by this archive.
 
 ## 7. Inventory and traceability
@@ -277,13 +279,12 @@ def build(root, directory, inv, models, required, commit):
             archive.writestr(name, json.dumps(value, ensure_ascii=False, indent=2))
         archive.writestr("README.md", readme(models, inv.notes))
         archive.writestr("integration/README.md", "# Integrated evaluation\n\n" + next(note for note in inv.notes if "demonstration" in note.lower()) + "\n")
-        archive.writestr("software/README.md", "# Software validation\n\n" + next((note for note in inv.notes if "software validation" in note.lower()), "Matching validation evidence is retained.") + "\n")
         decision = ["# Selected scientific decisions", "",
                     "The selected candidates are recorded below without changing their release gates.", ""]
         for model, item in models.items():
             decision.extend([f"## {model}", "", f"- Selected variant: {item['winner']}",
                              f"- Run: {item['run_id']}", f"- Release gate: {item['release_gate']}", ""])
-        archive.writestr("decisions/SELECTION.md", "\n".join(decision))
+        archive.writestr("docs/SELECTION.md", "\n".join(decision))
         workbook(directory / "history_index.xlsx", entries, models)
         archive.write(directory / "history_index.xlsx", "history_index.xlsx")
     verified = restore_check(path, entries)
