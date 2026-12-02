@@ -13,6 +13,8 @@ from lithiumscope.core.hashing import file_sha256
 from lithiumscope.results.atomic_exports import write_json
 from lithiumscope.results.packaging.cache_policy import safe_path
 from .evidence import TEXT
+from .catalog_verification import verify_catalogs
+from .preparation_views import preparation_views
 
 ARCHIVE = "scientific-evidence.zip"
 
@@ -54,18 +56,10 @@ def portable(raw, suffix, root):
 
 def collect(root, sources, archive, required):
     entries, stored = [], {}
-    for relative, member in sorted(sources.items()):
-        path = safe_path(root, relative)
-        before = path.stat()
-        raw = path.read_bytes()
-        original = digest(raw)
-        after = path.stat()
-        if (before.st_size, before.st_mtime_ns) != (after.st_size, after.st_mtime_ns):
-            raise ValueError(f"Changed evidence: {relative}")
-        if relative in required and original != required[relative]:
-            raise ValueError(f"Frozen input changed: {relative}")
-        data = portable(raw, path.suffix.lower(), root)
-        identity = digest(data)
+    removed, generated = preparation_views(root, sources, required)
+
+    def store(relative, member, raw, data):
+        original, identity = digest(raw), digest(data)
         destination = stored.get(identity)
         if destination is None:
             if member in stored.values():
@@ -76,6 +70,23 @@ def collect(root, sources, archive, required):
                         "original_sha256": original, "portable_sha256": identity,
                         "original_bytes": len(raw), "portable_bytes": len(data),
                         "modified": original != identity})
+
+    for relative, member in sorted(sources.items()):
+        if relative in removed:
+            continue
+        path = safe_path(root, relative)
+        before = path.stat()
+        raw = path.read_bytes()
+        original = digest(raw)
+        after = path.stat()
+        if (before.st_size, before.st_mtime_ns) != (after.st_size, after.st_mtime_ns):
+            raise ValueError(f"Changed evidence: {relative}")
+        if relative in required and original != required[relative]:
+            raise ValueError(f"Frozen input changed: {relative}")
+        data = portable(raw, path.suffix.lower(), root)
+        store(relative, member, raw, data)
+    for relative, member, data in generated:
+        store(relative, member, data, data)
     return entries
 
 
@@ -194,6 +205,9 @@ If an EDA folder includes table_catalog.json, its descriptive CSV tables are sto
 in the indexed workbook sheets. The catalog records the original encoding, line
 ending, dimensions and SHA-256 for exact reconstruction; do not infer values from
 the displayed precision. Technical CSV files remain separate.
+Candidate diagnostic tables with identical schemas are combined by family
+and variant in candidate_diagnostics.xlsx. Its companion JSON catalog records
+the original row spans, encoding and hashes for exact CSV reconstruction.
 
 ## 9. Known limitations
 
@@ -235,24 +249,9 @@ def restore_check(path, entries):
             path.write_bytes(archive.read(row["stored_path"]))
             if file_sha256(path) != row["portable_sha256"]:
                 raise ValueError("Restored evidence hash mismatch")
-        from lithiumscope.results.organization.eda_tables import CATALOG, verify_catalog
-        restored_tables = 0
-        from lithiumscope.results.organization.sealed_reports import CATALOG as REPORT_CATALOG, verify_report_catalog
-        reports_verified = 0
-        for row in entries:
-            if Path(row["source_path"]).name == CATALOG:
-                directory = safe_path(root, row["source_path"]).parent
-                logical, _ = verify_catalog(directory)
-                restored_tables += len(logical)
-            elif Path(row["source_path"]).name == REPORT_CATALOG:
-                directory = safe_path(root, row["source_path"]).parent
-                manifest = json.loads((directory / "manifest.json").read_bytes())
-                if manifest.get("table_catalog_sha256", row["original_sha256"]) != row["original_sha256"]:
-                    raise ValueError("Original report catalog identity differs")
-                reports_verified += len(verify_report_catalog(directory, manifest["outputs"])["tables"])
+        catalogs = verify_catalogs(root, entries)
     return {"state": "complete", "payloads_verified": len(expected),
-            "workspace_paths_verified": len(entries), "descriptive_tables_verified": restored_tables,
-            "report_tables_verified": reports_verified,
+            "workspace_paths_verified": len(entries), **catalogs,
             "retraining_performed": False}
 
 

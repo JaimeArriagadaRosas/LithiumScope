@@ -68,8 +68,17 @@ def run_evidence(inv, model, item, final, control=False):
     inv.group(folder / "manifests", target + "/manifests", lambda p: not p.name.startswith("resource_plan"))
     inv.group(folder / "checkpoints", target + "/optimization",
               lambda p: p.suffix in OPTIMIZATION or p.name.startswith(("fold_", "optuna_", "algorithm", "checkpoint_identity")))
+    from lithiumscope.results.organization.candidate_diagnostics import (
+        BOOK as CANDIDATE_BOOK, CATALOG as CANDIDATE_CATALOG, verify_candidate_diagnostics,
+    )
+    if (folder / "tables" / CANDIDATE_CATALOG).is_file() and not control:
+        verify_candidate_diagnostics(folder / "tables")
+        for name in (CANDIDATE_BOOK, CANDIDATE_CATALOG):
+            inv.add(folder / "tables" / name, target + "/diagnostics/" + name)
     for path in files(folder / "tables"):
         name = path.name
+        if name in {CANDIDATE_BOOK, CANDIDATE_CATALOG}:
+            continue
         if name.startswith(DATA_TABLES):
             location = f"{model}/01_data/{identity}/tables"
         elif name.startswith(VALIDATION) and identity == final:

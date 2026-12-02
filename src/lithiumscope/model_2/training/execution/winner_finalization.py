@@ -28,9 +28,6 @@ def finalize_winner(cfg, context, device, data: ScientificData, manifests: Scien
     from lithiumscope.model_2.training.execution.contracts import CompetitionOutcome
     from lithiumscope.model_2.preparation.features.spectral import FEATURE_EXTRACTOR_VERSION
     from lithiumscope.core.states import RunState
-    from lithiumscope.model_2.evaluation.artifacts import competition_workbook_sheets
-    from lithiumscope.results.dashboard import build_dashboard
-    from lithiumscope.results.organization.thematic_exports import export_thematic
     from lithiumscope.model_2.schema import feature_range_profile
     from lithiumscope.model_2.training.factory import get_label
     import numpy as np
@@ -259,19 +256,8 @@ def finalize_winner(cfg, context, device, data: ScientificData, manifests: Scien
         config_snapshot_path=context.config_snapshot/"model_2.yaml",
     )
 
-    export_thematic(
-        context.exports, context.tables.glob("*.csv"),
-        existing=competition_workbook_sheets(ranking, results, y, baseline, context.tables), scope="training", strict=False,
-    )
-    (context.exports / "winner.txt").write_text(
-        f"algorithm={winner}\nmodel={model_path}\nmetadata={metadata_path}\n",
-        encoding="utf-8",
-    )
-
-    build_dashboard(
-        context.root,
-        "LithiumScope — Modelo 2 · Fine-tuning" if refinement_report is not None else "LithiumScope — Modelo 2 · Competencia",
-    )
+    from .presentation import publish_winner_presentation
+    publish_winner_presentation(context, ranking, results, y, baseline, winner, model_path, metadata_path, refinement_report)
 
     final_state = RunState.PARTIAL if failed else RunState.COMPLETED
     context.tracker.set_state(

@@ -4,6 +4,7 @@ from pathlib import Path
 
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.results.organization.eda_tables import verify_catalog
+from lithiumscope.results.organization.candidate_diagnostics import BOOK, CATALOG, verify_candidate_diagnostics
 from lithiumscope.results.organization.sealed_reports import verify_report_catalog
 from lithiumscope.results.packaging.cache_policy import safe_path
 
@@ -12,14 +13,18 @@ def compacted_links(root, index):
     root = Path(root).resolve()
     aliases, issues = {}, []
     for name, item in sorted(index.items()):
-        if Path(name).name not in {"table_catalog.json", "report_tables.json"}:
+        if Path(name).name not in {"table_catalog.json", "report_tables.json", CATALOG}:
             continue
         try:
             path = safe_path(root, name)
             if item["hash_state"] != "verified" or file_sha256(path) != item["sha256"]:
                 raise ValueError("Unverified catalog")
             folder = path.parent
-            if path.name == "report_tables.json":
+            if path.name == CATALOG:
+                data = verify_candidate_diagnostics(folder)
+                tables = {key: {**record, "workbook": BOOK} for key, record in data["tables"].items()}
+                books = {BOOK: data["workbook_sha256"]}
+            elif path.name == "report_tables.json":
                 data = verify_report_catalog(folder)
                 tables, books = data["tables"], data["workbooks"]
             else:

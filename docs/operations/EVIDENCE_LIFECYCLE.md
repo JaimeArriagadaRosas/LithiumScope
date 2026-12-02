@@ -227,3 +227,21 @@ paths and hashes; transient report assembly resolves the new physical paths
 and validates the original bytes. New predictive demonstrations retain model
 selection metadata but no longer copy research or EDA figures that are not
 used by the predictive deliverable.
+
+
+Candidate-specific diagnostic CSVs with identical schemas may be grouped
+in candidate_diagnostics.xlsx, with source_variant and a clickable index.
+The candidate_diagnostics.json catalog records the exact source row spans,
+encoding and original hashes. OOF predictions, fold metrics and sealed
+inputs remain independent technical artifacts. A resumed M2 competition
+restores the verified diagnostic inputs before writing replacement results.
+The release archive verifies these catalogs on restoration; the dashboard
+links directly to the workbook. Previously archived development history is
+not rewritten to match a new release's presentation.
+
+Selected M2 preparation summaries may be projected into a release-only
+preparation_review workbook and catalog. The sealed preparation bundle,
+its physical CSVs and its identity are not modified. Restore the indexed
+original CSV bytes before using a restored preparation as technical input;
+the release view itself is not a complete preparation bundle. The archive
+excludes raw data, fitted weights and satellite pixels as before.

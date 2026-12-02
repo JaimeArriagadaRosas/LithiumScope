@@ -5,6 +5,8 @@ from lithiumscope.model_2.training.execution.contracts import ScientificData, Sc
 
 def evaluate_candidates(algorithms, context, device, data: ScientificData, manifests: ScientificManifests,
                         options: CompetitionOptions, evidence: CandidateEvidence):
+    from lithiumscope.results.organization.candidate_diagnostics import reopen_candidate_diagnostics
+    reopen_candidate_diagnostics(context.tables)
     fold_ids = data.fold_ids
     frame = data.frame
     groups = data.groups

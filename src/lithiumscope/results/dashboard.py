@@ -48,6 +48,9 @@ def build_dashboard(run_dir: Path, title: str | None = None) -> Path:
     table_paths = sorted((run_dir / "tables").glob("*.csv"))
     figure_paths = sorted((run_dir / "figures").rglob("*.png"))
     export_paths = sorted((run_dir / "exports").glob("*"))
+    from lithiumscope.results.organization.candidate_diagnostics import BOOK, CATALOG
+    export_paths.extend(path for path in (run_dir / "tables" / BOOK, run_dir / "tables" / CATALOG)
+                        if path.is_file())
     manifest_paths = sorted((run_dir / "manifests").glob("*.json"))
 
     tables = "\n".join(_table_section(path) for path in table_paths)
