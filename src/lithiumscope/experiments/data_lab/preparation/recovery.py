@@ -6,7 +6,7 @@ import re
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.datasets.adapters.georoc.research_view import normalize_research_export
 from lithiumscope.datasets.adapters.georoc.schema import infer_georoc_column_map, MAJOR_OXIDES
 from ..screening.candidates import CHEM, num, text, sample

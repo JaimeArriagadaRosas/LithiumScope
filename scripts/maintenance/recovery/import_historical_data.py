@@ -9,7 +9,7 @@ from pathlib import Path
 import shutil
 from uuid import uuid4
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 
 ROOT = Path(__file__).resolve().parents[3]
 MANIFEST = Path("data/processed/model_2/training_manifest.csv")

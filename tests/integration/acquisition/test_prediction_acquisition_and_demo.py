@@ -8,7 +8,7 @@ import pytest
 from lithiumscope.prediction.demonstration import automatic, cases
 from lithiumscope.prediction.execution import session
 from lithiumscope.prediction.inputs import imagery
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.runtime.progress_events import observe_progress
 
 

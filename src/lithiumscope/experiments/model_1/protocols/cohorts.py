@@ -1,7 +1,7 @@
 """Frozen OASIS-like cohort selection; no estimator fit or experiment execution."""
 from __future__ import annotations
 import pandas as pd
-from lithiumscope.core.config import load_config
+from lithiumscope.core.configuration.loading import load_config
 from lithiumscope.experiments.model_1.treatments.balancing import MIN_COHORT_ROWS
 from lithiumscope.model_1.preparation.training_data import prepare_training_data
 from lithiumscope.model_1.preparation.detection_limits import clean_detection_limits

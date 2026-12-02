@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 
 from lithiumscope.core.paths import CACHE_DIR
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.model_2.preparation.imagery import load_imagery
 from lithiumscope.model_2.preparation.features.spectral import DEFAULT_BAND_NAMES
 from lithiumscope.model_2.preparation.image_preprocessing import preprocess_image

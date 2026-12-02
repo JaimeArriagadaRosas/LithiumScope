@@ -1,7 +1,7 @@
 import pytest
 
-from lithiumscope.core.config import load_config
-from lithiumscope.core.config_schema import ConfigurationSchemaError, validate_config
+from lithiumscope.core.configuration.loading import load_config
+from lithiumscope.core.configuration.schema import ConfigurationSchemaError, validate_config
 
 
 def test_repository_configs_use_current_schema():

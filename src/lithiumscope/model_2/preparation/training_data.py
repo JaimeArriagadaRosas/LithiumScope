@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from lithiumscope.core.config import load_config
+from lithiumscope.core.configuration.loading import load_config
 from lithiumscope.core.logging.session import get_logger
 from lithiumscope.core.paths import resolve_project_path
 from lithiumscope.core.reproducibility import canonical_json_hash

@@ -10,7 +10,7 @@ import pandas as pd
 import numpy as np
 
 from lithiumscope.results.organization.run_paths import expansion_run
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import RESULTS_DIR, DATA_DIR
 from lithiumscope.experiments.model_1.data_expansion.cohorts import GOOD_STATES, POOLS, train_domain_fraction
 from lithiumscope.experiments.model_1.data_expansion.identity import multivariate_support

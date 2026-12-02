@@ -2,7 +2,7 @@
 from pathlib import Path
 import json
 import numpy as np
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.logging.session import get_logger
 
 def validate_metric_raster(dataset):

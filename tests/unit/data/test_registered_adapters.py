@@ -1,7 +1,7 @@
 import json
 import numpy as np
 import pytest
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.datasets.adapters.registry import get_adapter
 from lithiumscope.datasets.management.registry import DATASETS
 from lithiumscope.datasets.adapters.spectral.wavelengths import response_weighted_reflectance

@@ -8,7 +8,7 @@ from uuid import uuid4
 
 from sklearn.model_selection import GroupKFold
 
-from lithiumscope.core.config import load_config
+from lithiumscope.core.configuration.loading import load_config
 from lithiumscope.core.paths import RESULTS_DIR
 from lithiumscope.datasets.management.sources.local import local_training_source
 from lithiumscope.experiments.shared.design import budget_arms, choose_algorithms

@@ -54,7 +54,7 @@ def train(root:Path=PROJECT_ROOT, *,preflight_only=False,
         (dest/"smoke.json").write_text(json.dumps(report,indent=2),
                                        encoding="utf-8")
         return report
-    from lithiumscope.core.run_context import RunContext
+    from lithiumscope.core.execution.context import RunContext
     from lithiumscope.core.states import RunState
     from lithiumscope.core.logging.training import register_training_run
     from lithiumscope.model_2.schema import feature_range_profile

@@ -7,11 +7,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import RESULTS_DIR
 from lithiumscope.model_2.prediction.spectral_contract import prepare_spectral_input, SpectralAbstention
 from lithiumscope.model_2.schema import out_of_range_fraction
-from lithiumscope.core.scientific.applicability import complete_range_profile
+from lithiumscope.core.scientific.evaluation.applicability import complete_range_profile
 from lithiumscope.persistence.load_model import load_latest_model
 
 

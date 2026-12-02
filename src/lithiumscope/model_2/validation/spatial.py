@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import GroupKFold
 
-from lithiumscope.core.scientific_checks import assert_group_isolation, assert_partition_coverage
+from lithiumscope.core.scientific.evaluation.scientific_checks import assert_group_isolation, assert_partition_coverage
 
 
 @dataclass(frozen=True)
@@ -93,7 +93,7 @@ def scientific_labels(folds: list[ScientificFold], count: int) -> np.ndarray:
 def evaluate_scientific_baseline(
     folds: list[ScientificFold], count: int, *, quality_mask=None,
 ) -> tuple[dict, pd.DataFrame, np.ndarray]:
-    from lithiumscope.core.scientific.classification_metrics import classification_metrics
+    from lithiumscope.core.scientific.evaluation.classification_metrics import classification_metrics
 
     labels = scientific_labels(folds, count)
     keep = np.ones(count, dtype=bool) if quality_mask is None else np.asarray(quality_mask, dtype=bool)

@@ -1,7 +1,7 @@
 """Compare repeated seasonal baselines without mistaking stress scores for Li accuracy."""
 from pathlib import Path
 import json
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.results.atomic_exports import write_json,write_table,write_text,write_legacy_evidence_json
 import pandas as pd
 

@@ -49,7 +49,7 @@ def test_tabnet_mask_distinguishes_zero_from_missing():
 
 
 def test_ablations_preserve_rows_targets_and_groups():
-    from lithiumscope.core.pipeline_audit import PipelineAudit
+    from lithiumscope.core.scientific.data.pipeline_audit import PipelineAudit
     x=pd.DataFrame({"SiO2":[1.,2.],"Longitude":[-70.,-71.],"Latitude":[-30.,-31.],
                     "Rb_icpms":[3.,4.],"Mg_Number":[.3,.4],"Arc":["a","b"],"Domain":["c","d"]})
     y=pd.Series([5.,6.]);g=pd.Series(["g1","g2"])

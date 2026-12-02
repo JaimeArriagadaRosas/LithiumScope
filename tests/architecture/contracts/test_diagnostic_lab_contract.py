@@ -169,7 +169,7 @@ def test_integral_treatment_dispatch_uses_final_m1_and_bounded_m2(monkeypatch,tm
     monkeypatch.setattr(paths,"RESULTS_DIR",tmp_path)
     monkeypatch.setattr(session,"run_log",lambda *_:nullcontext())
     monkeypatch.setattr(lab,"_eda_source",lambda group:group)
-    from lithiumscope.core.hashing import file_sha256
+    from lithiumscope.core.reproducibility.hashing import file_sha256
 
     runs = {
         "model_1": tmp_path / "model_1/data_preparation/closure/run_m1",

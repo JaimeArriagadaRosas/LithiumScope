@@ -4,7 +4,7 @@ import pandas as pd
 
 from lithiumscope.core.execution.checkpoint_paths import checkpoint_artifact
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.execution.checkpoints import read_checkpoint_evidence
 from lithiumscope.model_2.preparation.targeted.evidence import read_json
 from lithiumscope.model_2.fine_tuning.reference import (

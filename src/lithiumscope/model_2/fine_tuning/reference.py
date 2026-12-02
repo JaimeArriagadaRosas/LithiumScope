@@ -4,9 +4,9 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import RESULTS_DIR
-from lithiumscope.core.scientific.classification_metrics import classification_metrics
+from lithiumscope.core.scientific.evaluation.classification_metrics import classification_metrics
 from lithiumscope.model_2.preparation.targeted.evidence import read_json
 from .policy import FAMILIES
 

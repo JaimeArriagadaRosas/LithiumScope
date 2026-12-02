@@ -10,7 +10,7 @@ from uuid import uuid4
 
 import joblib
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import CONFIG_DIR, MODELS_DIR
 from lithiumscope.persistence.active_models import set_active_model
 from lithiumscope.persistence.final_fit_contract import verify_frozen_fit, verify_serialized_candidate

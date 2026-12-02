@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import GroupKFold, KFold
 
-from lithiumscope.core.scientific_checks import ScientificValidationError
+from lithiumscope.core.scientific.evaluation.scientific_checks import ScientificValidationError
 
 
 LONGITUDE_CANDIDATES = (

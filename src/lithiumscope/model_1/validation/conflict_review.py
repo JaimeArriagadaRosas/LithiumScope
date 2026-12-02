@@ -6,8 +6,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.hashing import file_sha256
-from lithiumscope.core.pipeline_audit import stable_source_row_id
+from lithiumscope.core.reproducibility.hashing import file_sha256
+from lithiumscope.core.scientific.data.pipeline_audit import stable_source_row_id
 from lithiumscope.model_1.validation.observation_audit import audit_prepared_observations
 
 DECISIONS={"retain_verified_replicate","retain_distinct_sample","exclude_confirmed_duplicate",

@@ -6,12 +6,12 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.config import load_config
+from lithiumscope.core.configuration.loading import load_config
 from lithiumscope.core.logging.session import get_logger
-from lithiumscope.core.pipeline_audit import PipelineAudit, stable_source_row_id
+from lithiumscope.core.scientific.data.pipeline_audit import PipelineAudit, stable_source_row_id
 from lithiumscope.datasets.harmonization import canonicalize_coordinates
 from lithiumscope.datasets.validation.spatial.coordinates import assess_coordinate_aliases, coordinate_summary
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.model_1.schema import validate_training_schema
 from lithiumscope.datasets.readers.tabular import load_data
 from lithiumscope.model_1.preparation.detection_limits import clean_detection_limits

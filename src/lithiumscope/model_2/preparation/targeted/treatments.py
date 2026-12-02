@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 
 from lithiumscope.core.paths import PROJECT_ROOT
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.results.atomic_exports import write_table,write_json
 from lithiumscope.model_2.validation.spatial import make_anchored_scientific_folds,make_scientific_folds
 from .evidence import read_json
@@ -56,7 +56,7 @@ def validate_partitions(directory,manifest,frame,quality,cfg):
             raise ValueError(f"Historical test assignment differs: {i+1}")
         if np.unique(fold.y_train[quality.train_eligible.to_numpy(bool)[fold.train_idx]]).size!=2:
             raise ValueError("Prepared eligible TRAIN lacks class support")
-    from lithiumscope.core.scientific.spatial_audit import audit_spatial_folds
+    from lithiumscope.core.scientific.evaluation.spatial_audit import audit_spatial_folds
     summary,nearest=audit_spatial_folds(manifest,frame.spatial_group,[(f.train_idx,f.test_idx) for f in folds],
         eligible=quality.train_eligible.to_numpy(bool),patch_side_m=640,minimum_distance_m=0)
     if summary.possible_patch_overlap_test_rows.sum()!=0:

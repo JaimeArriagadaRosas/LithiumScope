@@ -21,7 +21,7 @@ import numpy as np
 import pandas as pd
 
 from lithiumscope.core.paths import PROJECT_ROOT
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.experiments.model_2.studies.refinement.ablation_protocol import PARAMS, score_metrics, define_outer_fold
 from lithiumscope.model_2.diagnostics.paired_uncertainty import bootstrap_group_delta
 from lithiumscope.experiments.model_2.representation.site_patch_inputs import validate_inputs
@@ -67,7 +67,7 @@ def prepare(root:Path=PROJECT_ROOT):
     contract,features,folds,qa,baseline,hashes,selected=validate_inputs(root)
     if len(contract)!=783 or features.shape!=(783,126):
         raise ValueError("Experimental dataset size or feature shape changed")
-    from lithiumscope.core.config import load_config
+    from lithiumscope.core.configuration.loading import load_config
     from lithiumscope.model_2.schema import feature_range_profile
     cfg=load_config("model_2")
     source=root/HIST_MANIFEST

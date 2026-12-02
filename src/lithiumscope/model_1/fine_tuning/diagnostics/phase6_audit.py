@@ -11,10 +11,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.core.reproducibility import canonical_json_hash
-from lithiumscope.core.scientific.regression_metrics import regression_metrics
+from lithiumscope.core.scientific.evaluation.regression_metrics import regression_metrics
 from lithiumscope.model_1.fine_tuning.reference import Reader
 from lithiumscope.model_1.fine_tuning.storage_layout import BASE, artifact, require_migrated
 from lithiumscope.model_1.fine_tuning.pipeline import _safe_directory

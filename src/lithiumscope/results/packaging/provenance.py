@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import re
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.results.organization.relocations import canonical_reference
 from lithiumscope.results.packaging.inventory import ROOTS, reparse
 from lithiumscope.results.packaging.compacted_dependencies import compacted_links

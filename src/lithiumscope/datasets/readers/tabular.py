@@ -1,6 +1,6 @@
 """Public tabular reading API and source metadata."""
 from __future__ import annotations
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from pathlib import Path
 import pandas as pd
 from lithiumscope.core.exceptions import InputValidationError

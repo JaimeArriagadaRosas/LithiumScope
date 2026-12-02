@@ -4,7 +4,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.scientific.regression_metrics import regression_metrics
+from lithiumscope.core.scientific.evaluation.regression_metrics import regression_metrics
 from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.model_1.fine_tuning.reference import Reader
 from lithiumscope.model_1.fine_tuning.academic.domain_refinement import aligned_oof, fold_ids, VARIANT, verify_domain_population

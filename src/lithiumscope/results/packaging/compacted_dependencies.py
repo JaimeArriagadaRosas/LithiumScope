@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.results.organization.eda_tables import verify_catalog
 from lithiumscope.results.organization.candidate_diagnostics import BOOK, CATALOG, verify_candidate_diagnostics
 from lithiumscope.results.organization.sealed_reports import verify_report_catalog

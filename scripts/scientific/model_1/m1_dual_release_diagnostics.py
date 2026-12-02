@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from lithiumscope.core.checkpoints import read_checkpoint_evidence
+from lithiumscope.core.execution.checkpoints import read_checkpoint_evidence
 import json
 import hashlib
 
@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import GroupKFold
 
-from lithiumscope.core.device import detect_device
+from lithiumscope.resources.detection.device import detect_device
 from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.datasets.adapters.georoc.ingestion import ingest_georoc_files
 from lithiumscope.datasets.harmonization import merge_harmonized_sources

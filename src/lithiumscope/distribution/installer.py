@@ -11,7 +11,7 @@ import zipfile
 
 from lithiumscope.persistence.model_deserialization import load_model_artifact
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import MODELS_DIR
 from lithiumscope.distribution.github_releases import ModelRelease
 from lithiumscope.persistence.active_models import set_active_models

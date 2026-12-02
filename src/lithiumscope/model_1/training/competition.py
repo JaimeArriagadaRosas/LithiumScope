@@ -1,17 +1,17 @@
 from __future__ import annotations
 
-from lithiumscope.core.scientific.candidate_evidence import eligible_rows
+from lithiumscope.core.scientific.evaluation.candidate_evidence import eligible_rows
 
 from pathlib import Path
 
 import pandas as pd
 
-from lithiumscope.core.config import load_config
+from lithiumscope.core.configuration.loading import load_config
 from lithiumscope.resources.detection.device import DeviceInfo
 from lithiumscope.core.logging.session import get_logger
 from lithiumscope.core.reproducibility import set_global_seed
-from lithiumscope.core.run_context import RunContext
-from lithiumscope.core.run_resume import build_training_signature
+from lithiumscope.core.execution.context import RunContext
+from lithiumscope.core.execution.resume import build_training_signature
 from lithiumscope.core.states import RunState
 from lithiumscope.datasets.provenance.manifest import build_tabular_manifest, write_manifest
 from lithiumscope.model_1.evaluation.artifacts import save_dataset_artifacts
@@ -130,7 +130,7 @@ def run_model_1_competition(dataset_path: Path, device: DeviceInfo, *, reference
     prepared = None
     if refinement:
         # Bind run selection to the same matrices and runtime as fold checkpoints.
-        from lithiumscope.core.scientific.checkpoint_identity import evaluation_inputs
+        from lithiumscope.core.reproducibility.checkpoint_identity import evaluation_inputs
         from lithiumscope.model_1.validation.spatial import materialize_regression_splits
         from lithiumscope.model_1.fine_tuning.parameter_recovery import verify_candidate_population
         config["reduced_training"].update(active=True, selected_target=None)

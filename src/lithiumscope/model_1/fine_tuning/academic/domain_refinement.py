@@ -6,8 +6,8 @@ from copy import deepcopy
 
 import numpy as np
 
-from lithiumscope.core.scientific_checks import assert_partition_coverage
-from lithiumscope.core.scientific.regression_metrics import regression_metrics
+from lithiumscope.core.scientific.evaluation.scientific_checks import assert_partition_coverage
+from lithiumscope.core.scientific.evaluation.regression_metrics import regression_metrics
 
 DOMAIN = (6.0, 43.0)
 VARIANT = "xgboost__academic_domain"
@@ -128,7 +128,7 @@ def _check_metrics(table, expected):
 def load_domain_refinement(control):
     """Seal completed negative RMSE study and its best spatial candidate; reuse control centers."""
     from lithiumscope.core.paths import PROJECT_ROOT
-    from lithiumscope.core.hashing import file_sha256
+    from lithiumscope.core.reproducibility.hashing import file_sha256
     from lithiumscope.model_1.fine_tuning.reference import Reader
 
     policy = validate_domain_policy(control["domain_refinement"])

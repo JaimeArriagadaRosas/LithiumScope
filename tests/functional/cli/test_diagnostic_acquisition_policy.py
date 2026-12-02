@@ -13,7 +13,7 @@ def test_no_acquisition_by_default(monkeypatch):
 
 def test_frozen_snapshot_not_reconstructed_even_with_authorization(monkeypatch):
     from lithiumscope.datasets.management.sources import local as local_sources
-    from lithiumscope.core import config
+    from lithiumscope.core.configuration import loading as config
     def missing(_): raise FileNotFoundError("missing")
     monkeypatch.setattr(local_sources,"local_training_source",missing)
     monkeypatch.setattr(config,"load_config",lambda _:{"data_sources":{"georoc":{"enabled":True,"frozen_combined_sha256":"x"}}})

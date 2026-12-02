@@ -20,7 +20,7 @@ from lithiumscope.core.paths import PROJECT_ROOT, RESULTS_DIR
 from lithiumscope.datasets.validation.chemistry.qc_protocols import protocol_masks
 from lithiumscope.model_1.methodology.comparison_inputs import comparison_frame as _frame
 from lithiumscope.model_1.preparation.target_filtering import filter_target
-from lithiumscope.core.config import load_config
+from lithiumscope.core.configuration.loading import load_config
 from lithiumscope.model_1.validation.spatial import build_spatial_groups
 from lithiumscope.model_2.validation.spatial import make_scientific_folds
 

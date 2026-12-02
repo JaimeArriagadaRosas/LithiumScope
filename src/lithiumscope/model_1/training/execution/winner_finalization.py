@@ -9,8 +9,8 @@ from lithiumscope.core.paths import project_relative_path
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.scientific.candidate_evidence import eligible_rows
-from lithiumscope.core.scientific.training_diagnostics import save_oof_diagnostics
+from lithiumscope.core.scientific.evaluation.candidate_evidence import eligible_rows
+from lithiumscope.core.scientific.evaluation.training_diagnostics import save_oof_diagnostics
 from lithiumscope.core.states import RunState
 from lithiumscope.core.logging.session import get_logger
 from lithiumscope.model_1.evaluation.artifacts import competition_workbook_sheets, competition_workbook_sources
@@ -113,7 +113,7 @@ def finalize_winner(baseline, config, context, dataset_manifest, device, failed,
     print("Entrenando ganador con la población seleccionada..." if reduced else "Entrenando ganador con todas las muestras disponibles...")
     from lithiumscope.model_1.training.preprocessing.spatial_tabnet import fit_regression_estimator, early_stopping_evidence
     from lithiumscope.persistence.final_fit_contract import freeze_final_fit
-    from lithiumscope.core.pipeline_audit import stable_source_row_id
+    from lithiumscope.core.scientific.data.pipeline_audit import stable_source_row_id
     fit_x, fit_y, fit_groups = winner_prepared.x, winner_prepared.y, winner_prepared.groups
     reduced_evidence = {}
     if reduced:

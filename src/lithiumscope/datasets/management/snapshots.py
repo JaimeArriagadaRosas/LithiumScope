@@ -14,7 +14,7 @@ from uuid import uuid4
 
 from lithiumscope.core.logging.session import get_logger
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 
 
 def _digest(payload: dict) -> str:

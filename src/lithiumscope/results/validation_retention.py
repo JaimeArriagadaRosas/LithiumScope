@@ -8,7 +8,7 @@ import shutil
 from uuid import uuid4
 import xml.etree.ElementTree as ET
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.results.atomic_exports import write_json
 from lithiumscope.results.packaging.cache_policy import safe_path
 from lithiumscope.results.packaging.inventory import git_tracked, reparse

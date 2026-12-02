@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.results.atomic_exports import write_json, write_table
 from lithiumscope.results.excel_exporter import export_workbook
 from lithiumscope.results.organization.eda_tables import _read_source, _write_book, restore_csv

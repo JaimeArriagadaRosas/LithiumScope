@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from lithiumscope.core.config import load_config
+from lithiumscope.core.configuration.loading import load_config
 from lithiumscope.model_2.final_evaluation.policy import validate_final_policy
 from lithiumscope.model_2.final_evaluation.geography import GeographicReference,append_coordinates,geo_inner_oof
 from lithiumscope.model_2.final_evaluation.fusion import blend,learn_fusion,SpectralGeographicEstimator

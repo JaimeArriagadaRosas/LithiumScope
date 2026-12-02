@@ -6,7 +6,7 @@ from uuid import uuid4
 import joblib
 import re
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.resources.allocation.scheduler import Task,run_tasks
 from lithiumscope.resources.manager import load_policy
 

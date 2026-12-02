@@ -8,7 +8,7 @@ from typing import Any
 
 import pandas as pd
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.reproducibility import runtime_fingerprint
 from .linked_files import linked_file_metadata as _linked_file_metadata
 from uuid import uuid4

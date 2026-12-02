@@ -11,7 +11,7 @@ def eligible_rows(ranking: pd.DataFrame) -> pd.Series:
 
 
 def verify_candidate(result, predictions, expected_count: int, metrics: tuple[str, ...], expected_folds=None) -> None:
-    from lithiumscope.core.scientific_checks import assert_oof_complete
+    from lithiumscope.core.scientific.evaluation.scientific_checks import assert_oof_complete
 
     assert_oof_complete(predictions, expected_count)
     folds = result.fold_table

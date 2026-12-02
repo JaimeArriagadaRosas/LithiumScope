@@ -10,7 +10,7 @@ from uuid import uuid4
 
 import numpy as np
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.reproducibility import canonical_json_hash
 from lithiumscope.datasets.adapters.sentinel2 import validate_metric_raster
 from lithiumscope.model_2.methodology.spectral.satellite_quality import (

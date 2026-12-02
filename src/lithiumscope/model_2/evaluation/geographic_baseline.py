@@ -5,8 +5,8 @@ import numpy as np
 import pandas as pd
 from sklearn.neighbors import BallTree
 
-from lithiumscope.core.scientific.spatial_audit import geographic_coordinates, EARTH_RADIUS_M
-from lithiumscope.core.scientific.classification_metrics import classification_metrics
+from lithiumscope.core.scientific.evaluation.spatial_audit import geographic_coordinates, EARTH_RADIUS_M
+from lithiumscope.core.scientific.evaluation.classification_metrics import classification_metrics
 from lithiumscope.model_2.validation.spatial import scientific_labels
 
 

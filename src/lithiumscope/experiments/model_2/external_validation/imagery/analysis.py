@@ -9,7 +9,7 @@ B=(EXPERIMENT_ROOT / "background_georoc_exploratory")
 def summarize_registered(directory: Path):
  """Count verified exploratory outputs without estimating external accuracy."""
  from lithiumscope.results.atomic_exports import write_json
- from lithiumscope.core.hashing import file_sha256
+ from lithiumscope.core.reproducibility.hashing import file_sha256
  from lithiumscope.core.reproducibility import canonical_json_hash
  import re
  directory=Path(directory)

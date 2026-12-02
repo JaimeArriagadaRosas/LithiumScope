@@ -9,9 +9,9 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import KFold
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import RESULTS_DIR
-from lithiumscope.core.scientific.regression_metrics import regression_metrics
+from lithiumscope.core.scientific.evaluation.regression_metrics import regression_metrics
 from lithiumscope.datasets.management.sources.local import local_training_source
 from lithiumscope.experiments.model_1.protocols.cohorts import cohort
 from lithiumscope.experiments.model_1.data_expansion.sensitivity_data import load_evidence, historical_tokens, reserve, fold_pools, read
@@ -109,7 +109,7 @@ def run(run_path, *, allow_unverified_metadata=False):
     cs=features.source_dataset.astype(str)
     pool=range_pool(pool,cy,domain)&~audit.screening_state.eq("high_transfer_review").to_numpy()
     # Historical source label is diagnostic, not a predictor.
-    from lithiumscope.core.scientific.eda_statistics import source_series
+    from lithiumscope.core.scientific.data.eda_statistics import source_series
     sources=source_series(prepared.frame).loc[keep]
     splits=list(KFold(5,shuffle=True,random_state=SEED).split(x))
     pilot=RESULTS_DIR/"model_1/experiments/benchmarks/oasis"/PILOT

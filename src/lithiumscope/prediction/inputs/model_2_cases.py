@@ -3,7 +3,7 @@ from __future__ import annotations
 from lithiumscope.runtime.progress_events import progress_stage
 from pathlib import Path
 import pandas as pd
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.datasets.readers.tabular import load_data
 from lithiumscope.prediction.inputs.case_identity import ensure_case_ids
 from lithiumscope.prediction.inputs.imagery import prepare_case_images

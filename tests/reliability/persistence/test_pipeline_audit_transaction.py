@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from lithiumscope.core.pipeline_audit import PipelineAudit
+from lithiumscope.core.scientific.data.pipeline_audit import PipelineAudit
 
 
 def test_invalid_exclusions_do_not_partially_mutate_lineage():
@@ -20,7 +20,7 @@ def test_invalid_exclusions_do_not_partially_mutate_lineage():
 
 
 def test_hash_failure_keeps_previous_stage(monkeypatch):
-    from lithiumscope.core import pipeline_audit as module
+    from lithiumscope.core.scientific.data import pipeline_audit as module
     audit = PipelineAudit(dataset_sha256="a"*64)
     raw = pd.DataFrame({"Li_icpms": [1., 2.]})
     audit.capture("raw", raw)

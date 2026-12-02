@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import pandas as pd
 import pytest
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.experiments.data_lab.screening.candidates import CHEM
 from lithiumscope.experiments.model_1.data_expansion.identity import resolve
 from lithiumscope.experiments.model_1.data_expansion.inputs import _raw_metadata

@@ -2,7 +2,7 @@ from types import SimpleNamespace
 import pandas as pd
 import pytest
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.model_1.validation.conflict_review import review_register,apply_review
 
 

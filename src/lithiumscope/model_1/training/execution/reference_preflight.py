@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 
 from lithiumscope.results.organization.run_paths import eda_run
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import RESULTS_DIR, MODELS_DIR
 from lithiumscope.model_1.preparation.training_data import prepare_training_data
 from lithiumscope.model_1.validation.reference_checkpoint import (
@@ -73,6 +73,6 @@ def verify_completed_reference(context, evidence):
 
 
 if __name__ == "__main__":
-    from lithiumscope.core.config import load_config
+    from lithiumscope.core.configuration.loading import load_config
     from lithiumscope.datasets.management.sources.local import local_training_source
     prepare_reference_phase(local_training_source("model_1"), load_config("model_1"))

@@ -1,7 +1,7 @@
 """Merge harmonized inputs and persist the source-merge evidence."""
 import json
 from uuid import uuid4
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.datasets.provenance.publication import publish_pair
 import pandas as pd
 

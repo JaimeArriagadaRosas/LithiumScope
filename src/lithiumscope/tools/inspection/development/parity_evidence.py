@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 from contextlib import contextmanager
 
 from openpyxl import Workbook, load_workbook
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import resolve_artifact_path
 
 RELATIVE = Path("results/diagnostics/inference/historical_parity")

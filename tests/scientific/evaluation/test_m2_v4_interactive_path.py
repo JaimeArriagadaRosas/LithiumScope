@@ -12,7 +12,7 @@ from types import SimpleNamespace
 import pandas as pd
 import pytest
 
-from lithiumscope.core.config import load_config
+from lithiumscope.core.configuration.loading import load_config
 from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.model_2.preparation.features.v4_inputs import (
     ALGORITHMS,
@@ -110,7 +110,7 @@ def test_menu_option_two_routes_normal_competition_without_fit(monkeypatch, caps
         lambda **kw: SimpleNamespace(accelerator="cpu", name="CPU"),
     )
     monkeypatch.setattr(train_command, "device_summary", lambda *_: None)
-    from lithiumscope.core.config import load_config
+    from lithiumscope.core.configuration.loading import load_config
     manifest = PROJECT_ROOT / load_config("model_2")["training"]["manifest_path"]
     monkeypatch.setattr(dataset_provisioning, "require_model_2_expanded_manifest", lambda: manifest)
 

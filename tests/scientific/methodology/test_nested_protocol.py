@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 from sklearn.model_selection import GroupKFold
 
-from lithiumscope.core.scientific.nested_protocol import audit_nested_development, nested_summary
+from lithiumscope.core.scientific.evaluation.nested_protocol import audit_nested_development, nested_summary
 
 
 def cohort():

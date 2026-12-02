@@ -4,7 +4,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from lithiumscope.core.scientific_checks import ScientificValidationError
+from lithiumscope.core.scientific.evaluation.scientific_checks import ScientificValidationError
 from lithiumscope.datasets.harmonization import canonicalize_coordinates
 from lithiumscope.model_1.preparation.target_filtering import filter_target
 from lithiumscope.model_1.preparation.category_cleaning import clean_categories

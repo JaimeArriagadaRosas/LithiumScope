@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 
 from lithiumscope.model_1.evaluation.baseline import evaluate_baselines, evaluate_baseline
-from lithiumscope.core.scientific.regression_metrics import regression_metrics
+from lithiumscope.core.scientific.evaluation.regression_metrics import regression_metrics
 from lithiumscope.model_1.evaluation.selection import baseline_eligibility
 
 

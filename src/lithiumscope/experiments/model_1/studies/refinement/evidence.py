@@ -7,8 +7,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.config import load_config
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.configuration.loading import load_config
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import DATA_DIR, RESULTS_DIR
 from lithiumscope.experiments.generalization.prepared import load_snapshot
 from lithiumscope.experiments.generalization.partitions import partitions

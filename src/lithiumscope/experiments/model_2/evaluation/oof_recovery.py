@@ -6,7 +6,7 @@ import numpy as np
 from sklearn.metrics import roc_auc_score,average_precision_score,balanced_accuracy_score
 from sklearn.model_selection import StratifiedGroupKFold
 from lithiumscope.core.paths import PROJECT_ROOT
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.results.atomic_exports import write_table,write_legacy_evidence_json
 
 RUN_ID="training_20260920_195933_m0300"

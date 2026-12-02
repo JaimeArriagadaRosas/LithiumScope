@@ -1,6 +1,6 @@
 """Candidate ranking and deterministic winner selection."""
 import pandas as pd
-from lithiumscope.core.scientific.candidate_evidence import eligible_rows
+from lithiumscope.core.scientific.evaluation.candidate_evidence import eligible_rows
 
 
 def ranking_row(result) -> dict:

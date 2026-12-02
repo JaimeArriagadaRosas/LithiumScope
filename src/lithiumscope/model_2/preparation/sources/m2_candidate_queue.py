@@ -2,7 +2,7 @@
 import numpy as np
 import pandas as pd
 from sklearn.neighbors import BallTree
-from lithiumscope.core.scientific.spatial_audit import EARTH_RADIUS_M
+from lithiumscope.core.scientific.evaluation.spatial_audit import EARTH_RADIUS_M
 
 
 def consolidate(table):

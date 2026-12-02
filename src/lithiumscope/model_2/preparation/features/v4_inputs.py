@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.model_2.methodology.spectral.rededge_training import combine_quality_masks
 from lithiumscope.model_2.preparation.training_data import load_model_2_training_frame
@@ -165,7 +165,7 @@ def combine_v4_quality_mask(
 def build_scientific_training_signature(manifest_path: Path, cfg: dict) -> str:
     """Do not ever reuse a v3 or stale-QA checkpoint for a v4 competition."""
     from lithiumscope.core.reproducibility import canonical_json_hash
-    from lithiumscope.core.run_resume import build_training_signature
+    from lithiumscope.core.execution.resume import build_training_signature
 
     if not spectral_v4_enabled(cfg):
         from lithiumscope.model_2.data.feature_cache import source_identity

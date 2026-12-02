@@ -4,8 +4,8 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.scientific.candidate_evidence import verify_candidate
-from lithiumscope.core.scientific.regression_metrics import regression_metrics
+from lithiumscope.core.scientific.evaluation.candidate_evidence import verify_candidate
+from lithiumscope.core.scientific.evaluation.regression_metrics import regression_metrics
 from lithiumscope.model_1.evaluation.baseline import evaluate_baselines
 from lithiumscope.model_1.evaluation.development_gate import apply_development_gate
 from lithiumscope.model_1.evaluation.oof_evidence import regression_oof_table

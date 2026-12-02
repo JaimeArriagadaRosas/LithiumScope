@@ -2,7 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from lithiumscope.core import config, paths
+from lithiumscope.core.configuration import loading as config
+from lithiumscope.core import paths
 
 
 def test_explicit_home_override_keeps_installed_data_outside_site_packages(monkeypatch, tmp_path: Path) -> None:

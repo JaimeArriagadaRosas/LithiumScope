@@ -104,7 +104,7 @@ def test_four_matched_startup_trials_within_budget(family):
 
 
 def test_targeted_profile_keeps_original_budget_and_four_treatments():
-    from lithiumscope.core.config import load_config
+    from lithiumscope.core.configuration.loading import load_config
     from lithiumscope.model_2.validation.configuration import validate_canonical_config
     cfg=deepcopy(load_config("model_2"))
     assert cfg["optimization"]["treatment_search_profile"]==PROFILE

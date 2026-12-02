@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pandas as pd
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import RESULTS_DIR
-from lithiumscope.core.reproducibility import _git_commit
+from lithiumscope.core.reproducibility.fingerprint import _git_commit
 from lithiumscope.results.atomic_exports import write_json
 from lithiumscope.results.organization.layout import model_result_root
 

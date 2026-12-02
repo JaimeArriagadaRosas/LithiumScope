@@ -14,9 +14,9 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import average_precision_score, roc_auc_score, brier_score_loss
 
-from lithiumscope.core.config import load_config
-from lithiumscope.core.device import detect_device
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.configuration.loading import load_config
+from lithiumscope.resources.detection.device import detect_device
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.model_2.training.execution.cv_runner import run_classification_cv
 from lithiumscope.model_2.validation.quality import training_quality_mask

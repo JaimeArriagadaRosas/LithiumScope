@@ -9,9 +9,9 @@ import pandas as pd
 
 from lithiumscope.core.execution.checkpoint_paths import checkpoint_artifact
 
-from lithiumscope.core.checkpoints import read_checkpoint_evidence
-from lithiumscope.core.config import load_config
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.execution.checkpoints import read_checkpoint_evidence
+from lithiumscope.core.configuration.loading import load_config
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import RESULTS_DIR
 from lithiumscope.datasets.management.sources.diagnostic import prepare_diagnostic_source
 from lithiumscope.experiments.model_1.protocols.partitions import outer_from_manifest, find_plan

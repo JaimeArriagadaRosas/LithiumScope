@@ -7,7 +7,7 @@ from pathlib import Path
 import joblib
 import pytest
 
-from lithiumscope.core.config import load_config
+from lithiumscope.core.configuration.loading import load_config
 from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.prediction.analysis.model_selection_evidence import (
     gather_selection_evidence, required_historical_paths, M1_RUNS, M2_RUNS,

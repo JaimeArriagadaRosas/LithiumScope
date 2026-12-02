@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 
 
-from lithiumscope.core.scientific.report_values import operating_classification, physical_interval
+from lithiumscope.core.scientific.integration.report_values import operating_classification, physical_interval
 
 
 def prepare_cases(model_1,model_2,paired,threshold):

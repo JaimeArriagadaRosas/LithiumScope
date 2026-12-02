@@ -6,8 +6,8 @@ from lithiumscope.model_2.training.execution.cv_contracts import OuterFoldData, 
 from sklearn.model_selection import GroupKFold
 from lithiumscope.runtime.console_status import Spinner
 from lithiumscope.model_2.training.execution.fold_utilities import _materialize_splits
-from lithiumscope.core.scientific_checks import assert_group_isolation
-from lithiumscope.core.scientific.classification_metrics import classification_metrics
+from lithiumscope.core.scientific.evaluation.scientific_checks import assert_group_isolation
+from lithiumscope.core.scientific.evaluation.classification_metrics import classification_metrics
 from lithiumscope.model_2.training.factory import create_model
 import numpy as np
 from lithiumscope.model_2.training.optimization.optimizer import optimize_classifier_with_optuna

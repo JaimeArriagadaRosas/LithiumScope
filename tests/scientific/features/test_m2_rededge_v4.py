@@ -209,7 +209,7 @@ def test_v4_quality_uses_old_and_new_spectral_coverage(tmp_path):
     ),
 )
 def test_all_six_families_can_fit_170_features(family):
-    from lithiumscope.core.device import detect_device
+    from lithiumscope.resources.detection.device import detect_device
     from lithiumscope.model_2.methodology.spectral.rededge_training import fit_frozen_model
 
     n = 90

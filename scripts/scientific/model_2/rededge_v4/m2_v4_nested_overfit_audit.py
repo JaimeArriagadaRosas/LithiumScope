@@ -5,7 +5,7 @@ All six algorithms; no Optuna, no changes to folds, labels or releases.
 
 from __future__ import annotations
 
-from lithiumscope.core.checkpoints import read_checkpoint_evidence
+from lithiumscope.core.execution.checkpoints import read_checkpoint_evidence
 import json
 from pathlib import Path
 
@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import roc_auc_score, average_precision_score, brier_score_loss
 
-from lithiumscope.core.device import detect_device
+from lithiumscope.resources.detection.device import detect_device
 from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.model_2.training.execution.fold_utilities import _fit_estimator
 from lithiumscope.model_2.validation.quality import training_quality_mask

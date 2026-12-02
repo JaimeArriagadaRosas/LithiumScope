@@ -5,7 +5,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 import os
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.resources.allocation.policy import Workload, plan_workload
 from lithiumscope.resources.allocation.scheduler import Task, run_tasks
 from lithiumscope.resources.detection.host import detect_host

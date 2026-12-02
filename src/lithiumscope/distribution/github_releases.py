@@ -12,7 +12,7 @@ from typing import Callable
 
 import requests
 
-from lithiumscope.core.config import load_config
+from lithiumscope.core.configuration.loading import load_config
 from lithiumscope.core.logging.session import get_logger
 from lithiumscope.core.paths import MODELS_DIR
 from lithiumscope.distribution.transport import catalog_json, curl_public, retry, retryable

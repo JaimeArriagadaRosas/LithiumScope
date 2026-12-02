@@ -36,7 +36,7 @@ M2_REGULAR = {
 }
 
 
-from lithiumscope.core.scientific.feature_selection import correlation_columns
+from lithiumscope.core.scientific.data.feature_selection import correlation_columns
 
 
 def prepare_regression_arm(arm, seed, x, y, groups, sources, numeric, categorical):

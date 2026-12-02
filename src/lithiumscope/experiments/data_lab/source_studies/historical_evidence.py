@@ -3,7 +3,7 @@ from pathlib import Path
 import json
 
 from lithiumscope.results.organization.relocations import canonical_reference
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 
 # Identifiers and hashes are frozen in the 26 November scientific closure.
 HISTORICAL = {

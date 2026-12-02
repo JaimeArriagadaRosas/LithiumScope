@@ -172,7 +172,7 @@ def test_abandoned_trials_consume_original_budget():
     import optuna
 
     from lithiumscope.model_1.fine_tuning.optimization import reconcile_abandoned_trials
-    from lithiumscope.core.scientific.optuna_contract import bind_study, summarize_study
+    from lithiumscope.core.scientific.optimization.optuna_contract import bind_study, summarize_study
 
     study = optuna.create_study(direction="minimize")
     contract = {"direction": "minimize", "planned_attempts": 2, "expected_inner_folds": 1}

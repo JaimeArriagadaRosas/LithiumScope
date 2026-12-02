@@ -7,8 +7,8 @@ from urllib.request import Request, urlopen
 
 import pandas as pd
 
-from lithiumscope.core.config import load_config
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.configuration.loading import load_config
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import PROJECT_ROOT, RESULTS_DIR
 from lithiumscope.core.reproducibility import canonical_json_hash
 from lithiumscope.results.eda_artifacts import new_run, complete_run, fail_run

@@ -4,7 +4,7 @@ import json
 
 from lithiumscope.results.organization.run_paths import eda_directories, canonical_eda_reference
 from lithiumscope.core.paths import PROJECT_ROOT, RESULTS_DIR
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.reproducibility import canonical_json_hash
 from lithiumscope.results.eda_artifacts import verify_eda
 from lithiumscope.results.atomic_exports import write_json

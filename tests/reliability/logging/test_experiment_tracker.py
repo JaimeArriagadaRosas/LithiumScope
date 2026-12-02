@@ -1,6 +1,6 @@
 import json
 
-from lithiumscope.core.experiment_tracker import ExperimentTracker
+from lithiumscope.core.execution.tracker import ExperimentTracker
 from lithiumscope.core.states import RunState
 
 

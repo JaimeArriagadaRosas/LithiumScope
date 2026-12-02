@@ -7,7 +7,7 @@ import pytest
 from lithiumscope.tools.acquisition.sentinel2.registered_patch import (
     read_registered_scene, validate_interval, verify_registered_mask,
 )
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 
 
 def test_registered_scene_common_grid_masks_cloud_and_rejects_displacement(tmp_path):

@@ -10,7 +10,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 from openpyxl import Workbook
 from lithiumscope.results.excel_exporter import _style_sheet
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.results.atomic_exports import write_json
 from lithiumscope.results.packaging.cache_policy import safe_path
 from .evidence import TEXT

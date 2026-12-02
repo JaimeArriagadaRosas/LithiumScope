@@ -1,5 +1,5 @@
 """Final calibration and immutable artifact recovery for refinement."""
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import MODELS_DIR
 from lithiumscope.model_2.preparation.targeted.evidence import read_json
 from lithiumscope.results.atomic_exports import write_json

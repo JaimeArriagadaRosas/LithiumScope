@@ -7,7 +7,7 @@ import math
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.scientific_checks import assert_group_isolation, assert_partition_coverage
+from lithiumscope.core.scientific.evaluation.scientific_checks import assert_group_isolation, assert_partition_coverage
 
 
 @dataclass(frozen=True)
@@ -92,8 +92,8 @@ def evaluate_curve(x,y,groups,plan,*,kind,algorithm,fit,predict):
     if not x.index.equals(y.index) or not x.index.equals(groups.index):
         raise ValueError("Curve inputs must align")
     records=[]
-    from lithiumscope.core.scientific.regression_metrics import regression_metrics
-    from lithiumscope.core.scientific.classification_metrics import classification_metrics
+    from lithiumscope.core.scientific.evaluation.regression_metrics import regression_metrics
+    from lithiumscope.core.scientific.evaluation.classification_metrics import classification_metrics
     for p in plan:
         row={"algorithm":algorithm,"fold":p.fold,"fraction_of_eligible_groups":p.fraction,"seed":p.seed,
              "n_train":len(p.train),"n_test":len(p.test),"train_groups":p.train_groups,

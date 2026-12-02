@@ -10,7 +10,7 @@ import pandas as pd
 from lithiumscope.core.reproducibility.cache_layout import cache_entry
 from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.core.reproducibility import canonical_json_hash
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.tools.acquisition.sentinel2.rededge import cached_rededge_sample
 
 

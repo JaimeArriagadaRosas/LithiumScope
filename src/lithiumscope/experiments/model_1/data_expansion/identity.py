@@ -86,5 +86,5 @@ def describe_domain(candidate_features, base_features, numeric):
 
 def multivariate_support(candidate_x, train_x, numeric):
     """Use the shared TRAIN-only distance contract for canonical chemistry."""
-    from lithiumscope.core.scientific.chemical_support import chemical_support
+    from lithiumscope.core.scientific.data.chemical_support import chemical_support
     return chemical_support(candidate_x, train_x, [c for c in numeric if c in CHEM])

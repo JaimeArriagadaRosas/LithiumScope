@@ -7,13 +7,13 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.logging.session import get_logger
 from lithiumscope.core.paths import RESULTS_DIR
 from lithiumscope.model_1.preparation.prediction_data import prepare_prediction_data
 from lithiumscope.datasets.readers.tabular import load_data
 from lithiumscope.model_1.schema import applicability_fraction
-from lithiumscope.core.scientific.applicability import complete_range_profile
+from lithiumscope.core.scientific.evaluation.applicability import complete_range_profile
 from lithiumscope.persistence.load_model import load_latest_model
 
 logger = get_logger("model_1.predictor")

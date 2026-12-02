@@ -5,7 +5,7 @@ from hashlib import sha256
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.scientific.eda_statistics import cohort_summary, feature_profiles, numeric_correlations
+from lithiumscope.core.scientific.data.eda_statistics import cohort_summary, feature_profiles, numeric_correlations
 
 
 def redundancy_table(frame, features):

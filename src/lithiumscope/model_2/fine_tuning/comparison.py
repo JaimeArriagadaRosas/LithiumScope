@@ -1,7 +1,7 @@
 """Paired comparison with previous RF/ET, geographic and historical release evidence."""
 import numpy as np
 import pandas as pd
-from lithiumscope.core.scientific.classification_metrics import classification_metrics
+from lithiumscope.core.scientific.evaluation.classification_metrics import classification_metrics
 from lithiumscope.model_2.diagnostics.paired_uncertainty import bootstrap_paired_groups
 from lithiumscope.results.atomic_exports import write_json,write_table
 from .reference import REFERENCES,FAMILIES,verify_seal,oof_path,check_oof_identity

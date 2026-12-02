@@ -1,4 +1,4 @@
-from lithiumscope.core.run_resume import _scientific_code_files
+from lithiumscope.core.execution.resume import _scientific_code_files
 
 
 def test_model_1_scientific_fingerprint_excludes_logging_and_plots():

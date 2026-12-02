@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from lithiumscope.core.pipeline_audit import PipelineAudit, stable_source_row_id
+from lithiumscope.core.scientific.data.pipeline_audit import PipelineAudit, stable_source_row_id
 from lithiumscope.datasets.harmonization import canonicalize_coordinates
 from lithiumscope.datasets.validation.spatial.coordinates import assess_coordinate_aliases, coordinate_summary
 from lithiumscope.model_1.validation.coordinate_preflight import coordinate_preflight

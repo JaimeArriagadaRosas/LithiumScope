@@ -3,7 +3,7 @@ import json
 import numpy as np
 import pytest
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.model_2.preparation.patch_contract import (
     make_patch_contract, load_verified_patch,
 )

@@ -75,7 +75,7 @@ def test_concurrent_study_lock(tmp_path):
 def test_completed_study_never_replenishes_missing_trials():
     from types import SimpleNamespace
     from lithiumscope.model_1.fine_tuning.optimization import completed_study_report
-    from lithiumscope.core.scientific.optuna_contract import summarize_study
+    from lithiumscope.core.scientific.optimization.optuna_contract import summarize_study
 
     contract = {"direction": "minimize", "planned_attempts": 2, "expected_inner_folds": 2}
     class Study:

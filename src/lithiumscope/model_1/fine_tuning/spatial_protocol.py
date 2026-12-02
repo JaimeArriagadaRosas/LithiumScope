@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from lithiumscope.core.scientific_checks import assert_group_isolation, assert_partition_coverage
+from lithiumscope.core.scientific.evaluation.scientific_checks import assert_group_isolation, assert_partition_coverage
 from lithiumscope.model_1.fine_tuning.contracts import POLICY
 
 

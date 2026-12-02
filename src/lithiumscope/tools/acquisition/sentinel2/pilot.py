@@ -9,7 +9,7 @@ import time
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.config import load_config
+from lithiumscope.core.configuration.loading import load_config
 from .configuration import sentinel_config
 from lithiumscope.tools.acquisition.sentinel2.provider import Sentinel2Provider, _asset_href
 

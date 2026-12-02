@@ -3,7 +3,7 @@ from dataclasses import dataclass
 import numpy as np
 from sklearn.linear_model import LogisticRegression
 
-from lithiumscope.core.scientific.classification_metrics import classification_metrics,validate_binary_inputs
+from lithiumscope.core.scientific.evaluation.classification_metrics import classification_metrics,validate_binary_inputs
 from lithiumscope.model_2.methodology.evaluation.decision import freeze_inner_oof_threshold
 from lithiumscope.model_2.fine_tuning.calibration import select_mode
 from .geography import COORDINATES

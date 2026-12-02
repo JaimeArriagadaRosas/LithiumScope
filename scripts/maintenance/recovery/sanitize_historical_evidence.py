@@ -17,7 +17,7 @@ from uuid import uuid4
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "src"))
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import resolve_artifact_path
 from lithiumscope.results.packaging.inventory import reparse
 from lithiumscope.results.packaging.privacy_audit import inspect_text, LIMIT

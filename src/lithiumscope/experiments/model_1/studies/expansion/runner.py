@@ -10,9 +10,9 @@ import numpy as np
 import pandas as pd
 
 from lithiumscope.results.organization.run_paths import expansion_runs
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import RESULTS_DIR
-from lithiumscope.core.scientific.eda_statistics import source_series
+from lithiumscope.core.scientific.data.eda_statistics import source_series
 from lithiumscope.experiments.data_lab.screening.candidates import text
 from lithiumscope.experiments.data_lab.screening.audit import FOLD_SHA256
 from lithiumscope.experiments.model_1.data_expansion.inputs import load_inputs

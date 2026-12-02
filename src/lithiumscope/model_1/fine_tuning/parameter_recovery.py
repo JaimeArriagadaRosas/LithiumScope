@@ -82,9 +82,9 @@ if __name__ == "__main__":
 
 def load_candidate_refinement(dataset_path):
     """Bind the exact reviewed closing-cycle run and TRAIN-only parameter centers."""
-    from lithiumscope.core.config import load_config
+    from lithiumscope.core.configuration.loading import load_config
     from lithiumscope.core.paths import PROJECT_ROOT
-    from lithiumscope.core.hashing import file_sha256
+    from lithiumscope.core.reproducibility.hashing import file_sha256
     from lithiumscope.model_1.fine_tuning.configuration.policy import validate_candidate_policy
     from lithiumscope.model_1.fine_tuning.reference import Reader
     policy = validate_candidate_policy(load_config("model_1_fine_tuning")["candidate"])
@@ -177,9 +177,9 @@ def verify_candidate_population(prepared, config):
 def load_tail_refinement(dataset_path, policy):
     """Bind the exact completed refined control and its sealed per-fold parameters."""
     from lithiumscope.core.paths import PROJECT_ROOT
-    from lithiumscope.core.hashing import file_sha256
+    from lithiumscope.core.reproducibility.hashing import file_sha256
     from lithiumscope.model_1.fine_tuning.reference import Reader
-    from lithiumscope.core.scientific.regression_metrics import regression_metrics
+    from lithiumscope.core.scientific.evaluation.regression_metrics import regression_metrics
 
     tail = policy["tail_refinement"]
     reader = Reader(PROJECT_ROOT)

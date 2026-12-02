@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import json
-from lithiumscope.core.config import load_config
+from lithiumscope.core.configuration.loading import load_config
 from lithiumscope.core.logging.session import get_logger
 from .source_studies.registry import run_candidate_eda, studies_for
 

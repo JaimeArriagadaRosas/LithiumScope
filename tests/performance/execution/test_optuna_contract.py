@@ -6,7 +6,7 @@ import optuna
 from sklearn.model_selection import GroupKFold
 from sklearn.dummy import DummyRegressor
 
-from lithiumscope.core.scientific.optuna_contract import record_fold, run_bounded_study
+from lithiumscope.core.scientific.optimization.optuna_contract import record_fold, run_bounded_study
 from lithiumscope.model_1.training.optimization.optimizer import optimize_with_optuna
 
 

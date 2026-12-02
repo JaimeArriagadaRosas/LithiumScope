@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta, timezone
 import os
 
-from lithiumscope.core.logger import cleanup_expired_logs
+from lithiumscope.core.logging.retention import cleanup_expired_logs
 
 
 def test_old_logs_expire_but_recent_logs_remain(tmp_path):

@@ -1,7 +1,7 @@
 """Adapt the registered Mamani09 public mirror without asserting official equivalence."""
 from pathlib import Path
 import pandas as pd
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.logging.session import get_logger
 from lithiumscope.datasets.adapters.contracts import AdaptedSource
 from lithiumscope.datasets.readers.tabular import load_data

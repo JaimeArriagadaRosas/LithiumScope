@@ -1,5 +1,5 @@
 """Compare raw and sigmoid calibration using the same grouped internal OOF cases."""
-from lithiumscope.core.scientific.classification_metrics import classification_metrics
+from lithiumscope.core.scientific.evaluation.classification_metrics import classification_metrics
 from lithiumscope.model_2.training.calibration.operating import learn_operating_policy,fit_policy
 
 

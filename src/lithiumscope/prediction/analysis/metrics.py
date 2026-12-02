@@ -3,8 +3,8 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.scientific.regression_metrics import regression_metrics
-from lithiumscope.core.scientific.classification_metrics import classification_metrics
+from lithiumscope.core.scientific.evaluation.regression_metrics import regression_metrics
+from lithiumscope.core.scientific.evaluation.classification_metrics import classification_metrics
 
 
 def model_1_external_metrics(frame: pd.DataFrame) -> dict[str, float]:

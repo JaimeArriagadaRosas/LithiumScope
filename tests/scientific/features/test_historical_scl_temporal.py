@@ -40,7 +40,7 @@ def test_temporal_windows_require_three_nonoverlapping_intervals():
 def test_historical_recovery_persists_mask_without_mutating_source(tmp_path):
     import json
     import pandas as pd
-    from lithiumscope.core.hashing import file_sha256
+    from lithiumscope.core.reproducibility.hashing import file_sha256
     from lithiumscope.experiments.model_2.external_validation.imagery.historical_scl_recovery import recover
 
     patch=tmp_path/"patch.npy"

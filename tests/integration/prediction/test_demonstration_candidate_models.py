@@ -175,7 +175,7 @@ def test_latest_local_candidate_is_integrity_verified_without_activation(monkeyp
                                        run_id="training_old")
     new, _ = save_model.save_model_bundle("model_1", "new", {"algorithm": "new"}, {},
                                        run_id="training_new")
-    from lithiumscope.core.hashing import file_sha256
+    from lithiumscope.core.reproducibility.hashing import file_sha256
     for path, date in ((old, "2026-01-01T00:00:00+00:00"), (new, "2026-01-02T00:00:00+00:00")):
         metadata = path.with_name("metadata.json")
         value = json.loads(metadata.read_text())

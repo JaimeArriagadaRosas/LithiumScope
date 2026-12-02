@@ -52,7 +52,7 @@ def test_candidate_space_reuses_train_only_center_and_adds_regularization():
 
 
 def test_candidate_policy_is_distinct_from_frozen_campaign():
-    from lithiumscope.core.config import load_config
+    from lithiumscope.core.configuration.loading import load_config
     from lithiumscope.model_1.fine_tuning.configuration.policy import validate_candidate_policy
     config = load_config("model_1_fine_tuning")
     assert validate_candidate_policy(config["candidate"])["families"] == {"xgboost": 32, "hist_gradient_boosting": 20}
@@ -76,7 +76,7 @@ def test_weighting_grid_only_changes_treatment():
 
 
 def test_tail_policy_preserves_historical_configuration():
-    from lithiumscope.core.config import load_config
+    from lithiumscope.core.configuration.loading import load_config
     from lithiumscope.model_1.fine_tuning.configuration.policy import validate_tail_policy
     config = load_config("model_1_fine_tuning")
     tail = validate_tail_policy(config["candidate"]["tail_refinement"])
@@ -86,7 +86,7 @@ def test_tail_policy_preserves_historical_configuration():
 
 
 def test_rmse_policy_is_bounded_and_keeps_weighting_history():
-    from lithiumscope.core.config import load_config
+    from lithiumscope.core.configuration.loading import load_config
     from lithiumscope.model_1.fine_tuning.academic.rmse_refinement import validate_rmse_policy, STRATEGIES
     from lithiumscope.model_1.fine_tuning.configuration.policy import validate_candidate_policy
 
@@ -153,7 +153,7 @@ def test_rmse_residual_diagnostics_are_descriptive_and_complete():
 
 
 def test_domain_policy_preserves_reference_range_and_history():
-    from lithiumscope.core.config import load_config
+    from lithiumscope.core.configuration.loading import load_config
     from lithiumscope.model_1.fine_tuning.academic.domain_refinement import validate_domain_policy
     from lithiumscope.model_1.fine_tuning.configuration.policy import validate_candidate_policy
 

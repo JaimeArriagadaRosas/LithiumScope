@@ -5,7 +5,7 @@ from collections import Counter
 from pathlib import Path
 
 from lithiumscope.results.packaging.inventory import reparse
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.results.organization.relocations import canonical_reference
 
 

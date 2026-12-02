@@ -7,7 +7,7 @@ import shutil
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.results.atomic_exports import write_json, write_table, write_legacy_evidence_json
 from lithiumscope.results.organization.layout import model_result_root
 from lithiumscope.results.organization.figure_paths import figure_relative

@@ -1,6 +1,6 @@
 import numpy as np
 
-from lithiumscope.core.checkpoints import FoldCheckpointStore
+from lithiumscope.core.execution.checkpoints import FoldCheckpointStore
 
 
 def test_fold_checkpoint_roundtrip(tmp_path):
@@ -84,7 +84,7 @@ def test_bound_checkpoint_identity_prevents_cross_run_reuse(tmp_path):
 def test_historical_checkpoint_readonly_not_resumable(tmp_path):
     import json
     import pytest
-    from lithiumscope.core.checkpoints import read_checkpoint_evidence
+    from lithiumscope.core.execution.checkpoints import read_checkpoint_evidence
     old=FoldCheckpointStore(tmp_path,"legacy")
     path=old.fold_path(1)
     payload={"fold":1,"test_indices":[0,2],"predictions":[1.,2.],"metrics":{"rmse":1.}}
@@ -108,7 +108,7 @@ def test_historical_checkpoint_readonly_not_resumable(tmp_path):
 
 def test_evaluation_identity_changes_with_order_targets_policy_and_groups(tmp_path):
     import pandas as pd
-    from lithiumscope.core.scientific.checkpoint_identity import evaluation_identity
+    from lithiumscope.core.reproducibility.checkpoint_identity import evaluation_identity
     x=pd.DataFrame({"a":[1.,2.,3.,4.],"cat":["a","b","a","b"]})
     y=pd.Series([1.,2.,3.,4.])
     groups=pd.Series(["a","a","b","b"])

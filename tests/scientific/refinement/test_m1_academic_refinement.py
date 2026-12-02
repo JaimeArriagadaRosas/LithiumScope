@@ -113,7 +113,7 @@ def test_academic_outer_reuses_sealed_folds(tmp_path, monkeypatch):
 
 
 def test_academic_comparison_preserves_controls_and_no_release(tmp_path):
-    from lithiumscope.core.scientific.regression_metrics import regression_metrics
+    from lithiumscope.core.scientific.evaluation.regression_metrics import regression_metrics
     from lithiumscope.model_1.fine_tuning.academic.evidence import compare_academic, publish_academic, OUTPUTS
     from lithiumscope.model_1.fine_tuning.contracts import FAMILIES
 
@@ -153,7 +153,7 @@ def test_academic_execution_remains_gated():
 
 
 def test_consolidation_rechecks_relocated_source_inputs(tmp_path):
-    from lithiumscope.core.hashing import file_sha256
+    from lithiumscope.core.reproducibility.hashing import file_sha256
     from lithiumscope.model_1.fine_tuning.finalization import _verify_source_inputs
     from lithiumscope.model_1.fine_tuning.reference import Reader
 

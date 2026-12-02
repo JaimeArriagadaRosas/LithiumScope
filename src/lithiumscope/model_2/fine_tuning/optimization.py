@@ -1,6 +1,6 @@
 """Bounded, resumable optimization for the two shortlisted tree families."""
 import numpy as np
-from lithiumscope.core.scientific.optuna_contract import study_contract,run_bounded_study,record_fold,validate_splits
+from lithiumscope.core.scientific.optimization.optuna_contract import study_contract,run_bounded_study,record_fold,validate_splits
 from lithiumscope.model_2.training.preprocessing.contracts import inner_fold_labels
 from lithiumscope.model_2.training.optimization.treatment_sampler import make_sampler
 from lithiumscope.model_2.training.optimization.optimizer import _sqlite_storage

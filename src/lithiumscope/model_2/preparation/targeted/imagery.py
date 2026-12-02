@@ -4,7 +4,7 @@ import shutil
 import json
 
 import numpy as np
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.model_2.preparation.sources.m2_imagery_screen import check_scene
 from lithiumscope.model_2.preparation.sources.m2_patch_pilot import BANDS,inspect_patch

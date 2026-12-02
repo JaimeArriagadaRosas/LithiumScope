@@ -5,15 +5,15 @@ Retrospective only. No fitting, no source edits, no exclusion of high lithium.
 from __future__ import annotations
 
 import argparse
-from lithiumscope.core.checkpoints import read_checkpoint_evidence
+from lithiumscope.core.execution.checkpoints import read_checkpoint_evidence
 import json
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.hashing import file_sha256
-from lithiumscope.core.scientific_checks import assert_group_isolation, assert_partition_coverage
+from lithiumscope.core.reproducibility.hashing import file_sha256
+from lithiumscope.core.scientific.evaluation.scientific_checks import assert_group_isolation, assert_partition_coverage
 from lithiumscope.model_1.pipeline import prepare_training_data
 
 SOURCE_SHA = "94e78b2662b002184bcfd550be0aacc522f5eec73283d0c12f75be29599bcc94"

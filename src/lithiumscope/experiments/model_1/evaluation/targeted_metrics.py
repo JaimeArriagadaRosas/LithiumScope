@@ -4,7 +4,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.scientific.regression_metrics import regression_metrics
+from lithiumscope.core.scientific.evaluation.regression_metrics import regression_metrics
 from lithiumscope.experiments.shared.paired_comparison import paired_group_intervals
 from lithiumscope.results.atomic_exports import write_table
 

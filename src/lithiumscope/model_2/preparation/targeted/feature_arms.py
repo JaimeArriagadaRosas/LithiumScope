@@ -5,7 +5,7 @@ from sklearn.decomposition import PCA
 from sklearn.feature_selection import mutual_info_classif
 from sklearn.preprocessing import StandardScaler
 
-from lithiumscope.core.scientific.feature_selection import correlation_columns
+from lithiumscope.core.scientific.data.feature_selection import correlation_columns
 from .treatments import ALIASES,NDRE
 
 FEATURE_ARMS=("v4","v4_deduplicated","v3_126","correlation_filter","kbest48","pca48","ndre_robust")

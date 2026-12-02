@@ -15,7 +15,7 @@ from lithiumscope.model_2.data.source_screening import stable_sample_id as _stab
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.config import load_config
+from lithiumscope.core.configuration.loading import load_config
 from lithiumscope.core.paths import PROJECT_ROOT, RESULTS_DIR
 from lithiumscope.datasets.validation.chemistry.qc_protocols import protocol_masks
 from lithiumscope.tools.acquisition.sentinel2.configuration import sentinel_config as _sentinel_config

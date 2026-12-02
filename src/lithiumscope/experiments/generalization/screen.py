@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import average_precision_score, mean_absolute_error, mean_squared_error, r2_score, roc_auc_score
 
-from lithiumscope.core.config import load_config
+from lithiumscope.core.configuration.loading import load_config
 from lithiumscope.core.paths import RESULTS_DIR
 from lithiumscope.experiments.generalization.arms import M1_ARMS, M2_ARMS, classification_fit, regression_fit
 from lithiumscope.experiments.generalization.prepared import load_snapshot, prepare_version

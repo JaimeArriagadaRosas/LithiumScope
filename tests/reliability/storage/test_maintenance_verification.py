@@ -38,7 +38,7 @@ def test_historical_missing_dependency_is_not_a_new_regression(tmp_path):
 
 def test_critical_input_failure_still_publishes_blocked_report(tmp_path):
     import json
-    from lithiumscope.core.hashing import file_sha256
+    from lithiumscope.core.reproducibility.hashing import file_sha256
 
     subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
     source = tmp_path / "data/raw/input.csv"

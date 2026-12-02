@@ -13,7 +13,7 @@ def test_relocated_scientific_contracts_remain_in_fingerprint():
     for model in ("model_1","model_2"):
         files={p.as_posix() for p in _scientific_code_files(model)}
         for suffix in ("core/reproducibility/__init__.py","core/reproducibility/hashing.py",
-                       "core/scientific/regression_metrics.py","core/scientific/classification_metrics.py"):
+                       "core/scientific/evaluation/regression_metrics.py","core/scientific/evaluation/classification_metrics.py"):
             assert any(p.endswith(suffix) for p in files)
         assert any(p.endswith(f"{model}/training/competition.py") for p in files)
         assert any(p.endswith(f"{model}/evaluation/selection.py") for p in files)
@@ -24,8 +24,8 @@ def test_evaluation_inputs_bind_run_selection_to_checkpoint_runtime(tmp_path, mo
     import numpy as np
     import pandas as pd
     from lithiumscope.core.reproducibility import canonical_json_hash
-    from lithiumscope.core.scientific import checkpoint_identity as identity
-    from lithiumscope.core.checkpoints import FoldCheckpointStore
+    from lithiumscope.core.reproducibility import checkpoint_identity as identity
+    from lithiumscope.core.execution.checkpoints import FoldCheckpointStore
     import pytest
 
     monkeypatch.setattr(identity, "_package_versions", lambda: {"numpy": "test"})

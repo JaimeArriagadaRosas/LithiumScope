@@ -52,8 +52,8 @@ def evaluate_outer_folds(prepared, checkpoint, partition: OuterFoldPartition,
     import numpy as np
     from lithiumscope.core.logging.session import get_logger
     from lithiumscope.runtime.console_status import Spinner
-    from lithiumscope.core.scientific_checks import assert_group_isolation
-    from lithiumscope.core.scientific.regression_metrics import regression_metrics
+    from lithiumscope.core.scientific.evaluation.scientific_checks import assert_group_isolation
+    from lithiumscope.core.scientific.evaluation.regression_metrics import regression_metrics
     from lithiumscope.model_1.training.factory import build_pipeline
     from lithiumscope.model_1.validation.spatial import materialize_regression_splits
     from lithiumscope.model_1.training.optimization.optimizer import optimize_with_optuna

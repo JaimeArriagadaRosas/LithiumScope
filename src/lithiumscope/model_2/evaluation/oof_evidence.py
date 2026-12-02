@@ -4,7 +4,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.scientific.classification_metrics import validate_binary_inputs
+from lithiumscope.core.scientific.evaluation.classification_metrics import validate_binary_inputs
 
 
 def build_oof_table(manifest, lithium, labels, fold_ids, probabilities, scientific_folds, quality_mask=None):
@@ -18,7 +18,7 @@ def build_oof_table(manifest, lithium, labels, fold_ids, probabilities, scientif
         raise ValueError("OOF sample identities must be present and unique")
     if not np.allclose(manifest.Li_icpms.to_numpy(dtype=float), li, rtol=0, atol=1e-10):
         raise ValueError("Manifest lithium values differ from evaluated rows")
-    from lithiumscope.core.scientific_checks import assert_partition_coverage
+    from lithiumscope.core.scientific.evaluation.scientific_checks import assert_partition_coverage
     assert_partition_coverage([(f.train_idx, f.test_idx) for f in scientific_folds], n)
     for i, fold in enumerate(scientific_folds, 1):
         if not np.all(ids[fold.test_idx] == i) or not np.array_equal(y[fold.test_idx], fold.y_test):

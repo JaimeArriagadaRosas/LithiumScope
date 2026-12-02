@@ -3,7 +3,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.scientific_checks import assert_no_target_leakage
+from lithiumscope.core.scientific.evaluation.scientific_checks import assert_no_target_leakage
 
 
 def validate_training_schema(target: str, numeric: list[str], categorical: list[str]) -> None:

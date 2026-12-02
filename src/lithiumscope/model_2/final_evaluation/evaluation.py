@@ -2,7 +2,7 @@
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.scientific.classification_metrics import classification_metrics
+from lithiumscope.core.scientific.evaluation.classification_metrics import classification_metrics
 from lithiumscope.model_2.fine_tuning.reference import FAMILIES,GEO,oof_path,check_oof_identity
 from lithiumscope.model_2.representation_names import spectral_name
 from lithiumscope.model_2.training.factory import get_label

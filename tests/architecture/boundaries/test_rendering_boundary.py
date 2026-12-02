@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import pandas as pd
 import pytest
 
-from lithiumscope.core.scientific.decision import calculate_decision
+from lithiumscope.core.scientific.integration.decision import calculate_decision
 from lithiumscope.reporting.figures.decision_previews import prepare_decision_previews
 from lithiumscope.reporting.sections.decision import build_decision_page
 from lithiumscope.reporting.rendering.styles import build_styles
@@ -48,6 +48,6 @@ def test_renderer_does_not_import_raw_patch_extractors():
 
 def test_legacy_formatting_exports_resolve_to_shared_values():
     from lithiumscope.reporting.rendering import formatting
-    from lithiumscope.core.scientific import report_values
+    from lithiumscope.core.scientific.integration import report_values
     assert formatting.nonnegative_interval is report_values.nonnegative_interval
     assert formatting.operating_classification is report_values.operating_classification

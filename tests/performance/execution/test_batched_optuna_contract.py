@@ -1,8 +1,8 @@
 from functools import partial
 import optuna
 import pytest
-from lithiumscope.core.scientific.optuna_batch import run_batched_trials
-from lithiumscope.core.scientific.optuna_contract import run_bounded_study
+from lithiumscope.core.scientific.optimization.optuna_batch import run_batched_trials
+from lithiumscope.core.scientific.optimization.optuna_contract import run_bounded_study
 from lithiumscope.resources.allocation import optimization_parallel
 from lithiumscope.resources.allocation.optimization_parallel import OptimizationExecution
 

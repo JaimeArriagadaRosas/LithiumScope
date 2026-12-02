@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import zipfile
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import PROJECT_ROOT, RESULTS_DIR
 
 

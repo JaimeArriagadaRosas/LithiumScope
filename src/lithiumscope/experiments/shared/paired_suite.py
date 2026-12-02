@@ -10,9 +10,9 @@ from uuid import uuid4
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.scientific_checks import assert_group_isolation, assert_partition_coverage
+from lithiumscope.core.scientific.evaluation.scientific_checks import assert_group_isolation, assert_partition_coverage
 from lithiumscope.core.reproducibility import canonical_json_hash, runtime_fingerprint
-from lithiumscope.core.scientific.checkpoint_identity import evaluation_identity
+from lithiumscope.core.reproducibility.checkpoint_identity import evaluation_identity
 from lithiumscope.experiments.shared.paired_comparison import paired_group_intervals
 
 
@@ -72,9 +72,9 @@ def validate_arms(arms, y, groups, splits, kind, endpoints):
 
 def _metrics(kind, truth, prediction):
     if kind == "regression":
-        from lithiumscope.core.scientific.regression_metrics import regression_metrics
+        from lithiumscope.core.scientific.evaluation.regression_metrics import regression_metrics
         return regression_metrics(truth, prediction).to_dict()
-    from lithiumscope.core.scientific.classification_metrics import classification_metrics
+    from lithiumscope.core.scientific.evaluation.classification_metrics import classification_metrics
     return classification_metrics(truth, prediction)
 
 

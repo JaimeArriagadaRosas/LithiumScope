@@ -7,7 +7,7 @@ import math
 def run_batched_trials(study, remaining, on_terminal, *, parameter_space, score_trial, execution, expected_folds):
     """Batch TPE differs from sequential TPE; no pruning, no hidden retries."""
     import optuna
-    from lithiumscope.core.scientific.optuna_contract import record_fold
+    from lithiumscope.core.scientific.optimization.optuna_contract import record_fold
     from lithiumscope.resources.allocation.optimization_parallel import map_calls
     if execution.mode!="trial_batch" or execution.width<2:
         raise ValueError("Explicit batched search policy required")

@@ -3,7 +3,7 @@ import subprocess
 
 import pytest
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.reproducibility import canonical_json_hash
 from lithiumscope.results.packaging.audit import run_audit
 from lithiumscope.results.packaging.log_migration import plan_log_migration

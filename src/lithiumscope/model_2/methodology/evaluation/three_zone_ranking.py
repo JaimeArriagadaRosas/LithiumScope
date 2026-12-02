@@ -137,7 +137,7 @@ def rank_three_candidates(
     release bundle without explicit opt-in metadata is not accepted here.
     """
     from pathlib import Path
-    from lithiumscope.core.hashing import file_sha256
+    from lithiumscope.core.reproducibility.hashing import file_sha256
     from lithiumscope.model_2.prediction.predictor import score_model_2_image
 
     if len(zones)!=3 or any(not str(k).strip() for k in zones):

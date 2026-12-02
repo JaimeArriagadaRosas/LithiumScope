@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from lithiumscope.core.config import load_config
+from lithiumscope.core.configuration.loading import load_config
 from lithiumscope.core.paths import DATA_DIR, PROJECT_ROOT
 from lithiumscope.tools.acquisition.tabular import ensure_dataset
 from lithiumscope.tools.acquisition.georoc.filtered import (

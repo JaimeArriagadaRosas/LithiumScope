@@ -8,7 +8,7 @@ import platform
 from uuid import uuid4
 
 from lithiumscope.core.configuration.loading import load_config
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import PROJECT_ROOT, RESULTS_DIR
 from lithiumscope.core.reproducibility import canonical_json_hash
 
@@ -139,20 +139,11 @@ def _scientific_code_files(model_group: str) -> list[Path]:
         if candidate.exists():
             files.append(candidate)
     for path in (
-        source_root / "core" / "device.py",
-        source_root / "core" / "resources.py",
-        source_root / "core" / "reproducibility.py",
-        source_root / "core" / "hashing.py",
         source_root / "core" / "execution" / "resume.py",
-        source_root / "core" / "scientific_checks.py",
-        source_root / "core" / "scientific" / "training_diagnostics.py",
-        source_root / "core" / "scientific" / "candidate_evidence.py",
         source_root / "core" / "execution" / "checkpoints.py",
         source_root / "core" / "configuration" / "layout.py",
         source_root / "core" / "configuration" / "loading.py",
         source_root / "core" / "configuration" / "schema.py",
-        source_root / "core" / "scientific" / "checkpoint_identity.py",
-        source_root / "core" / "pipeline_audit.py",
         source_root / "results" / "eda_artifacts.py",
         source_root / "results" / "eda_protocol.py",
         source_root / "datasets" / "harmonization.py",
@@ -165,7 +156,6 @@ def _scientific_code_files(model_group: str) -> list[Path]:
     for directory in (source_root / "datasets" / "harmonization", source_root / "datasets" / "validation", source_root / "datasets" / "readers", source_root / "datasets" / "adapters", source_root / "datasets" / "management", source_root / "datasets" / "provenance", source_root / "resources"):
         if directory.exists():
             files.extend(directory.rglob("*.py"))
-    files.extend(source_root / "core" / "scientific" / name for name in ("spatial_audit.py", "applicability.py", "optuna_contract.py", "nested_protocol.py", "fold_profiles.py", "learning_curves.py"))
     for directory in (source_root/"core"/"scientific",source_root/"core"/"reproducibility"):
         files.extend(directory.rglob("*.py"))
     if model_group == "model_2":

@@ -6,7 +6,7 @@ import math
 
 from lithiumscope.cli.shared.display import clear_screen, header
 from lithiumscope.core.paths import PROJECT_ROOT
-from lithiumscope.core.scientific.decision import calculate_decision
+from lithiumscope.core.scientific.integration.decision import calculate_decision
 from lithiumscope.runtime.console_status import Spinner
 
 

@@ -4,7 +4,7 @@ import zipfile
 
 import joblib
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 import lithiumscope.results.release as release_module
 
 

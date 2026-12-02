@@ -12,7 +12,7 @@ from contextlib import closing
 import pandas as pd
 import yaml
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 
 
 def distribution_evidence(value, spec):

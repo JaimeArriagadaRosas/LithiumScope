@@ -7,8 +7,8 @@ from pathlib import Path
 
 import joblib
 
-from lithiumscope.core.config import load_config
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.configuration.loading import load_config
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import RESULTS_DIR
 from lithiumscope.model_1.prediction.predictor import (
     predict_model_1_frame,

@@ -6,8 +6,8 @@ from pathlib import Path
 
 import numpy as np
 
-from lithiumscope.core.scientific.optuna_contract import study_contract, record_fold, run_bounded_study
-from lithiumscope.core.scientific.regression_metrics import regression_metrics
+from lithiumscope.core.scientific.optimization.optuna_contract import study_contract, record_fold, run_bounded_study
+from lithiumscope.core.scientific.evaluation.regression_metrics import regression_metrics
 from lithiumscope.model_1.fine_tuning.contracts import FAMILIES
 from lithiumscope.model_1.fine_tuning.optimization import exclusive_study, completed_study_report, reconcile_abandoned_trials
 from lithiumscope.model_1.fine_tuning.execution_support import trial_progress

@@ -117,7 +117,7 @@ def test_release_comparator_rejects_mismatched_frozen_folds(tmp_path,monkeypatch
         "score":np.full(706,.33)
     })
     old.to_csv(old_dir/"all_reference_paired_oof.csv",index=False)
-    from lithiumscope.core.hashing import file_sha256
+    from lithiumscope.core.reproducibility.hashing import file_sha256
     monkeypatch.setattr(prior,"EXPECTED_OLD_REFERENCE_SHA256",
                         file_sha256(old_dir/"all_reference_paired_oof.csv"))
     monkeypatch.setattr(prior,"EXPECTED_OLD_METADATA_SHA256",

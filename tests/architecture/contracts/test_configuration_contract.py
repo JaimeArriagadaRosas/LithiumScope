@@ -1,6 +1,6 @@
 from copy import deepcopy
 import pytest
-from lithiumscope.core.config import load_config
+from lithiumscope.core.configuration.loading import load_config
 from lithiumscope.model_2.validation.configuration import validate_canonical_config
 
 

@@ -8,8 +8,8 @@ import numpy as np
 import pandas as pd
 
 from lithiumscope.core.execution.checkpoints import FoldCheckpointStore
-from lithiumscope.core.scientific.checkpoint_identity import evaluation_identity
-from lithiumscope.core.scientific.regression_metrics import regression_metrics
+from lithiumscope.core.reproducibility.checkpoint_identity import evaluation_identity
+from lithiumscope.core.scientific.evaluation.regression_metrics import regression_metrics
 from lithiumscope.core.logging.context import scientific_log_context
 from lithiumscope.model_1.fine_tuning.academic.protocol import (
     SEED, FOLDS, TRIALS, academic_contract, random_splits, align_academic,

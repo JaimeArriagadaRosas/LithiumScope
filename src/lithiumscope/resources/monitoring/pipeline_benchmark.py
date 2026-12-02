@@ -8,7 +8,7 @@ import numpy as np
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.model_selection import GroupKFold
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.resources.allocation.policy import ResourcePolicy,Workload,plan_workload
 from lithiumscope.resources.detection.host import detect_host
 from lithiumscope.resources.manager import worker_plan_scope

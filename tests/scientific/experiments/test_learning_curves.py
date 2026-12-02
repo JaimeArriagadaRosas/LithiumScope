@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import GroupKFold
 from sklearn.dummy import DummyRegressor
-from lithiumscope.core.scientific.learning_curves import build_curve_plan,evaluate_curve
+from lithiumscope.core.scientific.evaluation.learning_curves import build_curve_plan,evaluate_curve
 
 
 def cohort():

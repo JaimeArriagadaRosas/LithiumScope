@@ -5,7 +5,7 @@ from pathlib import Path
 
 from openpyxl import Workbook, load_workbook
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.results.excel_exporter import _style_sheet, _sheet_name, EXCEL_ROWS, EXCEL_COLUMNS
 from .themes import theme, variant_family
 

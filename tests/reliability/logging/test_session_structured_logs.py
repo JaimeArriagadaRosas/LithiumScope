@@ -5,7 +5,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-from lithiumscope.core.logger import cleanup_expired_logs
+from lithiumscope.core.logging.retention import cleanup_expired_logs
 
 
 def test_concurrent_operations_share_session_but_not_operation_logs(tmp_path):
@@ -17,7 +17,7 @@ def test_concurrent_operations_share_session_but_not_operation_logs(tmp_path):
     code = """
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
-from lithiumscope.core.logger import get_logger, run_log, finalize_logging
+from lithiumscope.core.logging.session import get_logger, run_log, finalize_logging
 barrier = Barrier(2)
 def work(name):
     with run_log("prediction", name):

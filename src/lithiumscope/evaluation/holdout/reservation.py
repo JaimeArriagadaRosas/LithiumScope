@@ -8,8 +8,8 @@ import json
 import numpy as np
 from sklearn.neighbors import BallTree
 
-from lithiumscope.core.hashing import file_sha256
-from lithiumscope.core.scientific.spatial_audit import geographic_coordinates, EARTH_RADIUS_M
+from lithiumscope.core.reproducibility.hashing import file_sha256
+from lithiumscope.core.scientific.evaluation.spatial_audit import geographic_coordinates, EARTH_RADIUS_M
 from lithiumscope.evaluation.holdout import registry as reg
 
 

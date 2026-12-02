@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from lithiumscope.core.scientific_checks import (
+from lithiumscope.core.scientific.evaluation.scientific_checks import (
     ScientificValidationError,
     assert_group_isolation,
     assert_no_target_leakage,

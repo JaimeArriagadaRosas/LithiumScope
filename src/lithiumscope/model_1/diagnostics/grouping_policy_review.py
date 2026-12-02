@@ -12,7 +12,7 @@ import pandas as pd
 from sklearn.model_selection import GroupKFold
 
 from lithiumscope.datasets.management.candidate_paths import candidate_root
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import RESULTS_DIR
 from lithiumscope.datasets.management.snapshots import verify_snapshot
 from lithiumscope.model_1.diagnostics.data_lifecycle import same_frame, _parity, _exclusions

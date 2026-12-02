@@ -5,7 +5,7 @@ from uuid import uuid4
 
 import pandas as pd
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.logging.session import get_logger
 from lithiumscope.core.paths import RESULTS_DIR
 from lithiumscope.core.reproducibility import canonical_json_hash

@@ -8,8 +8,8 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import KFold
 
-from lithiumscope.core.scientific.optuna_contract import validate_splits
-from lithiumscope.core.scientific.regression_metrics import regression_metrics
+from lithiumscope.core.scientific.optimization.optuna_contract import validate_splits
+from lithiumscope.core.scientific.evaluation.regression_metrics import regression_metrics
 from lithiumscope.experiments.model_1.protocols.cohorts import cohort
 from lithiumscope.experiments.model_1.studies.expansion.academic_bridge import PILOT, check_pilot
 from lithiumscope.model_1.validation.reference_checkpoint import RUN, MANIFEST_SHA, SOURCE_SHA

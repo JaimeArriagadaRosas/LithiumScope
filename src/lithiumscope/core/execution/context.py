@@ -7,7 +7,7 @@ from pathlib import Path
 import shutil
 
 from lithiumscope.core.execution.tracker import ExperimentTracker
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import CONFIG_DIR, RESULTS_DIR, project_relative_path
 from lithiumscope.core.configuration.layout import DEFAULT_CONFIG_FILES, CONFIG_GROUPS
 from lithiumscope.core.configuration.loading import read_group

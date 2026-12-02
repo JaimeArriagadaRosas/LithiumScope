@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from lithiumscope.core.scientific.fold_profiles import fold_profiles
+from lithiumscope.core.scientific.evaluation.fold_profiles import fold_profiles
 
 
 def test_fold_profiles_uses_only_eligible_training_rows():

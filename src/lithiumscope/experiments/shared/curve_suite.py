@@ -10,8 +10,8 @@ import numpy as np
 import pandas as pd
 
 from lithiumscope.core.reproducibility import canonical_json_hash, runtime_fingerprint
-from lithiumscope.core.scientific.checkpoint_identity import evaluation_identity
-from lithiumscope.core.scientific.learning_curves import build_curve_plan, curve_plan_records, evaluate_curve
+from lithiumscope.core.reproducibility.checkpoint_identity import evaluation_identity
+from lithiumscope.core.scientific.evaluation.learning_curves import build_curve_plan, curve_plan_records, evaluate_curve
 
 
 def summarize_curves(table: pd.DataFrame) -> pd.DataFrame:

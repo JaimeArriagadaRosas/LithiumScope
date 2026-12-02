@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.core.reproducibility import canonical_json_hash
 from lithiumscope.model_1.fine_tuning.contracts import FAMILIES, POLICY, SOURCE_RUN, EFFECTIVE_CONFIG
@@ -28,7 +28,7 @@ class VerifiedRefinement:
 
 def refinement_code_signature():
     """Bind new refinement modules without invalidating legacy phase-5 signatures."""
-    from lithiumscope.core.run_resume import _scientific_code_fingerprint
+    from lithiumscope.core.execution.resume import _scientific_code_fingerprint
     package = PROJECT_ROOT / "src/lithiumscope"
     paths = list((package / "model_1/fine_tuning").rglob("*.py"))
     paths += [package / "experiments/model_1/protocols/cohorts.py",
@@ -61,7 +61,7 @@ def bind_reference_inputs(reader, evidence):
 def refinement_environment():
     import sys
     from importlib.metadata import version
-    from lithiumscope.core.reproducibility import _package_versions
+    from lithiumscope.core.reproducibility.fingerprint import _package_versions
     from lithiumscope.resources.manager import cpu_worker_budget
     return {"python": sys.version.split()[0], "packages": {**_package_versions(),
             "openpyxl": version("openpyxl")}, "cpu_worker_budget": cpu_worker_budget()}
@@ -69,7 +69,7 @@ def refinement_environment():
 
 def verify_preflight():
     from optuna.trial import FixedTrial
-    from lithiumscope.core.config import load_config
+    from lithiumscope.core.configuration.loading import load_config
     from lithiumscope.datasets.management.sources.local import local_training_source
     from lithiumscope.model_1.training.execution.reference_preflight import prepare_reference_phase
     from lithiumscope.model_1.training.factory import get_algorithm

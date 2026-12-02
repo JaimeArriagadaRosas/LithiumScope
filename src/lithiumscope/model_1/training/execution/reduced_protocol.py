@@ -6,9 +6,9 @@ import json
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import RESULTS_DIR, MODELS_DIR
-from lithiumscope.core.scientific.regression_metrics import regression_metrics
+from lithiumscope.core.scientific.evaluation.regression_metrics import regression_metrics
 from lithiumscope.model_1.training.factory import build_pipeline
 from lithiumscope.model_1.training.preprocessing.row_selection import selection_for
 from lithiumscope.model_1.training.preprocessing.spatial_tabnet import fit_regression_estimator
@@ -145,7 +145,7 @@ def spatial_comparison(prepared, config, device, context, winner_result, seed, *
         archived = None
         folds, _ = materialize_regression_splits(prepared.x, prepared.y, prepared.groups,
             int(config["validation"]["outer_folds"]), seed, require_groups=True)
-    from lithiumscope.core.scientific_checks import assert_group_isolation, assert_partition_coverage
+    from lithiumscope.core.scientific.evaluation.scientific_checks import assert_group_isolation, assert_partition_coverage
     assert_partition_coverage(folds, len(prepared.y))
     policy = selection_for(prepared, config)
     predictions = np.full(len(prepared.y), np.nan)

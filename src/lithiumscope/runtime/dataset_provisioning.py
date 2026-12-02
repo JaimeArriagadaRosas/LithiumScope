@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from pathlib import Path
 import importlib.util
 
-from lithiumscope.core.config import load_config
+from lithiumscope.core.configuration.loading import load_config
 from lithiumscope.core.logging.session import get_logger
 from lithiumscope.core.paths import DATA_DIR, PROJECT_ROOT
 from lithiumscope.core.states import DatasetState

@@ -8,7 +8,7 @@ from uuid import uuid4
 
 import requests
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.datasets.management.sources.research import ResearchPartition
 from lithiumscope.tools.acquisition.georoc.dataverse import fetch_partition
 

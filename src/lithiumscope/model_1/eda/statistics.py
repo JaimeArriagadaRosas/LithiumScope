@@ -4,7 +4,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.scientific.eda_statistics import (
+from lithiumscope.core.scientific.data.eda_statistics import (
     category_frequencies, cohort_summary, feature_profiles, numeric_correlations, source_series,
 )
 

@@ -1,6 +1,6 @@
 import json
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.results.packaging.history.historical_portability import prepare_history
 
 

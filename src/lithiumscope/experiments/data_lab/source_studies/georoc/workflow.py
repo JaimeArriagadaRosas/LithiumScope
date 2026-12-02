@@ -4,7 +4,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.logging.session import get_logger, run_log
 from lithiumscope.core.paths import RESULTS_DIR
 from lithiumscope.core.reproducibility import canonical_json_hash

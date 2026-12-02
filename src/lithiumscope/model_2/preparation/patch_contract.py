@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.datasets.adapters.sentinel2 import validate_metric_raster
 from lithiumscope.model_2.preparation.features.spectral import DEFAULT_BAND_NAMES
 

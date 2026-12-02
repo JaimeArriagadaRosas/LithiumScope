@@ -7,8 +7,8 @@ import math
 
 import numpy as np
 
-from lithiumscope.core.checkpoints import _atomic_json_write
-from lithiumscope.core.scientific.checkpoint_identity import evaluation_identity
+from lithiumscope.core.execution.checkpoints import _atomic_json_write
+from lithiumscope.core.reproducibility.checkpoint_identity import evaluation_identity
 
 POLICY = "bounded_attempts_v1"
 TERMINAL = {"COMPLETE", "PRUNED", "FAIL"}
@@ -148,7 +148,7 @@ def run_bounded_study(study, objective, contract, *, storage_path=None, progress
 
 
 def validate_splits(splits, x, y, groups=None):
-    from lithiumscope.core.scientific_checks import assert_partition_coverage, assert_group_isolation
+    from lithiumscope.core.scientific.evaluation.scientific_checks import assert_partition_coverage, assert_group_isolation
     splits = [(np.asarray(tr), np.asarray(va)) for tr, va in splits]
     if len(x) != len(y) or not splits:
         raise ValueError("Invalid optimization cohort or empty CV")

@@ -7,7 +7,7 @@ from pathlib import Path
 import pandas as pd
 
 from lithiumscope.results.organization.run_paths import eda_run
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.results.organization.layout import experiment_result_root
 from lithiumscope.results.eda_artifacts import verify_eda
 

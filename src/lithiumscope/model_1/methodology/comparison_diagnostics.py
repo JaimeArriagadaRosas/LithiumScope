@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import numpy as np
-from lithiumscope.core.scientific.regression_metrics import regression_metrics
+from lithiumscope.core.scientific.evaluation.regression_metrics import regression_metrics
 
 
 def cluster_bootstrap_improvement(

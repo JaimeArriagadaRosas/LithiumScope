@@ -13,7 +13,7 @@ import pandas as pd
 import numpy as np
 
 from lithiumscope.datasets.management.candidate_paths import candidate_root
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import PROJECT_ROOT, RESULTS_DIR
 from lithiumscope.datasets.adapters.georoc.metadata import reported_rock_label
 from lithiumscope.datasets.management.snapshots import (

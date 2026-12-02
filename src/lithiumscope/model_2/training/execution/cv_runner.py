@@ -8,12 +8,12 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import GroupKFold
 
-from lithiumscope.core.checkpoints import FoldCheckpointStore
-from lithiumscope.core.scientific.checkpoint_identity import evaluation_identity
+from lithiumscope.core.execution.checkpoints import FoldCheckpointStore
+from lithiumscope.core.reproducibility.checkpoint_identity import evaluation_identity
 from lithiumscope.resources.detection.device import DeviceInfo
 from lithiumscope.core.logging.session import get_logger
-from lithiumscope.core.scientific_checks import assert_partition_coverage, assert_oof_complete
-from lithiumscope.core.scientific.classification_metrics import classification_metrics
+from lithiumscope.core.scientific.evaluation.scientific_checks import assert_partition_coverage, assert_oof_complete
+from lithiumscope.core.scientific.evaluation.classification_metrics import classification_metrics
 from lithiumscope.model_2.validation.spatial import ScientificFold
 from lithiumscope.model_2.training.factory import (
     create_model,

@@ -4,7 +4,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 from sklearn.neighbors import BallTree
-from lithiumscope.core.scientific.spatial_audit import EARTH_RADIUS_M
+from lithiumscope.core.scientific.evaluation.spatial_audit import EARTH_RADIUS_M
 
 ALIASES = {
     "sample_id": ("sample_id","source_sample","Sample","sample","Event"),

@@ -6,7 +6,7 @@ import json
 from pathlib import Path, PurePosixPath
 import re
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.results.packaging.cache_policy import safe_path, verified_file
 from lithiumscope.results.packaging.history.historical_portability import _unique_object
 

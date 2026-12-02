@@ -4,7 +4,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.scientific_checks import assert_oof_complete, assert_partition_coverage
+from lithiumscope.core.scientific.evaluation.scientific_checks import assert_oof_complete, assert_partition_coverage
 
 
 def regression_oof_table(prepared, predictions, splits):
@@ -29,7 +29,7 @@ def regression_oof_table(prepared, predictions, splits):
                         "predicted_high":(scores>=thresholds).astype(int)})
     audit=getattr(prepared,"audit",None)
     if audit is not None and getattr(audit,"dataset_sha256",None):
-        from lithiumscope.core.pipeline_audit import stable_source_row_id
+        from lithiumscope.core.scientific.data.pipeline_audit import stable_source_row_id
         frame["source_row_id"]=[stable_source_row_id(audit.dataset_sha256,idx) for idx in prepared.y.index]
     source=getattr(prepared,"frame",None)
     if source is not None:

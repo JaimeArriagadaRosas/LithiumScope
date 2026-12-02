@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 from sklearn.dummy import DummyRegressor, DummyClassifier
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.model_1.training.preprocessing.tabular import FeatureSchema
 from lithiumscope.evaluation.holdout.registry import register, exposure_audit, verified_registration
 from lithiumscope.evaluation.holdout.scoring import score_registered

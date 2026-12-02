@@ -8,8 +8,8 @@ import pandas as pd
 from sklearn.neighbors import BallTree
 
 from lithiumscope.core.paths import PROJECT_ROOT
-from lithiumscope.core.hashing import file_sha256
-from lithiumscope.core.scientific.spatial_audit import EARTH_RADIUS_M
+from lithiumscope.core.reproducibility.hashing import file_sha256
+from lithiumscope.core.scientific.evaluation.spatial_audit import EARTH_RADIUS_M
 from lithiumscope.model_2.data.source_screening import decimal_places
 from lithiumscope.model_2.data.sample_source import _spatial_group
 from .evidence import workspace_path,relative

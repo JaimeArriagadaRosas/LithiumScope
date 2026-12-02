@@ -11,9 +11,9 @@ import numpy as np
 import pandas as pd
 from sklearn.neighbors import BallTree
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.reproducibility import canonical_json_hash
-from lithiumscope.core.scientific.spatial_audit import geographic_coordinates, EARTH_RADIUS_M
+from lithiumscope.core.scientific.evaluation.spatial_audit import geographic_coordinates, EARTH_RADIUS_M
 
 IDENTITY = ("sample_id", "source_id", "site_id", "spatial_group", "latitude", "longitude")
 UNKNOWN = {"", "unknown", "unreported", "none", "nan", "n/a", "na", "null"}

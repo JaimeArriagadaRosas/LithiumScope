@@ -2,9 +2,9 @@
 from importlib.metadata import version
 from pathlib import Path
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.reproducibility import canonical_json_hash
-from lithiumscope.core.run_resume import build_training_signature
+from lithiumscope.core.execution.resume import build_training_signature
 from ..preparation.evidence import checked_file,read
 from .checkpoint import MANIFEST_SHA
 

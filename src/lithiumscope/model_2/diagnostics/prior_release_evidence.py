@@ -4,7 +4,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 from lithiumscope.model_2.evaluation.saved_oof import get_json, save_json, metrics
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.model_2.diagnostics.paired_uncertainty import bootstrap_group_delta
 from lithiumscope.model_2.methodology.evaluation.three_zone_ranking import ranking_evaluation
 

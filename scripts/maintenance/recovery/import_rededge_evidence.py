@@ -10,7 +10,7 @@ from uuid import uuid4
 
 import pandas as pd
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.reproducibility.cache_layout import cache_entry
 from lithiumscope.datasets.management.sources.model_2_paths import resolve_image_path
 

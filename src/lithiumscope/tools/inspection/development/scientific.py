@@ -8,7 +8,7 @@ from lithiumscope.tools.inspection.development.inventory import file_record, loc
 
 
 def _config(root, group):
-    from lithiumscope.core.config import load_config
+    from lithiumscope.core.configuration.loading import load_config
     # Missing config must not trigger installation of packaged defaults.
     if not local_path(root, f"config/{group}.yaml").is_file():
         raise FileNotFoundError("Configuration unavailable")
@@ -23,8 +23,8 @@ def curve_summary(plan):
 
 
 def inspect_m1(root: Path) -> dict:
-    from lithiumscope.core.scientific.learning_curves import build_curve_plan
-    from lithiumscope.core.scientific.spatial_audit import audit_spatial_folds
+    from lithiumscope.core.scientific.evaluation.learning_curves import build_curve_plan
+    from lithiumscope.core.scientific.evaluation.spatial_audit import audit_spatial_folds
     from lithiumscope.datasets.management.sources.local import local_training_source
     from lithiumscope.model_1.evaluation.baseline import baseline_splits
     from lithiumscope.model_1.pipeline import prepare_training_data
@@ -38,7 +38,7 @@ def inspect_m1(root: Path) -> dict:
         minimum_distance_m=float(cfg["validation"].get("minimum_distance_m", 0)),
     )
     plan = build_curve_plan(prepared.y, prepared.groups, splits, kind="regression")
-    from lithiumscope.core.scientific.nested_protocol import audit_nested_development, nested_summary
+    from lithiumscope.core.scientific.evaluation.nested_protocol import audit_nested_development, nested_summary
     nested = audit_nested_development(prepared.frame, prepared.groups, prepared.y, splits,
         inner_folds=int(cfg["validation"]["inner_folds"]),
         minimum_distance_m=float(cfg["validation"].get("minimum_distance_m", 0)),
@@ -61,8 +61,8 @@ def inspect_m1(root: Path) -> dict:
 def inspect_m2(root: Path) -> dict:
     import numpy as np
     import pandas as pd
-    from lithiumscope.core.scientific.learning_curves import build_curve_plan
-    from lithiumscope.core.scientific.spatial_audit import audit_spatial_folds
+    from lithiumscope.core.scientific.evaluation.learning_curves import build_curve_plan
+    from lithiumscope.core.scientific.evaluation.spatial_audit import audit_spatial_folds
     from lithiumscope.datasets.management.sources.local import local_training_source
     from lithiumscope.datasets.management.sources.model_2_paths import read_relocation, resolve_image_path
     from lithiumscope.model_2.data.feature_cache import validate_manifest
@@ -142,7 +142,7 @@ def inspect_m2(root: Path) -> dict:
                  "train_negative": int((1-f.y_train[keep[f.train_idx]]).sum()),
                  "test_positive": int(f.y_test.sum()), "test_negative": int((1-f.y_test).sum()),
                  "endpoint_ppm": f.label_threshold_ppm} for i, f in enumerate(folds, 1)]
-    from lithiumscope.core.scientific.nested_protocol import audit_nested_development, nested_summary
+    from lithiumscope.core.scientific.evaluation.nested_protocol import audit_nested_development, nested_summary
     opt = cfg["optimization"]
     final_endpoint = model.get("fixed_threshold_ppm")
     if final_endpoint is None:

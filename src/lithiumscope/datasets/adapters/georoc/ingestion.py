@@ -6,7 +6,7 @@ from typing import Callable, Iterable
 from collections import Counter
 from uuid import uuid4
 from time import monotonic
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.datasets.readers.georoc_raw_reader import detect_georoc_encoding
 from lithiumscope.datasets.readers.csv_reader import validate_csv_structure
 

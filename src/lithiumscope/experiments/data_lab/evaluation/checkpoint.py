@@ -6,8 +6,8 @@ import numpy as np
 import pandas as pd
 
 from lithiumscope.results.organization.run_paths import eda_run
-from lithiumscope.core.config import load_config
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.configuration.loading import load_config
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import DATA_DIR, RESULTS_DIR
 from lithiumscope.core.reproducibility import canonical_json_hash
 from lithiumscope.experiments.generalization.partitions import partitions

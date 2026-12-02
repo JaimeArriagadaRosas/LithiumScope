@@ -13,7 +13,7 @@ from sklearn.model_selection import GroupKFold
 
 from lithiumscope.datasets.adapters.georoc.ingestion import ingest_georoc_files
 from lithiumscope.runtime import dataset_provisioning as provisioner
-from lithiumscope.core.device import DeviceInfo
+from lithiumscope.resources.detection.device import DeviceInfo
 from lithiumscope.model_2.training.factory import create_model, get_algorithm
 
 

@@ -26,7 +26,7 @@ def test_configured_preboot_uses_combined_and_expanded_not_old_base(tmp_path, mo
 
 
 def test_diagnostic_acquisition_is_injected_and_rechecks_configured_source(tmp_path, monkeypatch):
-    from lithiumscope.core import config
+    from lithiumscope.core.configuration import loading as config
     source = tmp_path / "input.csv"
     def resolve(group):
         if not source.exists():

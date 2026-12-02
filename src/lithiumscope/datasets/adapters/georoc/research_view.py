@@ -2,7 +2,7 @@
 import csv
 import re
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.exceptions import InputValidationError
 from lithiumscope.datasets.readers.georoc_raw_reader import detect_georoc_encoding
 from lithiumscope.datasets.validation.tabular.schema import validate_headers

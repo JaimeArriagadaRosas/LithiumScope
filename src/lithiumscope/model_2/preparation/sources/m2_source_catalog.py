@@ -4,7 +4,7 @@ from pathlib import Path
 from lithiumscope.core.paths import PROJECT_ROOT, RESULTS_DIR
 from lithiumscope.results.eda_artifacts import verify_eda
 import json
-from lithiumscope.core.config import load_config
+from lithiumscope.core.configuration.loading import load_config
 
 # Sources beyond M1. Large/heterogeneous collections require explicit intake, not an automatic bulk download.
 CATALOG = (

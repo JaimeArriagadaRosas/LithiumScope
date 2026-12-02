@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 import zipfile
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.distribution.github_releases import ModelRelease, _github_config
 
 

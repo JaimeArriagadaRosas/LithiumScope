@@ -68,7 +68,7 @@ def test_comparison_rejects_incomplete_families():
 
 
 def test_comparison_retains_rejected_candidates_and_ridge_reference():
-    from lithiumscope.core.scientific.regression_metrics import regression_metrics
+    from lithiumscope.core.scientific.evaluation.regression_metrics import regression_metrics
     from lithiumscope.model_1.evaluation.baseline import evaluate_baselines
     from lithiumscope.model_1.evaluation.oof_evidence import regression_oof_table
     from lithiumscope.model_1.fine_tuning.contracts import FAMILIES

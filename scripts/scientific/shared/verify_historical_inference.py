@@ -9,12 +9,12 @@ import shutil
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.persistence.model_deserialization import load_model_artifact
 from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.model_1.prediction.predictor import predict_model_1_frame
 from lithiumscope.model_2.prediction.predictor import score_model_2_image
-from lithiumscope.core.scientific.decision import calculate_decision
+from lithiumscope.core.scientific.integration.decision import calculate_decision
 
 RUN="demonstration_20261113_212844_m0300"
 EXPECTED={

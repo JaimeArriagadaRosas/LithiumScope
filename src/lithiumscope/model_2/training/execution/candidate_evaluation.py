@@ -37,8 +37,8 @@ def evaluate_candidates(algorithms, context, device, data: ScientificData, manif
     from lithiumscope.model_2.evaluation.plots import save_probability_histogram
     from lithiumscope.model_2.evaluation.plots import save_roc_pr
     from lithiumscope.model_2.evaluation.maps import save_spatial_score_map
-    from lithiumscope.core.scientific.candidate_evidence import record_evidence, verify_candidate
-    from lithiumscope.core.scientific.classification_metrics import validate_binary_inputs, reliability_table
+    from lithiumscope.core.scientific.evaluation.candidate_evidence import record_evidence, verify_candidate
+    from lithiumscope.core.scientific.evaluation.classification_metrics import validate_binary_inputs, reliability_table
     from lithiumscope.model_2.evaluation.oof_evidence import build_oof_table
     from lithiumscope.resources.allocation.competition_workers import schedule_candidates, candidate_result, enabled
     from lithiumscope.resources.allocation.estimates import estimate_fit_demand

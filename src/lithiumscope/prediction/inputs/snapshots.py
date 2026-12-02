@@ -1,7 +1,7 @@
 """Copy prediction inputs and verify that the evidence did not change."""
 from pathlib import Path
 import shutil
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.logging.session import get_logger
 
 logger = get_logger("prediction.inputs")

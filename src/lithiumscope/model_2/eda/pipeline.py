@@ -6,15 +6,15 @@ import numpy as np
 import pandas as pd
 
 from lithiumscope.results.organization.run_paths import eda_runs
-from lithiumscope.core.config import load_config
+from lithiumscope.core.configuration.loading import load_config
 from lithiumscope.core.logging.session import get_logger
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import RESULTS_DIR
 from lithiumscope.results.organization.layout import model_result_root, source_reference
 from lithiumscope.model_2.preparation.training_data import load_model_2_training_frame
 from lithiumscope.model_2.eda.quality import patch_quality
-from lithiumscope.core.scientific.fold_profiles import fold_profiles
-from lithiumscope.core.scientific.spatial_audit import audit_spatial_folds
+from lithiumscope.core.scientific.evaluation.fold_profiles import fold_profiles
+from lithiumscope.core.scientific.evaluation.spatial_audit import audit_spatial_folds
 from lithiumscope.model_2.validation.spatial import make_scientific_folds
 from lithiumscope.model_2.preparation.features.v4_inputs import spectral_v4_enabled, load_spectral_v4_training_frame
 from lithiumscope.results.eda_artifacts import complete_run, fail_run, find_compatible, new_run, signature

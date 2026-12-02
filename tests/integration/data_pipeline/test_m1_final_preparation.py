@@ -135,7 +135,7 @@ def test_cold_m1_snapshot_calls_canonical_preparation_and_reuses_snapshot(tmp_pa
 
 def test_legacy_merge_uses_archived_observed_digest_without_certifying_lineage(tmp_path,monkeypatch):
     import json
-    from lithiumscope.core.hashing import file_sha256
+    from lithiumscope.core.reproducibility.hashing import file_sha256
     from lithiumscope.experiments.data_lab.preparation import historical_lineage as module
     root=tmp_path/"project"
     root.mkdir()
@@ -221,7 +221,7 @@ def test_inner_selection_rejects_outer_predictions_and_tail_regression():
 def test_evaluation_reuses_only_complete_matching_verified_outputs(tmp_path):
     from lithiumscope.experiments.data_lab.evaluation import reuse
     from lithiumscope.results.atomic_exports import write_json
-    from lithiumscope.core.hashing import file_sha256
+    from lithiumscope.core.reproducibility.hashing import file_sha256
     path=tmp_path/"evaluation_1"
     path.mkdir()
     for name in reuse.ARTIFACTS:

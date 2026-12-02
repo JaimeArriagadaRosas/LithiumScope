@@ -1,4 +1,4 @@
-"""Ensure canonical diagnostic moves preserve import identity and API."""
+"""Ensure canonical diagnostic modules preserve their API without retired aliases."""
 from importlib import import_module
 from importlib.util import find_spec
 
@@ -6,22 +6,17 @@ import pytest
 
 
 @pytest.mark.parametrize("old,new", [
-  [
-    "lithiumscope.core.hashing",
-    "lithiumscope.core.reproducibility.hashing"
-  ],
-  [
-    "lithiumscope.core.presentation.visualization",
-    "lithiumscope.core.visualization"
-  ],
+    ("core.hashing", "core.reproducibility.hashing"),
+    ("core.visualization", "core.presentation.visualization"),
 ])
-def test_relocated_module_identity(old,new):
-    assert import_module(old) is import_module(new)
+def test_relocated_module_ownership(old, new):
+    assert find_spec("lithiumscope." + old) is None
+    assert import_module("lithiumscope." + new) is not None
 
 
 def test_reproducibility_package_api():
     from lithiumscope.core.reproducibility import canonical_json_hash, runtime_fingerprint, set_global_seed
-    from lithiumscope.core import hashing
+    from lithiumscope.core.reproducibility import hashing
     assert canonical_json_hash({"b":2,"a":1})==canonical_json_hash({"a":1,"b":2})
     assert callable(runtime_fingerprint) and callable(set_global_seed)
     assert callable(hashing.file_sha256)

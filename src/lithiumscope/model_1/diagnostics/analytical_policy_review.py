@@ -10,7 +10,7 @@ from uuid import uuid4
 import pandas as pd
 
 from lithiumscope.datasets.management.candidate_paths import candidate_root
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import PROJECT_ROOT, RESULTS_DIR
 from lithiumscope.datasets.management.snapshots import materialize_snapshot, verify_snapshot
 from lithiumscope.datasets.validation.chemistry.primary_overlay import overlay_reviewed_assays, QC_POLICY

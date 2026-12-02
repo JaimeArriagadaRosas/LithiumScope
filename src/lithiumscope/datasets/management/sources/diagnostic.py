@@ -13,7 +13,7 @@ def prepare_diagnostic_source(model_group, *, acquire=False, acquire_source=None
         if not acquire:
             logger.info("Diagnostic acquisition not authorized model=%s", model_group)
             raise
-    from lithiumscope.core.config import load_config
+    from lithiumscope.core.configuration.loading import load_config
     config = load_config(model_group)
     if model_group == "model_1":
         georoc = config["data_sources"].get("georoc", {})

@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.reproducibility import canonical_json_hash
 from lithiumscope.experiments.model_1.studies.refinement import paired_contract as contract
 from lithiumscope.experiments.model_1.studies.refinement import paired_execution as execution

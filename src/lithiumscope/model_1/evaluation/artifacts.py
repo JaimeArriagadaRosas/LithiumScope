@@ -5,7 +5,7 @@ import json
 
 import numpy as np
 import pandas as pd
-from lithiumscope.core.scientific.candidate_evidence import eligible_rows
+from lithiumscope.core.scientific.evaluation.candidate_evidence import eligible_rows
 
 from lithiumscope.model_1.evaluation.plots import (
     save_correlation_heatmap,

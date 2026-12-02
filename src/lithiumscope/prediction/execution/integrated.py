@@ -5,7 +5,7 @@ from dataclasses import replace
 import shutil
 import pandas as pd
 
-from lithiumscope.core.config import load_config
+from lithiumscope.core.configuration.loading import load_config
 from lithiumscope.core.logging.session import get_logger, run_log
 from lithiumscope.model_1.prediction.predictor import predict_model_1_frame
 from lithiumscope.prediction.inputs.case_identity import ensure_case_ids

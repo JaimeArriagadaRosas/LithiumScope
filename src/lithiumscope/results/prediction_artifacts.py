@@ -1,6 +1,6 @@
 """Session-relative, integrity-checked prediction artifacts."""
 from pathlib import Path
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 
 
 def session_relative_path(root: Path, path: Path) -> str:

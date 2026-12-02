@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 from hashlib import sha256
+import json
 from pathlib import Path
-from typing import Iterable
+from typing import Any, Iterable
 
 
 def file_sha256(path: Path, chunk_size: int = 1024 * 1024) -> str:
@@ -31,3 +32,10 @@ def file_set_sha256(paths: Iterable[Path]) -> str:
         else:
             digest.update(b"MISSING")
     return digest.hexdigest()
+
+
+def canonical_json_hash(payload: dict[str, Any]) -> str:
+    from hashlib import sha256
+
+    raw = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str)
+    return sha256(raw.encode("utf-8")).hexdigest()

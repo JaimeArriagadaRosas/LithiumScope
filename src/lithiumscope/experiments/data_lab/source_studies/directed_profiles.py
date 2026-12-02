@@ -7,10 +7,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.reproducibility import canonical_json_hash
-from lithiumscope.core.scientific import eda_statistics
-from lithiumscope.core.scientific.eda_statistics import feature_profiles
+from lithiumscope.core.scientific.data import eda_statistics
+from lithiumscope.core.scientific.data.eda_statistics import feature_profiles
 from lithiumscope.results.eda_artifacts import complete_run, fail_run, find_compatible, new_run
 from lithiumscope.results.atomic_exports import write_table, write_legacy_evidence_json
 from . import chen, meixner, whole_rock, directed_intake

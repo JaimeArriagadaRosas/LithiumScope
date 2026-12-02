@@ -70,7 +70,7 @@ def optimize_with_optuna(
         else optuna.pruners.NopPruner()
     )
 
-    from lithiumscope.core.scientific.optuna_contract import (
+    from lithiumscope.core.scientific.optimization.optuna_contract import (
         study_contract, run_bounded_study, record_fold, validate_splits,
     )
     splits = validate_splits(cv.split(x, y, groups) if hasattr(cv, "split") else cv, x, y, groups)
@@ -134,7 +134,7 @@ def optimize_with_optuna(
     batch_runner=None
     if execution.mode=="trial_batch":
         from functools import partial
-        from lithiumscope.core.scientific.optuna_batch import run_batched_trials
+        from lithiumscope.core.scientific.optimization.optuna_batch import run_batched_trials
         batch_runner=partial(run_batched_trials,parameter_space=parameter_space,score_trial=score_trial,
                              execution=execution,expected_folds=len(splits))
     report = run_bounded_study(study, objective, contract, storage_path=storage_path,

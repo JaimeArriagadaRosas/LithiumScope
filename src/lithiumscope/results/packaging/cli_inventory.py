@@ -6,7 +6,7 @@ from importlib.util import resolve_name
 from pathlib import Path, PurePosixPath
 import re
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.results.packaging.inventory import reparse
 
 _PREFIX = "lithiumscope.cli"

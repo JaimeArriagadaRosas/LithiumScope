@@ -51,4 +51,4 @@ def interval_text(low, high, digits: int = 3) -> str:
 
 
 # Legacy public names; the renderer never invokes these compatibility exports.
-from lithiumscope.core.scientific.report_values import nonnegative_interval, operating_classification
+from lithiumscope.core.scientific.integration.report_values import nonnegative_interval, operating_classification

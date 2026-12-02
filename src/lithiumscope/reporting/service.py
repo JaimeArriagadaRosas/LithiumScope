@@ -39,10 +39,10 @@ def write_pdf_report(
     runtime: dict | None = None,
     decision_previews: dict[str, Path] | None = None,
 ) -> Path:
-    from lithiumscope.core.scientific.decision import calculate_decision
-    from lithiumscope.core.scientific.report_context import report_statistics
+    from lithiumscope.core.scientific.integration.decision import calculate_decision
+    from lithiumscope.core.scientific.integration.report_context import report_statistics
 
-    from lithiumscope.core.scientific.report_context import prepare_cases, prepare_selection_evidence
+    from lithiumscope.core.scientific.integration.report_context import prepare_cases, prepare_selection_evidence
     model_1_predictions, model_2_predictions, paired = prepare_cases(
         model_1_predictions, model_2_predictions, paired, model_2_classification_threshold)
     runtime = dict(runtime or {})

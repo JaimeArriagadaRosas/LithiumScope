@@ -5,7 +5,7 @@ import json
 import re
 from pathlib import Path
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.results.packaging.cache_policy import safe_path
 
 RUN = re.compile(r"training_[A-Za-z0-9_]+$")

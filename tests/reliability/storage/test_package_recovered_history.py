@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from scripts.maintenance.recovery import package_recovered_history as script
 
 

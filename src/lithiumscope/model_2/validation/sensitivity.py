@@ -6,7 +6,7 @@ import pandas as pd
 from sklearn.model_selection import GroupKFold
 from sklearn.neighbors import BallTree
 
-from lithiumscope.core.scientific.spatial_audit import EARTH_RADIUS_M, geographic_coordinates
+from lithiumscope.core.scientific.evaluation.spatial_audit import EARTH_RADIUS_M, geographic_coordinates
 
 # Historical grid reference, finer/coarser alternatives, and conservative
 # patch separation (640 m square diagonal < 1 km). No TEST-driven choice.

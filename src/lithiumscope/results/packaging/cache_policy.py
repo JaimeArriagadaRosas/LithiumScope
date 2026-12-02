@@ -6,7 +6,7 @@ from pathlib import Path, PurePosixPath
 import re
 import stat
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.results.packaging.inventory import reparse
 
 _BYTECODE = re.compile(r".+\.(?:cpython|pypy)-\d+(?:[-.][A-Za-z0-9_.-]+)?\.pyc$")

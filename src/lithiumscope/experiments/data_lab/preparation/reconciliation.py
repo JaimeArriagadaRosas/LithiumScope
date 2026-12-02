@@ -7,7 +7,7 @@ import pandas as pd
 from ..screening.candidates import sample, num, CHEM, group
 from ..source_studies.historical_evidence import HISTORICAL, verify_manifest
 from ..source_studies.georoc.candidate_eda import overlap_flags
-from lithiumscope.core.scientific.chemical_support import chemical_support
+from lithiumscope.core.scientific.data.chemical_support import chemical_support
 from .evidence import BASE_SHA, read
 from lithiumscope.experiments.model_1.data_expansion.sensitivity_data import tokens, historical_tokens
 

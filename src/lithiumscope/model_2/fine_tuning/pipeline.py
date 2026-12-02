@@ -1,5 +1,5 @@
 """Direct M2 fine-tuning entry point. No data preparation, acquisition or full competition."""
-from lithiumscope.core.config import load_config
+from lithiumscope.core.configuration.loading import load_config
 from lithiumscope.core.paths import PROJECT_ROOT
 from .policy import validate_policy
 

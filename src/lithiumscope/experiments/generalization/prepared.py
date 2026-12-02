@@ -8,11 +8,11 @@ from uuid import uuid4
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.config import load_config
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.configuration.loading import load_config
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import DATA_DIR
 from lithiumscope.core.reproducibility import canonical_json_hash
-from lithiumscope.core.run_resume import build_training_signature
+from lithiumscope.core.execution.resume import build_training_signature
 
 
 def identity(group, source, cfg):
@@ -161,7 +161,7 @@ def prepare_version(group, source, *, run_eda=True, root=None):
     if group == "model_1":
         from lithiumscope.model_1.preparation.training_data import prepare_training_data
         from lithiumscope.model_1.eda.pipeline import run_eda as eda
-        from lithiumscope.core.scientific.eda_statistics import source_series
+        from lithiumscope.core.scientific.data.eda_statistics import source_series
         prepared = prepare_training_data(source)
         x, y, groups = prepared.x, prepared.y, prepared.groups
         sources = source_series(prepared.frame)
@@ -174,7 +174,7 @@ def prepare_version(group, source, *, run_eda=True, root=None):
         from lithiumscope.model_2.preparation.training_data import load_model_2_training_frame
         from lithiumscope.model_2.eda.pipeline import run_eda as eda
         from lithiumscope.model_2.eda.quality import patch_quality
-        from lithiumscope.core.scientific.eda_statistics import source_series
+        from lithiumscope.core.scientific.data.eda_statistics import source_series
         frame = (load_spectral_v4_training_frame(source, cfg) if spectral_v4_enabled(cfg)
                  else load_model_2_training_frame(source)).reset_index(drop=True)
         manifest = pd.read_csv(source)

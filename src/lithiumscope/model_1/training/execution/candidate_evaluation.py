@@ -8,7 +8,7 @@ def evaluate_candidates(config, context, device, experiments, failed, prepared, 
     from lithiumscope.model_1.training.execution.cv_runner import run_nested_cv
     from lithiumscope.core.logging.session import get_logger
     logger = get_logger("model_1.competition")
-    from lithiumscope.core.scientific.candidate_evidence import record_evidence, verify_candidate
+    from lithiumscope.core.scientific.evaluation.candidate_evidence import record_evidence, verify_candidate
     from lithiumscope.model_1.evaluation.artifacts import save_algorithm_tables, save_algorithm_figures
     from lithiumscope.resources.allocation.competition_workers import schedule_candidates, candidate_result
     from lithiumscope.resources.allocation.estimates import estimate_fit_demand

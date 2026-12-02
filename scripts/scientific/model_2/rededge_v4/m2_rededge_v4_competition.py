@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-from lithiumscope.core.checkpoints import read_checkpoint_evidence
+from lithiumscope.core.execution.checkpoints import read_checkpoint_evidence
 import json
 from pathlib import Path
 
@@ -21,8 +21,8 @@ from sklearn.metrics import (
     roc_auc_score,
 )
 
-from lithiumscope.core.device import detect_device
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.resources.detection.device import detect_device
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.model_2.methodology.spectral.rededge_training import fit_frozen_model
 from lithiumscope.model_2.validation.quality import training_quality_mask
@@ -74,7 +74,7 @@ def _splits(cohort, manifest):
             n_splits=5,
         )
     else:
-        from lithiumscope.core.config import load_config
+        from lithiumscope.core.configuration.loading import load_config
 
         cfg = load_config("model_2")
         frozen_path = PROJECT_ROOT / str(cfg["validation"]["anchor_legacy"]["folds_file"])

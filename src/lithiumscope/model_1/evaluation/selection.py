@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
-from lithiumscope.core.scientific.candidate_evidence import eligible_rows
+from lithiumscope.core.scientific.evaluation.candidate_evidence import eligible_rows
 
 POLICY="mean_outer_rmse_strictly_better_than_both_train_references_v1"
 

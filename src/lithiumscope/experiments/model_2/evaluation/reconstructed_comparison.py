@@ -4,7 +4,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.experiments.integrated.compare_vnext_trained_runs import (
     classification_metrics, group_bootstrap_gain,
 )

@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import re
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.datasets.management.sources.research import ResearchPartition
 
 

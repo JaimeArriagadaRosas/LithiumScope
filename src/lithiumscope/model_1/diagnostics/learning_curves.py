@@ -1,7 +1,7 @@
 """Model-specific learning curve inputs using canonical development partitions."""
 from __future__ import annotations
 
-from lithiumscope.core.config import load_config
+from lithiumscope.core.configuration.loading import load_config
 from lithiumscope.datasets.management.sources.local import local_training_source
 
 

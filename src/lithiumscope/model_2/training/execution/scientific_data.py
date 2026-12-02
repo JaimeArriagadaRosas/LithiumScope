@@ -9,7 +9,7 @@ def prepare_scientific_data(
     cfg, context, fixed_threshold, lithium_column, manifest_path, q, requested_folds, seed, spatial_group_column, *, prepared=None
 ):
     from lithiumscope.core.paths import PROJECT_ROOT
-    from lithiumscope.core.hashing import file_sha256
+    from lithiumscope.core.reproducibility.hashing import file_sha256
     import json
     from lithiumscope.model_2.preparation.training_data import load_model_2_training_frame
     from lithiumscope.model_2.validation.spatial import make_anchored_scientific_folds
@@ -149,7 +149,7 @@ def prepare_scientific_data(
         for f,r in zip(scientific_folds,expected,strict=True):
             if f.train_idx.tolist()!=r["train_indices"] or f.test_idx.tolist()!=r["test_indices"] or f.label_threshold_ppm!=r["label_threshold_ppm"]:
                 raise ValueError("Prepared and training spatial partitions differ")
-    from lithiumscope.core.scientific.spatial_audit import audit_spatial_folds
+    from lithiumscope.core.scientific.evaluation.spatial_audit import audit_spatial_folds
     spatial_source = pd.read_csv(manifest_path)
     distance, nearest = audit_spatial_folds(spatial_source, groups,
         [(f.train_idx, f.test_idx) for f in scientific_folds], eligible=quality_mask,
@@ -159,7 +159,7 @@ def prepare_scientific_data(
     nearest.to_csv(context.manifests / "outer_spatial_nearest.csv", index=False)
     if not distance["distance_policy_pass"].all():
         raise ValueError("Configured minimum TRAIN/TEST physical distance not met.")
-    from lithiumscope.core.scientific.nested_protocol import audit_nested_development, nested_summary
+    from lithiumscope.core.scientific.evaluation.nested_protocol import audit_nested_development, nested_summary
     optimization = cfg.get("optimization", {})
     # Legacy SVM still calibrates using spatial folds; all families do so with spatial_sigmoid.
     calibration = optimization.get("calibration_policy") == "spatial_sigmoid" or any(

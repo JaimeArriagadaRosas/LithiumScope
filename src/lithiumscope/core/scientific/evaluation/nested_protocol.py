@@ -9,8 +9,8 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import GroupKFold
 
-from lithiumscope.core.scientific.spatial_audit import audit_spatial_folds
-from lithiumscope.core.scientific_checks import assert_partition_coverage, assert_group_isolation
+from lithiumscope.core.scientific.evaluation.spatial_audit import audit_spatial_folds
+from lithiumscope.core.scientific.evaluation.scientific_checks import assert_partition_coverage, assert_group_isolation
 
 
 def _audit_parent(frame, groups, target, parent, *, outer_fold, phase, folds,

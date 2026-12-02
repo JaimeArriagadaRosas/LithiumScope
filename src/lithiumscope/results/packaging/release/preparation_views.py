@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.results.organization.eda_tables import _read_source, _write_book, restore_csv
 from lithiumscope.results.packaging.cache_policy import safe_path
 

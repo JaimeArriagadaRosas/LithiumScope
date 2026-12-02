@@ -9,7 +9,7 @@ from lithiumscope.persistence.model_deserialization import load_model_artifact
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.evaluation.holdout.registry import (
     artifact, verified_registration, verify_artifact, write_sealed,
 )
@@ -17,7 +17,7 @@ from lithiumscope.evaluation.holdout.registry import (
 
 def _predict_m1(sites,bundle):
     from lithiumscope.model_1.prediction.predictor import predict_model_1_frame
-    from lithiumscope.core.scientific_checks import assert_no_target_leakage
+    from lithiumscope.core.scientific.evaluation.scientific_checks import assert_no_target_leakage
     names=list(bundle["schema"].numeric)+list(bundle["schema"].categorical)
     assert_no_target_leakage("Li_icpms",names)
     output,_=predict_model_1_frame(sites,bundle=bundle)

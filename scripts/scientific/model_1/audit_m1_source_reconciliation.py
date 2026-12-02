@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.model_1.pipeline import prepare_training_data
 from lithiumscope.model_1.preparation.source_reconciliation import (
     reconcile_georoc, reported_rock_label, oxide_balance,

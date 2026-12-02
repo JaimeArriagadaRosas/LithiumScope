@@ -3,7 +3,7 @@ from pathlib import Path
 import json
 
 from lithiumscope.results.organization.run_paths import eda_run
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.results.eda_artifacts import verify_eda
 from ..source_studies import historical_evidence, source_catalog
 

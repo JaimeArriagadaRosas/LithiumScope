@@ -3,7 +3,7 @@ from pathlib import Path
 import shutil
 
 from lithiumscope.results.organization.run_paths import eda_run
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.logging.session import get_logger
 
 logger = get_logger("reporting.figures.eda")

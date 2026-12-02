@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 from lithiumscope.results.organization.run_paths import expansion_run
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import DATA_DIR, RESULTS_DIR
 from lithiumscope.datasets.management.sources.local import local_training_source
 from lithiumscope.datasets.readers.georoc_raw_reader import detect_georoc_encoding

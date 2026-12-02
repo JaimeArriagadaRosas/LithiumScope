@@ -3,7 +3,7 @@ from pathlib import Path
 import json
 import pandas as pd
 from lithiumscope.core.paths import RESULTS_DIR
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.results.organization.relocations import canonical_reference
 from lithiumscope.results.atomic_exports import write_table,write_legacy_evidence_json,write_text
 

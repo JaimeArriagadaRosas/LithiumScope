@@ -9,7 +9,7 @@ import warnings
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.reproducibility import canonical_json_hash
 from lithiumscope.model_2.preparation.patch_contract import make_patch_contract, load_verified_patch
 from lithiumscope.model_2.methodology.spectral.radiometric_features import apply_radiometry, extract_valid_spectral_features

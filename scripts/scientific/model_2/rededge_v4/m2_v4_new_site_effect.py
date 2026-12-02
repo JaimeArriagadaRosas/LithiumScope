@@ -7,7 +7,7 @@ provisional GEOROC patches. No release promotion and no copied test data.
 from __future__ import annotations
 
 import argparse
-from lithiumscope.core.checkpoints import read_checkpoint_evidence
+from lithiumscope.core.execution.checkpoints import read_checkpoint_evidence
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -16,8 +16,8 @@ import numpy as np
 import pandas as pd
 from sklearn.neighbors import BallTree
 
-from lithiumscope.core.device import detect_device
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.resources.detection.device import detect_device
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.tools.acquisition.sentinel2.rededge import cached_rededge_sample
 from lithiumscope.model_2.methodology.spectral.rededge_training import (

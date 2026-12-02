@@ -15,7 +15,7 @@ def test_canonical_acquisition_module_import(name):
 
 
 def test_checksum_reuses_shared_streaming_implementation(tmp_path):
-    from lithiumscope.core.hashing import file_sha256
+    from lithiumscope.core.reproducibility.hashing import file_sha256
     path = tmp_path / "test.csv"
     path.write_bytes(b"Li_icpms\n12\n")
     assert file_sha256(path, chunk_size=1) == file_sha256(path)

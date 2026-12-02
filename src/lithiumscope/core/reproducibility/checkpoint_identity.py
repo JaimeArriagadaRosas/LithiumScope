@@ -9,7 +9,8 @@ import sys
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.reproducibility import canonical_json_hash, _package_versions
+from lithiumscope.core.reproducibility import canonical_json_hash
+from lithiumscope.core.reproducibility.fingerprint import _package_versions
 
 
 def _data_identity(values):
@@ -42,7 +43,7 @@ def evaluation_identity(root, *, x, y, groups, splits, policy, extra=None, model
             raise ValueError("Training run lacks an evaluation signature")
     code_signature=None
     if run_signature is None and model_group is not None:
-        from lithiumscope.core.run_resume import _scientific_code_fingerprint
+        from lithiumscope.core.execution.resume import _scientific_code_fingerprint
         code_signature=_scientific_code_fingerprint(model_group)
     return canonical_json_hash({"version": 1, "run_signature": run_signature,
         "standalone_code_signature": code_signature,

@@ -10,8 +10,8 @@ from lithiumscope.datasets.adapters.georoc.research_view import normalize_resear
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.config import load_config
-from lithiumscope.core.scientific.eda_statistics import missingness_table, feature_profiles, cohort_summary
+from lithiumscope.core.configuration.loading import load_config
+from lithiumscope.core.scientific.data.eda_statistics import missingness_table, feature_profiles, cohort_summary
 from lithiumscope.core.logging.session import get_logger
 from lithiumscope.datasets.management.snapshots import dataset_implementation_revision
 from lithiumscope.core.reproducibility.hashing import file_sha256
@@ -73,7 +73,7 @@ def profile(spec, paths, receipt, base_path, *, output_root=None, availability_c
         raise ValueError("Candidate source files must have unique names")
     base_digest=file_sha256(base_path) if base_path is not None else None
     from lithiumscope.datasets.adapters.georoc import schema as georoc_ingestion_schema, transformation as georoc_ingestion_transform, ingestion as georoc_ingestion
-    from lithiumscope.core.scientific import eda_statistics
+    from lithiumscope.core.scientific.data import eda_statistics
     from lithiumscope.datasets.readers import georoc_raw_reader
     from lithiumscope.datasets.adapters.georoc import research_view
     from importlib.metadata import version

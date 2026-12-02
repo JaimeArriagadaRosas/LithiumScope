@@ -8,7 +8,7 @@ import pytest
 from sklearn.model_selection import GroupKFold
 from sklearn.tree import DecisionTreeClassifier
 
-from lithiumscope.core.config import load_config
+from lithiumscope.core.configuration.loading import load_config
 from lithiumscope.model_2.fine_tuning.policy import validate_policy,effective_optimization,search_space
 from lithiumscope.model_2.fine_tuning.objective import fold_utilities
 from lithiumscope.model_2.fine_tuning.calibration import select_mode,choose_calibration

@@ -9,7 +9,7 @@ from threading import RLock
 
 from lithiumscope.resources.allocation.runtime import bounded_workers, bounded_cache_mb, native_thread_limits
 
-from lithiumscope.core.config import load_config
+from lithiumscope.core.configuration.loading import load_config
 from lithiumscope.resources.allocation.policy import ResourcePolicy, Workload, plan_workload
 from lithiumscope.resources.detection.host import detect_host
 from lithiumscope.resources.monitoring.monitor import monitor_operation

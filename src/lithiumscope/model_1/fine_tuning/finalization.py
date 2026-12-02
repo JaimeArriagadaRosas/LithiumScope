@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.reproducibility import canonical_json_hash
 from lithiumscope.model_1.fine_tuning.reference import Reader
 from lithiumscope.model_1.fine_tuning.evidence import OUTPUTS as SPATIAL_OUTPUTS

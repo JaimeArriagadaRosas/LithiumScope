@@ -8,10 +8,12 @@ import sys
 def test_warning_capture_deduplicates_repeated_warning(tmp_path: Path):
     env = os.environ.copy()
     env["LITHIUMSCOPE_LOG_DIR"] = str(tmp_path)
+    root = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
+    env["PYTHONPATH"] = str(root / "src")
     code = """
 import json
 import warnings
-from lithiumscope.core.logger import configure_logging, finalize_logging, install_warning_capture, warning_summary
+from lithiumscope.core.logging.session import configure_logging, finalize_logging, install_warning_capture, warning_summary
 configure_logging()
 install_warning_capture()
 warnings.simplefilter("always")

@@ -7,11 +7,11 @@ import json
 from pathlib import Path
 import sys
 
-from lithiumscope.core.config import load_config
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.configuration.loading import load_config
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.reproducibility import canonical_json_hash
-from lithiumscope.core.run_resume import _scientific_code_fingerprint
-from lithiumscope.core.scientific.checkpoint_identity import _data_identity
+from lithiumscope.core.execution.resume import _scientific_code_fingerprint
+from lithiumscope.core.reproducibility.checkpoint_identity import _data_identity
 from lithiumscope.datasets.management.snapshots import verify_snapshot
 from lithiumscope.datasets.management.sources.local import local_training_source
 from lithiumscope.model_1.diagnostics.data_lifecycle import prepared_reference

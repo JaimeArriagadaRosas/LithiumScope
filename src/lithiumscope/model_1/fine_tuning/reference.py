@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.results.organization.relocations import canonical_reference
 from lithiumscope.model_1.validation.reference_checkpoint import (
     RUN, MANIFEST_SHA, SOURCE_SHA, FOLD_SHA, REFERENCES, OUTPUTS,

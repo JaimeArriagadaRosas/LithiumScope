@@ -5,7 +5,7 @@ from pathlib import Path
 import pandas as pd
 
 from lithiumscope.core.exceptions import InputValidationError
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.datasets.validation.tabular.schema import validate_headers as _validate_headers
 
 CSV_ENCODINGS = ("utf-8-sig", "cp1252", "latin-1")

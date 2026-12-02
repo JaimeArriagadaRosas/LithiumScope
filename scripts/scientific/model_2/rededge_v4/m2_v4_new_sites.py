@@ -15,8 +15,8 @@ from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.config import load_config
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.configuration.loading import load_config
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.tools.acquisition.sentinel2.configuration import sentinel_config as _sentinel_config
 from lithiumscope.tools.acquisition.sentinel2.provider import (

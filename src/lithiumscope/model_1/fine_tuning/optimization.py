@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-from lithiumscope.core.scientific.optuna_contract import (
+from lithiumscope.core.scientific.optimization.optuna_contract import (
     record_fold, run_bounded_study, study_contract, validate_splits, summarize_study,
 )
 from lithiumscope.core.logging.context import scientific_log_context
@@ -99,7 +99,7 @@ def exclusive_study(path):
 
 def reconcile_abandoned_trials(study, contract, *, abandoned):
     """Consume interrupted trials as failed attempts, not replacement budget."""
-    from lithiumscope.core.scientific.optuna_contract import bind_study
+    from lithiumscope.core.scientific.optimization.optuna_contract import bind_study
     from optuna.trial import TrialState
 
     bind_study(study, contract)

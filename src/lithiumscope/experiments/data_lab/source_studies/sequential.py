@@ -5,7 +5,7 @@ from time import monotonic
 
 import pandas as pd
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.logging.session import get_logger
 from lithiumscope.core.paths import DATA_DIR, RESULTS_DIR
 from lithiumscope.datasets.management.sources.research import M1_RESEARCH_SOURCES

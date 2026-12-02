@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 
 from lithiumscope.core.logging.session import get_logger
-from lithiumscope.core.scientific_checks import ScientificValidationError, assert_group_isolation, assert_no_target_leakage
+from lithiumscope.core.scientific.evaluation.scientific_checks import ScientificValidationError, assert_group_isolation, assert_no_target_leakage
 from lithiumscope.model_1.validation.spatial import materialize_regression_splits
 from lithiumscope.model_1.validation.preflight_evidence import feature_manifest, source_counts, write_preflight_evidence
 
@@ -168,7 +168,7 @@ def run_model_1_preflight(
                     prepared.groups,
                 )
     if outer_splits is not None and strategy == "group_kfold_spatial":
-        from lithiumscope.core.scientific.spatial_audit import audit_spatial_folds
+        from lithiumscope.core.scientific.evaluation.spatial_audit import audit_spatial_folds
         distance, nearest = audit_spatial_folds(prepared.frame, prepared.groups, outer_splits,
             minimum_distance_m=float(validation.get("minimum_distance_m", 0)))
         distance.to_csv(run_context.tables / "outer_spatial_summary.csv", index=False)
@@ -179,7 +179,7 @@ def run_model_1_preflight(
             warnings.append("Some outer TEST rows have TRAIN observations within 100 m; group isolation is not site independence.")
     nested = {"state": "not_requested", "partitions": 0}
     if outer_splits is not None and strategy == "group_kfold_spatial" and config.get("optimization", {}).get("enabled", False):
-        from lithiumscope.core.scientific.nested_protocol import audit_nested_development, nested_summary
+        from lithiumscope.core.scientific.evaluation.nested_protocol import audit_nested_development, nested_summary
         internal = audit_nested_development(prepared.frame, prepared.groups, prepared.y, outer_splits,
             inner_folds=int(validation["inner_folds"]),
             minimum_distance_m=float(validation.get("minimum_distance_m", 0)))

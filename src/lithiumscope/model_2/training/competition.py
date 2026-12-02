@@ -1,18 +1,18 @@
 from __future__ import annotations
 
-from lithiumscope.core.scientific.candidate_evidence import eligible_rows
+from lithiumscope.core.scientific.evaluation.candidate_evidence import eligible_rows
 
 from pathlib import Path
 import json
 
 import pandas as pd
 
-from lithiumscope.core.config import load_config
+from lithiumscope.core.configuration.loading import load_config
 from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.resources.detection.device import DeviceInfo
 from lithiumscope.core.logging.session import get_logger
 from lithiumscope.core.reproducibility import set_global_seed
-from lithiumscope.core.run_context import RunContext
+from lithiumscope.core.execution.context import RunContext
 from lithiumscope.core.states import RunState
 from lithiumscope.model_2.evaluation.plots import save_competition_chart
 from lithiumscope.model_2.training.postprocess import finalize_reports
@@ -101,12 +101,12 @@ def run_model_2_competition(
     if targeted:
         if closure is None:
             raise ValueError("Targeted M2 training requires prepared data and reviewed closure")
-        from lithiumscope.core.run_resume import build_training_signature
+        from lithiumscope.core.execution.resume import build_training_signature
         signature=build_training_signature("model_2",prepared/"training_v4_170.csv",("app","model_2"))
     else:
         signature=build_scientific_training_signature(original_manifest,cfg)
     if prepared is not None:
-        from lithiumscope.core.hashing import file_sha256
+        from lithiumscope.core.reproducibility.hashing import file_sha256
         from lithiumscope.core.reproducibility import canonical_json_hash
         signature=canonical_json_hash({"original":signature,"prepared":file_sha256(prepared/"manifest.json"),
                                         **({"closure":closure} if targeted else {}),

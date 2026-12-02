@@ -4,15 +4,15 @@ from __future__ import annotations
 from pathlib import Path
 
 from lithiumscope.results.organization.run_paths import eda_runs
-from lithiumscope.core.config import load_config
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.configuration.loading import load_config
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.logging.session import get_logger
 from lithiumscope.core.paths import RESULTS_DIR
 from lithiumscope.results.organization.layout import model_result_root, source_reference
 from lithiumscope.model_1.preparation.training_data import prepare_training_data
 from lithiumscope.model_1.validation.spatial import materialize_regression_splits
-from lithiumscope.core.scientific.fold_profiles import fold_profiles
-from lithiumscope.core.scientific.spatial_audit import audit_spatial_folds
+from lithiumscope.core.scientific.evaluation.fold_profiles import fold_profiles
+from lithiumscope.core.scientific.evaluation.spatial_audit import audit_spatial_folds
 from lithiumscope.results.eda_artifacts import (
     complete_run, fail_run, find_compatible, new_run, signature,
 )

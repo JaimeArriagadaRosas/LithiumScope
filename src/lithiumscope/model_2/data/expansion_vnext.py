@@ -26,7 +26,7 @@ from lithiumscope.model_2.data.expansion_candidates import (
 from lithiumscope.tools.acquisition.sentinel2.configuration import sentinel_config as _sentinel_config
 from lithiumscope.core.reproducibility.hashing import file_sha256
 import json
-from lithiumscope.core.config import load_config
+from lithiumscope.core.configuration.loading import load_config
 import numpy as np
 import pandas as pd
 from dataclasses import replace

@@ -10,9 +10,9 @@ import pandas as pd
 
 from lithiumscope.core.execution.checkpoints import FoldCheckpointStore
 from lithiumscope.core.logging.context import scientific_log_context
-from lithiumscope.core.scientific.checkpoint_identity import evaluation_identity
-from lithiumscope.core.scientific.regression_metrics import regression_metrics
-from lithiumscope.core.scientific.candidate_evidence import verify_candidate
+from lithiumscope.core.reproducibility.checkpoint_identity import evaluation_identity
+from lithiumscope.core.scientific.evaluation.regression_metrics import regression_metrics
+from lithiumscope.core.scientific.evaluation.candidate_evidence import verify_candidate
 from lithiumscope.model_1.fine_tuning.contracts import FAMILIES, POLICY
 from lithiumscope.model_1.fine_tuning.optimization import exclusive_study, optimize_outer_train
 from lithiumscope.model_1.fine_tuning.spatial_protocol import outer_train_views

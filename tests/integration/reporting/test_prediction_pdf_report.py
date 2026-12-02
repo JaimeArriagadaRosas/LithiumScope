@@ -19,7 +19,7 @@ from lithiumscope.reporting.rendering.formatting import (
     nonnegative_interval,
     operating_classification,
 )
-from lithiumscope.core.scientific.report_context import (
+from lithiumscope.core.scientific.integration.report_context import (
     _out_of_domain_count,
 )
 from lithiumscope.reporting.sections.spatial import (

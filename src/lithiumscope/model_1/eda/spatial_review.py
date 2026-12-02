@@ -5,10 +5,10 @@ import numpy as np
 import pandas as pd
 from sklearn.neighbors import BallTree
 
-from lithiumscope.core.pipeline_audit import stable_source_row_id
-from lithiumscope.core.scientific.eda_statistics import source_series
-from lithiumscope.core.scientific.spatial_audit import EARTH_RADIUS_M, geographic_coordinates, nearest_distance
-from lithiumscope.core.scientific.chemical_support import chemical_support
+from lithiumscope.core.scientific.data.pipeline_audit import stable_source_row_id
+from lithiumscope.core.scientific.data.eda_statistics import source_series
+from lithiumscope.core.scientific.evaluation.spatial_audit import EARTH_RADIUS_M, geographic_coordinates, nearest_distance
+from lithiumscope.core.scientific.data.chemical_support import chemical_support
 from lithiumscope.model_1.training.preprocessing.tabular import OXIDES, TRACE_ELEMENTS
 
 UNKNOWN = {"", "unknown", "nan", "none", "<na>", "not reported", "n/a"}

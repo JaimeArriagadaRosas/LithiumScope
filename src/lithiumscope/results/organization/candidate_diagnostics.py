@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 
 from openpyxl import Workbook, load_workbook
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.results.atomic_exports import write_json
 from lithiumscope.results.excel_exporter import _style_sheet, EXCEL_ROWS, EXCEL_COLUMNS
 from lithiumscope.results.organization.eda_tables import _read_source, _typed, _encode

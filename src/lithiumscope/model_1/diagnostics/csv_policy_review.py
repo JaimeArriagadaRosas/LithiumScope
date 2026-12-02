@@ -11,7 +11,7 @@ import warnings
 import pandas as pd
 
 from lithiumscope.datasets.management.candidate_paths import candidate_root
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import PROJECT_ROOT, RESULTS_DIR
 from lithiumscope.datasets.management.snapshots import verify_snapshot
 from lithiumscope.datasets.management.sources.local import local_training_source

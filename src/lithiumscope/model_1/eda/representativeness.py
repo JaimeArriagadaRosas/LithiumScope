@@ -4,7 +4,7 @@ from itertools import combinations
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.scientific.eda_statistics import source_series
+from lithiumscope.core.scientific.data.eda_statistics import source_series
 from lithiumscope.model_1.training.preprocessing.tabular import OXIDES
 
 BINS = [-np.inf, 0, 5, 10, 20, 40, 60, 80, 100, 126.12, 696, np.inf]

@@ -4,8 +4,9 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.scientific.checkpoint_identity import _data_identity
-from lithiumscope.core.reproducibility import canonical_json_hash, _package_versions
+from lithiumscope.core.reproducibility.checkpoint_identity import _data_identity
+from lithiumscope.core.reproducibility import canonical_json_hash
+from lithiumscope.core.reproducibility.fingerprint import _package_versions
 
 
 def freeze_final_fit(*, x, y, groups, row_ids, dataset_sha256, training_signature,

@@ -4,8 +4,8 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.hashing import file_sha256
-from lithiumscope.core.scientific.regression_metrics import regression_metrics
+from lithiumscope.core.reproducibility.hashing import file_sha256
+from lithiumscope.core.scientific.evaluation.regression_metrics import regression_metrics
 from lithiumscope.experiments.model_1.studies.expansion.academic_bridge import benchmark_status
 from lithiumscope.model_1.fine_tuning.academic.protocol import align_academic, summarize, FOLDS, TRIALS
 from lithiumscope.model_1.fine_tuning.evidence import require_partition_table, verify_search_reports

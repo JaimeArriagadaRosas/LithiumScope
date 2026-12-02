@@ -14,7 +14,7 @@ from lithiumscope.core.configuration.schema import validate_config
 from lithiumscope.core.paths import CONFIG_DIR, DATA_DIR, LOGS_DIR, MODELS_DIR, PROJECT_ROOT, RESULTS_DIR
 from lithiumscope.resources.manager import resource_snapshot
 from lithiumscope.resources.allocation.policy import ResourcePolicy
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.runtime.dependencies import CORE_DEPENDENCIES, ML_DEPENDENCIES, IMAGERY_DEPENDENCIES, dependency_status
 from lithiumscope.results.evidence import read_record
 from lithiumscope.results.organization.layout import diagnostic_result_root

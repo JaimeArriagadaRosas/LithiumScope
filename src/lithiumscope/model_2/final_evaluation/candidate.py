@@ -3,9 +3,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import MODELS_DIR
-from lithiumscope.core.pipeline_audit import stable_source_row_id
+from lithiumscope.core.scientific.data.pipeline_audit import stable_source_row_id
 from lithiumscope.model_2.preparation.targeted.evidence import read_json
 from lithiumscope.model_2.fine_tuning.finalization import recover_candidate
 from lithiumscope.model_2.fine_tuning.calibration import choose_calibration
@@ -48,7 +48,7 @@ def final_spectral(context,refined,family,cfg,data,manifest,device,inputs,indice
     if family==summary["winner"]:
         path,metadata,contract=verified_previous_candidate(refined,summary)
         from lithiumscope.persistence.model_deserialization import load_model_artifact
-        from lithiumscope.core.scientific.checkpoint_identity import _data_identity
+        from lithiumscope.core.reproducibility.checkpoint_identity import _data_identity
         params=read_json(refined/"manifests/winner_final_params.json")
         fit=contract["manifest"]
         if (fit["params"]!=params or fit["predictors"]!=_data_identity(x) or fit["target"]!=_data_identity(y)
@@ -140,7 +140,7 @@ def persist_selected(context,refined,arm,cfg,data,manifest,device,inputs,policy,
         "band_names":list(cfg["imagery"]["bands"]),"normalize_per_band":bool(cfg["imagery"].get("normalize_per_band",False)),
         "rededge_same_scene_required":True,"applicability_profile":feature_range_profile(x),
         "quality_min_joint_valid":float(cfg["quality_training"]["minimum_joint_valid_fraction"])}
-    from lithiumscope.core.scientific.classification_metrics import classification_metrics
+    from lithiumscope.core.scientific.evaluation.classification_metrics import classification_metrics
     table=pd.read_csv(context.tables/f"oof_predictions_{arm}.csv")
     metadata={**shared,"label":get_label(family)+(" — espectral-geográfico" if stage=="hybrid" else " — refinado"),
         "model_group":"model_2","run_id":context.run_id,"run_kind":"final_evaluation",

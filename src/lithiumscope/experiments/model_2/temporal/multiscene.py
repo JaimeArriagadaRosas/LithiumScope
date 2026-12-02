@@ -1,6 +1,6 @@
 ﻿"""Multi-date within-season comparisons, audit scene overlap and satellite mixture."""
 from pathlib import Path
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.results.atomic_exports import write_json,write_table,write_text,write_legacy_evidence_json
 import json
 

@@ -1,5 +1,5 @@
 """Model 2 training and independent evaluation entry points."""
-from lithiumscope.core.config import load_config
+from lithiumscope.core.configuration.loading import load_config
 
 
 def run_training(device, *, manifest=None):

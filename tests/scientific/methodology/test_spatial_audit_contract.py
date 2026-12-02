@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 import pytest
-from lithiumscope.core.scientific.spatial_audit import audit_spatial_folds
+from lithiumscope.core.scientific.evaluation.spatial_audit import audit_spatial_folds
 
 
 def test_separate_cells_may_have_overlapping_patches_and_scenes():

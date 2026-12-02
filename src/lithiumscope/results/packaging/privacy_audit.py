@@ -6,7 +6,7 @@ from pathlib import Path, PurePosixPath
 import re
 from zipfile import ZipFile
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.results.packaging.inventory import reparse, operational_source
 
 LIMIT = 16 * 1024 * 1024

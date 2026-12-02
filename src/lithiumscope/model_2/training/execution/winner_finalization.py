@@ -33,7 +33,7 @@ def finalize_winner(cfg, context, device, data: ScientificData, manifests: Scien
     import numpy as np
     import pandas as pd
     from lithiumscope.persistence.save_model import save_model_bundle
-    from lithiumscope.core.scientific.training_diagnostics import save_oof_diagnostics
+    from lithiumscope.core.scientific.evaluation.training_diagnostics import save_oof_diagnostics
 
     winner = str(candidates.iloc[0]["algorithm"])
     logger = get_logger("model_2.winner_finalization")
@@ -100,7 +100,7 @@ def finalize_winner(cfg, context, device, data: ScientificData, manifests: Scien
     }]).to_csv(context.tables / "winner_operating_threshold.csv", index=False)
     print(f"Umbral operativo de desarrollo: {operating_threshold:.4f}")
     from lithiumscope.persistence.final_fit_contract import freeze_final_fit
-    from lithiumscope.core.pipeline_audit import stable_source_row_id
+    from lithiumscope.core.scientific.data.pipeline_audit import stable_source_row_id
     fit_contract=freeze_final_fit(x=x_final,y=y_final,groups=groups_final,
         row_ids=[stable_source_row_id(dataset_manifest.source_sha256,int(idx)) for idx in final_fit_idx],
         dataset_sha256=dataset_manifest.source_sha256,

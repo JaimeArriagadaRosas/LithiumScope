@@ -21,8 +21,8 @@ from lithiumscope.tools.acquisition.sentinel2.provider import (
 )
 from lithiumscope.runtime.console_status import Spinner
 from lithiumscope.tools.acquisition.sentinel2.configuration import sentinel_config as _sentinel_config
-from lithiumscope.core.hashing import file_sha256
-from lithiumscope.core.config import load_config
+from lithiumscope.core.reproducibility.hashing import file_sha256
+from lithiumscope.core.configuration.loading import load_config
 from lithiumscope.model_2.data.sample_source import load_georeferenced_li_samples
 from lithiumscope.core.logging.session import get_logger
 import pandas as pd

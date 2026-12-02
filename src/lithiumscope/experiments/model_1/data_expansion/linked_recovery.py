@@ -10,7 +10,7 @@ import pandas as pd
 from sklearn.model_selection import KFold
 
 from lithiumscope.results.organization.run_paths import expansion_run
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import RESULTS_DIR, DATA_DIR
 from lithiumscope.datasets.management.sources.local import local_training_source
 from lithiumscope.datasets.adapters.georoc.schema import infer_georoc_column_map

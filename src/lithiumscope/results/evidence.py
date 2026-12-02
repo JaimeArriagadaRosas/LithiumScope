@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.persistence.active_models import active_model_path
 
 

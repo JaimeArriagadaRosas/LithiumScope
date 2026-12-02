@@ -31,7 +31,7 @@ def test_relocation_rejects_escape(tmp_path):
 
 
 def test_windows_historical_path_resolves_on_current_platform(tmp_path):
-    from lithiumscope.core.hashing import file_sha256
+    from lithiumscope.core.reproducibility.hashing import file_sha256
     local = tmp_path / "a.npy"
     local.write_bytes(b"copy")
     original = r"D:\old\patches\a.npy"

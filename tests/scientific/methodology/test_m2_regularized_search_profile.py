@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 import pytest
 
-from lithiumscope.core.config import load_config
+from lithiumscope.core.configuration.loading import load_config
 from lithiumscope.model_2.training.algorithms import random_forest
 from lithiumscope.model_2.training.factory import get_algorithm
 from lithiumscope.model_2.training.optimization.search_policy import parameter_space_for

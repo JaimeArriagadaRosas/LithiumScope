@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from lithiumscope.core.config import load_config
+from lithiumscope.core.configuration.loading import load_config
 from lithiumscope.core.paths import DATA_DIR, PROJECT_ROOT
 from lithiumscope.datasets.readers.tabular import load_data
 

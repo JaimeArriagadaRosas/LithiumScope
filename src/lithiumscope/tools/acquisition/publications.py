@@ -5,7 +5,7 @@ from uuid import uuid4
 
 import requests
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.logging.session import get_logger
 
 

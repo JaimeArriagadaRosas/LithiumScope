@@ -32,7 +32,7 @@ def _run_impl() -> None:
     if choice in {"1", "3"}:
         print("\nModelo 1: competencia geoquímica; preparación y validación según configuración vigente.")
     if choice in {"2", "3"}:
-        from lithiumscope.core.config import load_config
+        from lithiumscope.core.configuration.loading import load_config
 
         expansion_enabled = bool(load_config("model_2")["training"]["expansion"]["enabled"])
         model_2_config = load_config("model_2")

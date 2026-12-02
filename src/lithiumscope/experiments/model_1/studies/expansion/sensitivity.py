@@ -9,10 +9,10 @@ from uuid import uuid4
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.results.organization.layout import experiment_result_root
 from lithiumscope.core.paths import RESULTS_DIR
-from lithiumscope.core.scientific.regression_metrics import regression_metrics
+from lithiumscope.core.scientific.evaluation.regression_metrics import regression_metrics
 from lithiumscope.datasets.management.sources.local import local_training_source
 from lithiumscope.experiments.model_1.treatments.balancing import balanced_positions
 from lithiumscope.experiments.data_lab.screening.audit import REFERENCE as HISTORICAL_REFERENCE, FOLD_SHA256

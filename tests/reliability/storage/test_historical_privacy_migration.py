@@ -1,7 +1,7 @@
 import csv
 import json
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from scripts.maintenance.recovery.sanitize_historical_evidence import migrate
 
 

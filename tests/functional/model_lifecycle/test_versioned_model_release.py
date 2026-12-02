@@ -5,7 +5,7 @@ import zipfile
 import joblib
 
 import lithiumscope.distribution.installer as installer
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.distribution.github_releases import (
     ModelRelease,
     parse_model_releases,

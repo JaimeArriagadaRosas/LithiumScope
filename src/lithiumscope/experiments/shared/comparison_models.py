@@ -8,7 +8,7 @@ from hashlib import sha256
 
 import joblib
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import MODELS_DIR
 from lithiumscope.persistence.active_models import active_model_path, read_active_models
 from lithiumscope.prediction.execution.session import _latest_local_candidate

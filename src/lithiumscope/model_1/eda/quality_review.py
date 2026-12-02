@@ -4,8 +4,8 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.pipeline_audit import stable_source_row_id
-from lithiumscope.core.scientific.eda_statistics import source_series
+from lithiumscope.core.scientific.data.pipeline_audit import stable_source_row_id
+from lithiumscope.core.scientific.data.eda_statistics import source_series
 from lithiumscope.datasets.adapters.georoc.schema import MAJOR_OXIDES
 
 

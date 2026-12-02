@@ -15,7 +15,7 @@ def _write(root, path, value):
 
 
 def test_inventory_preserves_recovered_evidence_and_reports_missing(tmp_path):
-    from lithiumscope.core.hashing import file_sha256
+    from lithiumscope.core.reproducibility.hashing import file_sha256
     original = _write(tmp_path, "results/model_1/runs/old/oof.csv", "a,b\n1,2\n")
     digest = file_sha256(original)
     _write(tmp_path, "results/model_1/runs/old/copy.csv", original.read_text())

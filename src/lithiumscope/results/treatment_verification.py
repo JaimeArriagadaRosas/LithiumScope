@@ -1,7 +1,7 @@
 """Model-owned verification references, without duplicating scientific tables."""
 from pathlib import Path
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.results.atomic_exports import write_json
 from lithiumscope.results.organization.layout import model_result_root
 

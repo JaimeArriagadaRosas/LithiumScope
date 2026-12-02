@@ -7,7 +7,7 @@ from pathlib import Path
 import stat
 from tempfile import TemporaryDirectory
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.reproducibility import canonical_json_hash
 from lithiumscope.results.packaging.cache_policy import safe_path, verified_file
 from lithiumscope.results.packaging.history.history_reconciliation import reconcile_history, _read_json

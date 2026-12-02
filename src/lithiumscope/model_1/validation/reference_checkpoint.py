@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import DATA_DIR, RESULTS_DIR
 from lithiumscope.results.eda_protocol import fold_protocol
 
@@ -78,7 +78,7 @@ def verify_prepared_snapshot(prepared, manifest, *, root, data_root):
         _checked(snapshot / name, digest)
     data = json.loads((snapshot / "prepared.json").read_text(encoding="utf-8"))
     x, y, groups = prepared.x, prepared.y, prepared.groups
-    from lithiumscope.core.scientific.eda_statistics import source_series
+    from lithiumscope.core.scientific.data.eda_statistics import source_series
     if (data["row_ids"] != x.index.astype(str).tolist() or data["columns"] != list(x.columns)
             or data["numeric"] != list(prepared.schema.numeric)
             or data["categorical"] != list(prepared.schema.categorical)

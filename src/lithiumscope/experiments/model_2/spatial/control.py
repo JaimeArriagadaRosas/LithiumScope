@@ -59,7 +59,7 @@ def acquire_same_scene(centers: pd.DataFrame, output: Path, distances=(400,1000)
                        max_new: int | None = None) -> Path:
     """Scene is retrieved by exact STAC item id, never a new best-scene search."""
     from pystac_client import Client
-    from lithiumscope.core.config import load_config
+    from lithiumscope.core.configuration.loading import load_config
     cfg=load_config("model_2")["imagery"]
     collection=Client.open(cfg["stac_url"]).get_collection(cfg["collection"])
     output.mkdir(parents=True,exist_ok=True)

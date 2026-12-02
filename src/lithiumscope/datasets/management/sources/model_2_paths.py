@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from pathlib import Path, PureWindowsPath
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import PROJECT_ROOT
 
 

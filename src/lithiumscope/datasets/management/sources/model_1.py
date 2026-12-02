@@ -5,8 +5,8 @@ import json
 from lithiumscope.datasets.management.snapshots import dataset_implementation_revision
 
 
-from lithiumscope.core.config import load_config
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.configuration.loading import load_config
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.logging.session import get_logger
 from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.datasets.adapters.georoc.ingestion import (

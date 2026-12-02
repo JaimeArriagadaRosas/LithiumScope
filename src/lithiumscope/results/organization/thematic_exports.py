@@ -7,7 +7,7 @@ import csv
 
 import pandas as pd
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.results.excel_exporter import _csv_frame, _sheet_name, _excel_value, export_workbook, EXCEL_ROWS, EXCEL_COLUMNS
 from .themes import theme, variant_family
 

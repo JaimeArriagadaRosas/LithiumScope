@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from lithiumscope.core import training_logs
+from lithiumscope.core.logging import training as training_logs
 
 
 def test_training_session_records_console_and_success(tmp_path, monkeypatch, capsys):

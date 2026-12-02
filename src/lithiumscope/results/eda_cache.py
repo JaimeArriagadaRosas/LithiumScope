@@ -5,11 +5,11 @@ import json
 from pathlib import Path
 
 from lithiumscope.results.organization.run_paths import eda_run
-from lithiumscope.core.config import load_config
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.configuration.loading import load_config
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import RESULTS_DIR
 from lithiumscope.core.reproducibility import canonical_json_hash
-from lithiumscope.core.run_resume import build_training_signature
+from lithiumscope.core.execution.resume import build_training_signature
 from lithiumscope.core.logging.session import get_logger
 from lithiumscope.results.atomic_exports import write_json
 from lithiumscope.results.eda_artifacts import verify_eda

@@ -8,10 +8,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.checkpoints import read_checkpoint_evidence
-from lithiumscope.core.hashing import file_sha256
-from lithiumscope.core.scientific_checks import assert_partition_coverage, assert_group_isolation
-from lithiumscope.core.scientific.classification_metrics import classification_metrics
+from lithiumscope.core.execution.checkpoints import read_checkpoint_evidence
+from lithiumscope.core.reproducibility.hashing import file_sha256
+from lithiumscope.core.scientific.evaluation.scientific_checks import assert_partition_coverage, assert_group_isolation
+from lithiumscope.core.scientific.evaluation.classification_metrics import classification_metrics
 
 
 def run(run_dir, manifest_path, output):

@@ -46,7 +46,7 @@ def test_m1_coverage_reports_source_dependence_and_missing_composition():
 
 
 def test_feature_profiles_support_boolean_review_flags_and_nullable_values():
-    from lithiumscope.core.scientific.eda_statistics import feature_profiles
+    from lithiumscope.core.scientific.data.eda_statistics import feature_profiles
     frame = pd.DataFrame({"source_dataset": ["candidate"] * 4,
         "qc": [True, False, True, False],
         "nullable": pd.Series([True, pd.NA, False, True], dtype="boolean"),

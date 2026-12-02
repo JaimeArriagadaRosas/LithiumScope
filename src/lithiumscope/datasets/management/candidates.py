@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import RESULTS_DIR
 from lithiumscope.datasets.adapters.georoc.ingestion import ingest_georoc_files
 from lithiumscope.datasets.adapters.registry import get_adapter

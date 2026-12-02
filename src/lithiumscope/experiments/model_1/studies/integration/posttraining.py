@@ -8,10 +8,10 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import KFold
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import RESULTS_DIR
 from lithiumscope.core.reproducibility import runtime_fingerprint
-from lithiumscope.core.scientific.regression_metrics import regression_metrics
+from lithiumscope.core.scientific.evaluation.regression_metrics import regression_metrics
 from lithiumscope.datasets.management.sources.local import local_training_source
 from lithiumscope.experiments.model_1.protocols.cohorts import cohort
 from lithiumscope.experiments.model_1.studies.expansion.academic_bridge import PILOT,SEED,check_pilot,benchmark_status

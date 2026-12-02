@@ -6,7 +6,7 @@ from pathlib import Path
 import stat
 import subprocess
 
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 
 ROOTS = ("data", "models", "results", "logs", "docs", "config", "src", "scripts")
 CACHE_ROOTS = (".cache", ".pytest_cache", ".pytest_tmp", ".ruff_cache", ".test_logs", "__pycache__")

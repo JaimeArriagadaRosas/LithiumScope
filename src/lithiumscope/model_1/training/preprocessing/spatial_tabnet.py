@@ -8,7 +8,7 @@ from sklearn.model_selection import GroupShuffleSplit
 from sklearn.pipeline import Pipeline
 
 from lithiumscope.core.logging.session import get_logger
-from lithiumscope.core.scientific_checks import assert_group_isolation
+from lithiumscope.core.scientific.evaluation.scientific_checks import assert_group_isolation
 
 logger = get_logger("model_1.spatial_tabnet")
 

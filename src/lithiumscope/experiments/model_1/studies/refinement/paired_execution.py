@@ -15,7 +15,7 @@ from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
 
 from lithiumscope.datasets.management.candidate_paths import candidate_root
-from lithiumscope.core.hashing import file_sha256
+from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import PROJECT_ROOT, RESULTS_DIR
 from lithiumscope.core.reproducibility import canonical_json_hash
 from lithiumscope.experiments.generalization.domain import predictor_support
@@ -136,8 +136,8 @@ def run(plan_folder, metadata, analytical, historical, output_root, *, execute=F
         paired_contract.read_plan(plan_folder)
         from lithiumscope.datasets.management.snapshots import verify_snapshot
         from lithiumscope.datasets.management.sources.local import local_training_source
-        from lithiumscope.core.config import load_config
-        from lithiumscope.core.run_resume import _scientific_code_fingerprint
+        from lithiumscope.core.configuration.loading import load_config
+        from lithiumscope.core.execution.resume import _scientific_code_fingerprint
         if (verify_snapshot(metadata)["data_sha256"] != design.METADATA_SHA
                 or verify_snapshot(analytical)["data_sha256"] != design.DATA_SHA
                 or file_sha256(local_training_source("model_1")) != design.FROZEN_SHA
