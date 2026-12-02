@@ -152,7 +152,7 @@ def run():
             by_band.append({"feature":name,"band":str(label),**profile(values.loc[idx],y.loc[idx],groups.loc[idx])})
         for fold,(tr,_) in enumerate(splits,1):
             fold_train.append({"feature":name,"fold":fold,**profile(values.iloc[tr],y.iloc[tr],groups.iloc[tr])})
-    out=RESULTS_DIR/"model_1/experiments/expansion/features/audit"/(
+    out=RESULTS_DIR/"model_1/experiments/expansion/feature_audit"/(
         datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")+"_"+uuid4().hex[:8])
     out.mkdir(parents=True,exist_ok=False)
     outputs={"column_inventory.csv":pd.DataFrame(inventory),"feature_profiles.csv":pd.DataFrame(profiles),

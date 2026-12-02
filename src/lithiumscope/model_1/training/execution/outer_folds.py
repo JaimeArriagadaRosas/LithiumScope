@@ -151,7 +151,7 @@ def evaluate_outer_folds(prepared, checkpoint, partition: OuterFoldPartition,
                         **({'training_selection': options.training_selection} if options.training_selection is not None else {}),
                         progress_callback=progress,
                         storage_path=(
-                            checkpoint.root / f"optuna_fold_{fold:02d}.db"
+                            checkpoint.artifact_path(f"optuna_fold_{fold:02d}.db")
                             if checkpoint
                             else None
                         ),

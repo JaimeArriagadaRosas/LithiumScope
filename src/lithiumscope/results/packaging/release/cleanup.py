@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 from zipfile import ZipFile
 
+from lithiumscope.results.organization.run_paths import eda_directories, eda_run
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.results.atomic_exports import write_json
 from lithiumscope.results.packaging.cache_policy import assert_idle, safe_path
@@ -67,7 +68,7 @@ def groups(root, models, protected):
             if (item.get("state") in {"completed", "failed", "cancelled"} and not item.get("active_process")
                     and item["run_id"] not in selection["runs"]):
                 add(path.parent, "older_training")
-        for path in (base / "eda").glob("eda_*/manifest.json"):
+        for path in (p / "manifest.json" for p in eda_directories(root / "results", model) if (p / "manifest.json").is_file()):
             if read(path).get("state") == "completed":
                 add(path.parent, "older_eda")
     for path in archived_experiments(root):
@@ -175,10 +176,10 @@ def repair_indexes(root, moved):
             x["sessions"] = [r for r in x["sessions"] if (root / "logs/sessions" / r["session_id"]).is_dir()]
             write_json(p, x)
     rebuild_indexes(root)
-    for folder in (root / "results/model_1/eda/index", root / "results/model_2/eda_index"):
+    for folder in (root / "results/model_1/eda/index", root / "results/model_2/eda/index"):
         model = folder.relative_to(root).parts[1]
         for p in folder.glob("*.json"):
-            if f"results/{model}/eda/{read(p)['eda_run_id']}" in moved:
+            if eda_run(root / "results", model, read(p)["eda_run_id"]).relative_to(root).as_posix() in moved:
                 p.unlink()
 
 
@@ -193,7 +194,7 @@ def apply(root, plan_data, directory):
     moved = []
     index_files = [root / p for p in INDEXES]
     index_files.extend((root / "results/model_1/eda/index").glob("*.json"))
-    index_files.extend((root / "results/model_2/eda_index").glob("*.json"))
+    index_files.extend((root / "results/model_2/eda/index").glob("*.json"))
     originals = {p: p.read_bytes() for p in index_files if p.is_file()}
     try:
         for item in items:

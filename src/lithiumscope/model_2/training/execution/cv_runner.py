@@ -209,7 +209,7 @@ def run_classification_cv(
                     random_seed=seed + 5000,
                     progress_callback=final_progress,
                     storage_path=(
-                        checkpoint.root / "optuna_final.db"
+                        checkpoint.artifact_path("optuna_final.db")
                         if checkpoint
                         else None
                     ),

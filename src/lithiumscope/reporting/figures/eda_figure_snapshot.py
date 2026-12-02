@@ -2,6 +2,7 @@
 from pathlib import Path
 import shutil
 
+from lithiumscope.results.organization.run_paths import eda_run
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.core.logging.session import get_logger
 
@@ -15,7 +16,7 @@ def snapshot_eda_figures(evidence, destination, *, root):
     for group,model in evidence["models"].items():
         if model.get("eda"):
             data=model["eda"]
-            sources.append(("eda_"+group,root/"results"/group/"eda"/data["run_id"],data))
+            sources.append(("eda_"+group,eda_run(root/"results", group, data["run_id"]),data))
     for data in evidence.get("research_sources",[]):
         key=data["source"]
         sources.append(("research_"+key,root/"results"/"model_1"/"experiments/data_sources/profiles"/key/data["run_id"],data))

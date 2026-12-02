@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from lithiumscope.results.organization.run_paths import eda_run
 from lithiumscope.core.config import load_config
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.core.paths import DATA_DIR, RESULTS_DIR
@@ -94,7 +95,7 @@ def load_checkpoint(source, *, root=RESULTS_DIR, data_root=DATA_DIR):
     if not eligible.all() or (len(x),len(x.columns),groups.nunique())!=(3420,33,244):
         raise ValueError("Frozen snapshot membership differs")
     cfg=load_config("model_1")
-    eda=root/"model_1/eda"/manifest["eda_run_id"]
+    eda=eda_run(root, "model_1", manifest["eda_run_id"])
     e=read(checked_file(eda/"manifest.json",manifest["eda_manifest_sha256"]))
     if e["effective_config"]!=cfg:
         raise ValueError("M1 configuration changed since preparation")

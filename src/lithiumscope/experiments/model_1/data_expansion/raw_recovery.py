@@ -92,7 +92,7 @@ def run():
     x,y,groups=(v.loc[keep] for v in (prepared.x,prepared.y,prepared.groups))
     splits=list(KFold(5,shuffle=True,random_state=SEED).split(x))
     check_pilot(RESULTS_DIR/"model_1/experiments/benchmarks/oasis"/PILOT,x,y,groups,splits,digest,domain)
-    audit_path=RESULTS_DIR/"model_1/experiments/expansion/features/audit"/AUDIT/"manifest.json"
+    audit_path=RESULTS_DIR/"model_1/experiments/expansion/feature_audit"/AUDIT/"manifest.json"
     if file_sha256(audit_path)!=AUDIT_SHA:
         raise ValueError("Feature audit manifest differs")
     cfg=load_config("model_1")["data_sources"]["georoc"]

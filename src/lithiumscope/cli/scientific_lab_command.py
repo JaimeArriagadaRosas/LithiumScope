@@ -128,7 +128,7 @@ def _treatment_experiments(*, groups=("model_1", "model_2")) -> bool:
                 from lithiumscope.results.excel_exporter import export_csv_workbook
                 sources = sorted(path.glob("*.csv"))
                 if sources:
-                    report = export_csv_workbook(path.parent / "exports" / path.name / "experiment_results.xlsx", sources)
+                    report = export_csv_workbook(path / "exports" / "experiment_results.xlsx", sources)
                     print(f"Excel de revisión: {report}")
             except (OSError, ValueError, TypeError, ImportError) as exc:
                 get_logger("cli.scientific_lab").warning("Excel report unavailable: %s", exc)

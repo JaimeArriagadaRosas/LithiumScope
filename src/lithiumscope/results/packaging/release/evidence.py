@@ -5,6 +5,7 @@ from pathlib import Path
 from datetime import datetime
 import re
 
+from lithiumscope.results.organization.run_paths import eda_directories, canonical_eda_reference
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.results.packaging.cache_policy import safe_path
 from lithiumscope.results.packaging.inventory import reparse
@@ -104,8 +105,8 @@ def eda_evidence(inv, model, folder, *, reference=False):
 
 def preparation(inv, model, final):
     root = inv.root
-    eda = root / "results" / model / "eda"
-    completed = [p.parent for p in eda.glob("*/manifest.json") if read(p).get("state") == "completed"]
+    completed = [p for p in eda_directories(root / "results", model)
+                 if (p / "manifest.json").is_file() and read(p / "manifest.json").get("state") == "completed"]
     if not completed:
         raise ValueError(f"Missing EDA for {model}")
     latest = max(completed, key=lambda p: p.name)
@@ -127,7 +128,9 @@ def preparation(inv, model, final):
                    "fold_site_treatments.csv", "fold_site_treatment_summary.csv", "outer_spatial_summary.csv",
                    "population_before_acquisition.json", "population_after_acquisition.json"}
         inv.group(prepared, f"{model}/01_data/{prepared.name}", lambda p: p.as_posix() in allowed)
-        ref = safe_path(root, value["eda_path"])
+        ref = safe_path(root, canonical_eda_reference(value["eda_path"]))
+        if not ref.exists():
+            ref = safe_path(root, value["eda_path"])
         if ref != latest:
             eda_evidence(inv, model, ref, reference=True)
         source = safe_path(root, value["source_inventory_path"])

@@ -2,6 +2,8 @@
 import numpy as np
 import pandas as pd
 
+from lithiumscope.core.execution.checkpoint_paths import checkpoint_artifact
+
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.core.execution.checkpoints import read_checkpoint_evidence
 from lithiumscope.model_2.preparation.targeted.evidence import read_json
@@ -40,7 +42,7 @@ def seal_inputs(original_id,refined_id,prepared,cfg,closure):
         *[run/"tables"/f"inner_operating_{a}.csv" for a in FAMILIES]]
     for algorithm in FAMILIES:
         folder=run/"checkpoints"/algorithm
-        paths.extend([folder/"checkpoint_identity.json",*[folder/f"fold_{i:02d}.json" for i in range(1,len(read_json(prepared/"folds.json"))+1)]])
+        paths.extend([folder/"checkpoint_identity.json",*[checkpoint_artifact(folder,f"fold_{i:02d}.json") for i in range(1,len(read_json(prepared/"folds.json"))+1)]])
     refined={"run_id":refined_id,"dataset_sha256":summary["dataset_sha256"],
         "training_signature":summary["training_signature"],
         "files":{p.relative_to(run).as_posix():file_sha256(p) for p in paths}}
@@ -78,7 +80,7 @@ def read_inner(run,algorithm,number,fold,manifest,data,inner_folds):
     train=fold.train_idx[data.quality_mask[fold.train_idx]]
     folder=run/"checkpoints"/algorithm
     marker=read_checkpoint_evidence(folder/"checkpoint_identity.json")
-    checkpoint=read_checkpoint_evidence(folder/f"fold_{number:02d}.json")
+    checkpoint=read_checkpoint_evidence(checkpoint_artifact(folder,f"fold_{number:02d}.json"))
     if (marker["algorithm"]!=algorithm or checkpoint["_evaluation_identity"]!=marker["identity"]
             or checkpoint["fold"]!=number or checkpoint["test_indices"]!=fold.test_idx.tolist()):
         raise ValueError("Archived refinement checkpoint identity differs")

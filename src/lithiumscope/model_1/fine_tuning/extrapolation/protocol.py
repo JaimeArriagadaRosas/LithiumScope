@@ -97,7 +97,7 @@ def evaluate_extrapolation(prepared, reference, directory, *, policy=POLICY):
         for view, (_, test) in zip(views, splits, strict=True):
             fold = view.fold
             cached = store.load_fold(fold, test)
-            intent = store.root / f"fold_{fold:02d}.intent.json"
+            intent = store.artifact_path(f"fold_{fold:02d}.intent.json")
             if cached is None:
                 if intent.exists() or store.fold_path(fold).exists():
                     raise ValueError("Unresolved extrapolation fold; manual reconciliation required")

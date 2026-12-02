@@ -50,13 +50,13 @@ def test_outer_evaluation_fits_only_train_and_resumes(tmp_path, monkeypatch):
     assert result.final_params == {}
     result, _ = outer_evaluation.evaluate_family(*args, policy=policy)
     assert calls == [1, 2] and result.fold_table.resumed.all()
-    database = tmp_path / "checkpoints/random_forest__refinement_v1/refinement_random_forest_fold_01.db"
+    database = tmp_path / "checkpoints/random_forest__refinement_v1/fold_01/refinement_random_forest_fold_01.db"
     database.unlink()
     with pytest.raises(ValueError, match="Missing optimization database"):
         outer_evaluation.evaluate_family(*args, policy=policy)
     assert calls == [1, 2]
     database.touch()
-    (tmp_path / "checkpoints/random_forest__refinement_v1/fold_01.json").write_text("{}")
+    (tmp_path / "checkpoints/random_forest__refinement_v1/fold_01/fold_01.json").write_text("{}")
     with pytest.raises(ValueError, match="Unresolved"):
         outer_evaluation.evaluate_family(*args, policy=policy)
     assert calls == [1, 2]

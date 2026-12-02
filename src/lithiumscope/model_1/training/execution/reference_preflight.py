@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 
+from lithiumscope.results.organization.run_paths import eda_run
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.core.paths import RESULTS_DIR, MODELS_DIR
 from lithiumscope.model_1.preparation.training_data import prepare_training_data
@@ -19,7 +20,7 @@ EDA_RUN = "eda_20261128T113124_016337Z_5451af22"
 def prepare_reference_phase(source, config, *, root=RESULTS_DIR):
     if file_sha256(source) != SOURCE_SHA:
         raise ValueError("Phase 5 requires the approved frozen M1 source")
-    eda = root / "model_1/eda" / EDA_RUN
+    eda = eda_run(root, "model_1", EDA_RUN)
     manifest = json.loads((eda / "manifest.json").read_text(encoding="utf-8"))
     historical_config = {k: v for k, v in config.items() if k != "reduced_training"}
     if manifest["source_sha256"] != SOURCE_SHA or manifest["effective_config"] != historical_config:
@@ -46,7 +47,7 @@ def attach_reference_evidence(context, prepared, evidence, *, root=RESULTS_DIR):
                              strategy=prepared.validation_strategy)
     if protocol != evidence["development_protocol"]:
         raise ValueError("Training preflight changed the reviewed partition")
-    eda = root / "model_1/eda" / evidence["eda_run_id"]
+    eda = eda_run(root, "model_1", evidence["eda_run_id"])
     if file_sha256(eda / "manifest.json") != evidence["eda_manifest_sha256"]:
         raise ValueError("Reviewed EDA changed during training preflight")
     attach_training_eda(eda, context, protocol)

@@ -8,6 +8,8 @@ from pathlib import Path
 from typing import Any
 
 
+from lithiumscope.core.execution.checkpoint_paths import checkpoint_artifact
+
 def _atomic_json_write(path: Path, payload: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(f".{path.name}.{uuid.uuid4().hex}.tmp")
@@ -112,10 +114,13 @@ class FoldCheckpointStore:
         return f"{name}__{self.identity}" if self.identity is not None else name
 
     def fold_path(self, fold: int) -> Path:
-        return self.root / f"fold_{fold:02d}.json"
+        return self.artifact_path(f"fold_{fold:02d}.json")
+
+    def artifact_path(self, filename: str) -> Path:
+        return checkpoint_artifact(self.root, filename, create=True)
 
     def load_fold(self, fold: int, expected_test_indices) -> dict | None:
-        payload = self._read(self.fold_path(fold))
+        payload = self._read(checkpoint_artifact(self.root, f"fold_{fold:02d}.json"))
         expected = _indices(expected_test_indices)
         return payload if payload is not None and _valid_fold(payload, fold, expected) else None
 

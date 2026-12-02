@@ -177,3 +177,24 @@ La reparación no implica certificación científica ni autorización de entrena
 - Release evidence restoration independently validates descriptive table
   catalogs in addition to the physical payload hashes. Existing release ZIPs
   are not implicitly replaced by local layout changes.
+
+
+## Execution directory topology
+
+Ordinary model EDA executions live in model_1/eda/runs and model_2/eda/runs
+under the results root. Both models use eda/index for cache records; verification
+remains independent. Existing immutable EDA references resolve to their new
+location without changing their manifests. Coordinate-lineage studies remain
+separate from ordinary EDA executions.
+
+Fold recovery records, study databases and related diagnostics use a fold
+directory within each algorithm checkpoint directory; final studies have their
+own directory. Historical sealed references remain readable without renaming
+their source files. Prepared M2 treatment matrices are separated by partition
+and by population or features; the original sealed inventory is resolved to
+physical paths and verified by SHA-256.
+
+Treatment review workbooks live under the execution's own exports directory.
+The packaging review flags mixed execution containers and possible singleton
+chains without applying automatic flattening. A directory containing only one
+existing run is not evidence that its producer cannot create further runs.

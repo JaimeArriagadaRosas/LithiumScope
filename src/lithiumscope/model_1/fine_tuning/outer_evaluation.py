@@ -89,8 +89,8 @@ def evaluate_family(prepared, reference, family, centers, device, directory, *,
                     trial_progress(family, fold, done, total, protocol="ESPACIAL")
                     if progress_callback:
                         progress_callback(done, total)
-                database = store.root / f"refinement_{family}_fold_{fold:02d}.db"
-                intent = store.root / f"outer_fit_{fold:02d}.intent.json"
+                database = store.artifact_path(f"refinement_{family}_fold_{fold:02d}.db")
+                intent = store.artifact_path(f"outer_fit_{fold:02d}.intent.json")
                 cached = store.load_fold(fold, test)
                 if cached is None and (store.fold_path(fold).exists() or intent.exists()):
                     raise ValueError("Unresolved or invalid outer fit evidence; manual reconciliation required")

@@ -237,7 +237,7 @@ def run_nested_cv(
                     **({'training_selection': training_selection} if training_selection is not None else {}),
                     progress_callback=final_progress,
                     storage_path=(
-                        checkpoint.root / "optuna_final.db"
+                        checkpoint.artifact_path("optuna_final.db")
                         if checkpoint
                         else None
                     ),

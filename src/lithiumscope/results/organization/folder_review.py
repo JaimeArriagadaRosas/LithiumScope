@@ -32,3 +32,30 @@ def review_folders(root, limit=10):
                          "extensions": dict(Counter(p.suffix.lower() for p in files)),
                          "disposition": "review_not_error"})
     return sorted(findings, key=lambda row: row["path"])
+
+
+def review_topology(root):
+    """Advisory only: distinguish run collections from redundant-looking chains."""
+    import re
+    root = Path(root)
+    findings = []
+    run_pattern = re.compile(r"^(?:(?:[a-z][a-z0-9_]*_)?[0-9]{8}(?:T|_)|diagnosis_phase6_[0-9a-f]{20}$)")
+    excluded = {"packaging", "historical_fixtures", "checkpoints", "train_treatments"}
+    for directory, folders, files in os.walk(root, followlinks=False):
+        path = Path(directory)
+        folders[:] = sorted(n for n in folders if n not in excluded and not (path / n).is_symlink())
+        runs = [n for n in folders if run_pattern.match(n)]
+        if runs and len(runs) < len(folders):
+            findings.append({"path": path.relative_to(root).as_posix(),
+                             "kind": "mixed_runs_and_responsibilities",
+                             "runs": len(runs), "other_directories": sorted(set(folders)-set(runs))})
+        if len(folders) == 1 and not files and not runs:
+            child = path / folders[0]
+            if child.name == "runs":
+                continue
+            nested = list(child.iterdir())
+            if len(nested) == 1 and nested[0].is_dir() and not nested[0].is_symlink() and not run_pattern.match(nested[0].name):
+                findings.append({"path": path.relative_to(root).as_posix(),
+                                 "kind": "singleton_chain_review",
+                                 "child": child.name, "grandchild": nested[0].name})
+    return sorted(findings, key=lambda row: (row["path"], row["kind"]))

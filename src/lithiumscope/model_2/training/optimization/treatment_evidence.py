@@ -31,9 +31,18 @@ def export_trials(study,storage_path,expected_folds):
 
 def collect_trials(context):
     tables=[]
-    for path in sorted(context.checkpoints.glob("*/*_treatment_trials.csv")):
+    seen = set()
+    for path in sorted(context.checkpoints.rglob("*_treatment_trials.csv")):
+        relative = path.relative_to(context.checkpoints)
+        if len(relative.parts) not in {2, 3}:
+            continue
+        algorithm = relative.parts[0]
+        key = (algorithm, path.name)
+        if key in seen:
+            raise ValueError("Duplicate trial evidence for candidate/study")
+        seen.add(key)
         table=pd.read_csv(path)
-        table.insert(0,"algorithm",path.parent.name)
+        table.insert(0,"algorithm",algorithm)
         table.insert(1,"study",path.stem.removesuffix("_treatment_trials"))
         tables.append(table)
     if not tables:

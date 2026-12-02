@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from lithiumscope.results.organization.run_paths import eda_runs
 from lithiumscope.core.config import load_config
 from lithiumscope.core.logging.session import get_logger
 from lithiumscope.core.hashing import file_sha256
@@ -56,7 +57,7 @@ def run_eda(path: Path, *, output_root: Path | None = None, frame=None, config=N
             combined[name] = qa[name].to_numpy()
     if "source_cohort" in combined and "source_cohort" not in metadata:
         metadata.append("source_cohort")
-    root = output_root if output_root is not None else model_result_root(RESULTS_DIR, "model_2", "eda")
+    root = output_root if output_root is not None else eda_runs(RESULTS_DIR, "model_2")
     validation = cfg.get("validation", {})
     folds, protocol, fold_state = scientific_folds, None, "not_available"
     eligibility = qa["train_eligible"].to_numpy(bool) if "train_eligible" in qa else None

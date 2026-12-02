@@ -180,8 +180,7 @@ def evaluate_outer_folds(data: OuterFoldData, partition: OuterFoldPartition, opt
                         random_seed=seed + fold,
                         progress_callback=progress,
                         storage_path=(
-                            checkpoint.root
-                            / f"optuna_fold_{fold:02d}.db"
+                            checkpoint.artifact_path(f"optuna_fold_{fold:02d}.db")
                             if checkpoint
                             else None
                         ),

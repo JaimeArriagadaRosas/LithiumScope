@@ -28,6 +28,8 @@ class Reader:
         if ".." in relative.parts:
             raise ValueError("Invalid evidence path")
         canonical = Path(canonical_reference(relative.as_posix()))
+        if not (self.root / canonical).exists() and (self.root / relative).exists():
+            canonical = relative
         current = self.root / canonical
         if not current.exists() and "eda" in canonical.parts and current.suffix == ".csv":
             from tempfile import TemporaryDirectory

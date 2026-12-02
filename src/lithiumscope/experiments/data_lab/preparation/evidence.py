@@ -2,6 +2,7 @@
 from pathlib import Path
 import json
 
+from lithiumscope.results.organization.run_paths import eda_run
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.results.eda_artifacts import verify_eda
 from ..source_studies import historical_evidence, source_catalog
@@ -27,7 +28,7 @@ def load_checkpoint(source, cfg, root, research_root):
     """Relocate by registered run IDs and basenames; never follow stored absolute paths."""
     root, research_root = Path(root), Path(research_root)
     checked_file(source, BASE_SHA)
-    eda = root / "model_1" / "eda" / EDA_RUN
+    eda = eda_run(root, "model_1", EDA_RUN)
     manifest = read(eda / "manifest.json")
     if (manifest.get("source_sha256") != BASE_SHA or manifest.get("model_group") != "model_1"
             or manifest.get("effective_config") != cfg or not verify_eda(eda, EDA_SIGNATURE)):

@@ -42,6 +42,10 @@ def study_contract(storage_path, *, x, y, groups, splits, seed, budget, pruning,
         policy["optimization_execution"]={"mode":execution.mode,"batch_width":execution.width,"pruning":False}
     # No assumption that a standalone caller has a surrounding run.json.
     root = Path(storage_path).parent if storage_path else Path.cwd() / ".optuna_ephemeral"
+    # Fold directories are presentation/storage only. Keep the historical
+    # algorithm root for evaluation identity, including the original run.json.
+    if root.parent.parent.name == "checkpoints" and (root.name == "final" or root.name.startswith("fold_")):
+        root = root.parent
     identity = evaluation_identity(root, x=x, y=y, groups=groups, splits=splits,
                                    policy=policy, extra=extra, model_group=model_group)
     return {**policy, "identity": identity, "expected_inner_folds": len(splits)}

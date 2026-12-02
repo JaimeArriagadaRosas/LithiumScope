@@ -6,6 +6,7 @@ import pandas as pd
 
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.results.atomic_exports import write_table,write_json
+from .treatment_paths import treatment_path
 from .population_arms import ARMS,materialize
 from .feature_arms import FEATURE_ARMS,transform_data
 
@@ -44,7 +45,8 @@ def prepare_alternatives(directory,frame,plans,cfg):
                         data.update(original_positions=positions,y=y)
                         row.update(generated=0,output_rows=len(y),positive_rows=int(y.sum()),negative_rows=int((y==0).sum()),
                             output_features=data["x"].shape[1])
-                    path=folder/f"{kind}_{arm}.npz"
+                    path=folder/kind/f"{arm}.npz"
+                    path.parent.mkdir(parents=True,exist_ok=True)
                     np.savez_compressed(path,**data)
                     row.update(state="complete",path=path.relative_to(directory).as_posix(),sha256=file_sha256(path))
                 except ValueError as exc:
@@ -70,7 +72,7 @@ def load_alternative(directory,fold,inner,kind,arm,expected_positions):
     if len(match)!=1 or match.iloc[0].state!="complete":
         raise ValueError("Requested treatment unavailable")
     row=match.iloc[0]
-    path=Path(directory)/row.path
+    path=treatment_path(directory,row.path)
     if not path.resolve().is_relative_to(Path(directory).resolve()) or file_sha256(path)!=row.sha256:
         raise ValueError("Prepared treatment integrity mismatch")
     with np.load(path,allow_pickle=False) as archive:

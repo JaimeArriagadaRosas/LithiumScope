@@ -64,8 +64,8 @@ def evaluate_academic_family(data, family, device, directory):
         for fold, (tr, te) in enumerate(splits, 1):
             with scientific_log_context(algorithm=family, fold=fold, stage="academic_outer"):
                 progress(f"[ACADEMICO] {family} | fold {fold}/{FOLDS}")
-                database = store.root / f"academic_{family}_fold_{fold:02d}.db"
-                intent = store.root / f"outer_fit_{fold:02d}.intent.json"
+                database = store.artifact_path(f"academic_{family}_fold_{fold:02d}.db")
+                intent = store.artifact_path(f"outer_fit_{fold:02d}.intent.json")
                 cached = store.load_fold(fold, te)
                 if cached is None and (intent.exists() or store.fold_path(fold).exists()):
                     raise ValueError("Unresolved academic outer fit; manual reconciliation required")

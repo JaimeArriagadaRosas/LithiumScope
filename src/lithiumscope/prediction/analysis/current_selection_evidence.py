@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from lithiumscope.results.organization.run_paths import eda_run
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.results.organization.layout import experiment_result_root
 from lithiumscope.results.eda_artifacts import verify_eda
@@ -46,7 +47,7 @@ def _selected(group,identity,root):
         name=link["eda_run_id"]
         if Path(name).name!=name:
             raise ValueError("Invalid EDA link")
-        evidence=root/"results"/group/"eda"/name
+        evidence=eda_run(root/"results", group, name)
         manifest=read(evidence/"manifest.json")
         if (file_sha256(evidence/"manifest.json")!=link["manifest_sha256"]
                 or manifest["source_sha256"]!=result["dataset_sha256"]

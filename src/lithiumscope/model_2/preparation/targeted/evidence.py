@@ -2,11 +2,13 @@
 from pathlib import Path
 import json
 
+from lithiumscope.results.organization.run_paths import eda_directories, canonical_eda_reference
 from lithiumscope.core.paths import PROJECT_ROOT, RESULTS_DIR
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.core.reproducibility import canonical_json_hash
 from lithiumscope.results.eda_artifacts import verify_eda
 from lithiumscope.results.atomic_exports import write_json
+from .treatment_paths import physical_inventory
 
 import numpy as np
 import pandas as pd
@@ -25,7 +27,9 @@ def workspace_path(value):
         path=PROJECT_ROOT/path
     if not path.resolve().is_relative_to(PROJECT_ROOT.resolve()):
         raise ValueError(f"Evidence outside workspace: {value}")
-    return path
+    relative_name = path.relative_to(PROJECT_ROOT).as_posix()
+    canonical = PROJECT_ROOT / canonical_eda_reference(relative_name)
+    return canonical if canonical.parent.is_dir() or canonical.exists() else path
 
 
 def relative(path):
@@ -49,7 +53,7 @@ def inputs(source,cfg,*,refresh=True):
         raise ValueError("Frozen historical source changed")
     canonical=None
     inventory=None
-    for path in sorted((RESULTS_DIR/"model_2"/"eda").glob("eda_*"),reverse=True):
+    for path in reversed(eda_directories(RESULTS_DIR, "model_2")):
         try:
             rec=read_json(path/"manifest.json")
             previous=preparation_config(rec["effective_config"],include_policy=False)
@@ -120,14 +124,22 @@ def verify_bundle(directory,source,cfg,*,expected_key=None):
             (expected_key is not None and rec.get("key")!=expected_key)):
         raise ValueError("Los datos tratados requieren actualización")
     actual={p.relative_to(directory).as_posix() for p in directory.rglob("*") if p.is_file() and p!=directory/"manifest.json"}
-    if actual!=set(rec["artifacts"]):
+    paths = physical_inventory(directory, rec["artifacts"])
+    if actual!={p.relative_to(directory.resolve()).as_posix() for p in paths.values()}:
         raise ValueError("M2 prepared artifact inventory differs")
     for name,digest in rec["artifacts"].items():
-        path=directory/name
+        path=paths[name]
         if path.is_symlink() or not path.resolve().is_relative_to(directory.resolve()) or file_sha256(path)!=digest:
             raise ValueError(f"M2 prepared artifact changed: {name}")
     for name,digest in rec["upstream_hashes"].items():
-        if file_sha256(workspace_path(name))!=digest:
+        path = workspace_path(name)
+        if not path.is_file() and path.suffix == ".csv" and (path.parent.parent / "table_catalog.json").is_file():
+            from hashlib import sha256
+            from lithiumscope.results.organization.eda_tables import logical_csv_bytes
+            actual = sha256(logical_csv_bytes(path)).hexdigest()
+        else:
+            actual = file_sha256(path)
+        if actual != digest:
             raise ValueError(f"M2 prepared upstream changed: {name}")
     source_frame=pd.read_csv(source)
     manifest=pd.read_csv(directory/"prepared_manifest.csv")

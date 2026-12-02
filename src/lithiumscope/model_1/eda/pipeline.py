@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from lithiumscope.results.organization.run_paths import eda_runs
 from lithiumscope.core.config import load_config
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.core.logging.session import get_logger
@@ -47,7 +48,7 @@ def run_eda(path: Path, *, output_root: Path | None = None, prepared=None, confi
             splits, strategy = prepared.outer_splits, prepared.validation_strategy
         if splits is not None:
             protocol = fold_protocol(prepared.x, prepared.y, prepared.groups, splits, strategy=strategy)
-    root = output_root if output_root is not None else model_result_root(RESULTS_DIR, "model_1", "eda")
+    root = output_root if output_root is not None else eda_runs(RESULTS_DIR, "model_1")
     preparation_policy = getattr(prepared.schema, "preparation_policy", None)
     key = signature("model_1", path, cfg, prepared.frame, protocol=protocol)
     if preparation_policy is not None:

@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from lithiumscope.results.organization.run_paths import eda_run
 from lithiumscope.core.config import load_config
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.core.paths import RESULTS_DIR
@@ -34,7 +35,7 @@ def key_for(group,source):
 
 
 def index_path(group,key):
-    directory = RESULTS_DIR / group / "eda" / "index" if group == "model_1" else RESULTS_DIR / group / "eda_index"
+    directory = RESULTS_DIR / group / "eda" / "index"
     return directory / (key + ".json")
 
 
@@ -48,7 +49,7 @@ def lookup(group,source):
         name=record["eda_run_id"]
         if not isinstance(name,str) or not name.startswith("eda_") or Path(name).name!=name or "/" in name or chr(92) in name:
             raise ValueError("Invalid EDA run identity")
-        evidence=RESULTS_DIR/group/"eda"/name
+        evidence=eda_run(RESULTS_DIR, group, name)
         manifest=json.loads((evidence/"manifest.json").read_text(encoding="utf-8"))
         if (record["key"]==key and manifest.get("model_group")==group
                 and manifest.get("source_sha256")==file_sha256(source)
@@ -68,7 +69,7 @@ def record(group,source,evidence,key):
     if key_for(group,source)!=key:
         raise ValueError("EDA inputs changed during analysis")
     manifest=json.loads((evidence/"manifest.json").read_text(encoding="utf-8"))
-    if evidence.parent.resolve()!=(RESULTS_DIR/group/"eda").resolve() or manifest.get("model_group")!=group or manifest.get("source_sha256")!=file_sha256(source):
+    if evidence.resolve()!=eda_run(RESULTS_DIR, group, evidence.name).resolve() or manifest.get("model_group")!=group or manifest.get("source_sha256")!=file_sha256(source):
         raise ValueError("EDA source or owner mismatch")
     if group == "model_1" and (manifest.get("preparation_policy") is not None
                                or manifest.get("training_admission_authorized") is False):

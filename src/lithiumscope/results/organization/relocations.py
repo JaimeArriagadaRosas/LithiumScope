@@ -5,6 +5,18 @@ M1_RELOCATIONS = {'results/model_1/candidate_eda': 'results/model_1/experiments/
 
 def canonical_reference(relative: str) -> str:
     """Translate only a registered prefix, preserving artifact identity."""
+    from lithiumscope.results.organization.run_paths import canonical_eda_reference
+    relative = canonical_eda_reference(relative)
+    from pathlib import PurePosixPath
+    from lithiumscope.core.execution.checkpoint_paths import checkpoint_subdirectory
+    parts = PurePosixPath(relative).parts
+    if len(parts) >= 4 and parts[-3] == "checkpoints":
+        child = checkpoint_subdirectory(parts[-1])
+        if child:
+            relative = "/".join((*parts[:-1], child, parts[-1]))
+    prior = "results/model_1/experiments/expansion/features/audit"
+    if relative == prior or relative.startswith(prior + "/"):
+        return "results/model_1/experiments/expansion/feature_audit" + relative[len(prior):]
     if relative in SPLIT_ARTIFACT_RELOCATIONS:
         return SPLIT_ARTIFACT_RELOCATIONS[relative]
     for previous, current in {**M1_RELOCATIONS, **GENERALIZATION_RELOCATIONS, **SIMULATION_RELOCATIONS, **TEST_RELOCATIONS, **FINE_TUNING_RELOCATIONS}.items():
@@ -29,7 +41,7 @@ GENERALIZATION_RELOCATIONS = {
     'results/generalization/model_1_expansion_academic_refinement': 'results/model_1/experiments/expansion/academic/refinement',
     'results/generalization/model_1_expansion_academic_features': 'results/model_1/experiments/expansion/academic/features',
     'results/generalization/model_1_expansion_academic_final': 'results/model_1/experiments/expansion/academic/final',
-    'results/generalization/model_1_expansion_feature_audit': 'results/model_1/experiments/expansion/features/audit',
+    'results/generalization/model_1_expansion_feature_audit': 'results/model_1/experiments/expansion/feature_audit',
     'results/generalization/model_1_expansion_linked_recovery': 'results/model_1/experiments/expansion/recovery/linked',
     'results/generalization/model_1_expansion_raw_recovery': 'results/model_1/experiments/expansion/recovery/raw',
     'results/generalization/model_1_expansion_transfer': 'results/model_1/experiments/expansion/transfer',

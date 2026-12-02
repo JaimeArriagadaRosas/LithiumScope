@@ -11,7 +11,7 @@ from lithiumscope.results.organization.thematic_exports import export_thematic
 
 
 def test_descriptive_migration_preserves_old_manifest_and_csv_bytes(tmp_path):
-    folder = tmp_path / "results" / "model_1" / "eda" / "eda_fixture"
+    folder = tmp_path / "results" / "model_1" / "eda" / "runs" / "eda_fixture"
     tables = folder / "tables"
     tables.mkdir(parents=True)
     raw = b"sample_id,rows,value\r\n0001,2,0.123456789012345678\r\n0002,3,0.25\r\n"
@@ -131,7 +131,7 @@ def test_release_restore_verifies_logical_eda_tables(tmp_path):
     from zipfile import ZipFile
     from lithiumscope.results.packaging.release.archive import collect, restore_check
 
-    folder = tmp_path / "results" / "model_1" / "eda" / "eda_fixture"
+    folder = tmp_path / "results" / "model_1" / "eda" / "runs" / "eda_fixture"
     tables = folder / "tables"
     tables.mkdir(parents=True)
     (tables / "category_frequencies.csv").write_bytes(b"category,rows\na,2\n")
@@ -143,3 +143,53 @@ def test_release_restore_verifies_logical_eda_tables(tmp_path):
     with ZipFile(target, "w") as archive:
         entries = collect(tmp_path, sources, archive, {})
     assert restore_check(target, entries)["descriptive_tables_verified"] == 1
+
+
+def test_topology_distinguishes_run_collections(tmp_path):
+    from lithiumscope.results.organization.folder_review import review_topology
+    root = tmp_path / "eda"
+    run = root / "eda_20261202T120000_abcdef"
+    run.mkdir(parents=True)
+    (root / "index").mkdir()
+    assert any(row["kind"] == "mixed_runs_and_responsibilities" for row in review_topology(tmp_path))
+    (root / "runs").mkdir()
+    run.rename(root / "runs" / run.name)
+    assert not review_topology(tmp_path)
+
+
+def test_run_paths_keep_historical_identity(tmp_path):
+    import pytest
+    from lithiumscope.results.organization.run_paths import eda_run, eda_runs, eda_directories
+    root = eda_runs(tmp_path, "model_1")
+    legacy = root.parent / "eda_20261202T120000_abcdef"
+    legacy.mkdir(parents=True)
+    assert eda_run(tmp_path, "model_1", legacy.name) == legacy
+    root.mkdir()
+    target = root / legacy.name
+    legacy.rename(target)
+    assert eda_directories(tmp_path, "model_1") == [target]
+    legacy.mkdir()
+    with pytest.raises(ValueError, match="Ambiguous"):
+        eda_run(tmp_path, "model_1", legacy.name)
+
+
+def test_checkpoint_and_treatment_paths_are_unambiguous(tmp_path):
+    import pytest
+    from lithiumscope.core.execution.checkpoint_paths import checkpoint_artifact
+    from lithiumscope.model_2.preparation.targeted.treatment_paths import treatment_path
+    filename = "optuna_fold_01.db"
+    target = checkpoint_artifact(tmp_path, filename, create=True)
+    assert target.parent.name == "fold_01"
+    target.write_bytes(b"state")
+    assert checkpoint_artifact(tmp_path, filename) == target
+    (tmp_path / filename).write_bytes(b"legacy")
+    with pytest.raises(ValueError, match="Ambiguous"):
+        checkpoint_artifact(tmp_path, filename)
+    legacy = "train_treatments/outer_1_inner_1/population_reference.npz"
+    new = tmp_path / "train_treatments/outer_1_inner_1/population/reference.npz"
+    new.parent.mkdir(parents=True)
+    new.write_bytes(b"fixture")
+    assert treatment_path(tmp_path, legacy) == new
+    (tmp_path / legacy).write_bytes(b"duplicate")
+    with pytest.raises(ValueError, match="Duplicate"):
+        treatment_path(tmp_path, legacy)

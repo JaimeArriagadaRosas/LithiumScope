@@ -7,6 +7,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from lithiumscope.core.execution.checkpoint_paths import checkpoint_artifact
+
 from lithiumscope.core.checkpoints import read_checkpoint_evidence
 from lithiumscope.core.config import load_config
 from lithiumscope.core.hashing import file_sha256
@@ -26,7 +28,7 @@ def available_runs():
             if record.get("state") != "completed":
                 continue
             if not all((path/"tables"/f"oof_predictions_{a}__identity.csv").is_file()
-                       and (path/"checkpoints"/f"{a}__identity"/"fold_01.json").is_file()
+                       and checkpoint_artifact(path/"checkpoints"/f"{a}__identity","fold_01.json").is_file()
                        for a in ALGORITHMS):
                 continue
             candidates.append(path.name)
@@ -78,7 +80,7 @@ def load_protocol(run_id):
         hashes[path.name] = file_sha256(path)
         references[algorithm] = table.Li_icpms_predicted.to_numpy(float)
         for fold, (_, test, _) in enumerate(splits, 1):
-            ck = run/"checkpoints"/variant/f"fold_{fold:02d}.json"
+            ck = checkpoint_artifact(run/"checkpoints"/variant,f"fold_{fold:02d}.json")
             saved_fold = read_checkpoint_evidence(ck)
             if (saved_fold["fold"] != fold or saved_fold["test_indices"] != test.tolist()
                     or not np.allclose(saved_fold["predictions"], references[algorithm][test], rtol=0, atol=1e-8)
