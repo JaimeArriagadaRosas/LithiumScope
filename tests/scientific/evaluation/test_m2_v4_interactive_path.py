@@ -48,7 +48,7 @@ def model2_v4():
 
 
 def test_six_algorithms_and_no_new_menu_options(model2_v4):
-    from lithiumscope.cli.train_command import _run_impl
+    from lithiumscope.cli.training.train_command import _run_impl
 
     source = Path(__import__("inspect").getfile(_run_impl)).read_text(encoding="utf-8")
     assert tuple(model2_v4["model"]["algorithms"]) == ALGORITHMS
@@ -97,7 +97,7 @@ def test_current_preparation_source_schema_and_quality_once(model2_v4, monkeypat
 
 
 def test_menu_option_two_routes_normal_competition_without_fit(monkeypatch, capsys, tmp_path):
-    from lithiumscope.cli import train_command
+    from lithiumscope.cli.training import train_command
     from lithiumscope.runtime import preboot, dataset_provisioning
     from lithiumscope.model_2.training import competition as c
 

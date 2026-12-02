@@ -1,8 +1,12 @@
 from datetime import datetime
 
-from lithiumscope.cli import model_release_command, predict_command, results_command, train_command, scientific_lab_command
-from lithiumscope.cli.display import clear_screen, header, pause
-from lithiumscope.cli.prompts import choose
+from lithiumscope.cli.distribution import model_release_command
+from lithiumscope.cli.prediction import predict_command
+from lithiumscope.cli.results import results_command
+from lithiumscope.cli.training import train_command
+from lithiumscope.cli.diagnostics import scientific_lab_command
+from lithiumscope.cli.shared.display import clear_screen, header, pause
+from lithiumscope.cli.shared.prompts import choose
 from lithiumscope.core.logging.session import (
     configure_logging,
     current_error_log_path,

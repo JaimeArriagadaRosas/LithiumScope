@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from time import monotonic
-from lithiumscope.cli.display import clear_screen
+from lithiumscope.cli.shared.display import clear_screen
 from lithiumscope.cli.results.packaging_display import heading
 
 

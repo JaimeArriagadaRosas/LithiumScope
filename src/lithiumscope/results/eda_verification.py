@@ -43,9 +43,6 @@ def collect(snapshot, evidence, treatments, treatment_manifest):
             batch["outer_partition_counts"] = [{"fold":p["fold"],
                 "train":sum(ids[i] in members for i in p["train"]),
                 "test":sum(ids[i] in members for i in p["test"])} for p in partitions]
-        print("\nAuditoría de lotes M1 (descriptiva, no se excluyen muestras):")
-        for batch in batch_report["batches"][:5]:
-            print(f"  Lote {batch['batch']} | {batch['prepared_rows']} filas | max Li={batch['maximum']} ppm")
     return {"batch_audit":batch_report,"prepared_path":str(snapshot), "eda_path":str(evidence), "treatments_path":str(treatments),
         "prepared_manifest":prepared, "treatment_manifest":treatment_manifest,
         "eda_manifest":eda, "source_unchanged":True,

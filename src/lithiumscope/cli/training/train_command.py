@@ -2,41 +2,12 @@ from __future__ import annotations
 
 import shutil
 
-from lithiumscope.cli.display import device_summary
-from lithiumscope.cli.prompts import choose
+from lithiumscope.cli.shared.display import device_summary
+from lithiumscope.cli.shared.prompts import choose
+from lithiumscope.cli.training.training_summary import print_outcome
 from lithiumscope.resources.detection.device import detect_device
 from lithiumscope.core.logging.session import run_log
 from lithiumscope.core.logging.training import training_session, register_training_run
-
-
-def _print_outcome(outcome, model_name: str) -> None:
-    print(f"\n{model_name} completado.")
-    print(f"Resultados: {outcome.run_dir}")
-    if outcome.winner:
-        print(f"Ganador candidato de esta ejecución: {outcome.winner}")
-        print(
-            "El modelo activo no se reemplaza durante el entrenamiento. "
-            "Evalúe el candidato desde Métricas y resultados."
-        )
-    if outcome.failed:
-        print("Algoritmos omitidos/fallidos: " + ", ".join(outcome.failed))
-    if outcome.ranking.empty:
-        return
-
-    allowed = {
-        "rank",
-        "label",
-        "rmse_mean",
-        "mae_mean",
-        "r2_mean",
-        "roc_auc_mean",
-        "average_precision_mean",
-        "balanced_accuracy_mean",
-        "status",
-    }
-    columns = [column for column in outcome.ranking.columns if column in allowed]
-    print("\nRanking:")
-    print(outcome.ranking[columns].to_string(index=False))
 
 
 def _run_impl() -> None:
@@ -94,7 +65,7 @@ def _run_impl() -> None:
             outcome = train_m1(device)
         register_training_run("model_1", outcome.run_dir)
         print(f"Log detallado Modelo 1: {training_log}")
-        _print_outcome(
+        print_outcome(
             outcome,
             "Modelo 1",
         )
@@ -107,7 +78,7 @@ def _run_impl() -> None:
         ):
             outcome = train_m2(device)
         register_training_run("model_2", outcome.run_dir)
-        _print_outcome(
+        print_outcome(
             outcome,
             "Modelo 2",
         )
@@ -131,7 +102,7 @@ def _run_training() -> bool | None:
 def run() -> bool | None:
     """Dispatch without creating a training session for menu navigation."""
     from lithiumscope.cli.training import fine_tuning_command
-    from lithiumscope.cli.display import clear_screen
+    from lithiumscope.cli.shared.display import clear_screen
 
     while True:
         print("\nENTRENAR MODELOS")

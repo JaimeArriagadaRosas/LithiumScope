@@ -5,7 +5,7 @@ import json
 import os
 import webbrowser
 
-from lithiumscope.cli.prompts import choose
+from lithiumscope.cli.shared.prompts import choose
 from lithiumscope.core.paths import RESULTS_DIR
 from lithiumscope.results.catalog import run_catalog
 from lithiumscope.results.evidence import active_summary, document_identity, latest_document, latest_record

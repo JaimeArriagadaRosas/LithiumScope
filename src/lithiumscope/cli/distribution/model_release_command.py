@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 from lithiumscope.runtime.cache_manager import managed_temporary_directory
 
-from lithiumscope.cli.prompts import choose
+from lithiumscope.cli.shared.prompts import choose
 from lithiumscope.core.paths import MODELS_DIR
 from lithiumscope.persistence.active_models import active_model_path
 from lithiumscope.distribution.github_releases import (

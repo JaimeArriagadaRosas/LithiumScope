@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import json
 
-from lithiumscope.cli.prompts import choose
+from lithiumscope.cli.shared.prompts import choose
 
 
 def run(groups):

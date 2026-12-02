@@ -1,6 +1,6 @@
 from pathlib import Path
 
-import lithiumscope.cli.report_viewer as viewer
+import lithiumscope.cli.shared.report_viewer as viewer
 
 
 def test_report_opens_in_default_browser(monkeypatch, tmp_path: Path):

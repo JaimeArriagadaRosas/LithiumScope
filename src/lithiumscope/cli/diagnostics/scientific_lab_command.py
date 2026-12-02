@@ -6,8 +6,8 @@ import os
 import subprocess
 import sys
 
-from lithiumscope.cli.display import clear_screen, pause
-from lithiumscope.cli.prompts import choose
+from lithiumscope.cli.shared.display import clear_screen, pause
+from lithiumscope.cli.shared.prompts import choose
 from lithiumscope.core.paths import PROJECT_ROOT
 
 
@@ -15,7 +15,7 @@ def _prepare_eda(group):
     from lithiumscope.experiments.data_lab.workflow import analyze
     if group in ("model_1", "model_2"):
         from lithiumscope.datasets.management.sources.diagnostic import prepare_diagnostic_source
-        from lithiumscope.cli.eda_console import show_eda_summary
+        from lithiumscope.cli.diagnostics.eda_console import show_eda_summary
         try:
             source = prepare_diagnostic_source(group)
         except (OSError, ValueError, RuntimeError, KeyError) as exc:
@@ -67,7 +67,7 @@ def _eda_menu() -> bool | None:
             with run_log("eda",label):
                 outcome = job()
                 path, prepared_state, record = outcome if isinstance(outcome, tuple) else (outcome, "complete", {})
-                from lithiumscope.cli.eda_console import show_eda_summary
+                from lithiumscope.cli.diagnostics.eda_console import show_eda_summary
                 displayed = record.get("canonical_displayed")
                 if displayed is None:
                     displayed = show_eda_summary(path) if path is not None else False
@@ -87,7 +87,7 @@ def _eda_menu() -> bool | None:
             print(f"[ERROR] {label}: {exc}")
     state = "COMPLETADO" if all(s == "COMPLETADO" for s in states) else "PARCIAL" if any(s in {"COMPLETADO","PARCIAL"} for s in states) else "ERROR" if "ERROR" in states else "BLOQUEADO"
     print(f"Estado: {state}. Análisis descriptivo; no se prepararon tratamientos ni se entrenaron modelos.")
-    from lithiumscope.cli.eda_verification import write_verification
+    from lithiumscope.results.eda_verification import write_verification
     for group, report in write_verification(state, records, scope='descriptive_eda_only').items():
         print(f"Informe {group}: {report}")
 
@@ -163,7 +163,7 @@ def _comparison_menu():
     if not groups:
         return False
     clear_screen()
-    from lithiumscope.cli.model_comparison_command import run
+    from lithiumscope.cli.diagnostics.model_comparison_command import run
     return run(groups)
 
 
@@ -211,7 +211,7 @@ def _health() -> None:
 
 
 def _preparation_menu():
-    from lithiumscope.cli.data_preparation_command import run
+    from lithiumscope.cli.diagnostics.data_preparation_command import run
     return run()
 
 

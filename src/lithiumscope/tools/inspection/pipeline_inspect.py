@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from lithiumscope.cli.prompts import choose
+from lithiumscope.cli.shared.prompts import choose
 from lithiumscope.tools.environment.gpu_probe import print_gpu_probe
 from lithiumscope.tools.environment.lab_preboot import run_lab_preboot
 from lithiumscope.tools.inspection.pipeline_inspection_models import (

@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from lithiumscope.cli import model_comparison_command as command
+from lithiumscope.cli.diagnostics import model_comparison_command as command
 from lithiumscope.core.logging import session
 from lithiumscope.experiments.shared import registry, version_comparison, robustness_evidence
 

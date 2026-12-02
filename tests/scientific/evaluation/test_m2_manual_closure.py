@@ -81,7 +81,7 @@ def test_prior_release_params_reuse_exact_estimator_without_optimizing():
 
 
 def test_model2_menu_option_2_restores_six_algorithm_competition(monkeypatch, tmp_path):
-    from lithiumscope.cli import train_command as menu
+    from lithiumscope.cli.training import train_command as menu
     from lithiumscope.runtime import preboot, dataset_provisioning
     from lithiumscope.model_2.training import competition
     called=[]
@@ -108,7 +108,7 @@ def test_model2_menu_option_2_restores_six_algorithm_competition(monkeypatch, tm
 
 
 def test_model2_menu_option_0_leaves_everything_untouched(monkeypatch):
-    from lithiumscope.cli import train_command as menu
+    from lithiumscope.cli.training import train_command as menu
     from lithiumscope.runtime import preboot
     monkeypatch.setattr(menu,"choose",lambda *a,**k:"0")
     monkeypatch.setattr(preboot,"require_full_training_environment",

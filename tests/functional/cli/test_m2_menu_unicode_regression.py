@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 import pandas as pd
 
-from lithiumscope.cli import train_command
+from lithiumscope.cli.training import train_command, training_summary
 
 
 def test_training_menu_is_correct_spanish_unicode_without_mojibake(
@@ -35,7 +35,7 @@ def test_training_result_accents_are_preserved(capsys):
             "roc_auc_mean":[.624514],
         }),
     )
-    train_command._print_outcome(result,"Modelo 2")
+    training_summary.print_outcome(result,"Modelo 2")
     out=capsys.readouterr().out
     assert "Ganador candidato de esta ejecuci\u00f3n: random_forest" in out
     assert "Eval\u00fae el candidato desde M\u00e9tricas y resultados." in out

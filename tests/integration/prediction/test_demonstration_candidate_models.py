@@ -11,7 +11,7 @@ from types import SimpleNamespace
 import joblib
 import pytest
 
-from lithiumscope.cli import predict_command
+from lithiumscope.cli.prediction import predict_command
 from lithiumscope.prediction.execution import integrated, session
 from lithiumscope.prediction.demonstration import automatic
 from lithiumscope.reporting.service import write_pdf_report

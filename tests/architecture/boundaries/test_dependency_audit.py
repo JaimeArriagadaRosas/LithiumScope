@@ -106,3 +106,19 @@ def test_historical_bootstrap_is_accessible_without_experiment_import():
     report = cluster_bootstrap_improvement([1, 2], [2, 3], [1, 2], ["a", "b"], repeats=8)
     assert report["mae_gain"]["median"] == 1.0
     assert report["rmse_gain"]["median"] == 1.0
+
+
+def test_cli_reference_inventory_recognizes_nested_modules():
+    from lithiumscope.results.packaging.cli_inventory import _references
+
+    names = {"menu", "shared.prompts", "prediction.predict_command"}
+    source = (
+        "from lithiumscope.cli.shared import prompts\n"
+        "from lithiumscope.cli.prediction.predict_command import run\n"
+        "from lithiumscope.cli import menu\n"
+        "import lithiumscope.cli.shared.prompts\n"
+    )
+    hits = _references(source, "src/lithiumscope/cli/menu.py", names)
+    assert {name for _, name, _ in hits} == names
+    assert _references("src/lithiumscope/cli/shared/prompts.py", "README.md", names) == [
+        (1, "shared.prompts", "literal_or_qualified_review")]

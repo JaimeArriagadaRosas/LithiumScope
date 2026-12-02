@@ -112,3 +112,20 @@ def test_testing_relocation_catalog_is_consistent():
         assert Path(old).name == destination.name
         assert (root / new).is_file(), (old, new)
         assert old == new or not (root / old).exists(), (old, new)
+
+
+def test_cli_root_and_scientific_dependency_boundary():
+    import ast
+    root = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
+    cli = root / "src/lithiumscope/cli"
+    assert {p.name for p in cli.glob("*.py")} == {"__init__.py", "menu.py"}
+    assert {p.name for p in cli.iterdir() if p.is_dir() and (p / "__init__.py").is_file()} == {
+        "shared", "prediction", "training", "results", "distribution", "diagnostics"}
+    for folder in ("experiments", "model_1", "model_2", "prediction", "results"):
+        for path in (cli.parent / folder).rglob("*.py"):
+            tree = ast.parse(path.read_bytes())
+            for node in ast.walk(tree):
+                if isinstance(node, ast.ImportFrom):
+                    assert not (node.module or "").startswith("lithiumscope.cli"), path
+                if isinstance(node, ast.Import):
+                    assert all(not a.name.startswith("lithiumscope.cli") for a in node.names), path

@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from lithiumscope.cli.display import clear_screen, pause
-from lithiumscope.cli.prompts import choose
+from lithiumscope.cli.shared.display import clear_screen, pause
+from lithiumscope.cli.shared.prompts import choose
 from lithiumscope.core.paths import PROJECT_ROOT, RESULTS_DIR
 from lithiumscope.persistence.load_model import load_latest_model
 from lithiumscope.experiments.scenarios.scenarios import evaluate_model_1

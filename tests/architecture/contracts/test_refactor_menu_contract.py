@@ -3,7 +3,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from lithiumscope.cli import menu, predict_command, train_command, model_release_command
+from lithiumscope.cli import menu
+from lithiumscope.cli.training import train_command
+from lithiumscope.cli.prediction import predict_command
+from lithiumscope.cli.distribution import model_release_command
 from lithiumscope.runtime import lifecycle
 
 
@@ -119,7 +122,7 @@ def test_training_parent_cancel_creates_no_session(monkeypatch):
 def test_fine_tuning_dispatches_only_implemented_campaign(monkeypatch, choice, capsys, tmp_path):
     from contextlib import nullcontext
     from lithiumscope.cli.training import fine_tuning_command
-    from lithiumscope.cli import train_command
+    from lithiumscope.cli.training import training_summary
     from lithiumscope.model_1.fine_tuning import pipeline
     from lithiumscope.model_2.fine_tuning import pipeline as m2_pipeline
     from lithiumscope.core.logging import training
@@ -152,7 +155,7 @@ def test_fine_tuning_dispatches_only_implemented_campaign(monkeypatch, choice, c
             assert outcome.run_dir == tmp_path and name == "Fine-tuning M2"
         calls.append("summary")
         print("[OK] Candidato revisado")
-    monkeypatch.setattr(train_command, "_print_outcome", show)
+    monkeypatch.setattr(training_summary, "print_outcome", show)
     monkeypatch.setattr(pipeline, "run_development_campaign", lambda *a, **k: pytest.fail("Historical campaign must not run"))
     outcome = fine_tuning_command.run()
     assert calls == (["campaign", "summary"] if choice in {"1","2"} else [])

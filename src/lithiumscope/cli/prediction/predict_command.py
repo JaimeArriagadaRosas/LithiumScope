@@ -1,10 +1,10 @@
 from pathlib import Path
 
-from lithiumscope.cli.file_picker import pick_file
-from lithiumscope.cli.prompts import choose
-from lithiumscope.cli.prediction_console import PredictionConsole, integrated_summary, display_path, number
+from lithiumscope.cli.shared.file_picker import pick_file
+from lithiumscope.cli.shared.prompts import choose
+from lithiumscope.cli.prediction.prediction_console import PredictionConsole, integrated_summary, display_path, number
 from lithiumscope.runtime.progress_events import observe_progress
-from lithiumscope.cli.report_viewer import open_report_in_default_browser
+from lithiumscope.cli.shared.report_viewer import open_report_in_default_browser
 from lithiumscope.core.logging.session import run_log
 
 

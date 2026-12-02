@@ -138,7 +138,7 @@ def test_integrated_prediction_writes_real_report_and_workbook(monkeypatch, tmp_
     assert (result.session.model_1 / "tables/predictions.csv").is_file()
     assert manifest["counts"]["paired_cases"] == 3
     assert manifest["counts"]["model_2_predicted_positive"] == 2
-    from lithiumscope.cli.prediction_console import display_path, integrated_summary
+    from lithiumscope.cli.prediction.prediction_console import display_path, integrated_summary
     from lithiumscope.core.scientific.decision import calculate_decision
     decision = calculate_decision(result.paired)
     integrated_summary(result)

@@ -20,9 +20,10 @@ def _references(text, relative, names):
 
     def record(line, qualified, kind):
         if qualified.startswith(_PREFIX + "."):
-            name = qualified[len(_PREFIX) + 1:].split(".")[0]
-            if name in names:
-                hits.add((line, name, kind))
+            relative_name = qualified[len(_PREFIX) + 1:]
+            for name in names:
+                if relative_name == name or relative_name.startswith(name + "."):
+                    hits.add((line, name, kind))
 
     if relative.endswith(".py"):
         parsed = ast.parse(text)
@@ -42,24 +43,22 @@ def _references(text, relative, names):
                     except ImportError:
                         continue
                 record(node.lineno, base, "import_from")
-                if base == _PREFIX:
+                if base == _PREFIX or base.startswith(_PREFIX + "."):
                     for alias in node.names:
                         record(node.lineno, base + "." + alias.name, "import_from")
                         if alias.name == "*":
                             hits.add((node.lineno, "*", "wildcard_review"))
-    pattern = re.compile(r"(?:lithiumscope\.cli\.|(?:src/)?lithiumscope/cli/|(?<![\w.])cli\.)([A-Za-z_]\w*)")
+    pattern = re.compile(r"(?:lithiumscope\.cli\.|(?:src/)?lithiumscope/cli/|(?<![\w.])cli\.)([A-Za-z_]\w*(?:[./][A-Za-z_]\w*)*)")
     for number, line in enumerate(text.splitlines(), 1):
         for match in pattern.finditer(line):
-            if match.group(1) in names:
-                hits.add((number, match.group(1), "literal_or_qualified_review"))
+            record(number, _PREFIX + "." + match.group(1).replace("/", "."), "literal_or_qualified_review")
     return sorted(hits)
 
 
 def diagnose_cli_references(root, rows):
     root = Path(root).resolve()
-    names = {PurePosixPath(row["path"]).stem for row in rows
-             if row["path"].startswith(_ROOT) and row["path"].endswith(".py")
-             and len(PurePosixPath(row["path"]).parts) == 4
+    names = {".".join(PurePosixPath(row["path"][len(_ROOT):]).with_suffix("").parts)
+             for row in rows if row["path"].startswith(_ROOT) and row["path"].endswith(".py")
              and PurePosixPath(row["path"]).stem != "__init__"}
     candidates = [row for row in rows if row["path"].startswith(("src/", "scripts/", "tests/", "docs/", "config/", ".github/"))
                   and PurePosixPath(row["path"]).suffix.lower() in _SUFFIXES]

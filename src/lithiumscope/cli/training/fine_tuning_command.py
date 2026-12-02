@@ -1,8 +1,8 @@
 """Run the selected fine-tuning workflow without additional menus."""
 from __future__ import annotations
 
-from lithiumscope.cli.display import clear_screen, device_summary
-from lithiumscope.cli.prompts import choose
+from lithiumscope.cli.shared.display import clear_screen, device_summary
+from lithiumscope.cli.shared.prompts import choose
 
 
 def _run_m1():
@@ -12,13 +12,13 @@ def _run_m1():
     print("Dominio fijo de referencia; mismas asignaciones externas retenidas; sin promoción.")
     try:
         from lithiumscope.model_1.fine_tuning.pipeline import run_candidate_refinement
-        from lithiumscope.cli.train_command import _print_outcome
+        from lithiumscope.cli.training.training_summary import print_outcome
         from lithiumscope.resources.detection.device import detect_device
         device = detect_device(prefer_gpu=False)
         device_summary(device)
         with run_log("training", "model_1_candidate_refinement"):
             outcome = run_candidate_refinement(device)
-        _print_outcome(outcome, "Fine-tuning M1")
+        print_outcome(outcome, "Fine-tuning M1")
     except (OSError, ValueError, RuntimeError, KeyError, ImportError, AssertionError, TypeError) as exc:
         get_logger("cli.fine_tuning").exception("M1 refinement failed")
         print(f"[BLOQUEADO] Fine-tuning M1: {exc}")
@@ -36,7 +36,7 @@ def _run_m2():
     print("Referencia fija; ajuste dirigido y comparación pareada; sin nuevas adquisiciones ni promoción.")
     try:
         from lithiumscope.model_2.fine_tuning.pipeline import run_candidate_refinement
-        from lithiumscope.cli.train_command import _print_outcome
+        from lithiumscope.cli.training.training_summary import print_outcome
         from lithiumscope.resources.detection.device import detect_device
         device=detect_device(prefer_gpu=False)
         device_summary(device)
@@ -44,7 +44,7 @@ def _run_m2():
             outcome=run_candidate_refinement(device)
             register_training_run("model_2",outcome.run_dir)
         if outcome.winner:
-            _print_outcome(outcome,"Fine-tuning M2")
+            print_outcome(outcome,"Fine-tuning M2")
         elif not outcome.failed and not outcome.ranking.empty:
             from lithiumscope.model_2.preparation.targeted.evidence import read_json
             record=read_json(outcome.run_dir/"run.json")

@@ -38,14 +38,14 @@ def test_fine_tuning_clears_screen_and_dispatches_directly(monkeypatch, capsys, 
 
     monkeypatch.setattr(device, "detect_device", detect)
     monkeypatch.setattr(command, "device_summary", lambda _: calls.append("summary"))
-    from lithiumscope.cli import train_command
+    from lithiumscope.cli.training import training_summary
     def show(outcome, name):
         if choice=="1":
             assert outcome == tmp_path / "summary" and name == "Fine-tuning M1"
         else:
             assert outcome.run_dir == tmp_path / "summary" and name == "Fine-tuning M2"
         print("[OK] Candidato revisado")
-    monkeypatch.setattr(train_command, "_print_outcome", show)
+    monkeypatch.setattr(training_summary, "print_outcome", show)
     monkeypatch.setattr(pipeline, "run_candidate_refinement", campaign)
     monkeypatch.setattr(m2_pipeline,"run_candidate_refinement",campaign)
     monkeypatch.setattr(training,"training_session",lambda *_:nullcontext())

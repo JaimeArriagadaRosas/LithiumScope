@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from lithiumscope.cli.candidate_admin import main
+from lithiumscope.cli.distribution.candidate_admin import main
 from lithiumscope.evaluation.candidates import evaluator
 from lithiumscope.evaluation.candidates.gates import model_1_gate, model_2_gate
 

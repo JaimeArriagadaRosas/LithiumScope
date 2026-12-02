@@ -200,3 +200,24 @@ Los resultados de la suite completa se guardan en results/tests/validation/runs 
 ### Estado vigente después de la reorganización local (d76e6e9)
 
 La arquitectura física de results y logs se migró y publicó el código correspondiente; se conservaron 102 entradas críticas verificadas y los manifiestos congelados. Las últimas comprobaciones focalizadas previas al push aprobaron 44 pruebas, no una suite integral. Pendientes: nueva validación integral, diagnóstico de opción 6 y preflight M1 sin fits. Histórico ampliado privado manual iniciado, cierre/recibo sin confirmar; no retirar originales ni código temporal de recuperación hasta comprobarlo. E4/E5 no se habilitan. Ver la actualización vigente de EVIDENCE_LIFECYCLE.md y PLAN_CIERRE_INTEGRAL.md; las descripciones cronológicas anteriores no son el estado actual.
+
+## CLI - reorganizacion completada (02/12/2026)
+
+La raiz de src/lithiumscope/cli contiene exclusivamente __init__.py y menu.py.
+Los seis subpaquetes son shared, prediction, training, results, distribution y
+diagnostics. Se preservan las opciones 1-5 y 0, sus submenus y las operaciones.
+training/training_summary.py contiene la presentacion compartida de entrenamiento
+y fine-tuning. La recopilacion y publicacion de evidencia EDA reside en
+src/lithiumscope/results/eda_verification.py; el flujo cientifico no importa CLI.
+Las rutas historicas de los comandos permanecen documentadas en las secciones
+fechadas, pero las rutas vigentes para ejecucion directa son:
+
+- python -m lithiumscope.cli.distribution.candidate_admin bundle
+- python -m lithiumscope.cli.distribution.candidate_admin evaluate
+- python -m lithiumscope.cli.distribution.candidate_admin promote --confirm (bloqueado segun contrato vigente)
+- python -m lithiumscope.cli.diagnostics.simulations_command
+- python -m lithiumscope.cli.training.refinement_summary
+
+No se mantienen modulos puente para las rutas retiradas. El inventario de
+referencias CLI reconoce los subpaquetes; el catalogo de reubicaciones registra
+las nuevas ubicaciones. No se cambian algoritmos, modelos, datos ni releases.

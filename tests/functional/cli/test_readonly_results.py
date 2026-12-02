@@ -2,7 +2,7 @@ from reportlab.pdfgen.canvas import Canvas
 from openpyxl import Workbook
 
 from lithiumscope.results import evidence
-from lithiumscope.cli import results_command
+from lithiumscope.cli.results import results_command
 
 
 def test_latest_evidence_rejects_invalid_and_external_files(tmp_path):

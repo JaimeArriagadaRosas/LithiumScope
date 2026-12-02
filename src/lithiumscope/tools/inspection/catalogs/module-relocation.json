@@ -391,5 +391,22 @@
   "lithiumscope.prediction.analysis.report_inputs": "lithiumscope.core.scientific.report_context",
   "lithiumscope.prediction.analysis.report_statistics": "lithiumscope.core.scientific.report_context",
   "lithiumscope.cli.fine_tuning_command": "lithiumscope.cli.training.fine_tuning_command",
-  "lithiumscope.cli.packaging_command": "lithiumscope.cli.results.packaging_command"
+  "lithiumscope.cli.packaging_command": "lithiumscope.cli.results.packaging_command",
+  "lithiumscope.cli.display": "lithiumscope.cli.shared.display",
+  "lithiumscope.cli.prompts": "lithiumscope.cli.shared.prompts",
+  "lithiumscope.cli.file_picker": "lithiumscope.cli.shared.file_picker",
+  "lithiumscope.cli.report_viewer": "lithiumscope.cli.shared.report_viewer",
+  "lithiumscope.cli.predict_command": "lithiumscope.cli.prediction.predict_command",
+  "lithiumscope.cli.prediction_console": "lithiumscope.cli.prediction.prediction_console",
+  "lithiumscope.cli.model_release_command": "lithiumscope.cli.distribution.model_release_command",
+  "lithiumscope.cli.candidate_admin": "lithiumscope.cli.distribution.candidate_admin",
+  "lithiumscope.cli.train_command": "lithiumscope.cli.training.train_command",
+  "lithiumscope.cli.results_command": "lithiumscope.cli.results.results_command",
+  "lithiumscope.cli.scientific_lab_command": "lithiumscope.cli.diagnostics.scientific_lab_command",
+  "lithiumscope.cli.data_preparation_command": "lithiumscope.cli.diagnostics.data_preparation_command",
+  "lithiumscope.cli.eda_console": "lithiumscope.cli.diagnostics.eda_console",
+  "lithiumscope.cli.model_comparison_command": "lithiumscope.cli.diagnostics.model_comparison_command",
+  "lithiumscope.cli.m1_targeted_command": "lithiumscope.cli.diagnostics.m1_targeted_command",
+  "lithiumscope.cli.legacy_simulations": "lithiumscope.cli.diagnostics.simulations_command",
+  "lithiumscope.cli.eda_verification": "lithiumscope.results.eda_verification"
 }

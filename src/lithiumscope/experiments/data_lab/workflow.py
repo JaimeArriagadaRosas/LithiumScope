@@ -81,6 +81,11 @@ def prepare(group,source):
     except FileNotFoundError:
         directory,manifest=prepare_treatments(group,snapshot,cfg)
     show_treatments(directory,manifest)
-    from lithiumscope.cli.eda_verification import collect
+    from lithiumscope.results.eda_verification import collect
     record=collect(snapshot,evidence,directory,manifest)
+    batch_report = record["batch_audit"]
+    if batch_report is not None:
+        print("\nAuditoría de lotes M1 (descriptiva, no se excluyen muestras):")
+        for batch in batch_report["batches"][:5]:
+            print(f"  Lote {batch['batch']} | {batch['prepared_rows']} filas | max Li={batch['maximum']} ppm")
     return manifest["state"],record

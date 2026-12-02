@@ -2,7 +2,7 @@ from pathlib import Path
 from types import SimpleNamespace
 import json
 
-from lithiumscope.cli import scientific_lab_command as lab
+from lithiumscope.cli.diagnostics import scientific_lab_command as lab
 from lithiumscope.tools.inspection import health
 
 
@@ -26,7 +26,7 @@ def test_lab_menu_has_exact_dispatch_and_cancel(monkeypatch, capsys):
 
 
 def test_eda_both_preserves_partial_results(monkeypatch, capsys, tmp_path):
-    from lithiumscope.cli import eda_verification
+    from lithiumscope.results import eda_verification
     monkeypatch.setattr(eda_verification,"RESULTS_DIR",tmp_path)
     calls = []
     monkeypatch.setattr(lab, "choose", lambda *_: "3")
@@ -80,7 +80,7 @@ def test_validation_menu_exact_dispatch_and_cancel(monkeypatch, capsys):
 
 
 def test_comparison_menu_selects_only_requested_model(monkeypatch):
-    from lithiumscope.cli import model_comparison_command
+    from lithiumscope.cli.diagnostics import model_comparison_command
     monkeypatch.setattr(lab, "choose", lambda *_: "2")
     monkeypatch.setattr(lab, "clear_screen", lambda: None)
     calls = []
@@ -119,7 +119,7 @@ def test_validation_clears_screen_before_dispatch(monkeypatch):
 
 def test_targeted_m1_runs_approved_reference_without_extra_prompts(monkeypatch, tmp_path):
     from contextlib import nullcontext
-    from lithiumscope.cli import m1_targeted_command as command
+    from lithiumscope.cli.diagnostics import m1_targeted_command as command
     from lithiumscope.experiments.model_1.protocols import evidence as protocol
     from lithiumscope.experiments.model_1.studies.balanced import runner
     from lithiumscope.core.logging import session
@@ -197,7 +197,7 @@ def test_integral_treatment_dispatch_uses_final_m1_and_bounded_m2(monkeypatch,tm
 
 
 def test_verification_is_model_owned_and_preserves_latest_complete(tmp_path):
-    from lithiumscope.cli.eda_verification import write_verification
+    from lithiumscope.results.eda_verification import write_verification
 
     records = {"M1": {"state": "COMPLETADO"}, "M2": {"state": "PARCIAL"}}
     paths = write_verification("PARCIAL", records, root=tmp_path, scope="descriptive_eda_only")

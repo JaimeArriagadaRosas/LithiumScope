@@ -1,13 +1,13 @@
 """Independent preparation menu; never downloads new research candidates."""
-from lithiumscope.cli.display import clear_screen
-from lithiumscope.cli.prompts import choose
+from lithiumscope.cli.shared.display import clear_screen
+from lithiumscope.cli.shared.prompts import choose
 
 
 def run():
     from lithiumscope.core.logging.session import run_log
     from lithiumscope.datasets.management.sources.diagnostic import prepare_diagnostic_source
     from lithiumscope.experiments.data_lab.workflow import prepare
-    from lithiumscope.cli.eda_verification import write_verification
+    from lithiumscope.results.eda_verification import write_verification
 
     print("PREPARACIÓN Y TRATAMIENTO DE DATOS\n1. Modelo 1\n2. Modelo 2\n3. Ambos modelos\n0. Volver")
     choice=choose("Seleccione una opción [0-3]: ",set("0123"))

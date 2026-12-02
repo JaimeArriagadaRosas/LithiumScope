@@ -4,7 +4,7 @@ from time import monotonic
 import json
 import math
 
-from lithiumscope.cli.display import clear_screen, header
+from lithiumscope.cli.shared.display import clear_screen, header
 from lithiumscope.core.paths import PROJECT_ROOT
 from lithiumscope.core.scientific.decision import calculate_decision
 from lithiumscope.runtime.console_status import Spinner

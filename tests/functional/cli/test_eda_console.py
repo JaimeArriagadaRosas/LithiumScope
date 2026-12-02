@@ -2,7 +2,7 @@ import json
 
 import pandas as pd
 
-from lithiumscope.cli.eda_console import show_eda_summary
+from lithiumscope.cli.diagnostics.eda_console import show_eda_summary
 from lithiumscope.results.eda_artifacts import complete_run
 
 

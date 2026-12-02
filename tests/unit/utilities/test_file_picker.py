@@ -1,4 +1,4 @@
-from lithiumscope.cli.file_picker import _windows_filter
+from lithiumscope.cli.shared.file_picker import _windows_filter
 
 
 def test_windows_filter_converts_space_patterns_to_semicolons():

@@ -8,6 +8,7 @@ def test_prediction_menu_has_approved_labels():
         / "src"
         / "lithiumscope"
         / "cli"
+        / "prediction"
         / "predict_command.py"
     ).read_text(encoding="utf-8")
 
@@ -20,7 +21,7 @@ def test_prediction_menu_has_approved_labels():
 
 def test_prediction_console_progress_does_not_claim_success_on_error(monkeypatch, capsys):
     import pytest
-    from lithiumscope.cli import prediction_console
+    from lithiumscope.cli.prediction import prediction_console
     from lithiumscope.runtime.progress_events import observe_progress, progress_stage
 
     console = prediction_console.PredictionConsole("PREDICCION")

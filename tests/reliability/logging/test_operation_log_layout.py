@@ -4,7 +4,8 @@ import inspect
 import json
 
 from lithiumscope.runtime import preboot_save_report
-from lithiumscope.cli import scientific_lab_command, model_release_command, model_comparison_command
+from lithiumscope.cli.diagnostics import scientific_lab_command, model_comparison_command
+from lithiumscope.cli.distribution import model_release_command
 
 
 def test_operation_entrypoints_use_session_scoped_logging(monkeypatch, tmp_path):

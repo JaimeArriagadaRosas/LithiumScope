@@ -58,7 +58,7 @@ def test_write_snapshot_retains_latest_and_protects_it_from_failure(tmp_path, mo
 
 
 def test_retired_snapshot_option_is_not_exposed(monkeypatch, capsys):
-    from lithiumscope.cli import scientific_lab_command as lab
+    from lithiumscope.cli.diagnostics import scientific_lab_command as lab
     calls = []
     choices = iter(["3", "0"])
 
