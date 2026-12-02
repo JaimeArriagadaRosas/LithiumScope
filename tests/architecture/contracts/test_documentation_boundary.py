@@ -14,12 +14,13 @@ ROOT = Path(__file__).resolve().parents[3]
 def test_documentation_is_markdown_except_assets():
     docs = ROOT / "docs"
     assert {p.name for p in docs.iterdir()} == {
-        "README.md", "FUTURE.md", "architecture", "theory", "operations", "datasets", "assets",
+        "architecture", "theory", "operations", "datasets", "assets",
     }
     for path in docs.rglob("*"):
         if not path.is_file() or path.is_relative_to(docs / "assets"):
             continue
         assert path.suffix == ".md", path
+        assert not re.fullmatch(r"readme(?:\..*)?", path.name, re.IGNORECASE), path
         assert "\ufffd" not in path.read_text(encoding="utf-8")
 
 
@@ -31,11 +32,21 @@ def test_source_packages_have_architecture_documentation():
 
 
 def test_internal_documentation_links_resolve():
-    for path in (ROOT / "docs").rglob("*.md"):
+    for path in [ROOT / "README.md", *(ROOT / "docs").rglob("*.md")]:
         for target in re.findall(r"\]\(([^)]+)\)", path.read_text(encoding="utf-8")):
             if target.startswith(("http://", "https://", "mailto:", "#")):
                 continue
             assert (path.parent / target.split("#", 1)[0]).exists(), (path, target)
+
+
+def test_root_readme_is_documentation_entry_point():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for section in ("architecture", "datasets", "operations", "theory"):
+        target = f"docs/{section}/{section.upper()}.md"
+        assert f"]({target})" in readme, target
+    logo = "docs/assets/lithiumscope.svg"
+    assert f'src="{logo}"' in readme
+    assert (ROOT / logo).is_file()
 
 
 def test_operational_consumers_use_structured_inputs():

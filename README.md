@@ -1,43 +1,89 @@
-# LithiumScope
+<h1 align="center">
+  <img src="docs/assets/lithiumscope.svg" width="64" alt="Símbolo de LithiumScope" valign="middle">
+  LithiumScope
+</h1>
 
-**Sistema local de investigación aplicada para estimar concentración de litio y estudiar prospectividad espacial mediante aprendizaje automático.**
+<p align="center"><strong>Predicción de concentración de litio y prospectividad espacial mediante aprendizaje automático</strong></p>
 
-**Autor del código:** **Jaime Arriagada Rosas**. LithiumScope es un trabajo académico propio, implementado desde cero. La memoria de otros estudiantes y el **Proyecto Anillo OASIS ATE240015** se utilizan únicamente como *referencia y contexto académico*; **no desarrollaron ni son coautores de este software**. Consulta [autoría y referencias](CREDITS.md).
+<p align="center">Python 3.11+ · Geoquímica · Sentinel-2 · Investigación aplicada</p>
 
-![Arquitectura modular](docs/assets/architecture.svg)
+## Introducción
 
-## Qué hace
+LithiumScope es una aplicación local, modular y reproducible para investigar la concentración de litio en muestras de roca y la prioridad exploratoria de áreas geográficas. Integra aprendizaje automático, geoquímica, teledetección y evaluación científica en un mismo entorno, sin requerir un servidor permanente.
 
-LithiumScope es una única aplicación Python, modular y sin servidor obligatorio. Resuelve dos problemas que permanecen científicamente independientes:
+El proyecto fue desarrollado desde cero por **Jaime Arriagada Rosas**, autor del código de este repositorio. El Proyecto Anillo OASIS ATE240015 y la memoria académica relacionada constituyen antecedentes temáticos y metodológicos, no autoría ni aval del software. La implementación, los experimentos y las decisiones metodológicas son propios de LithiumScope.
+
+## Documentación
+
+| Sección | Contenido |
+|---|---|
+| [Arquitectura](docs/architecture/ARCHITECTURE.md) | Organización del software, componentes, responsabilidades, contratos y flujos. |
+| [Datasets](docs/datasets/DATASETS.md) | Fuentes investigadas, procedencia, variables, EDA, calidad, admisión y descarte. |
+| [Operaciones](docs/operations/OPERATIONS.md) | Instalación, utilización, configuración, reproducibilidad y empaquetado. |
+| [Teoría](docs/theory/THEORY.md) | Fundamentos matemáticos, geológicos, estadísticos y predictivos; metodología y glosario. |
+
+## Funcionalidades
 
 | | Modelo 1 (M1) | Modelo 2 (M2) |
 |---|---|---|
-| Objetivo | Estimar concentración de litio en muestras de roca | Priorizar áreas según características espectrales asociadas a Li conocido |
-| Entrada | Geoquímica, geología y datos de la muestra | Parches Sentinel-2 L2A, coordenadas y etiquetas geoquímicas |
-| Salida | `Li_icpms` estimado en ppm | Score de prospectividad/prioridad exploratoria |
-| Evaluación | RMSE, MAE, R² | ROC-AUC, Average Precision y calibración |
+| Problema | Regresión geoquímica | Clasificación y priorización espacial |
+| Entrada de inferencia | Composición y contexto de una muestra de roca | Parches Sentinel-2 L2A y, para candidatos híbridos, coordenadas verificadas |
+| Objetivo de entrenamiento | Concentración de Li observada (ppm) | Etiqueta derivada de Li observado |
+| Salida | Concentración estimada (ppm), aplicabilidad e intervalo empírico cuando está disponible | Score de prospectividad relativa, prioridad y aplicabilidad |
+| Evaluación | RMSE, MAE, R² y diagnósticos de residuos | ROC-AUC, Average Precision, Balanced Accuracy y Brier |
 
-La integración **compara los resultados después de ejecutar cada modelo**, sin incorporar automáticamente las predicciones de M1 como variables de entrenamiento de M2. La prioridad de M2 **no es una probabilidad de encontrar un yacimiento económicamente viable** ni sustituye una validación geológica.
+Los dos modelos se entrenan y ejecutan independientemente. La predicción integrada utiliza una política posterior de preselección geoquímica y priorización espacial; el resultado de M1 no es una característica de M2.
 
-## Instalación
+La aplicación también permite:
 
-**Requiere Python 3.11 o superior.** Desde un clon del repositorio:
+- Analizar y preparar datasets, evaluar su calidad y comparar tratamientos.
+- Entrenar familias de estimadores mediante competencia y optimización de hiperparámetros; ejecutar fine-tuning dirigido de M1 o M2.
+- Realizar predicciones individuales, integradas y una demostración automática de diez casos conocidos.
+- Generar informes científicos PDF, archivos Excel, tablas, figuras, diagnósticos y manifiestos de ejecución.
+- Consultar métricas, recuperar modelos publicados y ejecutar estudios del laboratorio científico.
+
+## Arquitectura
+
+![Arquitectura modular de LithiumScope](docs/assets/architecture.svg)
+
+El código se distribuye por responsabilidades dentro de `src/lithiumscope/`. Los componentes de datos, modelos, evaluación, predicción, persistencia, informes y ejecución mantienen contratos explícitos. La interfaz de consola coordina las operaciones y la configuración conserva las políticas de cada modelo.
+
+| Ruta | Responsabilidad |
+|---|---|
+| `src/lithiumscope/` | Implementación de la aplicación y sus componentes científicos. |
+| `config/` | Configuraciones de ejecución, datos, entrenamiento y refinamiento. |
+| `scripts/` | Validación, mantenimiento y recuperación de evidencias. |
+| `tests/` | Pruebas de arquitectura, funcionalidad, integración y comportamiento científico. |
+| `data/`, `models/`, `results/`, `logs/` | Datos, artefactos, resultados y registros de ejecución según disponibilidad local. |
+| `docs/` | Documentación especializada y recursos gráficos. |
+
+## Instalación e inicio rápido
+
+Requisitos: Git, Python 3.11 o superior y un entorno con acceso de lectura y escritura. La GPU es opcional; los recursos necesarios dependen del estimador y del tamaño de los datos.
+
+**Windows (PowerShell)**
 
 ```powershell
 git clone https://github.com/JaimeArriagadaRosas/LithiumScope.git
 cd LithiumScope
 python -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -e ".[ml,imagery]"
-python main.py
+.\.venv\Scripts\python.exe -m pip install -e ".[ml,imagery]"
+.\.venv\Scripts\python.exe main.py
 ```
 
-En Linux/macOS se activa el entorno con `source .venv/bin/activate`. Para desarrollar y ejecutar la suite, se puede instalar `python -m pip install -e ".[ml,imagery,dev]"`.
+**Linux y macOS**
 
-También están disponibles `lithiumscope` y `lithiumscope-inspect` tras instalar el paquete. En un *wheel* instalado fuera del clon, los recursos predeterminados se incluyen en el paquete y los datos de usuario se almacenan en `~/.lithiumscope/`, salvo que se configure `LITHIUMSCOPE_HOME`. Ver [empaquetado](docs/operations/PACKAGING.md).
+```bash
+git clone https://github.com/JaimeArriagadaRosas/LithiumScope.git
+cd LithiumScope
+python3 -m venv .venv
+.venv/bin/python -m pip install -e ".[ml,imagery]"
+.venv/bin/python main.py
+```
 
-## Menú de la aplicación
+Para desarrollo y pruebas, instalar los extras `.[ml,imagery,dev]`. El paquete también declara los comandos `lithiumscope` y `lithiumscope-inspect`. Una instalación independiente puede utilizar `~/.lithiumscope/` como espacio de trabajo o la ruta definida mediante `LITHIUMSCOPE_HOME`. Los modelos y datos necesarios deben estar disponibles para la operación seleccionada.
+
+## Utilización
 
 ```text
 1. Realizar predicción
@@ -48,93 +94,63 @@ También están disponibles `lithiumscope` y `lithiumscope-inspect` tras instala
 0. Salir
 ```
 
-**2. Entrenar modelos.** Ejecuta la competencia de M1, M2 o ambos. Cada familia de problema evalúa seis algoritmos de manera controlada, conserva métricas por fold, selección de hiperparámetros y modelo ganador. La adquisición de datos necesaria se prepara cuando corresponde; abrir el menú no requiere descargar todos los datasets.
-
-**1. Realizar predicción.** Permite usar M1, M2, ambos en una predicción integrada o la **demostración integrada automática de 10 casos**. La demostración produce desde la propia aplicación tablas, figuras, Excel, PDF científico y manifiestos; no es un PDF redactado manualmente.
-
-**3. Métricas y resultados.** Consulta ejecuciones, dashboards, evidencias y posibles candidatos para versión. Evaluar un candidato **no crea un release automáticamente**.
-
-**4. Cargar modelo versionado.** Descarga desde GitHub Releases el asset `-artifacts.zip`, valida estructura e integridad y prepara los modelos para inferencia. No utiliza los archivos automáticos *Source code* de GitHub. Esta opción permite probar modelos publicados sin entrenarlos de nuevo.
-
-**5. Laboratorio de simulaciones.** Ejecuta auditorías, estudios de sensibilidad y experimentos científicos separados de la selección operativa de modelos. Sus resultados **no reemplazan automáticamente** los modelos publicados o activos.
-
-## Métodos y datos
-
-M1 utiliza seis familias: **Random Forest, XGBoost, SVM-RBF, TabNet, HistGradientBoosting y CatBoost**; su validación contempla esquemas anidados, predicciones fuera de fold y baselines. Los pasos incluyen carga, límites de detección, control de faltantes, selección del objetivo, control geoquímico, categorías, ingeniería de variables y preprocesamiento.
-
-M2 compara **Random Forest, Extra Trees, HistGradientBoosting, XGBoost, CatBoost y SVM-RBF**. Sus etiquetas y features deben mantener trazabilidad y respetar la validación espacial agrupada cuando corresponda. El modelo histórico utiliza un esquema de **126 características**; el experimento espectral v4 de **170 características** es una línea de investigación distinta y no debe activarse sin resolver su compatibilidad de inferencia.
-
-Para M1 se utiliza un mirror público de `Mamani09_Table_DR2` mientras no se confirme la fuente oficial de la memoria. **No se presenta como repositorio oficial de OASIS.** Para M2, el sistema puede obtener y almacenar temporalmente parches Sentinel-2 asociados a muestras conocidas; `training_manifest.csv` es un artefacto generado por el pipeline, no un archivo que el usuario deba preparar manualmente.
-
-La memoria académica de referencia informa la siguiente baseline; **no representa resultados medidos por LithiumScope** ni garantiza una comparación bajo el mismo protocolo:
-
-| Algoritmo de referencia | R² medio | RMSE medio (ppm) |
-|---|---:|---:|
-| Random Forest | 0.499 | 5.361 |
-| XGBoost | 0.467 | 5.528 |
-| SVM | 0.348 | 6.124 |
-| TabNet | 0.399 | 5.828 |
-| GPT* | -0.157 | 6.934 |
-
-*GPT fue evaluado con un procedimiento distinto; su cifra no es directamente comparable con las demás.*
-
-![Gráfico de resultados reportados por la memoria](docs/assets/baseline-reference.svg)
-
-## Resultados y reproducibilidad
-
-Cada entrenamiento registra una identidad `run_id`, versión del código, hashes de datos, configuración, entorno, métricas y evidencias. Los modelos se conservan con metadatos y esquema de características. Las salidas locales se organizan principalmente en `models/`, `results/` y `logs/`.
-
-Las ejecuciones compatibles pueden reanudarse reutilizando checkpoints; los cambios relevantes de datos, configuración o código científico originan una identidad diferente. **Los pesos, imágenes y datasets grandes del laboratorio no forman parte necesariamente del repositorio Git.**
-
-El release público del **14 de noviembre de 2026** publica **M1 SVM ampliado** (`training_20261106_111653_m0300`) y **M2 CatBoost histórico** (`training_20260920_195933_m0300`), además de un PDF de demostración como asset independiente. La procedencia de ambos modelos es distinta y la selección activa de un equipo puede diferir de la publicación.
-
-[Ver el release publicado](https://github.com/JaimeArriagadaRosas/LithiumScope/releases/tag/lithiumscope-training_20261106_111653_m0300).
-
-## Documentación técnica y evidencia
-
-Consultar el [índice documental](docs/README.md) para la arquitectura, requisitos, calidad, protocolos y antecedentes del desarrollo.
-
-La documentación se organiza por **contenido**, no por múltiples índices. Estos son los puntos de entrada:
-
-| Tema | Documento |
+| Opción | Alcance |
 |---|---|
-| Componentes, flujos científicos y principios de diseño | [Arquitectura](docs/architecture/ARCHITECTURE.md) |
-| Procedencia, preparación y características | [Datasets y features](docs/data/DATASETS_AND_FEATURES.md) |
-| Contratos de entradas y salidas | [Variables](docs/data/INPUT_OUTPUT_VARIABLES.md) |
-| Metodología espacial | [Modelo 2](docs/models/model_2/methodology/MODEL_2_METHODOLOGY.md) |
-| Predicción, integración y demostración | [Flujos de predicción](docs/operations/PREDICTION_WORKFLOWS.md) |
-| Instalación de artefactos y wheel | [Distribución y empaquetado](docs/operations/PACKAGING.md) |
-| Registro y trazabilidad | [Reproducibilidad](docs/operations/REPRODUCIBILITY.md) |
-| Versiones y releases | [Modelos publicados](docs/operations/MODEL_RELEASES.md) · [Versionado](docs/operations/VERSIONING.md) |
-| Evidencia M1/M2 por experimentos fechados | [Selección y limitaciones de M1/M2](docs/models/integrated/M1_M2_SELECCION_Y_PDF_MENU_20261113.md) |
-| Laboratorio y validaciones científicas | [Laboratorio](docs/scientific/lab/SCIENTIFIC_SIMULATION_LAB.md) · [Evidencia geoquímica](docs/scientific/georoc/GEOCHEMICAL_EVIDENCE_SOURCES.md) |
+| 1 | Predicción integrada, demostración automática o inferencia individual. |
+| 2 | Competencia de M1, M2 o ambos; fine-tuning individual de M1 y M2. |
+| 3 | Visualización de PDF/Excel, métricas, EDA, pruebas, empaquetado y limpieza. |
+| 4 | Instalación de modelos publicados mediante assets compatibles de GitHub Releases. |
+| 5 | EDA, preparación, comparaciones científicas, evaluación de tratamientos y validación del software. |
+| 0 | Volver al nivel anterior o salir. |
 
-Las bitácoras fechadas de `docs/models/` y los informes de `docs/scientific/` **se conservan completos**: documentan qué se observó en cada experimento, aunque un documento antiguo indique un estado anterior a la publicación actual.
+Para probar modelos publicados sin volver a entrenarlos, utilizar la opción 4 y seleccionar después la inferencia o demostración compatible. Los pesos no se incluyen necesariamente en el clon. El instalador utiliza los bundles `-artifacts.zip`, no los archivos automáticos Source code de GitHub.
 
-## Calidad, limitaciones y derechos
+El entrenamiento y la evaluación de candidatos no reemplazan automáticamente el modelo activo ni crean un release. El refinamiento simultáneo de ambos modelos permanece reservado.
 
-El repositorio utiliza tests automatizados, Ruff y controles estructurales; la integración continua verifica Python 3.11–3.13 en Windows y Ubuntu. Para ejecutarlos:
+## Resultados científicos
 
-```powershell
-python -m pip install -e ".[dev]"
-python -m pytest -q
-python -m ruff check src tests main.py
-python scripts/validation/check_code_size.py --check
+Los resultados de cierre de desarrollo del 1 de diciembre de 2026 corresponden a poblaciones y protocolos distintos:
+
+| Indicador | M1 — XGBoost academic_domain | M2 — Extra Trees híbrido |
+|---|---:|---:|
+| Observaciones de evaluación | 3.028 | 759 |
+| Representación | 33 predictores | 170 descriptores espectrales y componente geográfico |
+| RMSE medio (ppm) | 4,700720 | — |
+| MAE medio (ppm) | 3,126058 | — |
+| R² medio | 0,656599 | — |
+| ROC-AUC media | — | 0,659163 |
+| Average Precision media | — | 0,477898 |
+| Balanced Accuracy operativa media | — | 0,638506 |
+| Brier medio | — | 0,182272 |
+
+M1 se ajustó en el dominio académico de 6–43 ppm, con evaluación aleatoria de desarrollo y un contraste espacial retrospectivo. M2 utiliza validación agrupada espacial y 755 observaciones elegibles para ajuste final. Las cifras no representan porcentajes de error ni son comparables entre tareas.
+
+**Estado de publicación.** Ambos resultados corresponden a candidatos de desarrollo, con `release_gate_pass=false`; no constituyen validación externa independiente ni autorización de promoción. Los artefactos disponibles en [GitHub Releases](https://github.com/JaimeArriagadaRosas/LithiumScope/releases) pueden corresponder a modelos anteriores. La selección activa local depende del bundle instalado.
+
+## Reproducibilidad y datos
+
+M1 se apoya en el mirror histórico Mamani09 y registros armonizados de GEOROC. M2 vincula observaciones geoquímicas con imágenes Sentinel-2; las fuentes nuevas admitidas provisionalmente y los descartes se documentan en el catálogo de datasets.
+
+Cada ejecución conserva, según su contrato, identificador `run_id`, configuración, versión de código, población, particiones, hashes, métricas y evidencias. Los checkpoints compatibles permiten reanudar operaciones sin confundir campañas diferentes. Los pesos, imágenes y datasets grandes pueden permanecer fuera de Git; no se presume su disponibilidad desde un clon limpio.
+
+## Calidad y limitaciones
+
+La validación del software incluye pruebas automatizadas, controles de arquitectura, análisis estático y cobertura. Con los extras de desarrollo instalados, puede ejecutarse:
+
+```bash
+python scripts/validation/run_tests.py --preflight --coverage -- -q --continue-on-collection-errors tests
 ```
 
-Permanecen abiertos problemas científicos como la procedencia definitiva del dataset académico, extrapolación de Li extremo, independencia espacial, comparabilidad de conjuntos y validación externa de la prospectividad. El sistema **no sustituye ICP-MS, interpretación geológica, trabajo de terreno ni evaluación económica**.
+La validación técnica no certifica generalización científica. Las predicciones dependen de la representatividad, calidad, procedencia y compatibilidad de las entradas. M1 no acredita rendimiento fuera del dominio evaluado; M2 no mide litio directamente ni expresa una probabilidad de encontrar un yacimiento económicamente viable. Ningún resultado sustituye el análisis de laboratorio, la interpretación geológica, el trabajo de terreno ni una evaluación económica.
 
-**Seguridad:** cargar archivos `.joblib` puede ejecutar código; utilizar solamente modelos de procedencia confiable. La verificación SHA-256 comprueba integridad, no confianza en el origen.
+Cargar modelos serializados como `.joblib` puede ejecutar código. Utilizar únicamente artefactos de procedencia confiable; un hash SHA-256 verifica integridad, no confianza en el origen.
 
-**Autoría y distribución:** [Créditos y referencias](CREDITS.md) · [Citación](CITATION.cff) · [Licencia académica y no comercial](LICENSE). La licencia del software **no amplía** los permisos sobre datasets, imágenes o documentos de terceros.
+## Autoría, citación y licencia
 
+**Autor del software:** Jaime Arriagada Rosas.
 
-### Navegación de la rama de fine-tuning
+- [Créditos y contexto académico](CREDITS.md)
+- [Citación del software](CITATION.cff)
+- [Licencia académica y no comercial](LICENSE)
 
-- 2 → 1 → 1/2/3: entrenamiento M1/M2/ambos.
-- 2 → 2 → 1/2/3: fine-tuning (pendiente de habilitación científica).
-- 3 → 6: empaquetado y limpieza; flujo único, actualmente diagnóstico, sin submenú.
-
-Ver [arquitectura fine-tuning](docs/architecture/M1_FINE_TUNING.md) y [ciclo de evidencias](docs/operations/EVIDENCE_LIFECYCLE.md).
-
-El flujo 3 → 6 se ampliará hasta organizar evidencias (E3); el empaquetado definitivo y su verificación quedan diferidos hasta el cierre de M1 y M2. Consultar [plan vigente de cierre integral](docs/scientific/continuity/2026-11-26/PLAN_CIERRE_INTEGRAL.md).
+Los materiales y datasets de terceros conservan sus propias condiciones de utilización, atribución y redistribución.
