@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from lithiumscope.core.reproducibility.hashing import file_sha256  # noqa: E402
 from lithiumscope.results.atomic_exports import write_json  # noqa: E402
 from lithiumscope.results.excel_exporter import export_csv_workbook  # noqa: E402
-from lithiumscope.results.packaging.inventory import reparse  # noqa: E402
+from lithiumscope.results.packaging.review.inventory import reparse  # noqa: E402
 
 
 def export_history(source, destination):

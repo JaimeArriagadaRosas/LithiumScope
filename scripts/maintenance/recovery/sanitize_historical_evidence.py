@@ -19,8 +19,8 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from lithiumscope.core.reproducibility.hashing import file_sha256
 from lithiumscope.core.paths import resolve_artifact_path
-from lithiumscope.results.packaging.inventory import reparse
-from lithiumscope.results.packaging.privacy_audit import inspect_text, LIMIT
+from lithiumscope.results.packaging.review.inventory import reparse
+from lithiumscope.results.packaging.review.privacy_audit import inspect_text, LIMIT
 from lithiumscope.results.atomic_exports import write_json
 
 SUPPORTED = {".json", ".jsonl", ".csv", ".tsv", ".log", ".txt", ".md", ".yaml", ".yml"}
