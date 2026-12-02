@@ -13,17 +13,17 @@ def make_map(root):
     source.write_bytes(b"a,b\n1,2\n")
     mapping = {"old.csv": {"destination": source.relative_to(root).as_posix(),
                            "sha256": file_sha256(source)}}
-    path = root / "docs/restore_map.json"
-    path.parent.mkdir()
+    path = root / "scripts/maintenance/recovery/restore_map.json"
+    path.parent.mkdir(parents=True)
     path.write_text(json.dumps(mapping), encoding="utf-8")
     return source, mapping
 
 
 def test_recovery_map_selects_verified_sources_without_mutation(tmp_path):
     source, mapping = make_map(tmp_path)
-    recovered, digest, rows = script._mapping(tmp_path, "docs/restore_map.json")
+    recovered, digest, rows = script._mapping(tmp_path, "scripts/maintenance/recovery/restore_map.json")
     assert recovered == mapping and len(rows) == 1
-    assert digest == file_sha256(tmp_path / "docs/restore_map.json")
+    assert digest == file_sha256(tmp_path / "scripts/maintenance/recovery/restore_map.json")
     assert rows[0]["sha256"] == file_sha256(source)
     assert not (tmp_path / "results/packaging").exists()
 
@@ -32,7 +32,7 @@ def test_changed_source_blocks_preparation(tmp_path):
     source, _ = make_map(tmp_path)
     source.write_bytes(b"changed")
     with pytest.raises(ValueError, match="Changed"):
-        script._mapping(tmp_path, "docs/restore_map.json")
+        script._mapping(tmp_path, "scripts/maintenance/recovery/restore_map.json")
     assert not (tmp_path / "results/packaging").exists()
 
 
@@ -47,6 +47,6 @@ def test_recovery_map_cannot_select_new_fine_tuning(tmp_path):
     target.parent.mkdir(parents=True)
     target.write_bytes(source.read_bytes())
     mapping["old.csv"]["destination"] = target.relative_to(tmp_path).as_posix()
-    (tmp_path / "docs/restore_map.json").write_text(json.dumps(mapping), encoding="utf-8")
+    (tmp_path / "scripts/maintenance/recovery/restore_map.json").write_text(json.dumps(mapping), encoding="utf-8")
     with pytest.raises(ValueError, match="scope"):
-        script._mapping(tmp_path, "docs/restore_map.json")
+        script._mapping(tmp_path, "scripts/maintenance/recovery/restore_map.json")

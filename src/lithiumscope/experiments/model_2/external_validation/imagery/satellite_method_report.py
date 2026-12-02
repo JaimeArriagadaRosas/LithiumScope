@@ -181,11 +181,12 @@ def report(root:Path, *, target:Path|None=None)->dict:
     if scl["state"]!="complete":
         lines.insert(0,"**Advertencia:** auditoría SCL global todavía parcial; no declarar completada la clasificación de superficie.")
     contents="\n".join(lines)+"\n"
-    target=target or root/"docs/models/M2_SATELLITE_METHOD_DIAGNOSTIC_PLAN_2026.md"
+    canonical = base / "INFORME_SATELITAL_METODOLOGICO_20261112.md"
+    target = target or canonical
     target.parent.mkdir(parents=True,exist_ok=True)
     target.write_text(contents,encoding="utf-8")
-    (base/"INFORME_SATELITAL_METODOLOGICO_20261112.md").write_text(
-        contents,encoding="utf-8")
+    if target != canonical:
+        canonical.write_text(contents, encoding="utf-8")
     gate={
       "status":"diagnosed_and_implemented",
       "full_original_783_inventory":True,

@@ -1,76 +1,15 @@
-# Reproducibilidad de LithiumScope
+# Reproducibilidad y verificación
 
-LithiumScope trata cada entrenamiento como un experimento identificable mediante un `run_id`.
+Cada ejecución conserva identidad, configuración efectiva, hashes de entradas, versión del código y librerías, particiones y presupuesto de recursos. Los manifiestos y tablas registran resultados por algoritmo, fold, OOF, controles y ganador, con sus limitaciones. Usar la identidad real del artefacto, no una fecha o nombre parecido.
 
-## Evidencia capturada por ejecución
+Estados de ejecución incluyen created, running, completed, partial, failed, cancelled y crashed. Un ganador en una ejecución parcial no convierte la campaña en completa. Conservar checkpoints y Optuna cuando corresponda; reanudar solo con contrato compatible. No reemplazar manualmente manifiestos sellados.
 
-Cada directorio `results/<modelo>/runs/<run_id>/` contiene:
+## Pruebas
 
-- `run.json`: estado, eventos, ganador, métrica principal, commit de Git y versiones de librerías;
-- `config/`: copia de los YAML utilizados;
-- `manifests/dataset_manifest.json`: hash SHA-256 y estructura del dataset de entrenamiento;
-- `tables/`: métricas, predicciones OOF y auditoría;
-- `figures/`: gráficos;
-- `exports/`: Excel y referencias al ganador;
-- `dashboard.html`: visualización local.
+El validador produce summary.json, junit.xml, coverage.xml, architecture.json, criterion_evidence.json, verification_report.md y reportes tabulares cuando están disponibles. Las ejecuciones integrales viven en results/tests/validation/runs y las focalizadas en results/tests/focused/runs. Logs de cada operación se conservan bajo logs/sessions. La identidad Git inicial/final, cobertura, colección completa y protección de artefactos determinan certificación; cero fallos no basta.
 
-## Estados
+## Evidencia científica
 
-Las ejecuciones pueden quedar como:
+M1 y M2 guardan resultados en sus ámbitos de runs, fine_tuning, eda, diagnostics, experiments y validation. Distinguir archivos originales de representaciones portables/compactadas. Una recuperación exige hashes y equivalencia verificable. No borrar evidencia necesaria para reconstrucción ni publicar datos privados o pesos por defecto.
 
-- `created`;
-- `running`;
-- `completed`;
-- `partial`;
-- `failed`;
-- `cancelled`;
-- `crashed`.
-
-Una ejecución con algoritmos fallidos se considera `partial`, aunque exista un ganador de esa ejecución. Un proceso que termina sin pasar por el cierre controlado puede recuperarse posteriormente como `crashed` sin borrar sus checkpoints.
-
-## Seeds y entorno
-
-Antes de entrenar se fija la seed configurada para Python, NumPy y, cuando está disponible, PyTorch. También se capturan:
-
-- versión de Python;
-- sistema operativo;
-- commit Git;
-- versiones de dependencias ML;
-- CPU disponibles y presupuesto de workers;
-- GPU CUDA cuando corresponde.
-
-## Baselines
-
-Modelo 1 incluye un `DummyRegressor(strategy="mean")` y Modelo 2 un `DummyClassifier(strategy="prior")`.
-
-Los baselines se reportan junto con la competencia, pero **no son candidatos a modelo ganador**. Su propósito es demostrar cuánto valor agrega el aprendizaje frente a una estrategia trivial.
-
-## Controles científicos
-
-LithiumScope valida automáticamente:
-
-- que `Li_icpms` no aparezca entre los predictores;
-- que las predicciones out-of-fold estén completas y sean finitas;
-- que los grupos espaciales de Modelo 2 no crucen train/test cuando se utiliza validación agrupada;
-- que imputación, encoding y escalamiento permanezcan dentro de los pipelines ajustados por fold.
-
-## Aplicabilidad
-
-Los modelos guardan rangos empíricos de entrenamiento (percentiles 1–99) para poder advertir cuando una inferencia utiliza variables alejadas del dominio observado.
-
-Esta advertencia no reemplaza una evaluación formal de incertidumbre o extrapolación geológica.
-
-## Observabilidad
-
-Cada proceso crea un log de sesión con eventos `SESSION_START` y `SESSION_END`. El arranque valida que ese archivo exista y tenga contenido.
-
-Los logs de errores se crean de forma lazy: una sesión sin errores no deja un `errors_*.log` vacío.
-
-Los warnings de Python se enrutan al logging de LithiumScope y se deduplican. El detalle permanece en el log de sesión, mientras que la consola conserva una única línea de estado reescribible para operaciones largas.
-
-Al finalizar se muestra un resumen con:
-
-- warnings únicos y totales;
-- cantidad de errores;
-- ruta del log de sesión;
-- ruta del log de errores solo cuando realmente existe.
+Las bibliotecas, seeds, CPU/GPU, políticas de concurrencia y manifest de datos forman parte del contexto de ejecución. No utilizar muestras de demostración como holdout independiente. Consultar [validación científica](../theory/VALIDATION.md) y [almacenamiento](../architecture/STORAGE.md).

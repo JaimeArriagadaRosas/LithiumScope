@@ -102,7 +102,7 @@ def document(phase: str, *, root: Path = PROJECT_ROOT) -> Path:
         "",
         f"- Contrato de origen: §{state.name}§.",
         "- Evidencia: CSV de comparación, predicciones OOF y ternas.",
-        "- Plan: §docs/models/model_2/experiments/M2_EXPANSION_ESPECTRAL_SEIS_ALGORITMOS_20261113.md§.",
+        "- Plan: §https://github.com/JaimeArriagadaRosas/LithiumScope/blob/706f7a3ff0f813cf2044ee8c2a9750c8303cc0df/docs/models/model_2/experiments/M2_EXPANSION_ESPECTRAL_SEIS_ALGORITMOS_20261113.md§.",
     ]
     destination = out / "CONCLUSION_CIENTIFICA.md"
     destination.write_text(

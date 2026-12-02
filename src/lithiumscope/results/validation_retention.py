@@ -32,7 +32,7 @@ def inventory(directory):
     return entries
 
 
-def external_references(root, records, *, historical_progress=False):
+def external_references(root, records):
     """Fail closed on unreadable references; logs are linked separately via manifests."""
     keys = {p.parent.name: (p.parent.name.encode(), file_sha256(p).encode())
             for p in records}
@@ -46,8 +46,6 @@ def external_references(root, records, *, historical_progress=False):
             if rel.startswith(("results/packaging/migrations/", "results/packaging/audits/", "results/packaging/packages/", "results/tests/retention/")) or rel.startswith(candidate_roots):
                 continue
             if rel in {"results/tests/validation/index.json", "results/tests/focused/index.json"}:
-                continue
-            if historical_progress and rel == "docs/integral-refactor/progress.md":
                 continue
             if reparse(p):
                 raise ValueError("Linked reference: " + rel)

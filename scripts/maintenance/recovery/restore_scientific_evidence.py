@@ -8,7 +8,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 ROOT=Path(__file__).resolve().parents[3]
-MAP=ROOT/"docs/scientific/continuity/2026-11-26/restore_map.json"
+MAP=ROOT/"scripts/maintenance/recovery/restore_map.json"
 
 
 def restore(archive,root=ROOT,*,apply=False,mapping=None):

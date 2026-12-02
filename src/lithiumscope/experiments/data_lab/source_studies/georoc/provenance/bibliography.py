@@ -7,7 +7,12 @@ import pandas as pd
 ROOT=EXPERIMENT_ROOT
 from lithiumscope.core.paths import PROJECT_ROOT
 TRAIN=PROJECT_ROOT/"data/processed/model_2/training_manifest.csv"
-SOURCE_DOC=PROJECT_ROOT / "docs/data/DATASETS_AND_FEATURES.md"
+# Explicit DOI inventory from the historical training-source register.
+# A DOI match is only a bibliographic flag, not proof of sample overlap.
+TRAINING_SOURCE_DOIS = frozenset({
+    "10.5281/zenodo.4575375",
+    "10.5281/zenodo.6518319",
+})
 
 
 def unambiguous_references(refs):
@@ -24,7 +29,6 @@ def main():
     refs=pd.read_csv(ref_file,sep="\t",encoding="latin1",low_memory=False)
     targets=pd.read_csv(ROOT/"pilot_target_metadata.csv")
     train=pd.read_csv(TRAIN)
-    doc=SOURCE_DOC.read_text(encoding="utf8",errors="replace")
     refs, ambiguous = unambiguous_references(refs)
     ref_ids=refs.citation_number
     records=[]
@@ -45,7 +49,7 @@ def main():
         normalized=re.sub(r"\s*\[\d+\]","",row["sample_name"]).strip().upper()
         literal_training_overlap=normalized in set(train.sample_id.astype(str).str.upper())
         same_ref_as_explicit_training=any(
-            (v.get("doi") and v["doi"].lower() in doc.lower())
+            (v.get("doi") and v["doi"].strip().lower() in TRAINING_SOURCE_DOIS)
             for v in links
         )
         records.append({
@@ -67,7 +71,7 @@ def main():
         "bibliographic_refs_unresolved":int(result.unresolved_references.sum()),
         "literal_training_sample_id_overlaps":int(result.literal_training_id_overlap.sum()),
         "approved_external_labels":0,
-        "training_source_note":"M2 training manifest derives from Mamani09_Table_DR2 bootstrap mirror per local DATASETS_AND_FEATURES.md; dataset-level independence is not established by differing reference IDs.",
+        "training_source_note":"M2 training manifest derives from Mamani09_Table_DR2 bootstrap mirror per the registered historical training-source inventory; dataset-level independence is not established by differing reference IDs.",
         "citation_file_sha256":hashlib.sha256(ref_file.read_bytes()).hexdigest(),
         "training_manifest_sha256":hashlib.sha256(TRAIN.read_bytes()).hexdigest(),
         "caution":"2024 citation table may not contain 2026 compilation additions; missing methods require source papers.",

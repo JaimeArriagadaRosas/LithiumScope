@@ -73,7 +73,7 @@ def git_identity(root: Path) -> dict:
         branch = git("branch", "--show-current")
         dirty = bool(git("status", "--porcelain", "--untracked-files=no"))
         untracked = bool(git("ls-files", "--others", "--exclude-standard", "--",
-                             "src", "tests", "scripts", "config", "docs/integral-refactor"))
+                             "src", "tests", "scripts", "config"))
         return {"state": "WARNING" if dirty or untracked else "OK",
                 "commit": head, "branch": branch or "detached",
                 "tracked_worktree_dirty": dirty, "untracked_code_present": untracked,

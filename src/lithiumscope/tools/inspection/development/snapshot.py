@@ -130,22 +130,20 @@ def _architecture(root):
 
 
 def _implementation(root):
-    import re
+    """Inventory criterion/test associations without treating them as acceptance."""
     from collections import Counter
-    path=local_path(root,"docs/integral-refactor/implementation-status.md")
-    rows=[]
-    for line in path.read_text(encoding="utf-8").splitlines():
-        match=re.match(r"^\| ((?:M1|M2|ARQ)-\d+) \| (Principal incorporada|Parcial) \|",line)
-        if match:
-            rows.append(match.groups())
-    if len(rows)!=166 or len({key for key,_ in rows})!=166:
-        raise ValueError("Implementation catalog is incomplete or duplicated")
-    groups={}
-    for group in ("M1","M2","ARQ"):
-        counts=Counter(state for key,state in rows if key.startswith(group+"-"))
-        groups[group]={"total":sum(counts.values()),"principal":counts["Principal incorporada"],"partial":counts["Parcial"]}
-    return {"state":"OK","groups":groups,"partial_ids":[key for key,state in rows if state=="Parcial"],
-            "source":file_record(root,path),"scope":"documented implementation; not functional acceptance"}
+    path = local_path(root, "tests/catalogs/criterion-tests.json")
+    criteria = json.loads(path.read_text(encoding="utf-8"))["criteria"]
+    expected = {"M1": 27, "M2": 30, "ARQ": 109}
+    counts = Counter(key.split("-", 1)[0] for key in criteria)
+    if counts != expected or any(not isinstance(items, list) or not items for items in criteria.values()):
+        raise ValueError("Criterion association catalog is incomplete")
+    missing = sorted({item for items in criteria.values() for item in items
+                      if not local_path(root, item).is_file()})
+    groups = {group: {"total": count, "associated": count} for group, count in counts.items()}
+    return {"state": "WARNING" if missing else "OK", "groups": groups,
+            "missing_test_paths": missing, "source": file_record(root, path),
+            "scope": "criterion/test associations; not functional acceptance"}
 
 
 def _inventory(root):
@@ -196,7 +194,7 @@ def collect_snapshot(root: Path = PROJECT_ROOT, *, validation=None) -> dict:
         "environment": _section("Entorno", _environment),
         "resources": _section("Recursos", _resources),
         "architecture": _section("Arquitectura", lambda: _architecture(root)),
-        "implementation": _section("Trazabilidad de implementación", lambda: _implementation(root)),
+        "implementation": _section("Asociaciones de criterios y pruebas", lambda: _implementation(root)),
         "inventory": _section("Inventario de artefactos", lambda: _inventory(root)),
         "models": _section("Modelos activos", lambda: active_models(root)),
         "documents": _section("Integridad documental", lambda: _document_evidence(root)),
