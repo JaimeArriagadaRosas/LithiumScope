@@ -13,6 +13,13 @@ class AcademicDocument(BaseDocTemplate):
         self.addPageTemplates(PageTemplate(id="academic", frames=[frame], onPage=page_footer))
 
     def afterFlowable(self, flowable):
+        entry = getattr(flowable, "academic_index", None)
+        if entry:
+            event, label = entry
+            key = event + "_" + label.split(". ", 1)[0].replace(" ", "_").replace(".", "_")
+            self.canv.bookmarkPage(key)
+            self.notify(event, (0, label, self.page, key))
+
         if isinstance(flowable, Paragraph) and flowable.style.name in {"LS_H1","LS_H2","LS_H3"}:
             level = int(flowable.style.name[-1])-1
             label = flowable.getPlainText()

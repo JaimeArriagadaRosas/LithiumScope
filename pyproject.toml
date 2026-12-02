@@ -69,6 +69,9 @@ lithiumscope-inspect = "lithiumscope.tools.inspection.pipeline_inspect:main"
 [tool.setuptools]
 package-dir = {"" = "src"}
 
+[tool.setuptools.package-data]
+"lithiumscope.reporting" = ["assets/branding/*.svg"]
+
 [tool.setuptools.packages.find]
 where = ["src"]
 

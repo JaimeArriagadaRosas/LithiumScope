@@ -66,7 +66,35 @@ def test_toc_is_generated_from_headings_and_cover_is_separate(tmp_path):
     ],styles)
     AcademicDocument(str(path),title=context.title).multiBuild(story)
     pages=[p.extract_text() for p in PdfReader(str(path)).pages]
-    assert len(pages)==4
+    assert len(pages)==6
     assert "Synthetic academic report" in pages[0] and "Introducci\u00f3n" not in pages[0]
     assert "\u00cdndice" in pages[1] and "1. Introducci\u00f3n" in pages[1] and "2. Evaluaci\u00f3n" in pages[1]
-    assert "1. Introducci\u00f3n" in pages[2] and "2. Evaluaci\u00f3n" in pages[3]
+    assert "\u00cdndice de figuras" in pages[2] and "\u00cdndice de tablas" in pages[3]
+    assert "1. Introducci\u00f3n" in pages[4] and "2. Evaluaci\u00f3n" in pages[5]
+
+def test_contents_keep_annex_heading_with_group(tmp_path):
+    import pytest
+    from lithiumscope.reporting.document.cover import build_cover
+    from lithiumscope.reporting.document.contents import build_contents
+    from lithiumscope.reporting.rendering.pagination import AcademicDocument
+    from types import SimpleNamespace
+    PdfReader = pytest.importorskip("pypdf").PdfReader
+    styles = build_styles()
+    context = SimpleNamespace(title="Synthetic", run_id="fixture", mode="demonstration")
+    raw = []
+    # Force a page boundary in the main index while preserving all entries.
+    for i in range(8):
+        raw.extend([paragraph(f"Seccion {i+1}", styles["LS_H1"]), paragraph("Texto.", styles["LS_Body"])])
+        for j in range(2):
+            raw.extend([paragraph(f"Apartado {i+1}-{j+1}", styles["LS_H2"]), paragraph("Texto.", styles["LS_Body"])])
+    raw.extend([paragraph("Anexos", styles["LS_H1"]), paragraph("Texto.", styles["LS_Body"])])
+    for j in range(8):
+        raw.extend([paragraph(f"Anexo {j+1}", styles["LS_H2"]), paragraph("Texto.", styles["LS_Body"])])
+    path=tmp_path/"index.pdf"
+    AcademicDocument(str(path)).multiBuild(build_cover(context,styles)+build_contents(styles)+compose(raw,styles))
+    pages=[p.extract_text() for p in PdfReader(str(path)).pages]
+    end=next(i for i,p in enumerate(pages) if "\u00cdndice de figuras" in p)
+    toc=pages[1:end]
+    annex=next(p for p in toc if "9. Anexos" in p)
+    assert "9.1. Anexo 1" in annex and "9.8. Anexo 8" in annex
+    assert all(f"9.{j+1}. Anexo {j+1}" in "\n".join(toc) for j in range(8))

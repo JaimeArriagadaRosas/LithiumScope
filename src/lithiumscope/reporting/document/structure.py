@@ -9,6 +9,9 @@ from lithiumscope.reporting.rendering.primitives import paragraph
 from lithiumscope.reporting.rendering.styles import LINE
 
 INTRODUCTIONS = {
+    "Trazabilidad y procedencia": "Los resultados de la demostraci\u00f3n dependen de las versiones concretas de los modelos y de las entradas disponibles. Los identificadores, hashes y diagn\u00f3sticos permiten separar los resultados de esta ejecuci\u00f3n de los de otros entrenamientos y comprobar qu\u00e9 informaci\u00f3n se utiliz\u00f3 realmente.",
+    "Anexos": "La evidencia complementaria permite examinar la selecci\u00f3n cient\u00edfica de los modelos, las representaciones gr\u00e1ficas y los resultados individuales. Las m\u00e9tricas de entrenamiento se mantienen diferenciadas de las predicciones de la demostraci\u00f3n; sus poblaciones y protocolos pueden ser distintos.",
+
     "Trazabilidad de modelos": "La trazabilidad vincula las salidas evaluadas con los artefactos de entrenamiento y la revisión del software que los ejecutó.",
     "Procedencia y cobertura de datos": "La procedencia y la cobertura de las entradas delimitan las condiciones en las que se obtuvieron las predicciones.",
     "Diagnosticos de aplicabilidad": "Se distinguen las alertas marginales, los diagnósticos finales y los datos ausentes para valorar las limitaciones de las salidas.",
@@ -53,7 +56,7 @@ def introductory(title, next_item):
     if title.startswith("Etapa 1"):
         return "La primera etapa ordena las estimaciones del M1 conforme a la regla de preselección y a las condiciones de aplicabilidad."
     if title.startswith("Etapa 2"):
-        return "La segunda etapa utiliza las puntuaciones disponibles del M2 para interpretar la prioridad de los casos preseleccionados."
+        return "El M2 compara la evidencia espectral de los casos preseleccionados. El score permite establecer una prioridad relativa bajo las condiciones registradas; no mide concentraci\u00f3n de litio ni confirma un yacimiento."
     if isinstance(next_item, Table) and getattr(next_item, "academic_explanation", None):
         return "Se presentan los registros de " + next_item.academic_title.lower() + " para contextualizar las condiciones de evaluaci\u00f3n."
     if title.startswith("Anexo"):
@@ -77,6 +80,7 @@ def numbered_block(item, counter, styles):
         raise ValueError("Evidence requires descriptive title, source and explanation")
     caption = paragraph(f"{label}. {title}", styles["LS_Caption"])
     caption.keepWithNext = True
+    caption.academic_index = ("FigureEntry" if figure else "TableEntry", f"{label}. {title}")
     note = paragraph(f"Fuente: {source}", styles["LS_Caption"])
     follow = paragraph(f"La {label} presenta {title[:1].lower() + title[1:]}. {explanation}", styles["LS_Body"])
     if figure:

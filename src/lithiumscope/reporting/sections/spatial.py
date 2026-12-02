@@ -6,7 +6,7 @@ from reportlab.platypus import Image, KeepTogether, PageBreak, Spacer
 from lithiumscope.reporting.rendering.primitives import paragraph
 
 
-def build_spatial(context, styles) -> list:
+def build_spatial(context, styles, *, include_preview=True) -> list:
     story: list = [
         Spacer(1, 0.8 * cm),
         paragraph(
@@ -50,7 +50,7 @@ def build_spatial(context, styles) -> list:
         ),
         None,
     )
-    if satellite_preview is not None:
+    if include_preview and satellite_preview is not None:
         image = Image(str(satellite_preview), width=15.8*cm, height=13.2*cm, kind="proportional")
         image.academic_figure = ("Parches satelitales de los casos",
             "Cada recuadro corresponde a un caso; el modelo opera sobre el parche multibanda completo, no solo sobre la vista RGB.",

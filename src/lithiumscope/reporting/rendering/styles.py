@@ -21,6 +21,7 @@ def build_styles():
     for name in ("LS_Small", "LS_Subtitle", "LS_Title", "LS_Contents"):
         styles.add(ParagraphStyle(name, parent=body,
                                   alignment=TA_CENTER if name != "LS_Small" else TA_JUSTIFY))
+    styles.add(ParagraphStyle("LS_CoverTitle", parent=body, fontName=NAMES[1], alignment=TA_CENTER))
     for level in (1, 2, 3):
         styles.add(ParagraphStyle(f"LS_H{level}", parent=body, fontName=NAMES[1],
                                   alignment=TA_LEFT, leftIndent=(level-1)*TAB, keepWithNext=True))

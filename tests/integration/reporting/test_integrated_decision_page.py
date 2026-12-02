@@ -176,3 +176,44 @@ def test_no_valid_inputs_still_has_stage_two():
     assert result.status == "INSUFFICIENT"
     story = build_decision_page(SimpleNamespace(decision=result), build_styles())
     assert any("Etapa 2" in getattr(item, "text", "") for item in story)
+
+def test_opening_and_decision_occupy_first_two_content_pages(tmp_path):
+    from PIL import Image as RasterImage
+    from lithiumscope.reporting.document.cover import build_cover
+    from lithiumscope.reporting.document.contents import build_contents
+    from lithiumscope.reporting.document.structure import compose
+    from lithiumscope.reporting.rendering.pagination import AcademicDocument
+    from lithiumscope.reporting.sections.opening import build_opening
+    from lithiumscope.reporting.sections.decision import build_decision_details
+
+    PdfReader = pytest.importorskip("pypdf").PdfReader
+    data = _cases()
+    # Match the aspect ratio of the ten-case grid, without any real images.
+    preview = tmp_path / "sentinel_inputs.png"
+    RasterImage.new("RGB", (1200,780), (220,225,220)).save(preview)
+    tiles = {}
+    for identity in data.case_id:
+        path = tmp_path / f"{identity}.png"
+        RasterImage.new("RGB", (100,100), (120,150,130)).save(path)
+        tiles[identity] = path
+    context = SimpleNamespace(title="LithiumScope - Demo", run_id="synthetic_test",
+        mode="demonstration", paired=data, figures=(preview,), decision=calculate_decision(data),
+        decision_previews=tiles, input_info={"demonstration":{"source_repository":"siwill22/andes_paleoelevation"}})
+    styles = build_styles()
+    raw = (build_opening(context, styles) + build_decision_page(context, styles, summary=True)
+           + build_decision_details(context, styles))
+    path = tmp_path / "opening.pdf"
+    AcademicDocument(str(path)).multiBuild(build_cover(context, styles) + build_contents(styles) + compose(raw, styles))
+    pages = [p.extract_text() for p in PdfReader(str(path)).pages]
+    assert "Fecha de generaci\u00f3n:" in pages[0] and "synthetic_test" in pages[0]
+    assert "\u00cdndice de figuras" in pages[2] and "Figura 1.1." in pages[2]
+    assert "Figura 2.1." in pages[2]
+    assert "\u00cdndice de tablas" in pages[3] and "Tabla 2.1." in pages[3] and "Tabla 3.1." in pages[3]
+    assert "1. Casos de evaluaci\u00f3n" in pages[4]
+    assert "Figura 1.1." in pages[4]
+    assert "2. Decisi\u00f3n integrada" in pages[5]
+    assert "site-8 - PRIORIDAD" in pages[5]
+    assert "Prioridad relativa: site-8" in pages[5]
+    assert "3. Clasificaci\u00f3n completa" in pages[6]
+    assert all(identity in pages[6] for identity in data.case_id)
+    assert "Comprobaci\u00f3n retrospectiva" in pages[6]
