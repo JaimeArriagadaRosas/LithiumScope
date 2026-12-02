@@ -237,13 +237,22 @@ def restore_check(path, entries):
                 raise ValueError("Restored evidence hash mismatch")
         from lithiumscope.results.organization.eda_tables import CATALOG, verify_catalog
         restored_tables = 0
+        from lithiumscope.results.organization.sealed_reports import CATALOG as REPORT_CATALOG, verify_report_catalog
+        reports_verified = 0
         for row in entries:
             if Path(row["source_path"]).name == CATALOG:
                 directory = safe_path(root, row["source_path"]).parent
                 logical, _ = verify_catalog(directory)
                 restored_tables += len(logical)
+            elif Path(row["source_path"]).name == REPORT_CATALOG:
+                directory = safe_path(root, row["source_path"]).parent
+                manifest = json.loads((directory / "manifest.json").read_bytes())
+                if manifest.get("table_catalog_sha256", row["original_sha256"]) != row["original_sha256"]:
+                    raise ValueError("Original report catalog identity differs")
+                reports_verified += len(verify_report_catalog(directory, manifest["outputs"])["tables"])
     return {"state": "complete", "payloads_verified": len(expected),
             "workspace_paths_verified": len(entries), "descriptive_tables_verified": restored_tables,
+            "report_tables_verified": reports_verified,
             "retraining_performed": False}
 
 

@@ -10,6 +10,7 @@ import re
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.results.organization.relocations import canonical_reference
 from lithiumscope.results.packaging.inventory import ROOTS, reparse
+from lithiumscope.results.packaging.compacted_dependencies import compacted_links
 
 SHA = re.compile(r"^[0-9a-f]{64}$", re.I)
 MAX_JSON = 16 * 1024 * 1024
@@ -80,6 +81,9 @@ def discover(root, rows):
             by_identity[path.parent.name].add(path.parent.as_posix())
     edges, missing, issues, records = [], [], [], {}
     seen = set()
+    aliases, catalog_issues = compacted_links(root, index)
+    issues.extend(catalog_issues)
+    reference_index = {**index, **aliases}
 
     def link(owner, target, kind, expected=""):
         if target is None:
@@ -89,11 +93,19 @@ def discover(root, rows):
             return
         seen.add(key)
         translated = canonical_reference(target)
-        if target not in index and target not in directories and (translated in index or translated in directories):
+        if target not in reference_index and target not in directories and (translated in reference_index or translated in directories):
             target = translated
+        if target in aliases:
+            logical_digest, dependencies = aliases[target]
+            if not expected or expected == logical_digest:
+                for physical, digest in dependencies:
+                    link(owner, physical, "compacted_artifact", digest)
+                return
         row = index.get(target)
         directory = target in directories
         status = "present" if row or directory else "missing"
+        if target in aliases and expected != aliases[target][0]:
+            status = "hash_mismatch"
         if expected and row:
             status = ("verified" if row["sha256"] == expected else
                       "hash_unverified" if not row["sha256"] else "hash_mismatch")
@@ -109,7 +121,7 @@ def discover(root, rows):
             if field in {"outputs", "artifacts", "files", "inputs"}:
                 for name, digest in value.items():
                     if isinstance(digest, str) and SHA.fullmatch(digest):
-                        target = _relative(name, root, owner, index)
+                        target = _relative(name, root, owner, reference_index)
                         if (target is None and not Path(name).is_absolute() and not re.match(r"^[A-Za-z]:", name)
                                 and not name.startswith(("\\", "/")) and ".." not in Path(name.replace("\\", "/")).parts):
                             target = (Path(owner).parent / name).as_posix()
@@ -138,7 +150,7 @@ def discover(root, rows):
                     if not owner.startswith(target + "/"):
                         link(owner, target, "identity_match")
             elif "/" in value or "\\" in value:
-                target = _relative(value, root, owner, index)
+                target = _relative(value, root, owner, reference_index)
                 if target and target != owner and not _is_import_diagnostic(owner, value):
                     kind = "configuration_reference" if in_config else "path_reference"
                     if any(c in target for c in "*?["):

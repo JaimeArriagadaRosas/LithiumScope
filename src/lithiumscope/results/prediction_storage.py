@@ -10,6 +10,7 @@ from uuid import uuid4
 from lithiumscope.core.hashing import file_sha256
 from lithiumscope.results.atomic_exports import write_json, write_table, write_legacy_evidence_json
 from lithiumscope.results.organization.layout import model_result_root
+from lithiumscope.results.organization.figure_paths import figure_relative
 from lithiumscope.results.prediction_artifacts import session_artifact, verify_report_sources
 
 GROUPS = ("model_1", "model_2")
@@ -35,9 +36,9 @@ def _owner(relative):
         return ("model_2" if name.startswith("model_2") else "model_1"), relative
     if parts[0] == "cross_model" and len(parts) > 2 and parts[1] == "figures":
         if name.startswith(("eda_model_2_", "model_2_", "li_real_vs_model_2", "sentinel_")):
-            return "model_2", "figures/" + "/".join(parts[2:])
+            return "model_2", figure_relative("figures/" + "/".join(parts[2:]))
         if name.startswith(("eda_model_1_", "model_1_absolute_", "model_1_ood_", "li_real_vs_model_1", "research_")):
-            return "model_1", "figures/" + "/".join(parts[2:])
+            return "model_1", figure_relative("figures/" + "/".join(parts[2:]))
     return "model_1", "joint/" + relative
 
 
@@ -124,6 +125,14 @@ def _pair(run):
         yield g, path, meta
 
 
+def stored_prediction_artifact(root, relative):
+    old = session_artifact(root, relative)
+    new = session_artifact(root, figure_relative(relative))
+    if old != new and old.exists() and new.exists():
+        raise ValueError("Ambiguous stored prediction artifact")
+    return old if old.exists() else new
+
+
 @contextmanager
 def integrated_view(run):
     run = Path(run)
@@ -135,7 +144,7 @@ def integrated_view(run):
         view.mkdir()
         for g, path, meta in _pair(run):
             for logical, item in meta["files"].items():
-                source = session_artifact(path, item["path"])
+                source = stored_prediction_artifact(path, item["path"])
                 target = session_artifact(view, logical)
                 if target.exists() or not source.is_file() or file_sha256(source) != item["sha256"]:
                     raise ValueError(f"Prediction artifact integrity failure: {g}/{logical}")

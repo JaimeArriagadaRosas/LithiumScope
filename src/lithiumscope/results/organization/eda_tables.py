@@ -108,8 +108,13 @@ def _write_book(path, entries, *, numeric=True):
         record["sheet"] = name
         ws = workbook.create_sheet(name)
         ws.append(rows[0])
+        for cell in ws[1]:
+            cell.data_type = "s"
         for row in rows[1:]:
             ws.append([_typed(v, h, numeric=numeric) for v, h in zip(row, rows[0], strict=True)])
+            for cell in ws[ws.max_row]:
+                if isinstance(cell.value, str):
+                    cell.data_type = "s"
         _style_sheet(ws)
         index.append([name, relative, len(rows)-1, len(rows[0]), record["sha256"]])
     _style_sheet(index)

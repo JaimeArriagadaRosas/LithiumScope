@@ -106,7 +106,7 @@ def test_academic_outer_reuses_sealed_folds(tmp_path, monkeypatch):
     cached, metrics, _ = evaluation.evaluate_academic_family(data, "random_forest", device, root)
     assert len(calls) == 5 and metrics.resumed.all()
     pd.testing.assert_frame_equal(result, cached)
-    (root / "random_forest__academic_v1/fold_01.json").write_text("{}")
+    (root / "random_forest__academic_v1/fold_01/fold_01.json").write_text("{}")
     with pytest.raises(ValueError, match="Unresolved"):
         evaluation.evaluate_academic_family(data, "random_forest", device, root)
     assert len(calls) == 5

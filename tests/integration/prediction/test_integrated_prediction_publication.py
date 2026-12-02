@@ -100,6 +100,9 @@ def test_integrated_prediction_writes_real_report_and_workbook(monkeypatch, tmp_
     if mode == "demonstration":
         from lithiumscope.prediction.analysis import model_selection_evidence
         monkeypatch.setattr(model_selection_evidence, "gather_selection_evidence", lambda *args: {"state": "NOT_APPLICABLE_TO_SELECTED_PAIR"})
+        from lithiumscope.reporting.figures import eda_figure_snapshot
+        monkeypatch.setattr(eda_figure_snapshot, "snapshot_eda_figures",
+                            lambda *a, **kw: pytest.fail("Predictive report must not copy research plots"))
     result = integrated._run_integrated(session=run, model_1_input=frame,
                                         model_2_cases=images, input_info={"fixture": True})
     assert len(result.paired) == 3
@@ -119,6 +122,9 @@ def test_integrated_prediction_writes_real_report_and_workbook(monkeypatch, tmp_
     assert manifest["counts"]["model_2_predicted_positive"] == 2
     assert len(manifest["artifacts"]["maps"]) == 2
     assert len(manifest["artifacts"]["figures"]) == 9
+    assert (result.session.model_1 / "figures/prediction/li_real_vs_model_1.png").is_file()
+    assert (result.session.model_1 / "figures/applicability/model_1_ood_by_case.png").is_file()
+    assert not list(result.session.model_1.rglob("research_*.png"))
     assert manifest["artifacts"]["report_pdf"] == "report.pdf"
     assert json.loads((result.session.root / "joint/publication_status.json").read_text())["state"] == "complete"
     if mode == "demonstration":

@@ -7,8 +7,8 @@ import numpy as np
 import pandas as pd
 
 from lithiumscope.core.hashing import file_sha256
-from lithiumscope.results.atomic_exports import write_json, write_table
-from lithiumscope.results.excel_exporter import export_workbook
+from lithiumscope.results.atomic_exports import write_json
+from lithiumscope.results.organization.sealed_reports import publish_report_tables
 
 
 TABLES = {"ranking", "folds", "predictions", "baseline_folds", "baseline_oof",
@@ -114,8 +114,8 @@ def publish_comparison(directory, sheets, gate, reports, contract, *, decision=N
                                ("release_eligible", "promotion", "full_cohort_fit", "independent_holdout")):
         raise ValueError("Missing or invalid development decision")
     eligible = _verify_spatial_tables(sheets, reports, contract, decision)
-    paths = [write_table(directory / f"{name}.csv", table) for name, table in sheets.items()]
-    paths.append(export_workbook(directory / "fine_tuning_report.xlsx", sheets, include_index=True))
+    outputs, storage = publish_report_tables(directory, sheets, "spatial")
+    paths = []
     paths.append(write_json(directory / "reference_gate.json", gate))
     paths.append(write_json(directory / "optimization_reports.json", reports))
     paths.append(write_json(directory / "development_decision.json", decision))
@@ -123,5 +123,5 @@ def publish_comparison(directory, sheets, gate, reports, contract, *, decision=N
                 "scope": "retrospective_spatial_development", "independent_holdout": False,
                 "eligible_development_candidates": eligible, "nominee": decision["nominee"], "promotion": False,
                 "full_cohort_fit": False, "models_saved": False, "release_eligible": False,
-                "outputs": {path.name: file_sha256(path) for path in paths}}
+                **storage, "outputs": {**outputs, **{path.name: file_sha256(path) for path in paths}}}
     return write_json(directory / "manifest.json", manifest)

@@ -8,12 +8,11 @@ from uuid import uuid4
 import numpy as np
 import pandas as pd
 
-from lithiumscope.core.hashing import file_sha256
 from lithiumscope.model_1.fine_tuning.reference import load_competition
 from lithiumscope.model_1.fine_tuning.diagnostics.fold_diagnostics import fold_support, error_tables, feature_shift
-from lithiumscope.results.atomic_exports import write_json, write_table
+from lithiumscope.results.atomic_exports import write_json
 from lithiumscope.model_1.fine_tuning.storage_layout import BASE, artifact, require_migrated
-from lithiumscope.results.excel_exporter import export_workbook
+from lithiumscope.results.organization.sealed_reports import publish_report_tables
 
 
 def _check_ranking(ranking, summary):
@@ -66,9 +65,7 @@ def run_diagnosis(root, run_id):
     output = artifact(base, "diagnosis", f"diagnosis_{stamp}_{uuid4().hex[:8]}")
     _safe_directory(output.parent, reader.root)
     output.mkdir(parents=True, exist_ok=False)
-    for name, table in sheets.items():
-        write_table(output / f"{name}.csv", table)
-    export_workbook(output / "diagnosis_report.xlsx", sheets, include_index=True)
+    outputs, storage = publish_report_tables(output, sheets, "diagnosis")
     reader.verify()
     write_json(output / "manifest.json", {
         "schema_version": 1, "state": "complete", "source_run": run_id,
@@ -76,7 +73,7 @@ def run_diagnosis(root, run_id):
         "scope": "posthoc_descriptive_outer_oof_not_independent_holdout",
         "fits": 0, "partition_changed": False, "promotion": False,
         "inputs": reader.hashes,
-        "outputs": {path.name: file_sha256(path) for path in sorted(output.iterdir())},
+        **storage, "outputs": outputs,
     })
     return output
 

@@ -10,8 +10,8 @@ from lithiumscope.experiments.model_1.studies.expansion.academic_bridge import b
 from lithiumscope.model_1.fine_tuning.academic.protocol import align_academic, summarize, FOLDS, TRIALS
 from lithiumscope.model_1.fine_tuning.evidence import require_partition_table, verify_search_reports
 from lithiumscope.model_1.fine_tuning.contracts import FAMILIES
-from lithiumscope.results.atomic_exports import write_json, write_table
-from lithiumscope.results.excel_exporter import export_workbook
+from lithiumscope.results.atomic_exports import write_json
+from lithiumscope.results.organization.sealed_reports import publish_report_tables
 from lithiumscope.results.reference_benchmarks import OASIS_M1
 
 TABLES = {"summary", "predictions", "fold_metrics", "paired_controls", "optimization", "parameters",
@@ -88,12 +88,12 @@ def publish_academic(directory, sheets, reports, contract):
     require_partition_table(sheets["fold_metrics"], "variant_id", variants, ["fold"], FOLDS)
     require_partition_table(sheets["paired_controls"], "variant_id", FAMILIES, ["reference", "fold"], 3 * FOLDS)
     require_partition_table(sheets["optimization"], "variant_id", FAMILIES, ["fold"], FOLDS)
-    paths = [write_table(directory / f"{name}.csv", table) for name, table in sheets.items()]
-    paths.append(export_workbook(directory / "academic_report.xlsx", sheets, include_index=True))
+    outputs, storage = publish_report_tables(directory, sheets, "academic")
+    paths = []
     paths.append(write_json(directory / "optimization_reports.json", reports))
     return write_json(directory / "manifest.json", {
         "schema_version": 1, "state": "complete", "contract": contract,
         "scope": "retrospective_academic_development", "direct_comparability": False,
         "independent_holdout": False, "release_eligible": False, "promotion": False,
         "full_cohort_fit": False, "models_saved": False,
-        "outputs": {path.name: file_sha256(path) for path in paths}})
+        **storage, "outputs": {**outputs, **{path.name: file_sha256(path) for path in paths}}})

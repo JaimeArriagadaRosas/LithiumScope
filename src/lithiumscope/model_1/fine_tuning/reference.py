@@ -31,12 +31,17 @@ class Reader:
         if not (self.root / canonical).exists() and (self.root / relative).exists():
             canonical = relative
         current = self.root / canonical
-        if not current.exists() and "eda" in canonical.parts and current.suffix == ".csv":
+        if not current.exists() and current.suffix == ".csv" and (
+                "eda" in canonical.parts or (current.parent / "report_tables.json").is_file()):
             from tempfile import TemporaryDirectory
             from lithiumscope.results.organization.eda_tables import logical_csv_bytes
             from lithiumscope.results.packaging.cache_policy import safe_path
             current = safe_path(self.root, canonical.as_posix())
-            data = logical_csv_bytes(current)
+            if (current.parent / "report_tables.json").is_file():
+                from lithiumscope.results.organization.sealed_reports import logical_report_csv
+                data = logical_report_csv(current)
+            else:
+                data = logical_csv_bytes(current)
             if self._restored is None:
                 self._restored = TemporaryDirectory(prefix="lithiumscope-evidence-")
             current = Path(self._restored.name) / sha256(relative.as_posix().encode()).hexdigest() / current.name

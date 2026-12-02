@@ -207,3 +207,23 @@ duplicates are rejected. Bucket file counts are advisory rather than a hard
 limit; no acquisition or recomputation is required to relocate existing
 bytes. The offline red-edge verification continues to validate each sample,
 its exact scene and the original patch hashes.
+
+
+## Sealed refinement reports and prediction figures
+
+The spatial and academic refinement reports and posthoc diagnoses publish
+thematic workbooks, with report_tables.json mapping logical CSV identities
+to exact recoverable sheets. The original output names and hashes remain
+the verification contract. Historical workbooks that are themselves sealed
+remain unchanged; future runs use the thematic reports directly. Detailed
+prediction, baseline OOF, seed-prediction and Ridge support tables remain
+physical CSVs. Dependency audits protect the actual workbook and catalog
+after verifying the logical table; a missing or mismatched table is not
+treated as a verified dependency.
+
+Integrated prediction storage organizes model-owned plots by prediction,
+applicability, EDA or research. Historical manifests retain their original
+paths and hashes; transient report assembly resolves the new physical paths
+and validates the original bytes. New predictive demonstrations retain model
+selection metadata but no longer copy research or EDA figures that are not
+used by the predictive deliverable.
