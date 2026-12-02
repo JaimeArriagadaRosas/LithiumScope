@@ -1,27 +1,34 @@
-# Autoría, contexto académico y referencias
+# Autoría y agradecimientos
 
-## Autoría del software
+## Autoría
 
-**LithiumScope fue desarrollado Jaime Arriagada Rosas, autor del código de este repositorio.** Es un proyecto académico independiente, con implementación, arquitectura, experimentos y sistema de ejecución propios.
+**Jaime Arriagada Rosas**
 
-El **Proyecto Anillo OASIS ATE240015** es un contexto académico y temático. Su mención **no implica que OASIS haya creado, programado, financiado, mantenido o avalado este repositorio**. Tampoco supone participación de sus investigadores en el desarrollo del código de LithiumScope.
+Desarrollo de LithiumScope, incluyendo su arquitectura de software, implementación, metodología experimental y documentación técnica.
 
-## Memoria de referencia
+## Contexto académico
 
-La memoria *Predicción de concentraciones de litio mediante modelos de aprendizaje automático aplicados a datos geoquímicos y geoespaciales* (2026), vinculada al Proyecto Anillo OASIS ATE240015, se utilizó como **antecedente metodológico**. El documento identifica a:
+LithiumScope surge en el contexto de la investigación sobre la predicción de concentraciones de litio mediante aprendizaje automático, relacionada con el Proyecto Anillo OASIS ATE240015.
 
-- **Matías Marcel Alarcón Arias** y **Samir Nasim Saud Rauld**, autores de la memoria de referencia;
-- **Billy Mark Peralta Márquez**, profesor guía consignado en la memoria;
-- **Mauricio Calderón Nettle**, geoquímico guía consignado en la memoria.
+Como antecedente metodológico se considera la memoria *Predicción de concentraciones de litio mediante modelos de aprendizaje automático aplicados a datos geoquímicos y geoespaciales* (2026).
 
-Estas personas se reconocen **por sus funciones en el documento utilizado como referencia**, no como desarrolladores ni coautores de LithiumScope. Los resultados, algoritmos, protocolos, conjuntos ampliados y métricas del software deben citarse por separado de las cifras de esa memoria.
+- **Matías Marcel Alarcón Arias y Samir Nasim Saud Rauld:** autores de la memoria de referencia.
+- **Billy Mark Peralta Márquez:** profesor guía de la memoria.
+- **Mauricio Calderón Nettle:** geoquímico guía de la memoria.
 
-## Fuentes y componentes de terceros
+## Fuentes y recursos científicos
 
-La atribución de la memoria no concede derechos automáticos sobre bases de datos ni documentos asociados a la investigación. El código original de LithiumScope tiene su [licencia](LICENSE); los datasets, fotografías, imágenes Sentinel-2, publicaciones, modelos y otros materiales de terceros se rigen por las condiciones de sus respectivas fuentes.
+Se reconoce el trabajo de los investigadores, instituciones y comunidades científicas que proporcionan los datos, publicaciones, recursos geoespaciales y herramientas de código abierto utilizados en LithiumScope.
 
-Consultar [datasets y características](docs/data/DATASETS_AND_FEATURES.md) y [evidencia geoquímica](docs/scientific/georoc/GEOCHEMICAL_EVIDENCE_SOURCES.md). El uso del mirror público de Mamani09 **no lo convierte en una copia oficial de OASIS**.
+La procedencia de los datos y sus respectivas referencias se encuentran documentadas en:
 
-## Citación
+- [Catálogo de datasets](docs/datasets/DATASETS.md)
+- [Referencias científicas](docs/theory/REFERENCES.md)
 
-Para citar el programa, utilizar [CITATION.cff](CITATION.cff). La memoria base y los proveedores de datos deben citarse por separado cuando corresponda.
+## Licencia y citación
+
+LithiumScope se distribuye bajo la [Licencia académica y no comercial](LICENSE). El uso no comercial es gratuito conforme a sus términos. Cualquier uso comercial requiere un acuerdo comercial escrito e independiente con el titular de los derechos, sujeto a las condiciones económicas acordadas.
+
+Los recursos de terceros conservan sus propias condiciones de utilización y atribución.
+
+La información para citar el software se encuentra en [CITATION.cff](CITATION.cff).
