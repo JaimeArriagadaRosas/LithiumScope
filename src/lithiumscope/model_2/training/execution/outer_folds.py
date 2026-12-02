@@ -15,6 +15,7 @@ import pandas as pd
 from lithiumscope.model_2.training.calibration.operating import operating_evidence
 from lithiumscope.model_2.methodology.evaluation.decision import freeze_inner_oof_threshold
 from lithiumscope.core.logging.context import scientific_log_context
+from lithiumscope.model_2.representation_names import spectral_name
 
 
 def evaluate_outer_folds(data: OuterFoldData, partition: OuterFoldPartition, options: OuterFoldOptions,
@@ -261,7 +262,7 @@ def evaluate_outer_folds(data: OuterFoldData, partition: OuterFoldPartition, opt
                     f"ROC-AUC={metrics.get('roc_auc', float('nan')):.4f} | "
                     f"AP={metrics['average_precision']:.4f} | "
                     f"F1={metrics['f1']:.4f}" +
-                    (f" | {params['population_treatment']}/{params['spectral_treatment']} | gap={metrics['gap_roc_auc']:+.4f}" if local_context is not None else "")
+                    (f" | {params['population_treatment']}/{spectral_name(params['spectral_treatment'])} | gap={metrics['gap_roc_auc']:+.4f}" if local_context is not None else "")
                 )
             except BaseException:
                 spinner.fail(

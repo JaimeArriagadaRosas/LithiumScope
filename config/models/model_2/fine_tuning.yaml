@@ -17,3 +17,16 @@ refinement:
   target_ap: 0.40
   target_gap: 0.20
   bootstrap_repetitions: 320
+
+final_evaluation:
+  enabled: true
+  refined_run: training_20261201_203920_m0300_bb47f714
+  geographic_weights: [0.0, 0.25, 0.50, 0.75]
+  auc_tolerance: 0.015
+  ap_tolerance: 0.015
+  brier_tolerance: 0.010
+  operating_ba_tolerance: 0.025
+  min_auc_gain: 0.005
+  min_ap_gain: 0.010
+  min_operating_gain: 0.015
+  historical_ap_tolerance: 0.010

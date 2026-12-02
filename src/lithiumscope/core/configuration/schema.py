@@ -15,7 +15,7 @@ _REQUIRED_SECTIONS = {
                             "treatments", "extrapolation", "robustness", "references"},
     "model_1": {"model", "data", "validation", "optimization", "competition"},
     "model_2": {"model", "imagery", "training", "validation", "competition"},
-    "model_2_fine_tuning": {"reference", "refinement"},
+    "model_2_fine_tuning": {"reference", "refinement", "final_evaluation"},
 }
 
 

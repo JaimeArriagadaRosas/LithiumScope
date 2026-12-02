@@ -8,7 +8,8 @@ def show_plan(data,algorithms,optimization,inner_folds,closure):
     print(f"  Datos            : {len(data.x)} filas | {int(np.asarray(data.quality_mask).sum())} aptas TRAIN")
     print(f"  Grupos espaciales: {data.groups.nunique()} | {outer} folds exteriores x {inner_folds} internos")
     print(f"  Cierre verificado: {closure['closure_id']}")
-    print("  Tratamientos     : referencia / sitio+grupo x V4 / V4 sin alias")
+    from lithiumscope.model_2.representation_names import spectral_name
+    print(f"  Tratamientos     : referencia / sitio+grupo × {spectral_name('v4')} / {spectral_name('v4_deduplicated')}")
     print(f"  Competencia      : {len(algorithms)} familias | {sum(budgets)} trials por fold exterior")
     print(f"  Ajustes Optuna   : máximo exterior {sum(budgets)*outer*inner_folds}; final ganador {min(budgets)*inner_folds}-{max(budgets)*inner_folds}")
     print("  Sin matrices sintéticas ni repetición del laboratorio.\n"+"-"*76,flush=True)

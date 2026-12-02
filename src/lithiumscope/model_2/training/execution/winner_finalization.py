@@ -127,7 +127,8 @@ def finalize_winner(cfg, context, device, data: ScientificData, manifests: Scien
         pd.DataFrame(population_evidence["fitted_estimators"]).to_csv(context.tables/"winner_population_treatment.csv",index=False)
         weights,_=fit_weights(x_final,local,winner_result.final_params["population_treatment"])
         pd.DataFrame({"row_position":final_fit_idx,"weight":weights}).to_csv(context.tables/"winner_training_weights.csv",index=False)
-        print(f"Tratamiento final: {winner_result.final_params['population_treatment']} / {spectral_treatment}",flush=True)
+        from lithiumscope.model_2.representation_names import spectral_name
+        print(f"Tratamiento final: {winner_result.final_params['population_treatment']} / {spectral_name(spectral_treatment)}",flush=True)
     profile = feature_range_profile(x_final)
 
     baseline_row = baseline[0]
