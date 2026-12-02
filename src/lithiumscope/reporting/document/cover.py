@@ -1,6 +1,7 @@
 """Reusable project branding and an independently composed cover."""
 from datetime import datetime
 from importlib.resources import files
+from pathlib import Path
 from xml.etree import ElementTree
 
 from reportlab.graphics import renderPDF
@@ -11,10 +12,17 @@ from reportlab.platypus import Flowable, PageBreak
 from lithiumscope.reporting.rendering.primitives import paragraph
 
 
+def _logo_bytes():
+    """Read the documentation original in a checkout, or its build-time wheel copy."""
+    checkout = Path(__file__).resolve().parents[4]
+    if (checkout / "pyproject.toml").is_file() and (checkout / "src/lithiumscope").is_dir():
+        return (checkout / "docs/assets/lithiumscope.svg").read_bytes()
+    return files("lithiumscope").joinpath("_assets", "lithiumscope.svg").read_bytes()
+
+
 def cover_mark():
     """Draw the controlled SVG vocabulary without an extra SVG dependency."""
-    resource = files("lithiumscope.reporting").joinpath("assets", "branding", "lithiumscope.svg")
-    root = ElementTree.fromstring(resource.read_bytes())
+    root = ElementTree.fromstring(_logo_bytes())
     width, height = map(float, root.attrib["viewBox"].split()[2:])
     result = Drawing(width, height)
     for element in root:

@@ -13,3 +13,4 @@ include config/models/model_2/imagery.yaml
 include config/models/model_2/training.yaml
 include config/models/model_2/fine_tuning.yaml
 include config/model_2_frozen_spatial_folds_706.json
+include docs/assets/lithiumscope.svg

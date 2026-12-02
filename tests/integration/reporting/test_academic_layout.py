@@ -98,3 +98,22 @@ def test_contents_keep_annex_heading_with_group(tmp_path):
     annex=next(p for p in toc if "9. Anexos" in p)
     assert "9.1. Anexo 1" in annex and "9.8. Anexo 8" in annex
     assert all(f"9.{j+1}. Anexo {j+1}" in "\n".join(toc) for j in range(8))
+
+
+def test_cover_uses_documentation_logo_and_packaged_copy(monkeypatch, tmp_path):
+    from pathlib import Path
+    from lithiumscope.reporting.document import cover
+
+    root = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
+    original = (root / "docs/assets/lithiumscope.svg").read_bytes()
+    assert cover._logo_bytes() == original
+    assert not (root / "src/lithiumscope/reporting/assets").exists()
+    mark = cover.cover_mark()
+    package = tmp_path / "site-packages/lithiumscope"
+    asset = package / "_assets/lithiumscope.svg"
+    asset.parent.mkdir(parents=True)
+    asset.write_bytes(original)
+    monkeypatch.setattr(cover, "__file__", str(package / "reporting/document/cover.py"))
+    monkeypatch.setattr(cover, "files", lambda name: package)
+    assert cover._logo_bytes() == original
+    assert (cover.cover_mark().width, cover.cover_mark().height) == (mark.width, mark.height)
